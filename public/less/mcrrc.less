@@ -23526,3 +23526,47 @@ banner-stage {
         }
     }
 }
+
+// Submit a Result: the modal asking before sending a result the site may
+// have already (views/modals/resultAlreadyModal.html). Top level: a modal
+// opens at the end of the page, outside the form's styles.
+// A short question: narrow and centred on a desktop, the screen's width
+// less margins on a phone. !important as for the other narrow dialogs
+// (.photo-edit-window, .user-modal-window): the site's modal rules set
+// width: auto and max-width: none !important at every breakpoint.
+.modal.srf-already-modal .modal-dialog {
+    width: 480px !important;
+    max-width: calc(100vw - 20px) !important;
+    margin: 10px auto !important;
+}
+
+@media (min-width: 768px) {
+    .modal.srf-already-modal .modal-dialog {
+        margin: 60px auto !important;
+    }
+}
+
+.srf-already-icon {
+    color: #b06a12;
+    margin-right: 4px;
+}
+
+.srf-already-list {
+    margin: 0 0 12px;
+    padding: 10px 14px 10px 30px;
+    background: #fff8e1;
+    border: 1px solid #f0d58a;
+    border-radius: 8px;
+
+    li + li {
+        margin-top: 4px;
+    }
+}
+
+.srf-already-fix {
+    margin: 0 0 8px;
+}
+
+.srf-already-question {
+    margin: 0;
+}

@@ -1,8 +1,8 @@
 // Members report a race result (views/submitResult.html); admins add it from
 // the Result Submissions page (ResultSubmissionsCtrl.js). The rules are
 // window.ResultSubmissions (app/resultSubmissions.js), shared with the server.
-angular.module('mcrrcApp.results').controller('SubmitResultController', ['$scope', '$http', '$timeout', 'SubmitPagesService', 'UtilsService', 'PageTitleService', 'Analytics', 'AuthService', 'CorrectionService',
-    function ($scope, $http, $timeout, SubmitPagesService, UtilsService, PageTitleService, Analytics, AuthService, CorrectionService) {
+angular.module('mcrrcApp.results').controller('SubmitResultController', ['$scope', '$http', '$timeout', '$q', '$uibModal', 'SubmitPagesService', 'UtilsService', 'PageTitleService', 'Analytics', 'AuthService', 'CorrectionService',
+    function ($scope, $http, $timeout, $q, $uibModal, SubmitPagesService, UtilsService, PageTitleService, Analytics, AuthService, CorrectionService) {
 
     var rules = window.ResultSubmissions;
     var pages = SubmitPagesService;
@@ -412,7 +412,50 @@ angular.module('mcrrcApp.results').controller('SubmitResultController', ['$scope
     $scope.submit = function () {
         $scope.error = '';
         if (!validate()) return pages.focusFirstError();
+        $scope.submitting = true;
+        confirmSend().then(send, function () {
+            $scope.submitting = false;
+        });
+    };
 
+    // Before sending: what the site has for this runner that day, asked
+    // again (the note on the page may be from before the last change). A
+    // result already in, or one already sent and waiting: a modal asks
+    // whether to send this one anyway. Resolves to send, rejects to stop.
+    function confirmSend() {
+        var runner = $scope.runner;
+        var day = pages.day($scope.form.racedate);
+        if (!runner || runner.notListed || !runner.memberId || !day) return $q.when();
+        return $http.get('/api/result-submissions/check', {
+            params: { memberId: runner.memberId, racedate: day, raceId: $scope.form.raceId || undefined }
+        }).then(function (res) {
+            var existing = res.data || {};
+            $scope.existing = existing;
+            var inRace = existing.inRace || [];
+            var results = existing.results || [];
+            if (!inRace.length && !results.length && !existing.pending) return;
+            // What they may do about the one in already: the modal offers
+            // the correction form, as the page does (suggestCorrection)
+            if (inRace.length && (!$scope.correction || String($scope.correction.resultId) !== String(inRace[0]._id))) {
+                loadCorrection(inRace[0]._id);
+            }
+            Analytics.event('result_submit_already', { in_race: inRace.length > 0, pending: existing.pending || 0 });
+            var modalScope = $scope.$new();
+            modalScope.existing = existing;
+            modalScope.list = inRace.length ? inRace : results;
+            modalScope.firstName = pages.name(runner, $scope.members.concat($scope.pastMembers)).split(' ')[0] || 'you';
+            return $uibModal.open({
+                templateUrl: 'views/modals/resultAlreadyModal.html',
+                scope: modalScope,
+                windowClass: 'srf-already-modal'
+            }).result.finally(function () { modalScope.$destroy(); });
+        }, function () {
+            // The check failing never blocks a result: the server still
+            // refuses an exact copy of one already sent
+        });
+    }
+
+    function send() {
         var f = $scope.form;
         var other = f.racetypeId === 'other';
         var payload = angular.extend(pages.payload($scope.runner), {
@@ -436,7 +479,6 @@ angular.module('mcrrcApp.results').controller('SubmitResultController', ['$scope
             payload[p.total] = f.ranking[p.total];
         });
 
-        $scope.submitting = true;
         $http.post('/api/result-submissions', payload).then(function () {
             pages.remember($scope.runner);
             $scope.firstName = pages.name($scope.runner, $scope.members.concat($scope.pastMembers)).split(' ')[0];
@@ -454,7 +496,7 @@ angular.module('mcrrcApp.results').controller('SubmitResultController', ['$scope
         }).finally(function () {
             $scope.submitting = false;
         });
-    };
+    }
 
     // The same runner, a fresh form (the location stays: often the same area)
     $scope.another = function () {

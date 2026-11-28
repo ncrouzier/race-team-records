@@ -26798,3 +26798,33 @@ banner-stage {
     order: 2;
   }
 }
+.modal.srf-already-modal .modal-dialog {
+  width: 480px !important;
+  max-width: calc(100vw - 20px) !important;
+  margin: 10px auto !important;
+}
+@media (min-width: 768px) {
+  .modal.srf-already-modal .modal-dialog {
+    margin: 60px auto !important;
+  }
+}
+.srf-already-icon {
+  color: #b06a12;
+  margin-right: 4px;
+}
+.srf-already-list {
+  margin: 0 0 12px;
+  padding: 10px 14px 10px 30px;
+  background: #fff8e1;
+  border: 1px solid #f0d58a;
+  border-radius: 8px;
+}
+.srf-already-list li + li {
+  margin-top: 4px;
+}
+.srf-already-fix {
+  margin: 0 0 8px;
+}
+.srf-already-question {
+  margin: 0;
+}

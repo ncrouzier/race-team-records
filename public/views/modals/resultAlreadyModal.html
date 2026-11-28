@@ -1,0 +1,46 @@
+<!-- Submit a Result: asked before sending one the site may have already
+     (SubmitResultCtrl.js, confirmSend) -->
+<div class="modal-header">
+    <h4 class="modal-title">
+        <i class="fa fa-exclamation-triangle srf-already-icon"></i>
+        <span ng-if="existing.inRace.length">This result is already on the site</span>
+        <span ng-if="!existing.inRace.length && existing.results.length">We already have a result for {{ firstName }} that day</span>
+        <span ng-if="!existing.inRace.length && !existing.results.length">A result for that day is already waiting</span>
+    </h4>
+</div>
+
+<div class="modal-body">
+    <ul class="srf-already-list" ng-if="list.length">
+        <li ng-repeat="r in list">
+            <a ui-sref="/results/result({resultId: r._id})" target="_blank">{{ r.racename }}</a><span
+                ng-if="r.distance">, {{ r.distance }}</span> in <strong>{{ r.time }}</strong>
+        </li>
+    </ul>
+    <p ng-if="existing.pending">
+        {{ existing.pending === 1 ? 'A result' : existing.pending + ' results' }} for {{ firstName }} on this day
+        {{ existing.pending === 1 ? 'was' : 'were' }} already sent and {{ existing.pending === 1 ? 'is' : 'are' }} waiting
+        for an admin to add {{ existing.pending === 1 ? 'it' : 'them' }}.
+    </p>
+    <!-- Wrong? A correction, not a second result: the page's correction
+         form (suggestCorrection), as the note on the page offers it -->
+    <p class="srf-already-fix" ng-if="existing.inRace.length" ng-switch="correction.role">
+        <span ng-switch-when="can-send">If something in it is wrong,
+            <a href ng-click="$dismiss(); suggestCorrection()">suggest a correction</a> instead of sending a second result.</span>
+        <span ng-switch-when="own-pending">You already suggested a correction to it, waiting for an admin:
+            <a href ng-click="$dismiss(); suggestCorrection()">update it</a> rather than send a second result.</span>
+        <span ng-switch-when="other-pending">A teammate's correction to it is waiting for an admin.</span>
+        <span ng-switch-when="signed-out">If something in it is wrong,
+            <a ui-sref="/login" ng-click="$dismiss()">log in</a> to suggest a correction instead of sending a second result.</span>
+        <span ng-switch-default>If something in it is wrong, a correction is better than a second result.</span>
+    </p>
+    <p class="srf-already-question">
+        <strong>Send this one anyway, as a different result?</strong>
+    </p>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-default" ng-click="$dismiss()" autofocus>Don't send</button>
+    <button type="button" class="btn btn-primary" ng-click="$close()">
+        <i class="fa fa-paper-plane"></i> Send anyway
+    </button>
+</div>

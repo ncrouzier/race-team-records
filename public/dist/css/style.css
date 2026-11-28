@@ -21777,6 +21777,9 @@ h2 .club-mark {
   color: inherit;
   opacity: 0.85;
 }
+.jumbotron.result-extractor-tool .rx-required {
+  color: #c9302c;
+}
 .jumbotron.result-extractor-tool .rx-hint {
   display: inline-block;
   margin-top: 6px;
@@ -21864,6 +21867,17 @@ h2 .club-mark {
 }
 .jumbotron.result-extractor-tool .rx-check input {
   margin: 0;
+}
+.jumbotron.result-extractor-tool .rx-check.rx-check-sub {
+  padding-top: 6px;
+  font-weight: normal;
+  color: #4a5a62;
+}
+.jumbotron.result-extractor-tool .rx-check .rx-check-note {
+  margin: 0;
+  font-size: 12px;
+  font-weight: normal;
+  color: #6b7f88;
 }
 .jumbotron.result-extractor-tool .ui-select-container.rx-select {
   width: 100%;

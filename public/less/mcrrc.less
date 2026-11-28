@@ -17526,6 +17526,11 @@ h2 .club-mark {
         }
     }
 
+    // A required field's label ("Result web link *")
+    .rx-required {
+        color: #c9302c;
+    }
+
     .rx-hint {
         display: inline-block;
         margin-top: 6px;
@@ -17633,6 +17638,21 @@ h2 .club-mark {
 
         input {
             margin: 0;
+        }
+
+        // Under a field ("No result link online"): lighter than a field's own
+        &.rx-check-sub {
+            padding-top: 6px;
+            font-weight: normal;
+            color: #4a5a62;
+        }
+
+        // Why it is ticked, on the same line (no margin, unlike .rx-hint)
+        .rx-check-note {
+            margin: 0;
+            font-size: 12px;
+            font-weight: normal;
+            color: #6b7f88;
         }
     }
 

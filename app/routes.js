@@ -2647,8 +2647,17 @@ module.exports = async function (app, qs, passport, async) {
                         country: race.location.country,
                         state: race.location.state
                     },
-                    racetype: race.racetype
+                    racetype: race.racetype,
+                    clubRace: !!race.clubRace
                 });
+            } else if (race.clubRace === true && !existingRace.clubRace) {
+                // Ticked "MCRRC club race" for a race already on the site: it
+                // becomes one, with the copy of it every result keeps. An
+                // unticked box leaves a club race as it is (the race edit
+                // dialog is where that is undone).
+                existingRace.clubRace = true;
+                await existingRace.save();
+                await Result.updateMany({ 'race._id': existingRace._id }, { $set: { 'race.clubRace': true } });
             }
 
             // The series the admin picked for this race on the form, if any

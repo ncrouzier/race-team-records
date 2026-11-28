@@ -250,6 +250,9 @@ angular.module('mcrrcApp.tools').controller('ResultExtractorController', [
         // the parkrun check's (which has the same shape)
         function applyExtraction(data) {
             $scope.formData.raceType = null;
+            // A new race: "club race" follows its series again
+            $scope.clubTouched = false;
+            $scope.formData.clubRace = !!$scope.seriesPick.club;
             $scope.hiddenColumns = {};
             $scope.tableHeaders = data.headers;
             $scope.tableData = data.data;
@@ -376,6 +379,8 @@ angular.module('mcrrcApp.tools').controller('ResultExtractorController', [
             // Set the result link to the URL being processed, or the page
             // the pasted results came from (the Athlinks bookmarklet's)
             $scope.formData.resultlink = data.resultUrl || $scope.url;
+            // A table with its own address: there is a link after all
+            if ($scope.formData.resultlink) $scope.formData.noResultLink = false;
         }
 
         // ---- The parkrun check (app/parkrunCheck.js) ----
@@ -606,6 +611,11 @@ angular.module('mcrrcApp.tools').controller('ResultExtractorController', [
             }
         };
 
+        // No results online: the link is left empty, on purpose
+        $scope.noResultLinkChanged = function () {
+            if ($scope.formData.noResultLink) $scope.formData.resultlink = '';
+        };
+
         $scope.canProcess = function() {
             const missingRequirements = [];
             
@@ -631,6 +641,11 @@ angular.module('mcrrcApp.tools').controller('ResultExtractorController', [
             
             if ($scope.formData.location.country === 'USA' && !$scope.formData.location.state) {
                 missingRequirements.push('Please select a state for USA');
+            }
+
+            // The results' source, unless there is none online
+            if (!$scope.formData.noResultLink && !String($scope.formData.resultlink || '').trim()) {
+                missingRequirements.push('Please enter the result web link, or tick "No result link online"');
             }
             
             return { 
@@ -718,7 +733,20 @@ angular.module('mcrrcApp.tools').controller('ResultExtractorController', [
         // The race as <race-series-picker> sees it: one stable object, kept in step
         // with the form, in the shape each saved result's race will have
         $scope.seriesRace = {};
-        $scope.seriesPick = { choice: null };
+        $scope.seriesPick = { choice: null, club: false };
+
+        // "MCRRC club race": follows the series picked (a club series, every
+        // edition a club race, or a race that is one already) until the admin
+        // ticks or unticks it, after which it is theirs
+        $scope.clubTouched = false;
+        $scope.clubFromSeries = false;
+        $scope.clubRaceTouched = function () {
+            $scope.clubTouched = true;
+        };
+        $scope.$watch('seriesPick.club', function (club) {
+            $scope.clubFromSeries = !!club;
+            if (!$scope.clubTouched) $scope.formData.clubRace = !!club;
+        });
         $scope.$watch(function () {
             var fd = $scope.formData || {};
             var loc = fd.location || {};
@@ -750,6 +778,12 @@ angular.module('mcrrcApp.tools').controller('ResultExtractorController', [
                 return;
             }
 
+            // The link may have been cleared since the results were matched
+            if (!$scope.formData.noResultLink && !String($scope.formData.resultlink || '').trim()) {
+                NotificationService.showNotifiction(false, 'Please enter the result web link, or tick "No result link online"');
+                return;
+            }
+
             // Process each result before saving
             resultsToSave = resultsToSave.map(function(result) {
                 // Update time from timeExp components
@@ -772,6 +806,8 @@ angular.module('mcrrcApp.tools').controller('ResultExtractorController', [
 
                 // Clean up the result object
                 var res = JSON.parse(JSON.stringify(result));
+                // As the box says when saving, whenever the results were made
+                if (res.race) res.race.clubRace = !!$scope.formData.clubRace;
                 delete res.timeExp;
                 delete res.selected;
                 delete res.member;

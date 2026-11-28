@@ -407,13 +407,14 @@ module.exports = function (app) {
         let existing = null;
         const byId = !!race._id && mongoose.isValidObjectId(race._id);
         if (byId || (race.racetype._id && race.location)) {
-            const found = byId ? await Race.findById(race._id, '_id').lean() :
-                await Race.findOne(raceMatchFilter(race), '_id').lean();
+            const found = byId ? await Race.findById(race._id, '_id clubRace').lean() :
+                await Race.findOne(raceMatchFilter(race), '_id clubRace').lean();
             if (found) {
                 const series = await RaceSeries.findOne({ 'races.race': found._id }, 'name races').lean();
                 const link = series && series.races.find(l => l.race.equals(found._id));
                 existing = {
                     raceId: found._id,
+                    clubRace: !!found.clubRace,
                     series: series ? { _id: series._id, name: series.name, status: link.status } : null
                 };
             }
@@ -465,7 +466,28 @@ module.exports = function (app) {
             }
         }
 
-        res.json({ existing, candidates: exact.concat(similar), newSeries });
+        // Which of these are MCRRC club series (every edition a club race):
+        // the add-result forms pre-check "club race" for a race joining one
+        const candidates = exact.concat(similar);
+        const seriesById = new Map(all.allSeries.map(sr => [String(sr._id), sr]));
+        const shown = candidates.map(c => String(c._id))
+            .concat(existing && existing.series ? [String(existing.series._id)] : []);
+        const raceIds = shown.flatMap(id => (seriesById.get(id) ? seriesById.get(id).races.map(l => l.race) : []))
+            .concat(newSeries ? newSeries.races.map(r => r._id) : []);
+        const clubById = new Map((await Race.find({ _id: { $in: raceIds } }, 'clubRace').lean())
+            .map(r => [String(r._id), !!r.clubRace]));
+        const clubSeries = id => {
+            const sr = seriesById.get(String(id));
+            return !!sr && allClubRaces(sr.races.map(l => ({ clubRace: clubById.get(String(l.race)) })));
+        };
+        candidates.forEach(c => { c.clubRace = clubSeries(c._id); });
+        if (existing && existing.series) existing.series.clubRace = clubSeries(existing.series._id);
+        if (newSeries) {
+            newSeries.races.forEach(r => { r.clubRace = !!clubById.get(String(r._id)); });
+            newSeries.clubRace = allClubRaces(newSeries.races);
+        }
+
+        res.json({ existing, candidates, newSeries });
     }));
 
     app.get('/api/race-series/:id', service.isAdminLoggedIn, route(async (req, res) => {

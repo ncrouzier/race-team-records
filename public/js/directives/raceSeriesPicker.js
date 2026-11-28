@@ -5,13 +5,17 @@
 // endpoints take as `seriesChoice` (app/raceSeriesSync.js); it stays null while
 // nothing is picked, which leaves the automatic suggestion in place.
 //
+//   club="..."   (optional) set to true when the race joins an MCRRC club series
+//                (every edition a club race), or is a club race already, false
+//                otherwise: the result extractor pre-checks "club race" with it.
+//
 //   mode="edit"  in the race edit dialog: `race` has an _id, the current series
 //                (even a confirmed one) can be changed, and nothing is sent unless
 //                the admin changes something.
 angular.module('mcrrcApp').directive('raceSeriesPicker', ['$http', '$timeout', function ($http, $timeout) {
     return {
         restrict: 'E',
-        scope: { race: '<', choice: '=' },
+        scope: { race: '<', choice: '=', club: '=?' },
         templateUrl: 'views/directives/raceSeriesPicker.html',
         link: function (scope, element, attrs) {
             scope.editMode = attrs.mode === 'edit';
@@ -44,7 +48,27 @@ angular.module('mcrrcApp').directive('raceSeriesPicker', ['$http', '$timeout', f
                 return ((scope.data && scope.data.candidates) || []).map(function (c) { return c._id; });
             }
 
+            // Is the race, with the series picked, an MCRRC club race? The
+            // series is a club one when all its editions are (the server says
+            // so per series: app/raceSeriesRoutes.js, candidates)
+            function updateClub() {
+                var data = scope.data;
+                if (!data) { scope.club = false; return; }
+                var key = scope.sel.key;
+                var existing = data.existing || {};
+                var series = null;
+                if (scope.locked()) series = existing.series;
+                else if (key === 'new') series = data.newSeries;
+                else if (key === 'other') series = scope.sel.other;
+                else if (key && key !== 'none') {
+                    series = (data.candidates || []).filter(function (c) { return c._id === key; })[0] ||
+                        (existing.series && existing.series._id === key ? existing.series : null);
+                }
+                scope.club = !!(existing.clubRace || (series && series.clubRace));
+            }
+
             function updateChoice() {
+                updateClub();
                 var key = scope.sel.key;
                 if (!key || scope.locked() || (scope.editMode && !touched)) {
                     scope.choice = null;
@@ -114,6 +138,7 @@ angular.module('mcrrcApp').directive('raceSeriesPicker', ['$http', '$timeout', f
                     if (id !== requestId) return;
                     scope.data = null;
                     scope.choice = null;
+                    scope.club = false;
                 }).finally(function () {
                     if (id === requestId) scope.loading = false;
                 });
@@ -126,6 +151,7 @@ angular.module('mcrrcApp').directive('raceSeriesPicker', ['$http', '$timeout', f
                     scope.data = null;
                     scope.sel = { key: null, newName: '', other: null };
                     scope.choice = null;
+                    scope.club = false;
                     return;
                 }
                 pending = $timeout(fetch, 400);

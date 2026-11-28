@@ -350,18 +350,28 @@
 
             <div class="row">
                 <div class="col-md-8 rx-field">
-                    <label>Result web link</label>
-                    <input type="text" ng-model="formData.resultlink" class="form-control">
+                    <label for="rxResultLink">Result web link <span class="rx-required" ng-if="!formData.noResultLink">*</span></label>
+                    <input type="text" id="rxResultLink" ng-model="formData.resultlink" class="form-control"
+                        ng-disabled="formData.noResultLink" ng-required="!formData.noResultLink"
+                        placeholder="{{ formData.noResultLink ? 'No result link online' : 'https://… the race\'s results page' }}">
+                    <label class="rx-check rx-check-sub">
+                        <input type="checkbox" ng-model="formData.noResultLink" ng-change="noResultLinkChanged()"> No result link online
+                    </label>
                 </div>
                 <div class="col-md-4 rx-field">
                     <label>&nbsp;</label>
                     <label class="rx-check">
                         <input type="checkbox" ng-model="formData.isRecordEligible"> Record eligible
                     </label>
+                    <!-- Pre-checked when the race joins a club series (raceSeriesPicker's club) -->
+                    <label class="rx-check">
+                        <input type="checkbox" ng-model="formData.clubRace" ng-change="clubRaceTouched()"> MCRRC club race
+                        <small class="rx-check-note" ng-if="formData.clubRace && clubFromSeries && !clubTouched">(club series)</small>
+                    </label>
                 </div>
             </div>
 
-            <race-series-picker race="seriesRace" choice="seriesPick.choice"></race-series-picker>
+            <race-series-picker race="seriesRace" choice="seriesPick.choice" club="seriesPick.club"></race-series-picker>
 
             <div class="alert alert-info rx-alert" ng-if="!canProcess().canProcess" ng-bind-html="canProcess().message">
             </div>

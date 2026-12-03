@@ -127,6 +127,9 @@ angular.module('mcrrcApp.results').controller('ResultsController', ['$scope', 'A
         // Age grade range; narrows each race to the results inside it
         agMin: 0,
         agMax: 100,
+        // Age on race day; null is no limit. Narrows each race like agMin/agMax.
+        ageMin: null,
+        ageMax: null,
         raceTypes: [],
         countries: [],
         states: [],
@@ -165,6 +168,12 @@ angular.module('mcrrcApp.results').controller('ResultsController', ['$scope', 'A
 
     // Age grade range for its slider: up to 100%, or the best on file
     $scope.ageGradeRange = {
+        min: 0,
+        max: 100
+    };
+
+    // Age on race day for its slider: youngest to oldest racer, once known
+    $scope.ageRange = {
         min: 0,
         max: 100
     };
@@ -266,6 +275,8 @@ angular.module('mcrrcApp.results').controller('ResultsController', ['$scope', 'A
             distanceMax: $scope.distanceRange.max,
             agMin: 0,
             agMax: $scope.ageGradeRange.max,
+            ageMin: null,
+            ageMax: null,
             raceTypes: [],
             countries: [],
             states: [],
@@ -281,6 +292,7 @@ angular.module('mcrrcApp.results').controller('ResultsController', ['$scope', 'A
         $scope.filters = cleanFilters();
         $scope.updateSliderFromInputs();
         $scope.updateAgeGradeSliderFromInputs();
+        $scope.updateAgeSliderFromInputs();
         $scope.applyFilters();
         $scope.trackFilterClear('all');
     };
@@ -293,6 +305,7 @@ angular.module('mcrrcApp.results').controller('ResultsController', ['$scope', 'A
                $scope.filters.distanceMin > 0 || 
                $scope.filters.distanceMax < $scope.distanceRange.max ||
                $scope.ageGradeFilterOn() ||
+               $scope.ageFilterOn() ||
                ($scope.filters.raceTypes && $scope.filters.raceTypes.length > 0) ||
                ($scope.filters.countries && $scope.filters.countries.length > 0) ||
                ($scope.filters.states && $scope.filters.states.length > 0) ||
@@ -312,6 +325,7 @@ angular.module('mcrrcApp.results').controller('ResultsController', ['$scope', 'A
         // Count distance filter (only if not at default values)
         if ($scope.filters.distanceMin > 0 || $scope.filters.distanceMax < $scope.distanceRange.max) count++;
         if ($scope.ageGradeFilterOn()) count++;
+        if ($scope.ageFilterOn()) count++;
         
         // Count individual items in array filters
         if ($scope.filters.raceTypes && $scope.filters.raceTypes.length > 0) {
@@ -569,7 +583,21 @@ angular.module('mcrrcApp.results').controller('ResultsController', ['$scope', 'A
             }, []);
         }
 
-        // The milestone filter is the other one that narrows a race's results
+        // Age on race day: the same, by each result's runner's age (a relay,
+        // or a runner with no birth date, is out)
+        if ($scope.ageFilterOn()) {
+            $scope.filteredRacesList = $scope.filteredRacesList.reduce(function(acc, race) {
+                var kept = (race.results || []).filter(function(result) {
+                    return $scope.ageInRange(AdvancedFiltersService.resultAge(result, race.racedate));
+                });
+                if (kept.length) {
+                    acc.push(kept.length === race.results.length ? race : angular.extend({}, race, { results: kept }));
+                }
+                return acc;
+            }, []);
+        }
+
+        // The milestone filter is another one that narrows a race's results
         // rather than just keeping or dropping the race. Without it a "sub-16
         // 5k" link would list every team result in those races, and the rows on
         // screen would not add up to the number that was clicked. The race is
@@ -646,6 +674,8 @@ angular.module('mcrrcApp.results').controller('ResultsController', ['$scope', 'A
         if ($scope.filters.agMax === 100) {
             $scope.filters.agMax = $scope.ageGradeRange.max;
         }
+        $scope.ageRange.min = options.minAge;
+        $scope.ageRange.max = options.maxAge;
 
         var members = {};
         $scope.racesList.forEach(function(race) {
@@ -838,6 +868,8 @@ angular.module('mcrrcApp.results').controller('ResultsController', ['$scope', 'A
             maxmi: f.distanceMax < $scope.distanceRange.max ? String(f.distanceMax) : null,
             agmin: f.agMin > 0 ? String(f.agMin) : null,
             agmax: f.agMax < $scope.ageGradeRange.max ? String(f.agMax) : null,
+            agemin: f.ageMin !== null && f.ageMin > $scope.ageRange.min ? String(f.ageMin) : null,
+            agemax: f.ageMax !== null && f.ageMax < $scope.ageRange.max ? String(f.ageMax) : null,
             country: f.countries.length ? f.countries.map(function(c) { return c.code; }).join(',') : null,
             state: f.states.length ? f.states.map(function(st) { return st.code; }).join(',') : null,
             runner: f.selectedMembers.length ? f.selectedMembers.map(function(m) {
@@ -923,6 +955,9 @@ angular.module('mcrrcApp.results').controller('ResultsController', ['$scope', 'A
         var agmin = parseFloat(params.agmin), agmax = parseFloat(params.agmax);
         if (!isNaN(agmin)) f.agMin = agmin;
         if (!isNaN(agmax)) f.agMax = agmax;
+        var agemin = parseInt(params.agemin, 10), agemax = parseInt(params.agemax, 10);
+        if (!isNaN(agemin)) f.ageMin = agemin;
+        if (!isNaN(agemax)) f.ageMax = agemax;
 
         paramList(params.country, true).forEach(function(code) {
             var found = $scope.availableCountries.find(function(c) { return c.code === code; });
@@ -955,6 +990,7 @@ angular.module('mcrrcApp.results').controller('ResultsController', ['$scope', 'A
         $timeout(function() {
             $scope.updateSliderFromInputs();
             $scope.updateAgeGradeSliderFromInputs();
+            $scope.updateAgeSliderFromInputs();
         });
 
         urlReady = true;

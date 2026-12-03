@@ -73,6 +73,10 @@
                         {{ageGradeFilterLabel()}}
                         <i class="fa fa-times" ng-click="clearAgeGradeFilter()"></i>
                     </span>
+                    <span class="selected-item" ng-show="ageFilterOn()">
+                        {{ageFilterLabel()}}
+                        <i class="fa fa-times" ng-click="clearAgeFilter()"></i>
+                    </span>
                     <span class="selected-item" ng-repeat="raceType in filters.raceTypes">
                         {{raceType.name}} ({{raceType.surface}})
                         <i class="fa fa-times" ng-click="removeRaceTypeFromFilter(raceType)"></i>

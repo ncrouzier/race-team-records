@@ -22,33 +22,34 @@
     <div class="filter-content" ng-show="filterPanelExpanded">
                                 <div class="row">
                         <!-- Date Range Filter -->
-                        <div class="col-sm-4">
+                        <div class="col-sm-3">
                             <div class="form-group">
                                 <label class="filter-label">
                                     <i class="fa fa-calendar"></i> Date Range
                                 </label>
                                 <div class="date-range-wrapper">
                                     <div class="date-input-group">
-                                        <input type="date" 
-                                               class="form-control" 
-                                               ng-model="filters.dateFrom" 
+                                        <span class="date-edge">From</span>
+                                        <input type="date"
+                                               class="form-control"
+                                               ng-model="filters.dateFrom"
                                                ng-change="applyFilters(); trackFilterSoon('date_from')"
-                                               placeholder="From">
+                                               aria-label="From date">
                                     </div>
-                                    <div class="date-separator">to</div>
                                     <div class="date-input-group">
-                                        <input type="date" 
-                                               class="form-control" 
-                                               ng-model="filters.dateTo" 
+                                        <span class="date-edge">To</span>
+                                        <input type="date"
+                                               class="form-control"
+                                               ng-model="filters.dateTo"
                                                ng-change="applyFilters(); trackFilterSoon('date_to')"
-                                               placeholder="To">
+                                               aria-label="To date">
                                     </div>
                                 </div>
                             </div>
                         </div>
                         
                         <!-- Distance Range Slider -->
-                        <div class="col-sm-4">
+                        <div class="col-sm-3">
                             <div class="form-group">
                                 <label class="filter-label">
                                     <i class="fa fa-road"></i> Distance Range (miles)
@@ -91,7 +92,7 @@
                         
             <!-- Age grade range: results outside it are left out (and on
                  "By race", races left with none) -->
-            <div class="col-sm-4">
+            <div class="col-sm-3">
                 <div class="form-group">
                     <label class="filter-label">
                         <i class="fa fa-percent"></i> Age Grade Range
@@ -118,6 +119,41 @@
                         </div>
                         <div class="nouislider-container">
                             <div id="agegrade-slider" class="range-slider"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Age on race day: results outside it, and those with no birth
+                 date on file or more than one runner, are left out (and on
+                 "By race", races left with none) -->
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="filter-label">
+                        <i class="fa fa-birthday-cake"></i> Age on Race Day
+                    </label>
+                    <div class="distance-slider-container">
+                        <div class="distance-range-display">
+                            <div class="distance-input-group">
+                                <label class="distance-label">
+                                    <i class="fa fa-circle" style="color: #4fc3f7;"></i> Min:
+                                </label>
+                                <input type="number" class="distance-input" ng-model="filters.ageMinUI"
+                                    ng-change="onAgeMinInputChange()" min="0" step="1" placeholder="{{ageRange.min}}">
+                                <span class="distance-unit">yrs</span>
+                            </div>
+                            <div class="distance-input-group">
+                                <label class="distance-label">
+                                    <i class="fa fa-circle" style="color: #006687;"></i> Max:
+                                </label>
+                                <input type="number" class="distance-input" ng-model="filters.ageMaxUI"
+                                    ng-change="onAgeMaxInputChange()" min="0" step="1"
+                                    placeholder="{{ageRange.max}}">
+                                <span class="distance-unit">yrs</span>
+                            </div>
+                        </div>
+                        <div class="nouislider-container">
+                            <div id="age-slider" class="range-slider"></div>
                         </div>
                     </div>
                 </div>

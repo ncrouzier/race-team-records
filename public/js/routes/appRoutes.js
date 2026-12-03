@@ -110,7 +110,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
         })
         .state('/results', {
             // Filters live in the URL (see ResultsCtrl processStateParams)
-            url: "/results?q&types&from&to&minmi&maxmi&agmin&agmax&missing&distance&country&state&runner&month&day",
+            url: "/results?q&types&from&to&minmi&maxmi&agmin&agmax&agemin&agemax&missing&distance&country&state&runner&month&day",
             templateUrl: "views/results.html",
             controller: 'ResultsController',
             params: {
@@ -124,6 +124,8 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
                 maxmi: { dynamic: true, squash: true, value: null },
                 agmin: { dynamic: true, squash: true, value: null },
                 agmax: { dynamic: true, squash: true, value: null },
+                agemin: { dynamic: true, squash: true, value: null },
+                agemax: { dynamic: true, squash: true, value: null },
                 missing: { dynamic: true, squash: true, value: null },
                 distance: { dynamic: true, squash: true, value: null },
                 country: { dynamic: true, squash: true, value: null },

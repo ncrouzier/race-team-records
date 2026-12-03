@@ -153,10 +153,12 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
         return {
             // Advanced Filters panel
             dateFrom: '', dateTo: '', distanceMin: 0, distanceMax: null, agMin: 0, agMax: null,
+            // Age on race day (agemin, agemax in the URL); null is no limit
+            ageMin: null, ageMax: null,
             raceTypes: [], countries: [], states: [], selectedMembers: [], missingRanking: null,
             // search box and links
             search: '', year: '', month: '', day: '', sex: '', division: '',
-            race: '', age: null, agemin: null, agemax: null, eligible: false, win: false, club: false,
+            race: '', age: null, eligible: false, win: false, club: false,
             under: null, variable: false,
             highlight: '',
             sort: DEFAULT_SORT, desc: SORTS[DEFAULT_SORT].desc
@@ -227,8 +229,8 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
         f.division = /^masters?$/.test(division) ? 'Master' : (division === 'open' ? 'Open' : '');
         f.race = p.race || '';
         f.age = toInt(p.age);
-        f.agemin = toInt(p.agemin);
-        f.agemax = toInt(p.agemax);
+        f.ageMin = toInt(p.agemin);
+        f.ageMax = toInt(p.agemax);
         f.eligible = p.eligible === '1' || p.eligible === 'true';
         f.win = p.win === '1' || p.win === 'true';
         f.club = p.club === '1' || p.club === 'true';
@@ -267,8 +269,9 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
         };
     }
 
-    // Defaults are left out, so a plain visit stays /individualresults
-    function toParams(f, page, maxDistance, maxAgeGrade) {
+    // Defaults are left out, so a plain visit stays /individualresults. An
+    // age limit at the end of ageRange (once known) is no limit.
+    function toParams(f, page, maxDistance, maxAgeGrade, ageRange) {
         return {
             q: f.search || null,
             types: f.raceTypes.length ? f.raceTypes.map(function (t) {
@@ -289,8 +292,8 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
             division: f.division ? f.division.toLowerCase() : null,
             race: f.race || null,
             age: f.age !== null && f.age !== undefined ? String(f.age) : null,
-            agemin: f.agemin !== null && f.agemin !== undefined ? String(f.agemin) : null,
-            agemax: f.agemax !== null && f.agemax !== undefined ? String(f.agemax) : null,
+            agemin: f.ageMin !== null && f.ageMin !== undefined && !(ageRange && ageRange.max && f.ageMin <= ageRange.min) ? String(f.ageMin) : null,
+            agemax: f.ageMax !== null && f.ageMax !== undefined && !(ageRange && ageRange.max && f.ageMax >= ageRange.max) ? String(f.ageMax) : null,
             eligible: f.eligible ? '1' : null,
             win: f.win ? '1' : null,
             club: f.club ? '1' : null,
@@ -337,6 +340,7 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
             scope.analyticsList = 'individual_results';
             scope.distanceRange = { min: 0, max: 0 };
             scope.ageGradeRange = { min: 0, max: 0 };
+            scope.ageRange = { min: 0, max: 0 };
             scope.availableRaceTypes = [];
             scope.availableCountries = [];
             scope.availableStates = [];
@@ -365,6 +369,7 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
                 return (f.dateFrom ? 1 : 0) + (f.dateTo ? 1 : 0) +
                     (f.distanceMin > 0 || (f.distanceMax !== null && f.distanceMax < scope.distanceRange.max) ? 1 : 0) +
                     (f.agMin > 0 || (f.agMax !== null && f.agMax < scope.ageGradeRange.max) ? 1 : 0) +
+                    (scope.ageFilterOn() ? 1 : 0) +
                     f.raceTypes.length + f.countries.length + f.states.length + f.selectedMembers.length +
                     (f.missingRanking ? 1 : 0);
             }
@@ -406,7 +411,7 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
             // Everything that reaches the URL, bar the page
             var appliedSignature = null;
             function filterSignature() {
-                var params = toParams(scope.filters, 1, scope.distanceRange.max, scope.ageGradeRange.max);
+                var params = toParams(scope.filters, 1, scope.distanceRange.max, scope.ageGradeRange.max, scope.ageRange);
                 delete params.page;
                 return JSON.stringify(params);
             }
@@ -452,8 +457,7 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
                     if (f.division && r.category !== f.division) return false;
                     if (f.race && r.race._id !== f.race) return false;
                     if (f.age !== null && r.age !== f.age) return false;
-                    if (f.agemin !== null && (r.age === null || r.age < f.agemin)) return false;
-                    if (f.agemax !== null && (r.age === null || r.age > f.agemax)) return false;
+                    if (!scope.ageInRange(r.age)) return false;
                     if (f.eligible && !r.eligible) return false;
                     // Wins, as the team stats count them: first overall or first
                     // of the runner's gender
@@ -540,7 +544,7 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
             }
 
             function writeUrl() {
-                var params = toParams(scope.filters, scope.pagination.current, scope.distanceRange.max, scope.ageGradeRange.max);
+                var params = toParams(scope.filters, scope.pagination.current, scope.distanceRange.max, scope.ageGradeRange.max, scope.ageRange);
                 if (!sameParams(params, $state.params)) {
                     $state.go('/individualresults', params, { location: 'replace', inherit: false });
                 }
@@ -562,7 +566,7 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
             // on it (the params are dynamic, so the page is not rebuilt)
             var stopListening = $transitions.onSuccess({ to: '/individualresults' }, function (trans) {
                 var params = trans.params();
-                if (sameParams(params, toParams(scope.filters, scope.pagination.current, scope.distanceRange.max, scope.ageGradeRange.max))) return;
+                if (sameParams(params, toParams(scope.filters, scope.pagination.current, scope.distanceRange.max, scope.ageGradeRange.max, scope.ageRange))) return;
                 var read = fromParams(params);
                 scope.filters = read.filters;
                 pending = read.pending;
@@ -615,6 +619,7 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
                     chips.push({ key: 'distanceRange', label: 'Distance: ' + f.distanceMin + '–' + f.distanceMax + ' mi' });
                 }
                 if (scope.ageGradeFilterOn()) chips.push({ key: 'agRange', label: scope.ageGradeFilterLabel() });
+                if (scope.ageFilterOn()) chips.push({ key: 'ageRange', label: scope.ageFilterLabel() });
                 f.raceTypes.forEach(function (t) {
                     chips.push({ key: 'type:' + t.name + '|' + t.surface, label: t.name + ' (' + t.surface + ')', item: t });
                 });
@@ -645,12 +650,6 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
                 if (f.sex) chips.push({ key: 'sex', label: f.sex === 'Female' ? 'Women' : 'Men' });
                 if (f.division) chips.push({ key: 'division', label: f.division === 'Master' ? 'Masters' : 'Open (under 40)' });
                 if (f.age !== null) chips.push({ key: 'age', label: 'Age ' + f.age });
-                if (f.agemin !== null || f.agemax !== null) {
-                    chips.push({
-                        key: 'agerange', label: f.agemin !== null && f.agemax !== null ? 'Age ' + f.agemin + '–' + f.agemax :
-                            (f.agemin !== null ? 'Age ' + f.agemin + '+' : 'Age up to ' + f.agemax)
-                    });
-                }
                 if (f.variable) chips.push({ key: 'variable', label: 'Other distances (odd, multisport, swim)' });
                 if (f.under) chips.push({ key: 'under', label: 'Under ' + formatTime(f.under) });
                 if (f.eligible) chips.push({ key: 'eligible', label: 'Counted for team standings' });
@@ -661,7 +660,7 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
 
             // Tags the shared handlers (race type, country, state, member, the
             // two ranges) do not already report
-            var SHARED_CHIPS = { type: true, country: true, state: true, member: true, distanceRange: true, agRange: true };
+            var SHARED_CHIPS = { type: true, country: true, state: true, member: true, distanceRange: true, agRange: true, ageRange: true };
             scope.removeChip = function (chip) {
                 var f = scope.filters;
                 var kind = chip.key.split(':')[0];
@@ -679,13 +678,13 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
                 if (kind === 'sex') f.sex = '';
                 if (kind === 'division') f.division = '';
                 if (kind === 'age') f.age = null;
-                if (kind === 'agerange') { f.agemin = null; f.agemax = null; }
                 if (kind === 'eligible') f.eligible = false;
                 if (kind === 'win') f.win = false;
                 if (kind === 'club') f.club = false;
                 if (kind === 'under') f.under = null;
                 if (kind === 'variable') f.variable = false;
                 if (kind === 'agRange') scope.clearAgeGradeFilter();
+                if (kind === 'ageRange') scope.clearAgeFilter();
             };
 
             // Badge on the panel: its own filters
@@ -706,6 +705,7 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
                 scope.filters.agMax = scope.ageGradeRange.max;
                 scope.updateSliderFromInputs();
                 scope.updateAgeGradeSliderFromInputs();
+                scope.updateAgeSliderFromInputs();
                 scope.trackFilterClear('all');
             };
             scope.clearAllFilters = scope.clearFilters;
@@ -861,6 +861,8 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
                 scope.availableStates = options.states;
                 scope.distanceRange.max = options.maxDistance;
                 scope.ageGradeRange.max = options.maxAgeGrade;
+                scope.ageRange.min = options.minAge;
+                scope.ageRange.max = options.maxAge;
             }
 
             if (decoded) {

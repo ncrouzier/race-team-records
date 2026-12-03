@@ -3,7 +3,7 @@
 // its host's (filters, available options, applyFilters...), which is how the
 // same markup serves both. See AdvancedFiltersService for what a host provides.
 //
-// It also owns the two range sliders, distance and age grade: each created
+// It also owns the three range sliders, distance, age grade and age: each created
 // once the markup is in, and kept in step with the host's range for it, which
 // is only known once the races have loaded.
 //
@@ -17,8 +17,21 @@ angular.module('mcrrcApp').directive('advancedFilterPanel', ['$timeout', functio
             scope.hideAdvancedFilterTags = attrs.hideActiveFilters === 'true';
 
             // One range slider: its element, the host's range object, and the
-            // filters fields it drives (min, max, and the inputs' *UI copies)
-            function rangeSlider(id, rangeName, minKey, maxKey, filterType) {
+            // filters fields it drives (min, max, and the inputs' *UI copies),
+            // and the step (0.1 unless given). A field left null (no limit)
+            // puts its handle at the end of the range.
+            function rangeSlider(id, rangeName, minKey, maxKey, filterType, step) {
+                // The values the handles should show: the host's, or the
+                // range's ends where it has none
+                function wantedValues() {
+                    var range = scope[rangeName];
+                    var min = scope.filters[minKey], max = scope.filters[maxKey];
+                    return [
+                        min === null || min === undefined ? range.min : min,
+                        max === null || max === undefined ? range.max : max
+                    ];
+                }
+
                 var el = null;
                 // Set while the slider is being re-ranged: the update events it
                 // fires then carry stale handle values, not a user's choice
@@ -36,10 +49,10 @@ angular.module('mcrrcApp').directive('advancedFilterPanel', ['$timeout', functio
                     if (!el || typeof noUiSlider === 'undefined' || el.noUiSlider) return;
                     var range = scope[rangeName];
                     noUiSlider.create(el, {
-                        start: [scope.filters[minKey], scope.filters[maxKey]],
+                        start: wantedValues(),
                         connect: true,
                         range: { 'min': range.min, 'max': range.max },
-                        step: 0.1,
+                        step: step || 0.1,
                         format: {
                             to: function (value) {
                                 return Math.round(value * 10) / 10;
@@ -79,7 +92,8 @@ angular.module('mcrrcApp').directive('advancedFilterPanel', ['$timeout', functio
 
                 // The range is a placeholder until the host has its races;
                 // follow it, and the host's own min/max, as they arrive
-                scope.$watch(rangeName + '.max', function (max) {
+                scope.$watchGroup([rangeName + '.min', rangeName + '.max'], function (ends) {
+                    var max = ends[1];
                     if (!max) return;
                     if (!el || !el.noUiSlider) {
                         $timeout(create);
@@ -89,7 +103,7 @@ angular.module('mcrrcApp').directive('advancedFilterPanel', ['$timeout', functio
                     // handle values, which would overwrite the host's (a
                     // placeholder max, say, or a range read from the URL), so
                     // those events are ignored and the wanted values put back
-                    var wanted = [scope.filters[minKey], scope.filters[maxKey]];
+                    var wanted = wantedValues();
                     quiet = true;
                     try {
                         el.noUiSlider.updateOptions({ range: { 'min': scope[rangeName].min, 'max': max } });
@@ -107,6 +121,7 @@ angular.module('mcrrcApp').directive('advancedFilterPanel', ['$timeout', functio
 
             rangeSlider('distance-slider', 'distanceRange', 'distanceMin', 'distanceMax', 'distance');
             rangeSlider('agegrade-slider', 'ageGradeRange', 'agMin', 'agMax', 'age_grade');
+            rangeSlider('age-slider', 'ageRange', 'ageMin', 'ageMax', 'age', 1);
         }
     };
 }]);

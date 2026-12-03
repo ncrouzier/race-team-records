@@ -10,10 +10,12 @@
 //                        defined on the host scope. Each change ends with
 //                        scope.applyFilters(), which the host implements.
 //   isRankingInRange     "3" or "1-3" against a rank
+//   resultAge            a result's runner's age on race day
 //
 // The host provides scope.filters (dateFrom, dateTo, distanceMin, distanceMax,
-// agMin, agMax, raceTypes, countries, states, selectedMembers, missingRanking),
-// and scope.distanceRange, scope.ageGradeRange, scope.applyFilters,
+// agMin, agMax, ageMin, ageMax, raceTypes, countries, states, selectedMembers,
+// missingRanking), and scope.distanceRange, scope.ageGradeRange,
+// scope.ageRange, scope.applyFilters,
 // scope.clearAllFilters,
 // scope.getActiveFilterCount and scope.hasActiveFilters.
 angular.module('mcrrcApp').service('AdvancedFiltersService', ['UtilsService', '$timeout', 'Analytics', function (UtilsService, $timeout, Analytics) {
@@ -85,14 +87,30 @@ angular.module('mcrrcApp').service('AdvancedFiltersService', ['UtilsService', '$
         return false;
     };
 
+    // The runner's age on race day: whole years, from the birth date, in UTC
+    // as dates are stored. Null for a relay (no single runner) or a runner
+    // with no birth date on file.
+    this.resultAge = function (result, racedate) {
+        var runners = (result && result.members) || [];
+        if (runners.length !== 1 || !runners[0].dateofbirth || !racedate) return null;
+        var b = new Date(runners[0].dateofbirth), d = new Date(racedate);
+        if (isNaN(b.getTime()) || isNaN(d.getTime())) return null;
+        var age = d.getUTCFullYear() - b.getUTCFullYear();
+        if (d.getUTCMonth() < b.getUTCMonth() || (d.getUTCMonth() === b.getUTCMonth() && d.getUTCDate() < b.getUTCDate())) age--;
+        return age;
+    };
+
     // Race types, countries and states found in the race list, each with the
-    // number of races, plus the longest distance (for the slider's range)
+    // number of races, plus the longest distance (for the slider's range),
+    // the top age grade and the youngest and oldest racer's age
     this.buildOptions = function (racesList) {
+        var self = this;
         var raceTypes = {};
         var countries = {};
         var states = {};
         var maxDistance = 0;
         var maxAgeGrade = 0;
+        var minAge = null, maxAge = null;
         var raceTypeCounts = {};
         var countryCounts = {};
         var stateCounts = {};
@@ -118,6 +136,11 @@ angular.module('mcrrcApp').service('AdvancedFiltersService', ['UtilsService', '$
             (race.results || []).forEach(function (result) {
                 var ag = parseFloat(result.agegrade);
                 if (ag > maxAgeGrade) maxAgeGrade = ag;
+                var age = self.resultAge(result, race.racedate);
+                if (age !== null && age > 0) {
+                    if (minAge === null || age < minAge) minAge = age;
+                    if (maxAge === null || age > maxAge) maxAge = age;
+                }
             });
         });
 
@@ -196,7 +219,10 @@ angular.module('mcrrcApp').service('AdvancedFiltersService', ['UtilsService', '$
             states: availableStates,
             maxDistance: Math.ceil(maxDistance),
             // 100%, or the best age grade on file if one beats it
-            maxAgeGrade: Math.max(100, Math.ceil(maxAgeGrade))
+            maxAgeGrade: Math.max(100, Math.ceil(maxAgeGrade)),
+            // Youngest to oldest on race day (0-100 when no birth date is known)
+            minAge: minAge === null ? 0 : minAge,
+            maxAge: maxAge === null ? 100 : maxAge
         };
     };
 
@@ -378,6 +404,82 @@ angular.module('mcrrcApp').service('AdvancedFiltersService', ['UtilsService', '$
             scope.updateAgeGradeSliderFromInputs();
             scope.applyFilters();
             scope.trackFilterSoon('age_grade', function () { return range(f.agMin, f.agMax); });
+        };
+
+        // Age on race day: the same again, in whole years. ageMin and ageMax
+        // may be null (no limit, as before the range is known or from a link
+        // with only one end); a result with no age is out once either is set.
+        function ageSlider() {
+            var element = document.getElementById('age-slider');
+            return element && element.noUiSlider ? element.noUiSlider : null;
+        }
+
+        function ageLow() {
+            var f = scope.filters;
+            return f.ageMin !== null && f.ageMin !== undefined && f.ageMin > scope.ageRange.min;
+        }
+        function ageHigh() {
+            var f = scope.filters;
+            return f.ageMax !== null && f.ageMax !== undefined && f.ageMax < scope.ageRange.max;
+        }
+
+        scope.ageFilterOn = function () {
+            return ageLow() || ageHigh();
+        };
+
+        // Whether a result's age (null when unknown) is in the chosen range
+        scope.ageInRange = function (age) {
+            if (!scope.ageFilterOn()) return true;
+            if (age === null || age === undefined) return false;
+            var f = scope.filters;
+            return !(ageLow() && age < f.ageMin) && !(ageHigh() && age > f.ageMax);
+        };
+
+        scope.ageFilterLabel = function () {
+            var f = scope.filters;
+            if (!ageHigh()) return 'Age ' + f.ageMin + '+';
+            if (!ageLow()) return 'Age up to ' + f.ageMax;
+            return 'Age ' + f.ageMin + '–' + f.ageMax;
+        };
+
+        scope.clearAgeFilter = function () {
+            scope.filters.ageMin = scope.ageRange.min;
+            scope.filters.ageMax = scope.ageRange.max;
+            if (ageSlider()) {
+                ageSlider().set([scope.ageRange.min, scope.ageRange.max]);
+            }
+            scope.applyFilters();
+            scope.trackFilterClear('age');
+        };
+
+        scope.updateAgeSliderFromInputs = function () {
+            var f = scope.filters;
+            if (ageSlider()) {
+                ageSlider().set([
+                    f.ageMin === null || f.ageMin === undefined ? scope.ageRange.min : f.ageMin,
+                    f.ageMax === null || f.ageMax === undefined ? scope.ageRange.max : f.ageMax
+                ]);
+            }
+        };
+
+        scope.onAgeMinInputChange = function () {
+            var f = scope.filters;
+            if (!(f.ageMinUI >= scope.ageRange.min)) f.ageMinUI = scope.ageRange.min;
+            if (f.ageMinUI > f.ageMaxUI) f.ageMinUI = f.ageMaxUI;
+            f.ageMin = f.ageMinUI;
+            scope.updateAgeSliderFromInputs();
+            scope.applyFilters();
+            scope.trackFilterSoon('age', function () { return range(f.ageMin, f.ageMax); });
+        };
+
+        scope.onAgeMaxInputChange = function () {
+            var f = scope.filters;
+            if (f.ageMaxUI < f.ageMinUI) return;
+            if (f.ageMaxUI > scope.ageRange.max) f.ageMaxUI = scope.ageRange.max;
+            f.ageMax = f.ageMaxUI;
+            scope.updateAgeSliderFromInputs();
+            scope.applyFilters();
+            scope.trackFilterSoon('age', function () { return range(f.ageMin, f.ageMax); });
         };
 
         // ---- Analytics: filter_apply and filter_clear ------------------

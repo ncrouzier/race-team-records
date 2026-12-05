@@ -16714,6 +16714,138 @@ h2 .club-mark {
     }
 }
 
+// Email Log (captains and admins): the Activity Log's card, filters and
+// pager, a row per email; the email itself opens in .email-log-modal
+.jumbotron.email-log-page {
+    .member-card-header h3 .fa {
+        color: @brand-primary;
+        font-size: 0.85em;
+        margin-right: 4px;
+    }
+
+    .email-log-intro {
+        color: #5b707a;
+        font-size: 14px;
+        margin: -4px 0 12px;
+    }
+
+    .email-log-filters {
+        flex-wrap: wrap;
+
+        select.email-log-kind {
+            width: 230px;
+        }
+
+        input[type=date] {
+            width: 140px;
+        }
+
+        .email-log-clear {
+            align-self: flex-end;
+        }
+    }
+
+    .email-log-table {
+        td {
+            vertical-align: top;
+        }
+
+        .email-log-date {
+            width: 150px;
+            white-space: nowrap;
+            color: #5b707a;
+        }
+
+        .email-log-subject {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .email-log-kind-label {
+            color: #6b7f88;
+            font-size: 12px;
+        }
+
+        .email-log-to {
+            max-width: 240px;
+            overflow-wrap: anywhere;
+        }
+
+        .email-log-empty {
+            padding: 40px;
+        }
+    }
+
+    .activity-log-pager {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+        color: #5b707a;
+
+        .mcrrc-btn + .mcrrc-btn {
+            margin-left: 4px;
+        }
+    }
+}
+
+.email-log-modal {
+    .email-log-headers {
+        display: grid;
+        grid-template-columns: 90px 1fr;
+        gap: 4px 12px;
+        margin-bottom: 14px;
+
+        dt {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: @brand-primary;
+            padding-top: 2px;
+        }
+
+        dd {
+            margin: 0;
+            color: #333;
+            overflow-wrap: anywhere;
+        }
+
+        .email-log-msgid {
+            color: #6b7f88;
+            font-size: 12px;
+        }
+    }
+
+    .email-log-redacted {
+        color: #5b707a;
+        font-size: 13px;
+    }
+
+    .email-log-loading {
+        color: #5b707a;
+        padding: 16px 0;
+    }
+
+    .email-log-body {
+        display: block;
+        width: 100%;
+        min-height: 120px;
+        border: 1px solid #d5e1e6;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    .email-log-text {
+        padding: 12px 14px;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        font-family: inherit;
+        font-size: 14px;
+        color: #333;
+    }
+}
+
 // Team Members list: filter card, then one card with three views of the
 // same members (by group / photo cards / A–Z)
 .jumbotron.members-list-page {
@@ -22148,6 +22280,27 @@ banner-stage {
 // ---------- Activity log (activitylogs.html) ----------
 // The action and its date, then what happened, then who and on what
 @media @{phone} {
+    // Email Log: filters one per line, full width; each email a card (subject
+    // and kind, the date beside them, then to, status, by and about)
+    .jumbotron.email-log-page {
+        .email-log-filters {
+            > label,
+            select.email-log-kind,
+            input[type=date] {
+                width: 100%;
+            }
+        }
+
+        .email-log-table.pc-table .email-log-date {
+            width: auto;
+            font-size: 12px;
+        }
+    }
+
+    .email-log-modal .email-log-headers {
+        grid-template-columns: 70px 1fr;
+    }
+
     .activity-log-table.pc-table {
         // The action tag is short: the date fits beside it
         .pc-main {

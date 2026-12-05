@@ -1,0 +1,109 @@
+<!-- The emails the site sent (EmailLogController). Captains see the ones
+     about their duties, admins all of them. -->
+<div class="jumbotron email-log-page">
+    <div class="racetypes-content">
+        <div class="member-card email-log-card">
+            <div class="member-card-header">
+                <h3><i class="fa fa-envelope-o"></i> Email Log</h3>
+                <span class="member-results-count">{{total | number}} email{{total === 1 ? '' : 's'}}</span>
+            </div>
+            <p class="email-log-intro" ng-if="user.role !== 'admin'">
+                The emails sent about team applications and comp race forms.
+            </p>
+
+            <div class="site-filters email-log-filters">
+                <label>
+                    Kind
+                    <select class="form-control input-sm email-log-kind" ng-model="filters.kind" ng-change="filtersChanged()"
+                        ng-options="k.kind as k.label for k in kinds">
+                        <option value="">All kinds</option>
+                    </select>
+                </label>
+                <label>
+                    Status
+                    <select class="form-control input-sm" ng-model="filters.status" ng-change="filtersChanged()"
+                        ng-options="s.key as s.label for s in STATUSES">
+                        <option value="">Any</option>
+                    </select>
+                </label>
+                <label>
+                    From
+                    <input type="date" class="form-control input-sm" ng-model="filters.from" ng-change="filtersChanged()">
+                </label>
+                <label>
+                    To
+                    <input type="date" class="form-control input-sm" ng-model="filters.to" ng-change="filtersChanged()">
+                </label>
+                <label class="site-search">
+                    Search
+                    <span>
+                        <input type="text" class="form-control input-sm" ng-model="filters.q"
+                            ng-model-options="{debounce: 400}" ng-change="filtersChanged()"
+                            placeholder="Subject, recipient, sender...">
+                        <span class="fa fa-times-circle hoverhand" ng-show="filters.q" ng-click="filters.q=''; filtersChanged()"></span>
+                    </span>
+                </label>
+                <button type="button" class="mcrrc-btn email-log-clear" ng-if="hasFilters()" ng-click="clearFilters()">
+                    <i class="fa fa-times"></i> Clear
+                </button>
+            </div>
+
+            <div ng-if="error" class="alert alert-danger">{{error}}</div>
+
+            <div class="table-responsive pc-wrap">
+                <table class="table member-table pc-table email-log-table">
+                    <thead>
+                        <tr>
+                            <th class="email-log-date">Sent</th>
+                            <th>Email</th>
+                            <th>To</th>
+                            <th>Status</th>
+                            <th>By</th>
+                            <th>About</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-if="loading && !emails.length">
+                            <td colspan="6" class="text-center text-muted pc-line email-log-empty">
+                                <i class="fa fa-spinner fa-spin"></i> Loading…
+                            </td>
+                        </tr>
+                        <tr ng-if="!loading && !emails.length">
+                            <td colspan="6" class="text-center text-muted pc-line email-log-empty">
+                                <i class="fa fa-info-circle"></i>
+                                {{hasFilters() ? 'No email matches these filters.' : 'No emails yet.'}}
+                            </td>
+                        </tr>
+                        <tr ng-repeat="email in emails track by email._id" class="hoverhand" ng-click="open(email)" title="Open this email">
+                            <td class="pc-side email-log-date">{{email.createdAt | date:'MMM d, y, h:mm a'}}</td>
+                            <td class="pc-main">
+                                <div class="email-log-subject">{{email.subject || '(no subject)'}}</div>
+                                <div class="email-log-kind-label">{{kindLabel(email.kind)}}</div>
+                            </td>
+                            <td class="pc-detail email-log-to" data-label="To">{{recipients(email)}}</td>
+                            <td class="pc-detail" data-label="Status">
+                                <span class="site-tag site-tag-success" ng-if="email.status === 'sent'">Sent</span>
+                                <span class="site-tag site-tag-danger" ng-if="email.status === 'failed'" uib-tooltip="{{email.error}}" tooltip-append-to-body="true">Failed</span>
+                                <span class="site-tag site-tag-muted" ng-if="email.status === 'off'" uib-tooltip="Email is switched off on this site (SEND_EMAIL_FOR_FORM)" tooltip-append-to-body="true">Not sent</span>
+                            </td>
+                            <td class="pc-detail" data-label="By">{{email.sentBy.username === 'system' ? 'Automatic' : email.sentBy.username}}</td>
+                            <td class="pc-detail" ng-class="{'pc-empty': !email.about.name}" data-label="About">{{email.about.name}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div ng-if="pages > 1" class="activity-log-pager">
+                <div>Page {{page}} of {{pages}}</div>
+                <div>
+                    <button class="mcrrc-btn" ng-click="goToPage(page - 1)" ng-disabled="page <= 1">
+                        <i class="fa fa-chevron-left"></i> Previous
+                    </button>
+                    <button class="mcrrc-btn" ng-click="goToPage(page + 1)" ng-disabled="page >= pages">
+                        Next <i class="fa fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

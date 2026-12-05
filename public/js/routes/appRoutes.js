@@ -258,6 +258,21 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             url: "/activitylogs",
             templateUrl: "views/activitylogs.html",
             controller: 'ActivityLogController'
+        }).state('/email-log', {
+            // The emails the site sent: captains see their duties' (applications,
+            // comp race forms), admins all (app/emailLogRoutes.js). Filters in the URL.
+            url: "/email-log?kind&status&from&to&q&page",
+            data: { roles: ['admin', 'captain'] },
+            params: {
+                kind: { dynamic: true, squash: true, value: null },
+                status: { dynamic: true, squash: true, value: null },
+                from: { dynamic: true, squash: true, value: null },
+                to: { dynamic: true, squash: true, value: null },
+                q: { dynamic: true, squash: true, value: null },
+                page: { dynamic: true, squash: true, value: null }
+            },
+            templateUrl: "views/emailLog.html",
+            controller: 'EmailLogController'
         }).state('/agegrading-tables', {
             url: "/agegrading-tables",
             templateUrl: "views/ageGradingTables.html",

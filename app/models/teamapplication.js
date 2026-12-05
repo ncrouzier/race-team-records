@@ -19,12 +19,13 @@ const applicationRaceSchema = new mongoose.Schema({
     resultlink: String
 }, { _id: false });
 
-// Record of a decision email that was actually sent to the applicant.
-// `body` is HTML — the templates support links.
+// An email that was sent to the applicant: its entry in the email log
+// (models/emaillog.js), which holds the email itself, and when and by whom.
+// The routes add the email's subject and body (HTML) back when they send an
+// application to the browser (withSentEmails in app/routes.js).
 function sentEmailSchema() {
     return {
-        subject: String,
-        body: String,
+        emailLog: { type: mongoose.Schema.Types.ObjectId, ref: 'EmailLog' },
         sentAt: { type: Date, default: null },
         sentByUsername: String
     };

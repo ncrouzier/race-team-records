@@ -6,6 +6,7 @@
 
 const mongoose = require('mongoose');
 const service = require('./service');
+const email = require('./email');
 const Member = require('./models/member');
 const Race = require('./models/race');
 const VolunteerJob = require('./models/volunteerjob');
@@ -57,14 +58,13 @@ function notifyAdmin(submission) {
         '',
         'Add it: ' + siteUrl() + '/volunteer-submissions'
     ];
-    // transport: the site's mail transport (config/mail.js)
-    transport.sendMail({
-        from: { name: 'MCRRC Racing Team', address: process.env.MCRRC_FROM_EMAIL },
+    // Sent and recorded in the email log (app/email.js); a failure is logged there
+    email.sendEmail({
+        kind: 'volunteer_submission.notice',
         to: { name: 'MCRRC RACE TEAM SITE ADMIN', address: process.env.MCRRC_FROM_EMAIL },
         subject: 'Volunteer job submitted: ' + rules.runnerName(submission) + ', ' + submission.eventName,
-        text: lines.join('\n')
-    }, function (error) {
-        if (error) console.error('Volunteer submission email failed:', error);
+        text: lines.join('\n'),
+        about: { type: 'volunteersubmission', id: String(submission._id), name: rules.runnerName(submission) + ', ' + submission.eventName }
     });
 }
 

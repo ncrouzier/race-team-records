@@ -21083,6 +21083,108 @@ h2 .club-mark {
 .jumbotron.activity-log-page .activity-log-pager .mcrrc-btn + .mcrrc-btn {
   margin-left: 4px;
 }
+.jumbotron.email-log-page .member-card-header h3 .fa {
+  color: #008cba;
+  font-size: 0.85em;
+  margin-right: 4px;
+}
+.jumbotron.email-log-page .email-log-intro {
+  color: #5b707a;
+  font-size: 14px;
+  margin: -4px 0 12px;
+}
+.jumbotron.email-log-page .email-log-filters {
+  flex-wrap: wrap;
+}
+.jumbotron.email-log-page .email-log-filters select.email-log-kind {
+  width: 230px;
+}
+.jumbotron.email-log-page .email-log-filters input[type=date] {
+  width: 140px;
+}
+.jumbotron.email-log-page .email-log-filters .email-log-clear {
+  align-self: flex-end;
+}
+.jumbotron.email-log-page .email-log-table td {
+  vertical-align: top;
+}
+.jumbotron.email-log-page .email-log-table .email-log-date {
+  width: 150px;
+  white-space: nowrap;
+  color: #5b707a;
+}
+.jumbotron.email-log-page .email-log-table .email-log-subject {
+  color: #333;
+  font-weight: 600;
+}
+.jumbotron.email-log-page .email-log-table .email-log-kind-label {
+  color: #6b7f88;
+  font-size: 12px;
+}
+.jumbotron.email-log-page .email-log-table .email-log-to {
+  max-width: 240px;
+  overflow-wrap: anywhere;
+}
+.jumbotron.email-log-page .email-log-table .email-log-empty {
+  padding: 40px;
+}
+.jumbotron.email-log-page .activity-log-pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+  color: #5b707a;
+}
+.jumbotron.email-log-page .activity-log-pager .mcrrc-btn + .mcrrc-btn {
+  margin-left: 4px;
+}
+.email-log-modal .email-log-headers {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 4px 12px;
+  margin-bottom: 14px;
+}
+.email-log-modal .email-log-headers dt {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #008cba;
+  padding-top: 2px;
+}
+.email-log-modal .email-log-headers dd {
+  margin: 0;
+  color: #333;
+  overflow-wrap: anywhere;
+}
+.email-log-modal .email-log-headers .email-log-msgid {
+  color: #6b7f88;
+  font-size: 12px;
+}
+.email-log-modal .email-log-redacted {
+  color: #5b707a;
+  font-size: 13px;
+}
+.email-log-modal .email-log-loading {
+  color: #5b707a;
+  padding: 16px 0;
+}
+.email-log-modal .email-log-body {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  border: 1px solid #d5e1e6;
+  border-radius: 8px;
+  background: #fff;
+}
+.email-log-modal .email-log-text {
+  padding: 12px 14px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-family: inherit;
+  font-size: 14px;
+  color: #333;
+}
 .jumbotron.members-list-page .members-filter-card {
   display: flex;
   flex-wrap: wrap;
@@ -25693,6 +25795,18 @@ banner-stage {
   }
 }
 @media (max-width: 767px) {
+  .jumbotron.email-log-page .email-log-filters > label,
+  .jumbotron.email-log-page .email-log-filters select.email-log-kind,
+  .jumbotron.email-log-page .email-log-filters input[type=date] {
+    width: 100%;
+  }
+  .jumbotron.email-log-page .email-log-table.pc-table .email-log-date {
+    width: auto;
+    font-size: 12px;
+  }
+  .email-log-modal .email-log-headers {
+    grid-template-columns: 70px 1fr;
+  }
   .activity-log-table.pc-table .pc-main {
     flex-basis: auto;
   }

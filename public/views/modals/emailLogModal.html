@@ -1,0 +1,45 @@
+<!-- One email from the Email Log (EmailLogModalController) -->
+<div class="modal-header">
+    <h4 class="modal-title"><i class="fa fa-envelope-o"></i> {{ email.subject || '(no subject)' }}</h4>
+</div>
+
+<div class="modal-body email-log-detail">
+    <div class="alert alert-danger" ng-if="email.status === 'failed'">
+        <i class="fa fa-exclamation-triangle"></i> This email could not be sent: {{ email.error }}
+    </div>
+    <div class="alert alert-warning" ng-if="email.status === 'off'">
+        <i class="fa fa-ban"></i> Not sent: email is switched off on this site (SEND_EMAIL_FOR_FORM).
+    </div>
+
+    <dl class="email-log-headers">
+        <dt>Kind</dt><dd>{{ kindLabel }}</dd>
+        <dt>Sent</dt><dd>{{ email.createdAt | date:'EEE, MMM d, y, h:mm a' }}
+            by {{ email.sentBy.username === 'system' ? 'the site (automatic)' : email.sentBy.username }}</dd>
+        <dt>From</dt><dd>{{ addresses([email.from]) }}</dd>
+        <dt>To</dt><dd>{{ addresses(email.to) }}</dd>
+        <dt ng-if="email.cc.length">Cc</dt><dd ng-if="email.cc.length">{{ addresses(email.cc) }}</dd>
+        <dt ng-if="email.bcc.length">Bcc</dt><dd ng-if="email.bcc.length">{{ addresses(email.bcc) }}</dd>
+        <dt ng-if="email.replyTo.address">Reply to</dt><dd ng-if="email.replyTo.address">{{ addresses([email.replyTo]) }}</dd>
+        <dt ng-if="email.about.name">About</dt>
+        <dd ng-if="email.about.name">
+            <a href ng-if="!!aboutLink(email.about)" ng-click="openAbout(email.about)">{{ email.about.name }}</a>
+            <span ng-if="!aboutLink(email.about)">{{ email.about.name }}</span>
+        </dd>
+        <dt ng-if="email.providerMessageId">Message id</dt><dd ng-if="email.providerMessageId" class="email-log-msgid">{{ email.providerMessageId }}</dd>
+    </dl>
+
+    <div ng-if="loading" class="email-log-loading"><i class="fa fa-spinner fa-spin"></i> Loading the email…</div>
+    <div ng-if="error" class="alert alert-danger">{{ error }}</div>
+
+    <div ng-if="!loading && !error">
+        <p class="email-log-redacted" ng-if="email.redacted">
+            <i class="fa fa-lock"></i> The sign-in link or code in this email is replaced by [removed]: it is not kept.
+        </p>
+        <iframe class="email-log-body" ng-if="email.html" email-frame="email.html" title="The email"></iframe>
+        <pre class="email-log-body email-log-text" ng-if="!email.html">{{ email.text }}</pre>
+    </div>
+</div>
+
+<div class="modal-footer site-modal-footer">
+    <button class="mcrrc-btn" ng-click="close()">Close</button>
+</div>

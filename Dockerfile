@@ -82,6 +82,9 @@ COPY --from=build /app/package.json /app/server.js ./
 # Scripts run inside this container: the one-time member photo import, and
 # remaking the profile thumbnails (both explained at the top of each)
 COPY --from=build /app/scripts/import-member-photos.js /app/scripts/regenerate-profile-thumbnails.js ./scripts/
+# One-time data move, run once after the release that brings the email log:
+#   docker compose exec app node migrations/move-application-emails-to-log.js [--write]
+COPY --from=build /app/migrations/move-application-emails-to-log.js ./migrations/
 
 # Stamped by .github/workflows/deploy.yml so the running site can report which
 # image it is. Placed after every COPY on purpose: an ENV change invalidates

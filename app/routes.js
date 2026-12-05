@@ -5,6 +5,8 @@ const raceInfosEncoding = require('./raceInfosEncoding');
 const fs = require('fs');
 const path = require('path');
 const service = require('./service');
+// Every email goes through siteEmail.sendEmail, which records it in the email log
+const siteEmail = require('./email');
 const raceSeriesSync = require('./raceSeriesSync');
 const { raceMatchFilter } = require('./raceMatch');
 const resultDuplicates = require('./resultDuplicates');
@@ -442,42 +444,30 @@ module.exports = async function (app, qs, passport, async) {
                     ipAddress: req.ip
                 });
                 // Send confirmation email to the user
-                transport.sendMail({
-                    from: {
-                        name: 'MCRRC Racing Team',
-                        address: process.env.MCRRC_FROM_EMAIL
-                    },
+                siteEmail.sendEmail({
+                    kind: 'account.created',
                     to: user.email,
                     subject: 'MCRRC Racing Team - Account Created',
                     text: 'Hi ' + user.username + ',\n\n' +
                         'Your account has been created successfully.\n\n' +
                         'An administrator will review your account and you will be notified by email once it has been activated.\n\n' +
-                        'Thank you,\nMCRRC Racing Team\n'
-                }, function (error) {
-                    if (error) {
-                        console.error('Error sending user confirmation email:', error);
-                    }
+                        'Thank you,\nMCRRC Racing Team\n',
+                    about: { type: 'user', id: String(user._id), name: user.username }
                 });
                 // Notify admins about new registration
                 var User = require('./models/user');
                 User.find({ role: 'admin', enabled: true }).then(function (admins) {
                     var adminEmails = admins.map(function (a) { return a.email; }).filter(Boolean);
                     if (adminEmails.length > 0) {
-                        transport.sendMail({
-                            from: {
-                                name: 'MCRRC Racing Team',
-                                address: process.env.MCRRC_FROM_EMAIL
-                            },
+                        siteEmail.sendEmail({
+                            kind: 'account.registration_notice',
                             to: adminEmails.join(','),
                             subject: 'MCRRC Racing Team - New Account Registration',
                             text: 'A new account has been created and is awaiting approval.\n\n' +
                                 'Username: ' + user.username + '\n' +
                                 'Email: ' + user.email + '\n\n' +
-                                'Please log in to the admin panel to enable this account.\n'
-                        }, function (error) {
-                            if (error) {
-                                console.error('Error sending admin notification email:', error);
-                            }
+                                'Please log in to the admin panel to enable this account.\n',
+                            about: { type: 'user', id: String(user._id), name: user.username }
                         });
                     }
                 });
@@ -606,21 +596,20 @@ module.exports = async function (app, qs, passport, async) {
             user.save().then(function () {
                 var resetUrl = process.env.SITE_URL + '/reset-password/' + token;
 
-                transport.sendMail({
-                    from: {
-                        name: 'MCRRC Racing Team',
-                        address: process.env.MCRRC_FROM_EMAIL
-                    },
+                siteEmail.sendEmail({
+                    kind: 'account.password_reset',
                     to: user.email,
                     subject: 'MCRRC Racing Team - Password Reset',
                     text: 'You are receiving this because you (or someone else) requested a password reset for your account.\n\n' +
                         'Please click on the following link, or paste it into your browser to complete the process:\n\n' +
                         resetUrl + '\n\n' +
                         'This link will expire in 1 hour.\n\n' +
-                        'If you did not request this, please ignore this email and your password will remain unchanged.\n'
-                }, function (error, response) {
-                    if (error) {
-                        console.error('Error sending password reset email:', error);
+                        'If you did not request this, please ignore this email and your password will remain unchanged.\n',
+                    about: { type: 'user', id: String(user._id), name: user.username },
+                    // The logged copy must not reset the password
+                    secrets: [token]
+                }).then(function (log) {
+                    if (log.status !== 'sent') {
                         return res.status(500).json({ message: 'Error sending email. Please try again later.' });
                     }
                     res.status(200).json({
@@ -680,18 +669,12 @@ module.exports = async function (app, qs, passport, async) {
 
             user.save().then(function () {
                 // Send confirmation email (best-effort)
-                transport.sendMail({
-                    from: {
-                        name: 'MCRRC Racing Team',
-                        address: process.env.MCRRC_FROM_EMAIL
-                    },
+                siteEmail.sendEmail({
+                    kind: 'account.password_changed',
                     to: user.email,
                     subject: 'MCRRC Racing Team - Password Changed',
-                    text: 'This is a confirmation that the password for your account (' + user.email + ') has just been changed.\n'
-                }, function (error, response) {
-                    if (error) {
-                        console.error('Error sending password change confirmation:', error);
-                    }
+                    text: 'This is a confirmation that the password for your account (' + user.email + ') has just been changed.\n',
+                    about: { type: 'user', id: String(user._id), name: user.username }
                 });
 
                 res.status(200).json({ message: 'Password has been reset successfully.' });
@@ -752,11 +735,8 @@ module.exports = async function (app, qs, passport, async) {
                     loginUrl += '?returnTo=' + encodeURIComponent(returnTo);
                 }
 
-                transport.sendMail({
-                    from: {
-                        name: 'MCRRC Racing Team',
-                        address: process.env.MCRRC_FROM_EMAIL
-                    },
+                siteEmail.sendEmail({
+                    kind: 'account.login_link',
                     to: user.email,
                     subject: 'MCRRC Racing Team - Your Login Link',
                     text: 'You are receiving this because you (or someone else) asked to log in to your MCRRC Racing Team account with an email link.\n\n' +
@@ -765,10 +745,12 @@ module.exports = async function (app, qs, passport, async) {
                         'Or type this code on the login page:\n\n' +
                         code + '\n\n' +
                         'The link and the code expire in 15 minutes and can only be used once.\n\n' +
-                        'If you did not request this, please ignore this email — your account is unaffected.\n'
-                }, function (error, response) {
-                    if (error) {
-                        console.error('Error sending magic login email:', error);
+                        'If you did not request this, please ignore this email — your account is unaffected.\n',
+                    about: { type: 'user', id: String(user._id), name: user.username },
+                    // The logged copy must not log anyone in
+                    secrets: [token, code]
+                }).then(function (log) {
+                    if (log.status !== 'sent') {
                         return res.status(500).json({ message: 'Error sending email. Please try again later.' });
                     }
                     res.status(200).json(genericResponse);
@@ -891,6 +873,7 @@ module.exports = async function (app, qs, passport, async) {
     const VolunteerJob = require('./models/volunteerjob');
     const ActivityLog = require('./models/activitylog');
     const TeamApplication = require('./models/teamapplication');
+    const EmailLog = require('./models/emaillog');
     const EmailTemplate = require('./models/emailtemplate');
 
 
@@ -4371,7 +4354,8 @@ module.exports = async function (app, qs, passport, async) {
         if (!name || !body || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return res.status(400).json({ error: 'Name, a valid email and a message are required' });
         }
-        transport.sendMail({
+        siteEmail.sendEmail({
+            kind: 'contact.message',
             from: { name: name + ' via MCRRC Racing Team', address: process.env.MCRRC_FROM_EMAIL },
             to: {
                 name: "MCRRC RACE TEAM SITE ADMIN",
@@ -4379,10 +4363,10 @@ module.exports = async function (app, qs, passport, async) {
             },
             replyTo: { name: name, address: email },
             subject: 'MCRRC race team contact from ' + name,
-            text: 'From: ' + name + ' <' + email + '>\n\n' + body.slice(0, 20000)
-        }, function (error) {
-            if (error) {
-                console.error('Contact email failed:', error);
+            text: 'From: ' + name + ' <' + email + '>\n\n' + body.slice(0, 20000),
+            sentBy: req.user
+        }).then(function (log) {
+            if (log.status !== 'sent') {
                 return res.status(502).json({ error: 'Could not send the message' });
             }
             res.json({ success: 'Email sent successfully', status: 200 });
@@ -4817,21 +4801,16 @@ module.exports = async function (app, qs, passport, async) {
 
             // Send activation notification email if requested
             if (req.body.notifyUser && user.enabled && !wasEnabled && user.email) {
-                transport.sendMail({
-                    from: {
-                        name: 'MCRRC Racing Team',
-                        address: process.env.MCRRC_FROM_EMAIL
-                    },
+                siteEmail.sendEmail({
+                    kind: 'account.activated',
                     to: user.email,
                     subject: 'MCRRC Racing Team - Account Activated',
                     text: 'Hi ' + user.username + ',\n\n' +
                         'Your account has been activated. You can now log in at:\n\n' +
                         process.env.SITE_URL + '/login' + '\n\n' +
-                        'Thank you,\nMCRRC Racing Team\n'
-                }, function (error) {
-                    if (error) {
-                        console.error('Error sending account activation email:', error);
-                    }
+                        'Thank you,\nMCRRC Racing Team\n',
+                    sentBy: req.user,
+                    about: { type: 'user', id: String(user._id), name: user.username }
                 });
             }
 
@@ -5423,8 +5402,8 @@ module.exports = async function (app, qs, passport, async) {
     }
 
     // Shared helper: send captain notification email after a form response is submitted or edited
+    // (switched off with the other form emails: app/email.js KINDS)
     function sendCaptainNotification(form, response, memberName, isEdit) {
-        if (process.env.SEND_EMAIL_FOR_FORM !== 'true') return;
         const captainsEmail = process.env.CAPTAINS_EMAIL;
         if (!captainsEmail) return;
 
@@ -5458,13 +5437,12 @@ module.exports = async function (app, qs, passport, async) {
             'View all responses: ' + formUrl,
         ].join('\n');
 
-        transport.sendMail({
-            from: { name: 'MCRRC Racing Team', address: process.env.MCRRC_FROM_EMAIL },
+        siteEmail.sendEmail({
+            kind: 'comprace.response_notice',
             to: captainsEmail,
             subject,
-            text: body
-        }, function (err) {
-            if (err) console.error('Error sending captain notification email:', err);
+            text: body,
+            about: { type: 'compraceform', id: String(form._id), name: form.title }
         });
     }
 
@@ -5858,35 +5836,76 @@ module.exports = async function (app, qs, passport, async) {
 
     // Tell the applicant their application arrived (the "confirmation"
     // template, which the captains can edit). Replies go to the captains; no
-    // copy to them, they have their own notification. Recorded on the
-    // application like the decision emails. A failure is logged and never
-    // affects the submission.
+    // copy to them, they have their own notification. Once sent, the
+    // application points to it in the email log, like the decision emails.
+    // A failure is in the email log and never affects the submission.
     async function sendApplicationConfirmation(application) {
-        if (process.env.SEND_EMAIL_FOR_FORM !== 'true' || !application.email) return;
+        if (!application.email) return;
         try {
             const template = await buildDecisionTemplate(application, 'confirmation');
             const body = sanitizeEmailBody(template.body);
-            transport.sendMail({
-                from: { name: 'MCRRC Racing Team', address: process.env.MCRRC_FROM_EMAIL },
+            const log = await siteEmail.sendEmail({
+                kind: 'application.confirmation',
                 to: application.email,
                 replyTo: process.env.CAPTAINS_EMAIL || undefined,
                 subject: template.subject,
                 html: body,
-                text: htmlToPlainText(body)
-            }, function (err) {
-                if (err) return console.error('Error sending application confirmation email:', err);
-                TeamApplication.updateOne({ _id: application._id }, {
-                    $set: { confirmationEmail: { subject: template.subject, body: body, sentAt: new Date(), sentByUsername: 'system' } }
-                }).catch(function (e) { console.error('Could not record the confirmation email:', e); });
+                text: htmlToPlainText(body),
+                about: applicationAbout(application)
             });
+            if (log && log.status === 'sent') {
+                await TeamApplication.updateOne({ _id: application._id }, { $set: { confirmationEmail: sentEmailRecord(log) } });
+            }
         } catch (err) {
-            console.error('Error building application confirmation email:', err);
+            console.error('Error with the application confirmation email:', err);
         }
+    }
+
+    // What an email to or about an applicant is about, for the email log
+    function applicationAbout(application) {
+        return { type: 'teamapplication', id: String(application._id), name: application.firstname + ' ' + application.lastname };
+    }
+
+    // An application's record of an email it sent: the email log entry, and
+    // when and by whom (models/teamapplication.js)
+    function sentEmailRecord(log) {
+        return { emailLog: log._id, sentAt: log.createdAt, sentByUsername: log.sentBy.username };
+    }
+
+    const APPLICATION_EMAIL_FIELDS = ['confirmationEmail', 'approvalEmail', 'rejectionEmail', 'signalEmail'];
+
+    // Applications (documents or plain objects) as the browser gets them: each
+    // email they sent with its subject and body (HTML) from the email log, as
+    // the Applications page shows them. One query for them all. A single
+    // application in, a single one out.
+    async function withSentEmails(applications) {
+        const single = !Array.isArray(applications);
+        const list = (single ? [applications] : applications).map(function (a) {
+            return a && typeof a.toObject === 'function' ? a.toObject() : a;
+        });
+        const ids = [];
+        list.forEach(function (a) {
+            APPLICATION_EMAIL_FIELDS.forEach(function (field) {
+                if (a && a[field] && a[field].emailLog) ids.push(a[field].emailLog);
+            });
+        });
+        const logs = ids.length ? await EmailLog.find({ _id: { $in: ids } }).select('subject html text').lean() : [];
+        const byId = {};
+        logs.forEach(function (log) { byId[String(log._id)] = log; });
+        list.forEach(function (a) {
+            APPLICATION_EMAIL_FIELDS.forEach(function (field) {
+                const sent = a && a[field];
+                if (!sent || !sent.emailLog) return;
+                const log = byId[String(sent.emailLog)];
+                sent.subject = log ? log.subject : '';
+                sent.body = log ? (log.html || log.text || '') : '';
+            });
+        });
+        return single ? list[0] : list;
     }
 
     // Notify the captains that a new application landed
     function sendApplicationNotification(application) {
-        if (process.env.SEND_EMAIL_FOR_FORM !== 'true') return;
         const captainsEmail = process.env.CAPTAINS_EMAIL;
         if (!captainsEmail) return;
 
@@ -5921,13 +5940,12 @@ module.exports = async function (app, qs, passport, async) {
             'Review applications: ' + siteUrl + '/applications',
         ].join('\n');
 
-        transport.sendMail({
-            from: { name: 'MCRRC Racing Team', address: process.env.MCRRC_FROM_EMAIL },
+        siteEmail.sendEmail({
+            kind: 'application.notice',
             to: captainsEmail,
             subject: 'New team application — ' + name,
-            text: body
-        }, function (err) {
-            if (err) console.error('Error sending application notification email:', err);
+            text: body,
+            about: applicationAbout(application)
         });
     }
 
@@ -6211,23 +6229,20 @@ module.exports = async function (app, qs, passport, async) {
         return { mode: mode === 'bcc' ? 'Bcc' : 'Cc', address: address };
     }
 
-    function sendDecisionEmail(application, subject, htmlBody) {
-        if (process.env.SEND_EMAIL_FOR_FORM !== 'true') {
-            console.log('SEND_EMAIL_FOR_FORM is not enabled — decision email not sent to ' + application.email);
-            return;
-        }
-        if (!application.email) return;
-
-        transport.sendMail(Object.assign({
-            from: { name: 'MCRRC Racing Team', address: process.env.MCRRC_FROM_EMAIL },
+    // An email a captain sends to an applicant from its dialog (approval,
+    // rejection, Signal invite), with the captains' copy (cc or bcc) as one
+    // email. The email log entry, or null with no address to send to.
+    function sendDecisionEmail(application, type, subject, htmlBody, user) {
+        return siteEmail.sendEmail(Object.assign({
+            kind: 'application.' + type,
             to: application.email,
             replyTo: process.env.CAPTAINS_EMAIL || undefined,
             subject: subject,
             html: htmlBody,
-            text: htmlToPlainText(htmlBody)
-        }, captainsCopyHeaders()), function (err) {
-            if (err) console.error('Error sending decision email:', err);
-        });
+            text: htmlToPlainText(htmlBody),
+            sentBy: user,
+            about: applicationAbout(application)
+        }, captainsCopyHeaders()));
     }
 
     // ---- Editable decision-email templates ----------------------------------
@@ -6372,7 +6387,7 @@ module.exports = async function (app, qs, passport, async) {
 
             // An email already sent comes back as-is, so a resend starts from
             // what the applicant actually received.
-            const already = application[SENT_EMAILS[type].field];
+            const already = (await withSentEmails(application))[SENT_EMAILS[type].field];
             if (already && already.sentAt) {
                 return res.json({
                     subject: already.subject, body: already.body,
@@ -6404,10 +6419,18 @@ module.exports = async function (app, qs, passport, async) {
             // Markup with no readable text (or just whitespace) is not a message
             if (!body || !htmlToPlainText(body)) return res.status(400).json({ error: 'The email needs a message' });
 
-            sendDecisionEmail(application, subject, body);
+            // Only an email that went out counts as sent
+            const log = await sendDecisionEmail(application, type, subject, body, req.user);
+            if (!log) return res.status(400).json({ error: 'This application has no email address' });
+            if (log.status === 'off') {
+                return res.status(409).json({ error: 'Email is switched off on this site (SEND_EMAIL_FOR_FORM), so nothing was sent' });
+            }
+            if (log.status !== 'sent') {
+                return res.status(502).json({ error: 'The email could not be sent: ' + (log.error || 'unknown error') + '. Nothing was recorded; try again.' });
+            }
 
-            const sentAt = new Date();
-            application[SENT_EMAILS[type].field] = { subject: subject, body: body, sentAt: sentAt, sentByUsername: req.user.username };
+            const sentAt = log.createdAt;
+            application[SENT_EMAILS[type].field] = sentEmailRecord(log);
             if (type === 'signal') {
                 application.signalInvited = true;
                 application.signalInvitedAt = sentAt;
@@ -6423,11 +6446,11 @@ module.exports = async function (app, qs, passport, async) {
                 targetType: 'teamapplication',
                 targetId: application._id.toString(),
                 targetName: application.firstname + ' ' + application.lastname,
-                metadata: { type: type, subject: subject },
+                metadata: { type: type, subject: subject, emailLogId: String(log._id) },
                 ipAddress: req.ip
             });
 
-            res.json({ success: true, application });
+            res.json({ success: true, application: await withSentEmails(application) });
         } catch (err) {
             console.error('Error sending decision email:', err);
             res.status(500).json({ error: 'Error sending email' });
@@ -6493,7 +6516,7 @@ module.exports = async function (app, qs, passport, async) {
             const counts = await TeamApplication.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]);
             const statusCounts = { pending: 0, approved: 0, rejected: 0 };
             counts.forEach(function (c) { statusCounts[c._id] = c.count; });
-            res.json({ applications, statusCounts, minAgeGrade: APPLICATION_MIN_AGEGRADE, raceCommitment: APPLICATION_RACE_COMMITMENT });
+            res.json({ applications: await withSentEmails(applications), statusCounts, minAgeGrade: APPLICATION_MIN_AGEGRADE, raceCommitment: APPLICATION_RACE_COMMITMENT });
         } catch (err) {
             console.error('Error fetching team applications:', err);
             res.status(500).json({ error: 'Error fetching applications' });
@@ -6507,7 +6530,7 @@ module.exports = async function (app, qs, passport, async) {
                 .populate('member', 'firstname lastname username')
                 .lean();
             if (!application) return res.status(404).json({ error: 'Application not found' });
-            res.json(application);
+            res.json(await withSentEmails(application));
         } catch (err) {
             res.status(500).json({ error: 'Error fetching application' });
         }
@@ -6578,7 +6601,7 @@ module.exports = async function (app, qs, passport, async) {
                 ipAddress: req.ip
             });
 
-            res.json({ success: true, application, member, isReturningMember: isReturning });
+            res.json({ success: true, application: await withSentEmails(application), member, isReturningMember: isReturning });
         } catch (err) {
             console.error('Error approving application:', err);
             res.status(500).json({ error: 'Error approving application' });
@@ -6611,7 +6634,7 @@ module.exports = async function (app, qs, passport, async) {
             });
 
             // No email here — the captains send the rejection letter separately.
-            res.json({ success: true, application });
+            res.json({ success: true, application: await withSentEmails(application) });
         } catch (err) {
             console.error('Error rejecting application:', err);
             res.status(500).json({ error: 'Error rejecting application' });
@@ -6661,7 +6684,7 @@ module.exports = async function (app, qs, passport, async) {
             application[flag.byField] = on ? req.user.username : null;
             await application.save();
 
-            res.json({ success: true, application });
+            res.json({ success: true, application: await withSentEmails(application) });
         } catch (err) {
             console.error('Error updating application flag:', err);
             res.status(500).json({ error: 'Error updating application' });
@@ -6679,7 +6702,7 @@ module.exports = async function (app, qs, passport, async) {
             application.reviewedByUsername = null;
             application.reviewedAt = null;
             await application.save();
-            res.json({ success: true, application });
+            res.json({ success: true, application: await withSentEmails(application) });
         } catch (err) {
             res.status(500).json({ error: 'Error reopening application' });
         }

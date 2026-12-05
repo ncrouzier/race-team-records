@@ -4,6 +4,7 @@
 
 const mongoose = require('mongoose');
 const service = require('./service');
+const email = require('./email');
 const Result = require('./models/result');
 const CorrectionRequest = require('./models/correctionrequest');
 const { formValues, changesBetween, mergeSuggestion, describeChange, requestRole, afterSave, MAX_TEXT } = require('./correctionRequests');
@@ -32,14 +33,13 @@ function notifyAdmin(request, updated) {
     if (request.note) lines.push('', 'Note: "' + request.note + '"');
     lines.push('', 'Review: ' + siteUrl() + '/corrections');
 
-    // transport: the site's mail transport (config/mail.js)
-    transport.sendMail({
-        from: { name: 'MCRRC Racing Team', address: process.env.MCRRC_FROM_EMAIL },
+    // Sent and recorded in the email log (app/email.js); a failure is logged there
+    email.sendEmail({
+        kind: 'correction.notice',
         to: { name: 'MCRRC RACE TEAM SITE ADMIN', address: process.env.MCRRC_FROM_EMAIL },
         subject: 'Correction request: ' + runners + ', ' + request.race.racename + (year ? ' (' + year + ')' : ''),
-        text: lines.join('\n')
-    }, function (error) {
-        if (error) console.error('Correction request email failed:', error);
+        text: lines.join('\n'),
+        about: { type: 'correctionrequest', id: String(request._id), name: runners + ', ' + request.race.racename }
     });
 }
 

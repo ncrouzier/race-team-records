@@ -7803,18 +7803,51 @@ footer {
   text-decoration: none;
   color: #fff;
 }
-.navimg .birthdaytext {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+.birthday-ribbon {
+  position: relative;
+  display: block;
   margin: 0;
   padding: 6px 16px;
+  background: #fff7ef;
+  border-bottom: 1px solid #f6dcc4;
+  color: #333;
+  font-size: 15px;
+  line-height: 1.4;
   text-align: center;
-  background: rgba(255, 255, 255, 0.85);
-  font-size: 20px;
-  color: red;
-  z-index: 2;
+}
+.birthday-ribbon .birthday-ribbon-cake {
+  font-size: 18px;
+  margin-right: 2px;
+}
+.birthday-ribbon .birthday-ribbon-hello {
+  color: #c2410c;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.01em;
+}
+.birthday-ribbon a {
+  color: #006687;
+  font-weight: 600;
+}
+.birthday-ribbon .birthday-ribbon-more {
+  position: static;
+  display: inline;
+}
+.birthday-ribbon .birthday-ribbon-more > a {
+  white-space: nowrap;
+}
+.birthday-ribbon .birthday-ribbon-list {
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 220px;
+  text-align: left;
+}
+.birthday-ribbon .birthday-ribbon-list > li > a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
 }
 @media (min-width: 768px) {
   .navbar-collapse.collapse {
@@ -25878,6 +25911,16 @@ banner-stage {
   .site-filters.site-filters-stack label.site-filters-check input[type=checkbox] {
     width: 20px !important;
     height: 20px;
+  }
+  .birthday-ribbon {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+  .birthday-ribbon .birthday-ribbon-cake {
+    font-size: 16px;
+  }
+  .birthday-ribbon .birthday-ribbon-hello {
+    font-size: 15px;
   }
   .jumbotron.activity-log-page .member-card-header {
     flex-wrap: wrap;

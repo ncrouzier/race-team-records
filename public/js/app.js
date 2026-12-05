@@ -323,7 +323,52 @@ angular.module('mcrrcApp.results').controller('MainController', ['$scope', '$htt
 
         MembersService.getMembers(birthdayParams).then(function(members) {
             $scope.birthdays = members;
+            // When some go behind "+N", who shows is left to chance: the
+            // list shuffled once per visit, not always the same three
+            $scope.birthdaysShuffled = shuffled(members || []);
+            birthdayParts = {};
+            // Four or more: the ribbon (birthdayRibbon directive) measures
+            // which way of writing them fits on one line
+            $scope.birthdayMode = members && members.length > 3 ? 'short' : 'full';
         });
+
+        // The ribbon's names, each with what follows it, by mode:
+        //   full   every full name: "A B, C D and E F"
+        //   first  every first name: "A, C and E"
+        //   short  the first three first names, the rest in the "+N" list
+        // Up to three are always 'full' (wrapping on a phone); for more, the
+        // ribbon picks the first that fits on one line. One array per mode:
+        // ng-repeat needs the same one each time.
+        var birthdayParts = {};
+        // A copy in random order (Fisher-Yates)
+        function shuffled(list) {
+            var copy = list.slice();
+            for (var i = copy.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var t = copy[i]; copy[i] = copy[j]; copy[j] = t;
+            }
+            return copy;
+        }
+
+        // Set from the ribbon, whose ng-if gives it a child scope: here, on
+        // this scope, so the names and the "+N" list read the same mode
+        $scope.setBirthdayMode = function(mode) {
+            $scope.birthdayMode = mode;
+        };
+        $scope.birthdayLine = function(mode) {
+            mode = mode || $scope.birthdayMode || 'full';
+            if (birthdayParts[mode]) return birthdayParts[mode];
+            var list = $scope.birthdays || [];
+            var shown = mode === 'short' ? ($scope.birthdaysShuffled || list).slice(0, 3) : list;
+            birthdayParts[mode] = shown.map(function(m, i) {
+                var after = '';
+                if (mode === 'short') after = i < shown.length - 1 ? ', ' : ' ';
+                else if (i < shown.length - 2) after = ', ';
+                else if (i === shown.length - 2) after = ' and ';
+                return { member: m, name: mode === 'full' ? m.firstname + ' ' + m.lastname : m.firstname, after: after };
+            });
+            return birthdayParts[mode];
+        };
 
 
     //load result in cache

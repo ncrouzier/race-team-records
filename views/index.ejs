@@ -94,13 +94,25 @@
 
 				</div>
 			</div>
-			<div class="birthdaytext" ng-if="birthdays.length >0" ng-cloak>
-				<span>🎂Happy Birthday <span ng-repeat="m in birthdays track by $index"><a
-							ui-sref="/members/member({ member: m.username}) ">{{m.firstname}} {{m.lastname}}</a><span
-							ng-if="birthdays.length >1 && $index < birthdays.length-2">, </span> <span
-							ng-if="birthdays.length >1  && $index < birthdays.length-1 && $index !== birthdays.length-1  && $index === birthdays.length-2">
-							and </span></span>!🎂</span>
-			</div>
+		</div>
+
+		<!-- Today's birthdays: a ribbon between the banner and the menu, never
+		     over the photo. Up to three by full name; for more, every name when
+		     they fit on one line, else three picked at random and "+N", which
+		     opens the whole list in the same order (birthdayLine in app.js, the
+		     birthdayRibbon directive). -->
+		<!-- (No line breaks between the names' tags: they would put spaces
+		     before the commas and the "!") -->
+		<div class="row birthday-ribbon" birthday-ribbon ng-if="birthdays.length" ng-cloak>
+			<span class="birthday-ribbon-cake" aria-hidden="true">🎂</span> <span class="birthday-ribbon-hello">Happy birthday</span> <span
+				ng-repeat="part in birthdayLine() track by $index"><a ui-sref="/members/member({ member: part.member.username })">{{part.name}}</a>{{part.after}}</span><span
+				class="uib-dropdown birthday-ribbon-more" uib-dropdown ng-if="birthdayMode === 'short'"><a href class="uib-dropdown-toggle" uib-dropdown-toggle
+					title="Everyone with a birthday today">+{{birthdays.length - 3}}&nbsp;<span class="caret"></span></a><ul
+					class="dropdown-menu birthday-ribbon-list" uib-dropdown-menu>
+					<li ng-repeat="m in birthdaysShuffled track by m._id"><a
+							ui-sref="/members/member({ member: m.username })"><member-avatar member="m"
+								size="28"></member-avatar> {{m.firstname}} {{m.lastname}}</a></li>
+				</ul></span>!
 		</div>
 
 		<!-- HEADER -->

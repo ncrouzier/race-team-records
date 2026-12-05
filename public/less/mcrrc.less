@@ -750,29 +750,66 @@ footer {
             }
         }
     }
+}
 
-    .birthdaytext {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        margin: 0;
-        padding: 6px 16px;
-        text-align: center;
-        background: rgba(255, 255, 255, 0.85);
-        font-size: 20px;
-        color: red;
-        z-index: 2;
+// Today's birthdays, between the banner and the menu (views/index.ejs): a
+// thin strip, never over the photo. A row, so it spans the banner's width.
+// Plain text, the cake one of its words, so a long line wraps evenly.
+.birthday-ribbon {
+    position: relative;
+    display: block;
+    margin: 0;
+    padding: 6px 16px;
+    background: #fff7ef;
+    border-bottom: 1px solid #f6dcc4;
+    color: #333;
+    font-size: 15px;
+    line-height: 1.4;
+    text-align: center;
 
-        // a {
-        //     color: #354082;
-        //     font-weight: 700;
+    .birthday-ribbon-cake {
+        font-size: 18px;
+        margin-right: 2px;
+    }
 
-        //     &:hover {
-        //         color: #F47920;
-        //         text-decoration: underline;
-        //     }
-        // }
+    // The greeting stands out from the names: bold dark orange, a little
+    // larger (the orange darkened to read on the peach background)
+    .birthday-ribbon-hello {
+        color: #c2410c;
+        font-weight: 800;
+        font-size: 16px;
+        letter-spacing: 0.01em;
+    }
+
+    a {
+        color: @brand-primary-dark;
+        font-weight: 600;
+    }
+
+    // The "+N" list opens centred under the whole ribbon, not under the
+    // "+N", so it never runs off a phone's screen
+    .birthday-ribbon-more {
+        position: static;
+        display: inline;
+
+        > a {
+            white-space: nowrap;
+        }
+    }
+
+    .birthday-ribbon-list {
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        min-width: 220px;
+        text-align: left;
+
+        > li > a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 14px;
+        }
     }
 }
 
@@ -22398,6 +22435,20 @@ banner-stage {
                 width: 20px !important;
                 height: 20px;
             }
+        }
+    }
+
+    // Birthday ribbon: a size smaller, so three names and "+N" fit a line
+    .birthday-ribbon {
+        padding: 6px 10px;
+        font-size: 14px;
+
+        .birthday-ribbon-cake {
+            font-size: 16px;
+        }
+
+        .birthday-ribbon-hello {
+            font-size: 15px;
         }
     }
 

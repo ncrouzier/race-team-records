@@ -70,6 +70,8 @@ angular.module('mcrrcApp.admin').controller('EmailLogController', ['$scope', '$h
             status: $stateParams.status || '',
             from: fromDay($stateParams.from),
             to: fromDay($stateParams.to),
+            // Hide the emails the site sent by itself (notices, confirmations)
+            manual: $stateParams.manual === '1',
             q: $stateParams.q || ''
         };
         $scope.page = Math.max(1, parseInt($stateParams.page, 10) || 1);
@@ -81,6 +83,7 @@ angular.module('mcrrcApp.admin').controller('EmailLogController', ['$scope', '$h
                 status: f.status || null,
                 from: toDay(f.from),
                 to: toDay(f.to),
+                manual: f.manual ? '1' : null,
                 q: f.q || null,
                 page: $scope.page > 1 ? String($scope.page) : null
             };
@@ -113,11 +116,11 @@ angular.module('mcrrcApp.admin').controller('EmailLogController', ['$scope', '$h
 
         $scope.hasFilters = function () {
             var f = $scope.filters;
-            return !!(f.kind || f.status || f.from || f.to || f.q);
+            return !!(f.kind || f.status || f.from || f.to || f.manual || f.q);
         };
 
         $scope.clearFilters = function () {
-            $scope.filters = { kind: '', status: '', from: null, to: null, q: '' };
+            $scope.filters = { kind: '', status: '', from: null, to: null, manual: false, q: '' };
             $scope.filtersChanged();
         };
 

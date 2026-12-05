@@ -75,14 +75,16 @@ function escapeRegex(text) {
 }
 
 // The Mongo filter for the Email Log page: what the role may read, narrowed
-// by the page's filters (kind, status, from and to as YYYY-MM-DD, q: words
-// matched in the subject, a recipient's address or name, or the sender)
+// by the page's filters (kind, status, from and to as YYYY-MM-DD, manual:
+// '1' leaves out the emails the site sent by itself, q: words matched in the
+// subject, a recipient's address or name, or the sender)
 function logQuery(role, filters) {
     filters = filters || {};
     const query = {};
     if (role !== 'admin') query.audience = 'captain';
     if (filters.kind && kindsFor(role).indexOf(filters.kind) !== -1) query.kind = filters.kind;
     if (filters.status && STATUSES.indexOf(filters.status) !== -1) query.status = filters.status;
+    if (filters.manual === '1' || filters.manual === 'true' || filters.manual === true) query['sentBy.username'] = { $ne: 'system' };
     const from = /^\d{4}-\d{2}-\d{2}$/.test(filters.from || '') ? new Date(filters.from + 'T00:00:00Z') : null;
     const to = /^\d{4}-\d{2}-\d{2}$/.test(filters.to || '') ? new Date(filters.to + 'T00:00:00Z') : null;
     if (from || to) {

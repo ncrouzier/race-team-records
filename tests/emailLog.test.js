@@ -203,3 +203,15 @@ describe('moving applications\' saved emails into the log', () => {
         expect(entry).toMatchObject({ kind: 'application.confirmation', sentBy: { username: 'system' } });
     });
 });
+
+describe('hiding automatic emails', () => {
+    test('manual=1 leaves out what the site sent by itself, for any role', () => {
+        expect(logQuery('captain', { manual: '1' })).toEqual({ audience: 'captain', 'sentBy.username': { $ne: 'system' } });
+        expect(logQuery('admin', { manual: '1' })).toEqual({ 'sentBy.username': { $ne: 'system' } });
+    });
+
+    test('off unless asked for', () => {
+        expect(logQuery('admin', { manual: '0' })).toEqual({});
+        expect(logQuery('admin', {})).toEqual({});
+    });
+});

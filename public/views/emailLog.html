@@ -34,6 +34,9 @@
                     To
                     <input type="date" class="form-control input-sm" ng-model="filters.to" ng-change="filtersChanged()">
                 </label>
+                <!-- Search, Hide automatic and Clear stay together: the row only
+                     breaks before them, never leaving Clear on its own line -->
+                <div class="site-filters-tail">
                 <label class="site-search">
                     Search
                     <span>
@@ -43,9 +46,13 @@
                         <span class="fa fa-times-circle hoverhand" ng-show="filters.q" ng-click="filters.q=''; filtersChanged()"></span>
                     </span>
                 </label>
-                <button type="button" class="mcrrc-btn site-filters-clear site-filters-wide" ng-if="hasFilters()" ng-click="clearFilters()">
+                <label class="site-filters-check" title="Leave out what the site sends by itself: notices to the captains and admin, confirmations, account emails">
+                    <input type="checkbox" ng-model="filters.manual" ng-change="filtersChanged()"> Hide automatic
+                </label>
+                <button type="button" class="mcrrc-btn site-filters-clear" ng-if="hasFilters()" ng-click="clearFilters()">
                     <i class="fa fa-times"></i> Clear
                 </button>
+                </div>
             </div>
 
             <div ng-if="error" class="alert alert-danger">{{error}}</div>

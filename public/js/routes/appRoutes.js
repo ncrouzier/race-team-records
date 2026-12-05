@@ -262,13 +262,15 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
         }).state('/email-log', {
             // The emails the site sent: captains see their duties' (applications,
             // comp race forms), admins all (app/emailLogRoutes.js). Filters in the URL.
-            url: "/email-log?kind&status&from&to&q&page",
+            url: "/email-log?kind&status&from&to&manual&q&page",
             data: { roles: ['admin', 'captain'] },
             params: {
                 kind: { dynamic: true, squash: true, value: null },
                 status: { dynamic: true, squash: true, value: null },
                 from: { dynamic: true, squash: true, value: null },
                 to: { dynamic: true, squash: true, value: null },
+                // 1: hide the emails the site sent by itself
+                manual: { dynamic: true, squash: true, value: null },
                 q: { dynamic: true, squash: true, value: null },
                 page: { dynamic: true, squash: true, value: null }
             },

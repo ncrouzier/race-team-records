@@ -160,8 +160,13 @@ box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   search; set select widths in the page's own block. Add `site-filters-stack`
   for the phone layout below (every filter row should). The count goes in the
   card's title row, not the filter row; a Clear button (shown only while a
-  filter is set) is `class="mcrrc-btn site-filters-clear site-filters-wide"`
-  at the end of the row. Dates are a From / To pair of `type="date"` inputs,
+  filter is set) is `class="mcrrc-btn site-filters-clear"` at the end of the
+  row, and never goes on a line of its own. On desktop, wrap the last
+  filters and Clear (the search, a checkbox, Clear) in
+  `<div class="site-filters-tail">`: the row then breaks before the group or
+  not at all, at any page width. On a phone the group dissolves into the
+  grid and Clear takes the half-row beside the last filter (a checkbox, or a
+  search marked `.site-filters-half`). Dates are a From / To pair of `type="date"` inputs,
   both days included.
 - **Pages built on `.crf-chip`** (comp forms, applications, banners): apply the
   `.crf-chip-square()` mixin in the page block instead of restyling each chip.
@@ -214,12 +219,13 @@ of `mcrrc.less`, under `@media @phone` (`@phone: ~"(max-width: 767px)"`).
 - **Filter rows on phones (`site-filters-stack`):** two filters to a row,
   each label *over* its field (never beside it, which leaves fields of
   uneven widths), every field the full width of its half and 16px. The
-  search, and anything marked `.site-filters-wide` (a Clear button), take a
-  row of their own. Pair the filters that belong together (Type and Status,
+  search, and anything marked `.site-filters-wide`, take a row of their own
+  (but see Clear above). Pair the filters that belong together (Type and Status,
   From and To) so they share a row; one with no partner gets
   `.site-filters-wide` so the pairs after it stay together (Activity Log's
-  Action). On phones the card title row wraps, its controls on a line under
-  the title. Email Log and Activity Log use it.
+  Action). A checkbox filter is `<label class="site-filters-check">` (box,
+  then text: "Hide automatic"); it keeps them side by side on phones too. On
+  phones the card title row wraps, its controls on a line under the title. Email Log and Activity Log use it.
 - **Card rows with a date** (logs, lists of sent things): the date is the
   `.pc-side` cell, but on a phone it goes on a quiet line at the top of the
   card (`order: -1; flex: 0 0 100%`, left-aligned, 12px), the title

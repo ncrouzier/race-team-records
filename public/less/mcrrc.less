@@ -268,7 +268,8 @@
     gap: 14px;
     margin: 16px 0 12px;
 
-    > label {
+    > label,
+    > .site-filters-tail > label {
         display: flex;
         align-items: center;
         gap: 6px;
@@ -277,13 +278,41 @@
         color: @brand-primary-dark;
     }
 
+    // Filters that go to a new line together, never split (the search, a
+    // checkbox and Clear): the row breaks before the group or not at all
+    .site-filters-tail {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex: 1 1 460px;
+        min-width: 0;
+
+        .site-search {
+            min-width: 140px;
+        }
+    }
+
     .form-control {
         border-radius: 8px;
     }
 
-    // A Clear button at the end of the row (.site-filters-clear)
+    // A Clear button at the end of the row (.site-filters-clear): the
+    // search shrinks for it, it never squeezes
     .site-filters-clear {
         align-self: center;
+        flex-shrink: 0;
+    }
+
+    // A checkbox filter: the box before its text ("Hide automatic")
+    label.site-filters-check {
+        cursor: pointer;
+        white-space: nowrap;
+
+        input[type=checkbox] {
+            margin: 0;
+            width: 16px;
+            height: 16px;
+        }
     }
 
     .site-search {
@@ -16708,13 +16737,22 @@ h2 .club-mark {
         gap: 10px;
     }
 
+    // One line on desktop down to the narrowest page (992px), Clear
+    // included: the search gives way to make room for it, nothing wraps
     .activity-log-filters {
+        flex-wrap: nowrap;
+        gap: 10px;
+
         select.activity-log-action {
-            width: 220px;
+            width: 170px;
         }
 
         input[type=date] {
-            width: 140px;
+            width: 128px;
+        }
+
+        .site-search {
+            min-width: 110px;
         }
     }
 
@@ -22305,7 +22343,13 @@ banner-stage {
         grid-template-columns: 1fr 1fr;
         gap: 10px 12px;
 
-        > label {
+        // Its filters take their places in the grid like the others
+        > .site-filters-tail {
+            display: contents;
+        }
+
+        > label,
+        > .site-filters-tail > label {
             flex-direction: column;
             align-items: stretch;
             gap: 3px;
@@ -22328,8 +22372,32 @@ banner-stage {
             min-width: 0;
         }
 
+        // A search that shares its row (with Clear)
+        .site-search.site-filters-half {
+            grid-column: auto;
+        }
+
+        // Clear takes the half-row beside the last filter, never a row of
+        // its own: at the foot of the label column, so it lines up with the
+        // field beside it
         .site-filters-clear {
             justify-self: start;
+            align-self: end;
+            height: 38px;
+        }
+
+        // A checkbox keeps its box beside its text, in its half of the row
+        label.site-filters-check {
+            flex-direction: row;
+            align-items: center;
+            align-self: center;
+            gap: 8px;
+            font-size: 14px;
+
+            input[type=checkbox] {
+                width: 20px !important;
+                height: 20px;
+            }
         }
     }
 

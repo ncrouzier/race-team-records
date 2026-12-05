@@ -2,8 +2,40 @@
 // Captains see the ones about their duties (team applications, comp race
 // forms), admins all of them; the server decides (app/emailLogRoutes.js).
 // The filters live in the URL, so a filtered list can be linked to.
-angular.module('mcrrcApp.admin').controller('EmailLogController', ['$scope', '$http', '$state', '$stateParams', '$uibModal', 'AuthService',
-    function ($scope, $http, $state, $stateParams, $uibModal, AuthService) {
+
+// The page on the site an email is about (its `about`: { type, id, name }),
+// as an address, or '' when there is none: the application itself, the comp
+// race form, the user (by name in the Users search), or the list a
+// submission or correction request waits in.
+angular.module('mcrrcApp.admin').factory('EmailAboutLink', ['$state', function ($state) {
+    var cache = {};
+    function target(about) {
+        switch (about.type) {
+            case 'teamapplication': return ['/applications', { id: about.id }];
+            case 'compraceform': return ['/comp-race-forms/detail', { formId: about.id }];
+            case 'user': return ['/users', { q: about.name }];
+            case 'resultsubmission': return ['/result-submissions', {}];
+            case 'volunteersubmission': return ['/volunteer-submissions', {}];
+            case 'correctionrequest': return ['/corrections', {}];
+            default: return null;
+        }
+    }
+    // A string, the same one each time, so a template can bind it
+    return function (about) {
+        if (!about || !about.type) return '';
+        var key = about.type + '|' + about.id + '|' + about.name;
+        if (!(key in cache)) {
+            var t = target(about);
+            cache[key] = t ? $state.href(t[0], t[1]) || '' : '';
+        }
+        return cache[key];
+    };
+}]);
+
+angular.module('mcrrcApp.admin').controller('EmailLogController', ['$scope', '$http', '$state', '$stateParams', '$uibModal', 'AuthService', 'EmailAboutLink',
+    function ($scope, $http, $state, $stateParams, $uibModal, AuthService, EmailAboutLink) {
+
+        $scope.aboutHref = EmailAboutLink;
 
         $scope.authService = AuthService;
         $scope.$watch('authService.isLoggedIn()', function (user) {
@@ -126,8 +158,9 @@ angular.module('mcrrcApp.admin').controller('EmailLogController', ['$scope', '$h
 
 // One email in full: who it went to, its status, what it is about, and the
 // email itself (HTML in a sandboxed frame, or the plain text)
-angular.module('mcrrcApp.admin').controller('EmailLogModalController', ['$scope', '$http', '$state', '$uibModalInstance', 'summary', 'kindLabel',
-    function ($scope, $http, $state, $uibModalInstance, summary, kindLabel) {
+angular.module('mcrrcApp.admin').controller('EmailLogModalController', ['$scope', '$http', '$uibModalInstance', 'summary', 'kindLabel', 'EmailAboutLink',
+    function ($scope, $http, $uibModalInstance, summary, kindLabel, EmailAboutLink) {
+        $scope.aboutHref = EmailAboutLink;
         $scope.email = summary;
         $scope.kindLabel = kindLabel;
         $scope.loading = true;
@@ -141,27 +174,6 @@ angular.module('mcrrcApp.admin').controller('EmailLogModalController', ['$scope'
 
         $scope.addresses = function (list) {
             return (list || []).map(function (a) { return a.name ? a.name + ' <' + a.address + '>' : a.address; }).join(', ');
-        };
-
-        // The page an email is about, when there is one to open
-        $scope.aboutLink = function (about) {
-            if (!about || !about.type) return null;
-            switch (about.type) {
-                case 'teamapplication': return { state: '/applications', params: {} };
-                case 'compraceform': return { state: '/comp-race-forms/detail', params: { formId: about.id } };
-                case 'user': return { state: '/users', params: {} };
-                case 'resultsubmission': return { state: '/result-submissions', params: {} };
-                case 'volunteersubmission': return { state: '/volunteer-submissions', params: {} };
-                case 'correctionrequest': return { state: '/corrections', params: {} };
-                default: return null;
-            }
-        };
-
-        $scope.openAbout = function (about) {
-            var link = $scope.aboutLink(about);
-            if (!link) return;
-            $uibModalInstance.dismiss();
-            $state.go(link.state, link.params);
         };
 
         $scope.close = function () {

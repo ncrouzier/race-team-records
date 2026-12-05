@@ -4768,6 +4768,19 @@ module.exports = async function (app, qs, passport, async) {
 
             await newUser.save();
 
+            // Like a sign-up (user_signup), so every new account is in the log
+            service.logActivity({
+                userId: req.user._id,
+                username: req.user.username,
+                action: 'user_created',
+                description: 'Created the account ' + newUser.username + ' (' + newUser.email + ', ' + newUser.role + ')',
+                targetType: 'user',
+                targetId: String(newUser._id),
+                targetName: newUser.username,
+                metadata: { email: newUser.email, role: newUser.role },
+                ipAddress: req.ip
+            });
+
             // Populate member before returning
             await newUser.populate('member', 'firstname lastname username sex memberStatus');
             var result = newUser.toObject();
@@ -4913,16 +4926,15 @@ module.exports = async function (app, qs, passport, async) {
                 filter.action = req.query.action;
             }
             if (req.query.username) {
-                filter.username = new RegExp(req.query.username, 'i');
+                filter.username = new RegExp(escapeRegex(String(req.query.username)), 'i');
             }
-            if (req.query.from || req.query.to) {
+            // from and to are days (YYYY-MM-DD), to included whole
+            const fromDay = /^\d{4}-\d{2}-\d{2}$/.test(req.query.from || '') ? new Date(req.query.from + 'T00:00:00Z') : null;
+            const toDay = /^\d{4}-\d{2}-\d{2}$/.test(req.query.to || '') ? new Date(req.query.to + 'T00:00:00Z') : null;
+            if (fromDay || toDay) {
                 filter.createdAt = {};
-                if (req.query.from) {
-                    filter.createdAt.$gte = new Date(req.query.from);
-                }
-                if (req.query.to) {
-                    filter.createdAt.$lte = new Date(req.query.to);
-                }
+                if (fromDay) filter.createdAt.$gte = fromDay;
+                if (toDay) filter.createdAt.$lt = new Date(toDay.getTime() + 24 * 3600 * 1000);
             }
 
             const total = await ActivityLog.countDocuments(filter);

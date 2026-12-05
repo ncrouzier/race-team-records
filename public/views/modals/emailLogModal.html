@@ -12,7 +12,7 @@
     </div>
 
     <dl class="email-log-headers">
-        <dt>Kind</dt><dd>{{ kindLabel }}</dd>
+        <dt>Type</dt><dd>{{ kindLabel }}</dd>
         <dt>Sent</dt><dd>{{ email.createdAt | date:'EEE, MMM d, y, h:mm a' }}
             by {{ email.sentBy.username === 'system' ? 'the site (automatic)' : email.sentBy.username }}</dd>
         <dt>From</dt><dd>{{ addresses([email.from]) }}</dd>
@@ -22,8 +22,8 @@
         <dt ng-if="email.replyTo.address">Reply to</dt><dd ng-if="email.replyTo.address">{{ addresses([email.replyTo]) }}</dd>
         <dt ng-if="email.about.name">About</dt>
         <dd ng-if="email.about.name">
-            <a href ng-if="!!aboutLink(email.about)" ng-click="openAbout(email.about)">{{ email.about.name }}</a>
-            <span ng-if="!aboutLink(email.about)">{{ email.about.name }}</span>
+            <a ng-if="aboutHref(email.about)" ng-href="{{ aboutHref(email.about) }}" ng-click="close()">{{ email.about.name }}</a>
+            <span ng-if="!aboutHref(email.about)">{{ email.about.name }}</span>
         </dd>
         <dt ng-if="email.providerMessageId">Message id</dt><dd ng-if="email.providerMessageId" class="email-log-msgid">{{ email.providerMessageId }}</dd>
     </dl>

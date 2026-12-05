@@ -7280,6 +7280,9 @@ input[type="checkbox"] {
 .site-filters .form-control {
   border-radius: 8px;
 }
+.site-filters .site-filters-clear {
+  align-self: center;
+}
 .site-filters .site-search {
   flex: 1;
   min-width: 220px;
@@ -21070,8 +21073,16 @@ h2 .club-mark {
   font-size: 0.85em;
   margin-right: 4px;
 }
-.jumbotron.activity-log-page .activity-log-filters select {
-  width: 160px;
+.jumbotron.activity-log-page .member-card-header .activity-log-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.jumbotron.activity-log-page .activity-log-filters select.activity-log-action {
+  width: 220px;
+}
+.jumbotron.activity-log-page .activity-log-filters input[type=date] {
+  width: 140px;
 }
 .jumbotron.activity-log-page .activity-log-pager {
   display: flex;
@@ -21096,14 +21107,11 @@ h2 .club-mark {
 .jumbotron.email-log-page .email-log-filters {
   flex-wrap: wrap;
 }
-.jumbotron.email-log-page .email-log-filters select.email-log-kind {
+.jumbotron.email-log-page .email-log-filters select.email-log-type {
   width: 230px;
 }
 .jumbotron.email-log-page .email-log-filters input[type=date] {
   width: 140px;
-}
-.jumbotron.email-log-page .email-log-filters .email-log-clear {
-  align-self: flex-end;
 }
 .jumbotron.email-log-page .email-log-table td {
   vertical-align: top;
@@ -21117,7 +21125,7 @@ h2 .club-mark {
   color: #333;
   font-weight: 600;
 }
-.jumbotron.email-log-page .email-log-table .email-log-kind-label {
+.jumbotron.email-log-page .email-log-table .email-log-type-label {
   color: #6b7f88;
   font-size: 12px;
 }
@@ -25795,14 +25803,60 @@ banner-stage {
   }
 }
 @media (max-width: 767px) {
-  .jumbotron.email-log-page .email-log-filters > label,
-  .jumbotron.email-log-page .email-log-filters select.email-log-kind,
-  .jumbotron.email-log-page .email-log-filters input[type=date] {
-    width: 100%;
+  .site-filters.site-filters-stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 12px;
+  }
+  .site-filters.site-filters-stack > label {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    min-width: 0;
+    font-size: 12px;
+  }
+  .site-filters.site-filters-stack .form-control,
+  .site-filters.site-filters-stack select,
+  .site-filters.site-filters-stack input[type=date] {
+    width: 100% !important;
+    min-width: 0;
+    height: 38px;
+    font-size: 16px;
+  }
+  .site-filters.site-filters-stack .site-search,
+  .site-filters.site-filters-stack .site-filters-wide {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .site-filters.site-filters-stack .site-filters-clear {
+    justify-self: start;
+  }
+  .jumbotron.activity-log-page .member-card-header {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .jumbotron.activity-log-page .member-card-header .activity-log-header-actions {
+    flex: 1 0 100%;
+    justify-content: space-between;
+  }
+  .jumbotron.activity-log-page .member-card-header .mcrrc-btn {
+    white-space: nowrap;
   }
   .jumbotron.email-log-page .email-log-table.pc-table .email-log-date {
+    order: -1;
+    flex: 0 0 100%;
     width: auto;
+    margin-left: 0;
+    text-align: left !important;
     font-size: 12px;
+  }
+  .jumbotron.email-log-page .email-log-table.pc-table .pc-main {
+    flex-basis: 100%;
+  }
+  .jumbotron.email-log-page .email-log-table.pc-table .email-log-to {
+    max-width: none;
+    white-space: normal;
+    flex-basis: 100%;
   }
   .email-log-modal .email-log-headers {
     grid-template-columns: 70px 1fr;

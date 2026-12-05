@@ -41,7 +41,7 @@
         </div>
 
         <ul class="feed-list" ng-if="!loading && applications.length > 0">
-            <li class="feed-item" ng-repeat="application in applications">
+            <li class="feed-item" ng-repeat="application in applications" id="ta-{{ application._id }}">
                 <div class="feed-row">
 
                     <div class="feed-body ta-row-main" ng-click="toggleExpand(application)">

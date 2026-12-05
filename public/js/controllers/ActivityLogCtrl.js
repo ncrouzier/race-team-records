@@ -8,7 +8,7 @@ angular.module('mcrrcApp.admin').controller('ActivityLogController', [
         });
 
         // Which page, if any, a log entry's target links to. Kept here rather
-        // than as compound conditions in the template: there are three target
+        // than as compound conditions in the template: there are several target
         // types now and the fallback "no link" case has to be the exact inverse
         // of all of them.
         $scope.targetLinkType = function (log) {
@@ -21,13 +21,30 @@ angular.module('mcrrcApp.admin').controller('ActivityLogController', [
             if ((log.targetType === 'compraceform' || log.targetType === 'compraceform_response') &&
                 (log.targetId || metadata.formId)) return 'compraceform';
             if (log.targetType === 'teamapplication') return 'application';
+            // An account: the Users page, searched for it
+            if (log.targetType === 'user') return 'user';
             return null;
         };
 
-        // Filters
+        // Filters: action, a date range (days, both included) and a user
         $scope.searchQuery = '';
         $scope.actionFilter = 'All';
         $scope.actionsList = ['All'];
+        $scope.dateFrom = null;
+        $scope.dateTo = null;
+
+        // "user_signup" -> "User signup", for the Action list
+        $scope.actionLabel = function (action) {
+            if (action === 'All') return 'All actions';
+            var text = String(action || '').replace(/_/g, ' ');
+            return text.charAt(0).toUpperCase() + text.slice(1);
+        };
+
+        function toDay(date) {
+            if (!date || isNaN(date.getTime())) return null;
+            var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+            return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+        }
 
         // Pagination
         $scope.currentPage = 1;
@@ -37,7 +54,7 @@ angular.module('mcrrcApp.admin').controller('ActivityLogController', [
 
         // Load action types for dropdown
         ActivityLogService.getActionTypes().then(function (actions) {
-            $scope.actionsList = ['All'].concat(actions || []);
+            $scope.actionsList = ['All'].concat((actions || []).slice().sort());
         });
 
         // Load logs
@@ -52,6 +69,8 @@ angular.module('mcrrcApp.admin').controller('ActivityLogController', [
             if ($scope.searchQuery) {
                 params.username = $scope.searchQuery;
             }
+            if (toDay($scope.dateFrom)) params.from = toDay($scope.dateFrom);
+            if (toDay($scope.dateTo)) params.to = toDay($scope.dateTo);
 
             ActivityLogService.getLogs(params).then(function (response) {
                 if (response) {
@@ -66,20 +85,23 @@ angular.module('mcrrcApp.admin').controller('ActivityLogController', [
         // Initial load
         $scope.loadLogs();
 
-        // Watch filters and reload
-        $scope.$watch('actionFilter', function (newVal, oldVal) {
-            if (newVal !== oldVal) {
-                $scope.currentPage = 1;
-                $scope.loadLogs();
-            }
+        // Any filter change reloads from the first page
+        $scope.$watchGroup(['actionFilter', 'searchQuery', 'dateFrom', 'dateTo'], function (newVals, oldVals) {
+            if (newVals === oldVals) return;
+            $scope.currentPage = 1;
+            $scope.loadLogs();
         });
 
-        $scope.$watch('searchQuery', function (newVal, oldVal) {
-            if (newVal !== oldVal) {
-                $scope.currentPage = 1;
-                $scope.loadLogs();
-            }
-        });
+        $scope.hasFilters = function () {
+            return $scope.actionFilter !== 'All' || !!$scope.searchQuery || !!$scope.dateFrom || !!$scope.dateTo;
+        };
+
+        $scope.clearFilters = function () {
+            $scope.actionFilter = 'All';
+            $scope.searchQuery = '';
+            $scope.dateFrom = null;
+            $scope.dateTo = null;
+        };
 
         // Pagination
         $scope.nextPage = function () {

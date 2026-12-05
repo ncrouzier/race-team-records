@@ -247,7 +247,8 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             templateUrl: "views/racetypes.html",
             controller: 'RaceTypeController'
         }).state('/users', {
-            url: "/users",
+            // q: the search box filled in (a link from the Email Log)
+            url: "/users?q",
             templateUrl: "views/users.html",
             controller: 'UsersController'
         }).state('/banners', {
@@ -424,7 +425,8 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             controller: 'ResultDetailController'
         })
         .state('/applications', {
-            url: "/applications",
+            // id: open on that application, expanded (a link from the Email Log)
+            url: "/applications?id",
             templateUrl: "views/teamApplications.html",
             controller: 'TeamApplicationsController'
         })

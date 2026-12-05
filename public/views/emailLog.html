@@ -11,12 +11,12 @@
                 The emails sent about team applications and comp race forms.
             </p>
 
-            <div class="site-filters email-log-filters">
+            <div class="site-filters site-filters-stack email-log-filters">
                 <label>
-                    Kind
-                    <select class="form-control input-sm email-log-kind" ng-model="filters.kind" ng-change="filtersChanged()"
+                    Type
+                    <select class="form-control input-sm email-log-type" ng-model="filters.kind" ng-change="filtersChanged()"
                         ng-options="k.kind as k.label for k in kinds">
-                        <option value="">All kinds</option>
+                        <option value="">All types</option>
                     </select>
                 </label>
                 <label>
@@ -43,7 +43,7 @@
                         <span class="fa fa-times-circle hoverhand" ng-show="filters.q" ng-click="filters.q=''; filtersChanged()"></span>
                     </span>
                 </label>
-                <button type="button" class="mcrrc-btn email-log-clear" ng-if="hasFilters()" ng-click="clearFilters()">
+                <button type="button" class="mcrrc-btn site-filters-clear site-filters-wide" ng-if="hasFilters()" ng-click="clearFilters()">
                     <i class="fa fa-times"></i> Clear
                 </button>
             </div>
@@ -78,7 +78,7 @@
                             <td class="pc-side email-log-date">{{email.createdAt | date:'MMM d, y, h:mm a'}}</td>
                             <td class="pc-main">
                                 <div class="email-log-subject">{{email.subject || '(no subject)'}}</div>
-                                <div class="email-log-kind-label">{{kindLabel(email.kind)}}</div>
+                                <div class="email-log-type-label">{{kindLabel(email.kind)}}</div>
                             </td>
                             <td class="pc-detail email-log-to" data-label="To">{{recipients(email)}}</td>
                             <td class="pc-detail" data-label="Status">
@@ -87,7 +87,11 @@
                                 <span class="site-tag site-tag-muted" ng-if="email.status === 'off'" uib-tooltip="Email is switched off on this site (SEND_EMAIL_FOR_FORM)" tooltip-append-to-body="true">Not sent</span>
                             </td>
                             <td class="pc-detail" data-label="By">{{email.sentBy.username === 'system' ? 'Automatic' : email.sentBy.username}}</td>
-                            <td class="pc-detail" ng-class="{'pc-empty': !email.about.name}" data-label="About">{{email.about.name}}</td>
+                            <td class="pc-detail email-log-about" ng-class="{'pc-empty': !email.about.name}" data-label="About">
+                                <a ng-if="aboutHref(email.about)" ng-href="{{aboutHref(email.about)}}" ng-click="$event.stopPropagation()"
+                                    title="Open {{email.about.name}}">{{email.about.name}}</a>
+                                <span ng-if="!aboutHref(email.about)">{{email.about.name}}</span>
+                            </td>
                         </tr>
                     </tbody>
                 </table>

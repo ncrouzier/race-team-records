@@ -281,6 +281,11 @@
         border-radius: 8px;
     }
 
+    // A Clear button at the end of the row (.site-filters-clear)
+    .site-filters-clear {
+        align-self: center;
+    }
+
     .site-search {
         flex: 1;
         min-width: 220px;
@@ -16697,8 +16702,20 @@ h2 .club-mark {
         margin-right: 4px;
     }
 
-    .activity-log-filters select {
-        width: 160px;
+    .member-card-header .activity-log-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .activity-log-filters {
+        select.activity-log-action {
+            width: 220px;
+        }
+
+        input[type=date] {
+            width: 140px;
+        }
     }
 
     .activity-log-pager {
@@ -16732,16 +16749,12 @@ h2 .club-mark {
     .email-log-filters {
         flex-wrap: wrap;
 
-        select.email-log-kind {
+        select.email-log-type {
             width: 230px;
         }
 
         input[type=date] {
             width: 140px;
-        }
-
-        .email-log-clear {
-            align-self: flex-end;
         }
     }
 
@@ -16761,7 +16774,7 @@ h2 .club-mark {
             font-weight: 600;
         }
 
-        .email-log-kind-label {
+        .email-log-type-label {
             color: #6b7f88;
             font-size: 12px;
         }
@@ -22282,18 +22295,81 @@ banner-stage {
 @media @{phone} {
     // Email Log: filters one per line, full width; each email a card (subject
     // and kind, the date beside them, then to, status, by and about)
-    .jumbotron.email-log-page {
-        .email-log-filters {
-            > label,
-            select.email-log-kind,
-            input[type=date] {
-                width: 100%;
-            }
+    // A filter row with .site-filters-stack (style guide: "Filter rows on
+    // phones"): two filters to a row, each label over its field, every field
+    // the full width of its half; the search, and anything marked
+    // .site-filters-wide (a Clear button, a count), on a row of their own.
+    // 16px fields, or iOS zooms in on them.
+    .site-filters.site-filters-stack {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 12px;
+
+        > label {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 3px;
+            min-width: 0;
+            font-size: 12px;
         }
 
-        .email-log-table.pc-table .email-log-date {
-            width: auto;
-            font-size: 12px;
+        .form-control,
+        select,
+        input[type=date] {
+            width: 100% !important;
+            min-width: 0;
+            height: 38px;
+            font-size: 16px;
+        }
+
+        .site-search,
+        .site-filters-wide {
+            grid-column: 1 / -1;
+            min-width: 0;
+        }
+
+        .site-filters-clear {
+            justify-self: start;
+        }
+    }
+
+    // Activity Log: the count and "Mark all as seen" under the title
+    .jumbotron.activity-log-page .member-card-header {
+        flex-wrap: wrap;
+        row-gap: 10px;
+
+        .activity-log-header-actions {
+            flex: 1 0 100%;
+            justify-content: space-between;
+        }
+
+        .mcrrc-btn {
+            white-space: nowrap;
+        }
+    }
+
+    .jumbotron.email-log-page {
+        // Each email: the date on a quiet line on top, then the subject and
+        // its type, then to, status, by and about, wrapping as needed
+        .email-log-table.pc-table {
+            .email-log-date {
+                order: -1;
+                flex: 0 0 100%;
+                width: auto;
+                margin-left: 0;
+                text-align: left !important;
+                font-size: 12px;
+            }
+
+            .pc-main {
+                flex-basis: 100%;
+            }
+
+            .email-log-to {
+                max-width: none;
+                white-space: normal;
+                flex-basis: 100%;
+            }
         }
     }
 

@@ -3,7 +3,7 @@
 The look introduced on the member pages (October 2026) and rolled out to the
 stats, results, records, tools, race, series and result pages, and the
 admin pages (users, volunteer jobs, applications, hosted pages, banners,
-result extractor, activity log). Use it for any
+result extractor, activity log, email log). Use it for any
 page you restyle or add so the site stays consistent.
 
 All styles live in `public/less/mcrrc.less` (each page's block is at the end of
@@ -157,7 +157,12 @@ box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   add `is-danger` for delete (red icon, red fill on hover).
 - **Filter row** above a table (labelled selects, search with a clear ×, count
   pill): `<div class="site-filters">` with `<label class="site-search">` for the
-  search; set select widths in the page's own block.
+  search; set select widths in the page's own block. Add `site-filters-stack`
+  for the phone layout below (every filter row should). The count goes in the
+  card's title row, not the filter row; a Clear button (shown only while a
+  filter is set) is `class="mcrrc-btn site-filters-clear site-filters-wide"`
+  at the end of the row. Dates are a From / To pair of `type="date"` inputs,
+  both days included.
 - **Pages built on `.crf-chip`** (comp forms, applications, banners): apply the
   `.crf-chip-square()` mixin in the page block instead of restyling each chip.
 
@@ -206,6 +211,23 @@ of `mcrrc.less`, under `@media @phone` (`@phone: ~"(max-width: 767px)"`).
   header without any is hidden. `.pc-empty` hides a cell, `.pc-hide` a
   column, `.pc-phone-only` / `.pc-phone-inline` show something on phones
   only. Nothing changes on desktop.
+- **Filter rows on phones (`site-filters-stack`):** two filters to a row,
+  each label *over* its field (never beside it, which leaves fields of
+  uneven widths), every field the full width of its half and 16px. The
+  search, and anything marked `.site-filters-wide` (a Clear button), take a
+  row of their own. Pair the filters that belong together (Type and Status,
+  From and To) so they share a row; one with no partner gets
+  `.site-filters-wide` so the pairs after it stay together (Activity Log's
+  Action). On phones the card title row wraps, its controls on a line under
+  the title. Email Log and Activity Log use it.
+- **Card rows with a date** (logs, lists of sent things): the date is the
+  `.pc-side` cell, but on a phone it goes on a quiet line at the top of the
+  card (`order: -1; flex: 0 0 100%`, left-aligned, 12px), the title
+  (`.pc-main`) under it full width. Beside the title, a long date wraps onto
+  a line of its own, pushed to the right.
+- A link inside a clickable row (a card that opens something) stops the
+  click (`ng-click="$event.stopPropagation()"`) so it goes where it says, not
+  where the row does.
 - Tab rows (`.nav-tabs`) are one row that swipes sideways: each tab an icon
   (`<i class="fa … nav-tab-icon">`, phone-only) over its label, the current
   one underlined and scrolled into view, a ‹ / › over a fade at each end that

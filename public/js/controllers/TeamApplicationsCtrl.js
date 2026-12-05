@@ -1,4 +1,4 @@
-angular.module('mcrrcApp.admin').controller('TeamApplicationsController', ['$scope', '$http', '$uibModal', 'dialogs', 'AuthService', function ($scope, $http, $uibModal, dialogs, AuthService) {
+angular.module('mcrrcApp.admin').controller('TeamApplicationsController', ['$scope', '$http', '$uibModal', 'dialogs', 'AuthService', '$stateParams', '$timeout', function ($scope, $http, $uibModal, dialogs, AuthService, $stateParams, $timeout) {
 
     $scope.authService = AuthService;
     $scope.$watch('authService.isLoggedIn()', function (user) {
@@ -17,6 +17,11 @@ angular.module('mcrrcApp.admin').controller('TeamApplicationsController', ['$sco
     $scope.expanded = {};
     $scope.busy = {};
 
+    // A link to one application (/applications?id=..., from the Email Log):
+    // every status, so it is in the list, opened and scrolled to once loaded
+    var openId = $stateParams.id || null;
+    if (openId) $scope.statusFilter = 'all';
+
     $scope.statusTabs = [
         { key: 'pending', label: 'Pending', icon: 'fa-hourglass-half' },
         { key: 'approved', label: 'Approved', icon: 'fa-check-circle' },
@@ -34,6 +39,17 @@ angular.module('mcrrcApp.admin').controller('TeamApplicationsController', ['$sco
             $scope.statusCounts = res.data.statusCounts;
             $scope.minAgeGrade = res.data.minAgeGrade;
             $scope.raceCommitment = res.data.raceCommitment;
+            if (openId) {
+                var id = openId;
+                openId = null;
+                if ($scope.applications.some(function (a) { return a._id === id; })) {
+                    $scope.expanded[id] = true;
+                    $timeout(function () {
+                        var row = document.getElementById('ta-' + id);
+                        if (row) row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                }
+            }
         }, function () {
             $scope.error = 'Failed to load applications.';
         }).finally(function () {

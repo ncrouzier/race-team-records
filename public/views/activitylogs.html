@@ -3,20 +3,32 @@
         <div class="member-card activity-log-card">
             <div class="member-card-header">
                 <h3><i class="fa fa-list-alt"></i> Activity Log</h3>
-                <button class="mcrrc-btn" ng-click="markActivityLogsSeen()"
-                    ng-disabled="!unseenActivityCount">
-                    <i class="fa fa-check"></i> Mark all as seen
-                    <span ng-if="unseenActivityCount > 0">({{unseenActivityCount}})</span>
-                </button>
+                <div class="activity-log-header-actions">
+                    <span class="member-results-count">{{totalItems | number}} entr{{totalItems === 1 ? 'y' : 'ies'}}</span>
+                    <button class="mcrrc-btn" ng-click="markActivityLogsSeen()"
+                        ng-disabled="!unseenActivityCount">
+                        <i class="fa fa-check"></i> Mark all as seen
+                        <span ng-if="unseenActivityCount > 0">({{unseenActivityCount}})</span>
+                    </button>
+                </div>
             </div>
             <div>
                 <!-- Filters row -->
-                <div class="site-filters activity-log-filters">
-                    <label>
+                <div class="site-filters site-filters-stack activity-log-filters">
+                    <!-- Its own row on a phone, so From and To share one -->
+                    <label class="site-filters-wide">
                         Action
-                        <select class="form-control input-sm" ng-model="actionFilter"
-                            ng-options="action for action in actionsList">
+                        <select class="form-control input-sm activity-log-action" ng-model="actionFilter"
+                            ng-options="action as actionLabel(action) for action in actionsList">
                         </select>
+                    </label>
+                    <label>
+                        From
+                        <input type="date" class="form-control input-sm" ng-model="dateFrom">
+                    </label>
+                    <label>
+                        To
+                        <input type="date" class="form-control input-sm" ng-model="dateTo">
                     </label>
                     <label class="site-search">
                         User
@@ -26,7 +38,9 @@
                             <span class="fa fa-times-circle hoverhand" ng-show="searchQuery" ng-click="searchQuery=''"></span>
                         </span>
                     </label>
-                    <span class="member-results-count">{{totalItems}} entries</span>
+                    <button type="button" class="mcrrc-btn site-filters-clear site-filters-wide" ng-if="hasFilters()" ng-click="clearFilters()">
+                        <i class="fa fa-times"></i> Clear
+                    </button>
                 </div>
                 <!-- Table -->
                 <div class="table-responsive pc-wrap">
@@ -64,7 +78,9 @@
                                 <a ng-if="targetLinkType(log) === 'compraceform'"
                                     ui-sref="/comp-race-forms/detail({formId: log.targetType === 'compraceform' ? log.targetId : log.metadata.formId})">{{log.targetName}}</a>
                                 <a ng-if="targetLinkType(log) === 'application'"
-                                    ui-sref="/applications">{{log.targetName}}</a>
+                                    ui-sref="/applications({id: log.targetId})">{{log.targetName}}</a>
+                                <a ng-if="targetLinkType(log) === 'user'"
+                                    ui-sref="/users({q: log.targetName})">{{log.targetName}}</a>
                                 <span ng-if="log.targetName && !targetLinkType(log)">{{log.targetName}}</span>
                                 <span ng-if="!log.targetName" class="text-muted">-</span>
                             </td>

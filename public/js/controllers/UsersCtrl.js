@@ -1,4 +1,4 @@
-angular.module('mcrrcApp.results').controller('UsersController', ['$scope', 'AuthService', 'UsersService', 'MembersService', 'dialogs', function($scope, AuthService, UsersService, MembersService, dialogs) {
+angular.module('mcrrcApp.results').controller('UsersController', ['$scope', '$stateParams', 'AuthService', 'UsersService', 'MembersService', 'dialogs', function($scope, $stateParams, AuthService, UsersService, MembersService, dialogs) {
 
     // =====================================
     // AUTHENTICATION SETUP ================
@@ -9,7 +9,8 @@ angular.module('mcrrcApp.results').controller('UsersController', ['$scope', 'Aut
 
     // =====================================
     // FILTERS =============================
-    $scope.searchQuery = '';
+    // A link can fill the search in (/users?q=...)
+    $scope.searchQuery = $stateParams.q || '';
     $scope.roleFilter = 'All';
     $scope.rolesList = ['All', 'admin', 'captain', 'user'];
 

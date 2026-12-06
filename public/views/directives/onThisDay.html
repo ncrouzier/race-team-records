@@ -1,0 +1,106 @@
+<!-- The home page's "On this day" card (directives/onThisDay.js) -->
+
+<!-- The headline: one moment, as a sentence naming its race -->
+<script type="text/ng-template" id="onThisDayMoment.html">
+    <div class="feed-row">
+        <span class="feed-photo" ng-if="single(m)"><member-avatar member="single(m)" size="44"></member-avatar><span class="feed-icon">{{icon(m)}}</span></span>
+        <span class="feed-photo on-this-day-icon" ng-if="!single(m)">{{icon(m)}}</span>
+        <div class="feed-body">
+            <div class="feed-text" ng-switch="m.type">
+                <span ng-switch-when="record">
+                    <b ng-include="'onThisDayNames.html'"></b>
+                    set the team's {{recordLabel(m)}} record,
+                    <span class="time">{{m.result.time | secondsToTimeString}}</span>, at
+                    <a ui-sref="/results/result({ resultId: m.result._id })">{{m.race.racename}}</a><span ng-if="m.record.stillStands">, and it still stands</span>!
+                </span>
+                <!-- First overall: the win; otherwise first among the women or the men -->
+                <span ng-switch-when="win">
+                    <b ng-include="'onThisDayNames.html'"></b>
+                    <span ng-if="m.result.ranking.overallrank === 1">won
+                        <a ui-sref="/results/result({ resultId: m.result._id })">{{m.race.racename}}</a><span
+                            ng-if="m.result.ranking.overalltotal > 1">, out of {{m.result.ranking.overalltotal | number}} runners</span>!</span>
+                    <span ng-if="m.result.ranking.overallrank !== 1">{{single(m) ? 'was the first ' + sexWord(m) : 'were first'}} at
+                        <a ui-sref="/results/result({ resultId: m.result._id })">{{m.race.racename}}</a><span
+                            ng-if="single(m) && m.result.ranking.gendertotal > 1">, out of {{m.result.ranking.gendertotal | number}} {{sexWord(m, true)}}</span>!</span>
+                </span>
+                <span ng-switch-when="first">
+                    <b ng-include="'onThisDayNames.html'"></b>
+                    ran their first race with the team:
+                    <a ui-sref="/results/result({ resultId: m.result._id })">{{m.race.racename}}</a>.
+                </span>
+                <span ng-switch-when="turnout">
+                    <b>{{m.teammates}} teammates</b> ran
+                    <a ui-sref="/races({ raceId: m.race._id })">{{m.race.racename}}</a>.
+                </span>
+                <span ng-switch-when="agbest">
+                    <b ng-include="'onThisDayNames.html'"></b>
+                    ran their best age grade with the team, <b>{{m.result.agegrade | number:1}}%</b>, at
+                    <a ui-sref="/results/result({ resultId: m.result._id })">{{m.race.racename}}</a>.
+                </span>
+            </div>
+            <div class="feed-meta">{{yearsAgo(m)}} &middot; {{m.year}}</div>
+        </div>
+    </div>
+</script>
+
+<!-- A moment under its race's name: the same, without the race -->
+<script type="text/ng-template" id="onThisDayLine.html">
+    <span class="on-this-day-line-icon">{{icon(m)}}</span>
+    <span class="feed-text" ng-switch="m.type">
+        <span ng-switch-when="record">
+            <b ng-include="'onThisDayNames.html'"></b>
+            set the team's {{recordLabel(m)}} record,
+            <a class="time" ui-sref="/results/result({ resultId: m.result._id })">{{m.result.time | secondsToTimeString}}</a><span ng-if="m.record.stillStands">, and it still stands</span>
+        </span>
+        <span ng-switch-when="win">
+            <b ng-include="'onThisDayNames.html'"></b>
+            <span ng-if="m.result.ranking.overallrank === 1">won<span
+                ng-if="m.result.ranking.overalltotal > 1">, out of {{m.result.ranking.overalltotal | number}} runners</span></span>
+            <span ng-if="m.result.ranking.overallrank !== 1">{{single(m) ? 'was the first ' + sexWord(m) : 'were first'}}<span
+                ng-if="single(m) && m.result.ranking.gendertotal > 1">, out of {{m.result.ranking.gendertotal | number}} {{sexWord(m, true)}}</span></span>
+        </span>
+        <span ng-switch-when="first">
+            <b ng-include="'onThisDayNames.html'"></b> ran their first race with the team
+        </span>
+        <span ng-switch-when="turnout"><b>{{m.teammates}} teammates</b> ran it</span>
+        <span ng-switch-when="agbest">
+            <b ng-include="'onThisDayNames.html'"></b>
+            ran their best age grade with the team, <b>{{m.result.agegrade | number:1}}%</b>
+        </span>
+    </span>
+</script>
+
+<script type="text/ng-template" id="onThisDayNames.html"><a ng-repeat="p in m.members" ui-sref="/members/member({ member: p.username })">{{p.firstname}} {{p.lastname}}{{$last ? '' : ' & '}}</a></script>
+
+<div class="feed-card on-this-day" ng-if="headline || isAdmin">
+    <div class="feed-card-header">
+        <h4><i class="fa fa-history"></i> On this day <small>{{dateLabel}}</small>
+            <!-- Admins move through the days (directives/onThisDay.js) -->
+            <span class="on-this-day-admin" ng-if="isAdmin">
+                <button type="button" class="mcrrc-btn" ng-click="shiftDay(-1)" title="Previous day"><span class="fa fa-chevron-left"></span></button>
+                <button type="button" class="mcrrc-btn" ng-click="shiftDay(1)" title="Next day"><span class="fa fa-chevron-right"></span></button>
+                <button type="button" class="mcrrc-btn" ng-click="randomDay()" title="Pick a random day"><span class="fa fa-random"></span></button>
+            </span>
+        </h4>
+    </div>
+    <p class="on-this-day-none" ng-if="!headline">Nothing on this day (admins only see this).</p>
+    <ul class="feed-list" ng-if="headline">
+        <li class="feed-item on-this-day-headline" ng-repeat="m in [headline]" ng-include="'onThisDayMoment.html'"></li>
+        <!-- Also on this day: by race -->
+        <li class="feed-item on-this-day-race" ng-if="open" ng-repeat="g in groups">
+            <div class="on-this-day-race-name">
+                <a ui-sref="/races({ raceId: g.race._id })">{{g.race.racename}}</a>
+                <span class="feed-meta">{{yearsAgo(g)}} &middot; {{g.year}}</span>
+            </div>
+            <ul class="on-this-day-lines">
+                <li ng-repeat="m in g.moments" ng-include="'onThisDayLine.html'"></li>
+            </ul>
+        </li>
+    </ul>
+    <div class="on-this-day-more" ng-if="others.length">
+        <a href ng-click="toggle()" aria-expanded="{{open}}">
+            {{open ? 'Show less' : 'Also on this day (' + others.length + ')'}}
+            <span class="fa" ng-class="open ? 'fa-chevron-up' : 'fa-chevron-down'"></span>
+        </a>
+    </div>
+</div>

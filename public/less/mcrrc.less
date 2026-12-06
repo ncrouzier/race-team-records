@@ -23895,3 +23895,109 @@ banner-stage {
 .srf-already-question {
     margin: 0;
 }
+
+// ---------- On this day (directives/onThisDay.html: home page) ----------
+// A moment about one runner has their photo with the kind's emoji as a badge
+// (.feed-photo, as the achievements); a turnout or relay has the emoji alone,
+// in a circle the photo's size
+.feed-card.on-this-day {
+    .feed-photo.on-this-day-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: #fff7ef;
+        font-size: 22px;
+        line-height: 1;
+    }
+
+    // The admins' day controls: previous, next, a random day
+    .on-this-day-admin {
+        margin-left: auto;
+        display: flex;
+        gap: 4px;
+
+        .mcrrc-btn {
+            padding: 2px 8px;
+        }
+
+        .fa {
+            margin: 0;
+            font-size: 12px;
+        }
+    }
+
+    // .feed-card p: the home page is a .jumbotron, whose paragraphs are large
+    .on-this-day-none {
+        margin: 0;
+        padding: 8px 18px;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.4;
+        color: @gray-light;
+    }
+
+    // Also on this day: each race's name, then its moments, one a line
+    .on-this-day-race-name {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        font-size: 14px;
+        font-weight: 600;
+
+        a {
+            color: @brand-primary-dark;
+        }
+
+        .feed-meta {
+            margin: 0;
+        }
+    }
+
+    .on-this-day-lines {
+        list-style: none;
+        margin: 6px 0 0;
+        padding: 0;
+
+        > li {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            padding: 2px 0;
+        }
+
+        .on-this-day-line-icon {
+            flex: none;
+            width: 18px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .feed-text {
+            font-size: 13px;
+        }
+    }
+
+    .on-this-day-headline .feed-text {
+        font-size: 15px;
+    }
+
+    .on-this-day-more {
+        padding: 8px 18px 10px;
+        border-top: 1px solid #f1f3f5;
+        font-size: 13px;
+        font-weight: 600;
+
+        a {
+            color: @brand-primary-dark;
+        }
+
+        .fa {
+            margin-left: 4px;
+            font-size: 11px;
+        }
+    }
+}

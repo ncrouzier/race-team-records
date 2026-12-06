@@ -27069,3 +27069,84 @@ banner-stage {
 .srf-already-question {
   margin: 0;
 }
+.feed-card.on-this-day .feed-photo.on-this-day-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff7ef;
+  font-size: 22px;
+  line-height: 1;
+}
+.feed-card.on-this-day .on-this-day-admin {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+.feed-card.on-this-day .on-this-day-admin .mcrrc-btn {
+  padding: 2px 8px;
+}
+.feed-card.on-this-day .on-this-day-admin .fa {
+  margin: 0;
+  font-size: 12px;
+}
+.feed-card.on-this-day .on-this-day-none {
+  margin: 0;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #999999;
+}
+.feed-card.on-this-day .on-this-day-race-name {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.feed-card.on-this-day .on-this-day-race-name a {
+  color: #006687;
+}
+.feed-card.on-this-day .on-this-day-race-name .feed-meta {
+  margin: 0;
+}
+.feed-card.on-this-day .on-this-day-lines {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.feed-card.on-this-day .on-this-day-lines > li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 0;
+}
+.feed-card.on-this-day .on-this-day-lines .on-this-day-line-icon {
+  flex: none;
+  width: 18px;
+  text-align: center;
+  font-size: 14px;
+}
+.feed-card.on-this-day .on-this-day-lines .feed-text {
+  font-size: 13px;
+}
+.feed-card.on-this-day .on-this-day-headline .feed-text {
+  font-size: 15px;
+}
+.feed-card.on-this-day .on-this-day-more {
+  padding: 8px 18px 10px;
+  border-top: 1px solid #f1f3f5;
+  font-size: 13px;
+  font-weight: 600;
+}
+.feed-card.on-this-day .on-this-day-more a {
+  color: #006687;
+}
+.feed-card.on-this-day .on-this-day-more .fa {
+  margin-left: 4px;
+  font-size: 11px;
+}

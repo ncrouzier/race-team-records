@@ -377,6 +377,91 @@
             </div>
         </div>
 
+        <!-- This result's age grade as a time at the road distances, for the
+             runner's age that day (ResultDetailCtrl loadEquivalents) -->
+        <div class="panel panel-default rd-panel rd-equiv" ng-if="equivalents">
+            <div class="panel-heading">
+                This time is equivalent to
+                <small>{{equivalents.basis.agegrade | number:2}}% age grade, at {{result.members[0].firstname}}'s age that day</small>
+            </div>
+            <div class="panel-body">
+                <!-- A tile per distance: the equivalent time, then their best ever there -->
+                <div class="rd-equiv-tiles">
+                    <div class="rd-equiv-tile" ng-repeat="row in equivalents.rows" ng-class="{'rd-equiv-current': row.current}">
+                        <div class="rd-equiv-name">{{distanceName(row.distance)}}<span ng-if="row.current" class="rd-equiv-tag">This race</span></div>
+                        <div class="rd-equiv-time">{{row.time | secondsToTimeString}}</div>
+                        <div class="rd-equiv-best" ng-if="row.best">
+                            Best <a class="time" ui-sref="/results/result({ resultId: row.best._id })"
+                                uib-tooltip="{{row.best.race.racename}}, {{row.best.race.racedate | date:'MMM y':'UTC'}}" tooltip-append-to-body="true">{{row.best.time | secondsToTimeString}}</a>
+                            <span class="rd-equiv-vs" ng-class="{'is-faster': row.best.time < row.time - 99}">{{versus(row)}}</span>
+                        </div>
+                        <div class="rd-equiv-best text-muted" ng-if="!row.best">Not raced</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- The runner at every edition of this race (ResultDetailCtrl throughTheYears) -->
+        <div class="panel panel-default rd-panel rd-years" ng-if="throughTheYears">
+            <div class="panel-heading">
+                {{throughTheYears.member.firstname}} at
+                <a ui-sref="/series-detail({ seriesId: throughTheYears.series._id })">{{throughTheYears.series.name}}</a>
+                through the years
+            </div>
+            <!-- Run more than once a year (a parkrun): a row per year, its runs on a click -->
+            <div class="panel-body" ng-if="throughTheYears.years">
+                <div ng-repeat="y in throughTheYears.years track by y.year" class="rd-years-group" ng-class="{'is-open': y.open}">
+                    <a href class="rd-years-row rd-years-yearrow" ng-click="toggleYear(y)" aria-expanded="{{y.open}}"
+                        ng-class="{'rd-years-best': y.best}">
+                        <span class="rd-years-year">{{y.year}}</span>
+                        <span class="rd-years-bar"><span ng-if="y.top.bar" ng-style="{width: y.top.bar + '%'}"></span></span>
+                        <span class="rd-years-time">{{y.top ? (y.top.time | secondsToTimeString) : '–'}}</span>
+                        <span class="rd-years-gap">
+                            <span ng-if="y.best" class="rd-years-tag">Best</span>
+                            <span ng-if="!y.best && y.top.gap">+{{y.top.gap | secondsToTimeString}}</span>
+                        </span>
+                        <span class="rd-years-ag">{{y.agegrade ? (y.agegrade | number:1) + '%' : ''}}</span>
+                        <span class="rd-years-count">{{y.runs.length}} run{{y.runs.length === 1 ? '' : 's'}}
+                            <span class="fa" ng-class="y.open ? 'fa-chevron-up' : 'fa-chevron-down'"></span></span>
+                    </a>
+                    <!-- Open: every run that year; closed: this result only, in its year -->
+                    <div class="rd-years-row rd-years-run" ng-repeat="e in (y.open ? y.runs : (y.current ? [y.current] : [])) track by e.resultId"
+                        ng-class="{'rd-years-current': e.current}">
+                        <span class="rd-years-year">
+                            <a ng-if="!e.current" ui-sref="/results/result({ resultId: e.resultId })" title="{{e.racename}}">{{e.racedate | date:'MMM d':'UTC'}}</a>
+                            <span ng-if="e.current" title="{{e.racename}}">{{e.racedate | date:'MMM d':'UTC'}}</span>
+                        </span>
+                        <span class="rd-years-bar"><span ng-if="e.bar" ng-style="{width: e.bar + '%'}"></span></span>
+                        <span class="rd-years-time">{{e.time ? (e.time | secondsToTimeString) : '–'}}</span>
+                        <span class="rd-years-gap">
+                            <span ng-if="e.best" class="rd-years-tag">Best</span>
+                            <span ng-if="!e.best && e.gap">+{{e.gap | secondsToTimeString}}</span>
+                            <span ng-if="e.offDistance" class="rd-years-note">other distance</span>
+                        </span>
+                        <span class="rd-years-ag">{{e.agegrade ? (e.agegrade | number:1) + '%' : ''}}</span>
+                        <span class="rd-years-count"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-body" ng-if="!throughTheYears.years">
+                <div class="rd-years-row" ng-repeat="e in throughTheYears.editions track by e.resultId"
+                    ng-class="{'rd-years-current': e.current, 'rd-years-best': e.best}">
+                    <span class="rd-years-year">
+                        <a ng-if="!e.current" ui-sref="/results/result({ resultId: e.resultId })" title="{{e.racename}}">{{e.year}}</a>
+                        <span ng-if="e.current" title="{{e.racename}}">{{e.year}}</span>
+                    </span>
+                    <span class="rd-years-bar"><span ng-if="e.bar" ng-style="{width: e.bar + '%'}"></span></span>
+                    <span class="rd-years-time">{{e.time ? (e.time | secondsToTimeString) : '–'}}</span>
+                    <span class="rd-years-gap">
+                        <span ng-if="e.best" class="rd-years-tag">Best</span>
+                        <span ng-if="!e.best && e.gap">+{{e.gap | secondsToTimeString}}</span>
+                        <span ng-if="e.offDistance" class="rd-years-note" uib-tooltip="Run at another distance that year" tooltip-append-to-body="true">other distance</span>
+                    </span>
+                    <span class="rd-years-ag">{{e.agegrade ? (e.agegrade | number:1) + '%' : ''}}</span>
+                </div>
+            </div>
+        </div>
+
         <!-- Where this time falls among the team's times at this distance -->
         <div class="panel panel-default rd-panel" ng-if="currentDistribution()">
             <div class="panel-heading rd-chart-heading">

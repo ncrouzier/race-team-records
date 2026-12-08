@@ -16414,6 +16414,71 @@ h2 .club-mark {
         }
     }
 
+    // Equivalent times at other distances: a button under the result, then
+    // the result page's tiles (.rd-equiv)
+    .ag-equiv-toggle {
+        margin-top: 14px;
+
+        .fa {
+            margin-left: 6px;
+        }
+    }
+
+    .ag-equiv {
+        margin-top: 14px;
+    }
+
+    .ag-equiv-heading {
+        margin-bottom: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        color: @brand-primary-dark;
+
+        small {
+            margin-left: 6px;
+            color: @gray;
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        @media @{phone} {
+            small {
+                display: block;
+                margin: 2px 0 0;
+            }
+        }
+    }
+
+    // "All distances": the main ones until ticked
+    .ag-equiv-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin: 0 0 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: @gray-dark;
+        cursor: pointer;
+
+        input[type=checkbox] {
+            margin: 0;
+            width: 16px;
+            height: 16px;
+        }
+
+        .ag-equiv-all-count {
+            font-weight: 400;
+            color: @gray;
+        }
+    }
+
+    // The member's own best there, under a line
+    .ag-equiv-mine {
+        margin-top: 4px;
+        padding-top: 4px;
+        border-top: 1px solid #e3ecf0;
+    }
+
     .ag-targets,
     .ag-standards-table {
         .site-table-frame();
@@ -17018,11 +17083,32 @@ h2 .club-mark {
         flex-wrap: wrap;
         align-items: center;
         gap: 4px;
+
+        // While searching: the search looks through every member
+        &.is-ignored {
+            opacity: .4;
+        }
     }
 
     .members-filter-label {
         margin-right: 4px;
         .site-label();
+    }
+
+    // A past member found by the search
+    .members-past {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 0 5px;
+        border-radius: 4px;
+        background: #eef1f3;
+        color: @gray;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .04em;
+        line-height: 16px;
+        text-transform: uppercase;
+        vertical-align: 1px;
     }
 
     // radio labels from uib-btn-radio keep the button look
@@ -23998,6 +24084,910 @@ banner-stage {
         .fa {
             margin-left: 4px;
             font-size: 11px;
+        }
+    }
+}
+
+// ---------- Result page: the runner at every edition of the race ----------
+// (resultDetail.html .rd-years) One line per edition: year, a bar (best time
+// over this time: the best is full), time, gap to the best, age grade
+.rd-panel.rd-years {
+    .panel-body {
+        padding: 10px 18px 12px;
+    }
+
+    .rd-years-row {
+        display: grid;
+        grid-template-columns: 48px minmax(60px, 1fr) 78px 96px 52px;
+        align-items: center;
+        gap: 10px;
+        padding: 4px 6px;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    .rd-years-current {
+        background: @brand-primary-very-light;
+        font-weight: 600;
+    }
+
+    .rd-years-year a {
+        color: @brand-primary-dark;
+        font-weight: 600;
+    }
+
+    .rd-years-bar {
+        height: 8px;
+        border-radius: 4px;
+        background: #eef2f5;
+        overflow: hidden;
+
+        > span {
+            display: block;
+            height: 100%;
+            border-radius: 4px;
+            background: #9ec5d6;
+        }
+    }
+
+    .rd-years-current .rd-years-bar > span {
+        background: @brand-primary;
+    }
+
+    .rd-years-time {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+    }
+
+    .rd-years-gap {
+        color: @gray;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .rd-years-tag {
+        display: inline-block;
+        padding: 0 6px;
+        border-radius: 8px;
+        background: #e7f6ec;
+        color: #1e7b3c;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .rd-years-note {
+        color: @gray-light;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .rd-years-ag {
+        text-align: right;
+        color: @gray;
+        font-size: 13px;
+    }
+
+    // By year (a parkrun): the year rows, with a run count, open on a click
+    .rd-years-group .rd-years-row {
+        grid-template-columns: 56px minmax(60px, 1fr) 78px 96px 52px 74px;
+    }
+
+    .rd-years-yearrow {
+        color: inherit;
+        text-decoration: none;
+        cursor: pointer;
+
+        .rd-years-year {
+            color: @brand-primary-dark;
+            font-weight: 700;
+        }
+
+        &:hover,
+        &:focus {
+            background: #f6f9fb;
+            color: inherit;
+            text-decoration: none;
+        }
+    }
+
+    .rd-years-group + .rd-years-group {
+        border-top: 1px solid #eef2f5;
+    }
+
+    .rd-years-group.is-open {
+        padding-bottom: 4px;
+    }
+
+    .rd-years-run {
+        font-size: 13px;
+
+        .rd-years-year {
+            padding-left: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .rd-years-bar {
+            height: 6px;
+        }
+    }
+
+    .rd-years-count {
+        text-align: right;
+        color: @gray;
+        font-size: 12px;
+        white-space: nowrap;
+
+        .fa {
+            margin-left: 3px;
+            font-size: 10px;
+        }
+    }
+
+    @media @phone {
+        .panel-body {
+            padding: 8px 10px 10px;
+        }
+
+        .rd-years-row {
+            grid-template-columns: 38px minmax(30px, 1fr) 66px 82px 42px;
+            gap: 6px;
+            padding: 4px;
+            font-size: 13px;
+        }
+
+        // By year: the age grade gives way to the run count
+        .rd-years-group .rd-years-row {
+            grid-template-columns: 46px minmax(24px, 1fr) 62px 60px 52px;
+
+            .rd-years-ag {
+                display: none;
+            }
+        }
+    }
+}
+
+// ---------- A member's Records tab (memberRecords.html) ----------
+@mr-team: @brand-primary;
+@mr-masters: #d0701f;
+@mr-age: #7b5ea7;
+@mr-relay: #5f7686;
+
+
+.member-records-loading {
+    padding: 40px 0;
+}
+
+.member-records-page {
+    .member-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .member-records-intro {
+        margin: 12px 0;
+        font-size: 14px;
+        line-height: 1.5;
+        color: @gray;
+    }
+
+    .member-records-block {
+        margin-top: 14px;
+    }
+
+    // The small blue all-caps label of the style guide
+    .member-records-label {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: @brand-primary;
+    }
+
+    .member-records-more {
+        font-size: 12px;
+        letter-spacing: 0;
+        text-transform: none;
+        color: @brand-primary-dark;
+    }
+
+    .member-records-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+
+        > li {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            padding: 4px 0;
+            font-size: 14px;
+            line-height: 1.45;
+        }
+
+        a {
+            color: @brand-primary-dark;
+            font-weight: 600;
+        }
+
+    }
+
+    // Team records since beaten: the header opens and closes the list
+    a.member-records-collapse {
+        color: inherit;
+        text-decoration: none;
+        cursor: pointer;
+
+        &:hover,
+        &:focus {
+            text-decoration: none;
+        }
+
+        .fa {
+            margin-left: 3px;
+            font-size: 11px;
+        }
+    }
+
+    .member-records-where {
+        margin-left: 4px;
+        color: @gray-light;
+        font-size: 13px;
+    }
+
+    .member-records-h3icon {
+        font-size: .85em;
+    }
+
+    // A kind of record, as a small tag: Open (team) or Masters
+    .member-records-kind {
+        display: inline-block;
+        margin-left: 4px;
+        padding: 0 6px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .04em;
+        line-height: 1.6;
+        text-transform: uppercase;
+        vertical-align: 1px;
+
+        &.mr-k-team {
+            background: fade(@mr-team, 12%);
+            color: darken(@mr-team, 8%);
+        }
+
+        &.mr-k-masters {
+            background: fade(@mr-masters, 14%);
+            color: darken(@mr-masters, 10%);
+        }
+    }
+
+    .member-records-formertable {
+        td {
+            font-size: 13px;
+        }
+
+        // The kind of record, in words (no tag)
+        .member-records-kindtext {
+            margin-left: 4px;
+            color: @gray;
+            font-size: 12px;
+        }
+
+        // The same distance again: no rule above, so its records read as one block
+        > tbody > tr.is-samedistance > td {
+            border-top-color: transparent;
+        }
+
+        .member-records-when {
+            color: @gray;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .member-records-beatenby a {
+            color: @brand-primary-dark;
+            font-weight: 600;
+        }
+    }
+
+    // Road, track or trail at a glance, in the Race Types colours
+    .member-records-surface {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: @racetype-other;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .5px;
+        line-height: 1.5;
+        text-transform: uppercase;
+        text-shadow: 0 1px 1px rgba(0, 0, 0, .3);
+        vertical-align: 1px;
+        .rt-surface-colors();
+
+        &.surface-relay {
+            background: @mr-relay;
+        }
+    }
+
+    .member-records-toggle {
+        display: flex;
+        gap: 4px;
+    }
+
+    .member-records-surfaces {
+        margin: 0 0 12px;
+
+        .member-records-toggle {
+            flex-wrap: wrap;
+        }
+
+        .mcrrc-btn {
+            text-transform: capitalize;
+        }
+
+        small {
+            margin-left: 3px;
+            opacity: .7;
+        }
+    }
+
+    // "Can't score without goals": a surface's heading over its distances
+    .member-records-table > tbody > tr.member-records-group > td {
+        padding: 14px 8px 6px;
+        background: #f6f9fb;
+        border-top: 2px solid #dde4ea;
+
+        .member-records-surface {
+            margin-left: 0;
+            font-size: 11px;
+        }
+    }
+
+    .member-records-table > tbody:first-of-type > tr.member-records-group > td {
+        border-top: 0;
+    }
+
+    // A main distance not raced yet: the records as goals, its name lighter
+    .member-records-notraced {
+        color: @gray;
+        font-size: 12px;
+        font-style: italic;
+        white-space: nowrap;
+    }
+
+    .member-records-table tr.is-notraced > .pc-main b {
+        color: @gray;
+    }
+
+    .member-records-group-count {
+        margin-left: 8px;
+        font-size: 12px;
+        color: @gray;
+    }
+
+    // Age records: the summary, then the grid (distances by ages)
+    .member-records-agesum {
+        margin: 0 0 8px;
+        font-size: 14px;
+        color: @gray;
+
+        b {
+            color: @gray-dark;
+        }
+    }
+
+    .member-records-grid-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    // Full width: the ages share what the distance names leave (each at least
+    // 22px; past that the grid scrolls sideways)
+    .member-records-grid {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+
+        th,
+        td {
+            padding: 0;
+            text-align: center;
+        }
+
+        thead th {
+            width: 22px;
+            min-width: 22px;
+            padding-bottom: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            color: @gray-light;
+            font-variant-numeric: tabular-nums;
+        }
+
+        td {
+            height: 24px;
+            border-left: 1px solid #f0f3f5;
+        }
+
+        tbody tr:hover td,
+        tbody tr:hover th {
+            background: #f6f9fb;
+        }
+
+        // A surface's heading row, a rule above all but the first
+        .member-records-grid-group {
+            th,
+            td {
+                height: auto;
+                padding: 8px 0 3px;
+                border-left: 0;
+            }
+
+            .member-records-surface {
+                margin-left: 0;
+            }
+        }
+
+        tbody .member-records-grid-group ~ .member-records-grid-group th,
+        tbody .member-records-grid-group ~ .member-records-grid-group td {
+            border-top: 1px solid #dde4ea;
+        }
+
+        tbody tr.member-records-grid-group:hover th,
+        tbody tr.member-records-grid-group:hover td {
+            background: #fff;
+        }
+
+        // The distance column stays put while the ages scroll
+        .member-records-grid-name {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            width: 1%;
+            min-width: 0;
+            padding-right: 10px;
+            background: #fff;
+            text-align: left;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 700;
+            color: @gray-dark;
+        }
+
+        thead .member-records-grid-name {
+            font-size: 10px;
+            font-weight: 600;
+            color: @gray-light;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+    }
+
+    .member-records-grid-dot {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: @racetype-other;
+        vertical-align: middle;
+        transition: transform .1s;
+        .rt-surface-colors();
+
+        &:hover,
+        &:focus {
+            transform: scale(1.3);
+        }
+    }
+
+    // The surface's colour, before its name on the filter buttons
+    .member-records-dot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        margin-right: 5px;
+        border-radius: 50%;
+        background: @racetype-other;
+        .rt-surface-colors();
+
+        &.surface-relay {
+            background: @mr-relay;
+        }
+    }
+
+    .time {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    // A comparison: the record (time, holder), a bar of how close, the gap
+    .member-records-cmp {
+        display: block;
+        min-width: 170px;
+    }
+
+    .member-records-cmp-top {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    // The record holder, a link to their page
+    .member-records-who {
+        color: @brand-primary-dark;
+        font-size: 12px;
+        font-weight: 600;
+
+        &:hover,
+        &:focus {
+            text-decoration: underline;
+        }
+    }
+
+    .member-records-bar {
+        display: block;
+        height: 6px;
+        margin: 4px 0 2px;
+        border-radius: 3px;
+        background: #eef2f5;
+        overflow: hidden;
+
+        > span {
+            display: block;
+            height: 100%;
+            border-radius: 3px;
+            background: @brand-primary;
+        }
+    }
+
+    // One colour per kind of record, the same on every screen: team (open)
+    // blue, masters orange, age purple
+    .mr-k-team .member-records-bar > span { background: @mr-team; }
+    .mr-k-masters .member-records-bar > span { background: @mr-masters; }
+    .mr-k-age .member-records-bar > span { background: @mr-age; }
+
+    // The goals table's headers, in their kind's colour (as its tags and bars)
+    .member-records-table:not(.member-records-formertable) > thead > tr > th {
+        color: @gray;
+
+        &.mr-k-team { color: darken(@mr-team, 8%); }
+        &.mr-k-masters { color: darken(@mr-masters, 10%); }
+        &.mr-k-age { color: @mr-age; }
+    }
+
+    .member-records-bestlabel {
+        display: none;
+    }
+
+    .member-records-gap {
+        color: @gray;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .member-records-ahead {
+        color: #1e7b3c;
+        font-weight: 600;
+    }
+
+    .member-records-notyet {
+        .member-records-who {
+            margin-left: 6px;
+        }
+
+        .member-records-gap {
+            display: block;
+        }
+    }
+
+    // A record the member holds: plain green words, not a tag (the tags
+    // name the kinds of record)
+    .member-records-holds {
+        color: #1e7b3c;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .member-records-table td {
+        vertical-align: top;
+    }
+
+    td.member-records-best,
+    th.member-records-best {
+        white-space: nowrap;
+    }
+}
+
+@media @{phone} {
+    .member-records-page {
+        .member-records-cmp {
+            min-width: 0;
+        }
+
+        .member-records-table > tbody > tr.member-records-group > td {
+            padding: 12px 12px 6px !important;
+        }
+
+        // Surface filter: small chips on one line (the dots go; the
+        // surface tags in the table carry the colours)
+        .member-records-surfaces {
+            margin-bottom: 10px;
+
+            .member-records-toggle {
+                flex-wrap: nowrap;
+            }
+
+            .mcrrc-btn {
+                padding: 3px 8px;
+                font-size: 13px;
+                white-space: nowrap;
+            }
+
+            .member-records-dot {
+                display: none;
+            }
+
+            small {
+                margin-left: 2px;
+            }
+        }
+
+        // A record not run for yet: under its label, like a comparison
+        .member-records-table td.pc-detail > span > .member-records-notyet,
+        .member-records-table td.pc-detail > .member-records-notyet {
+            display: block;
+        }
+
+        // The filter chips carry the counts
+        .member-records-close .member-results-count {
+            display: none;
+        }
+
+        .member-records-intro {
+            margin: 6px 0 10px;
+            font-size: 13px;
+        }
+
+        .member-records-desktop {
+            display: none;
+        }
+
+        // Goals: each record on a line of its own, its label on the left
+        // (never some side by side and some stacked)
+        .member-records-table:not(.member-records-formertable) > tbody > tr > td.pc-detail:not(.member-records-allheld) {
+            display: flex !important;
+            align-items: baseline;
+            gap: 8px;
+            width: 100%;
+            white-space: normal;
+
+            &::before {
+                flex: none;
+                width: 64px;
+            }
+
+            > span {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .member-records-cmp {
+                max-width: 260px;
+            }
+        }
+
+        // Not raced yet: the record and its holder on that one line
+        .member-records-table > tbody > tr.is-notraced > td.pc-detail .member-records-notyet {
+            display: inline !important;
+        }
+
+        // Records since beaten: where it was set, then who beat it, a
+        // plain line each
+        .member-records-formertable > tbody > tr > td.pc-detail {
+            width: 100%;
+            white-space: normal;
+            color: @gray-dark;
+            font-size: 13px;
+
+            &::before {
+                color: @gray;
+                font-size: 12px;
+            }
+        }
+
+        // Each record's label: a small tag in its kind's colour
+        .member-records-table:not(.member-records-formertable) > tbody > tr > td.pc-detail[data-label]::before {
+            box-sizing: border-box;
+            padding: 1px 0;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            line-height: 1.5;
+            text-align: center;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .member-records-table > tbody > tr > td.mr-k-team::before {
+            background: fade(@mr-team, 12%);
+            color: darken(@mr-team, 8%);
+        }
+
+        .member-records-table > tbody > tr > td.mr-k-masters::before {
+            background: fade(@mr-masters, 14%);
+            color: darken(@mr-masters, 10%);
+        }
+
+        .member-records-table > tbody > tr > td.mr-k-age::before {
+            background: fade(@mr-age, 14%);
+            color: @mr-age;
+        }
+
+        // A thin rule between the records of one distance
+        .member-records-table:not(.member-records-formertable) > tbody > tr > td.pc-detail:not(.pc-empty) + td.pc-detail:not(.pc-empty):not(.member-records-allheld) {
+            margin-top: 4px;
+            padding-top: 6px !important;
+            box-shadow: inset 0 1px 0 #eef2f5;
+        }
+
+        // The distance and the member's best: "5k ... Best 14:45.82"
+        .member-records-table > tbody > tr > .pc-main b {
+            font-size: 15px;
+        }
+
+        .member-records-bestlabel {
+            display: inline;
+            margin-right: 4px;
+            color: @gray;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        // Goals: one "Held" line when every record at the distance is theirs
+        .member-records-table > tbody > tr.is-allheld > td.pc-detail:not(.member-records-allheld) {
+            display: none !important;
+        }
+
+        .member-records-allheld {
+            font-size: 13px;
+            color: @gray;
+
+            .member-records-holds {
+                white-space: normal;
+            }
+        }
+    }
+}
+
+// Desktop: the phone-only cells of the Records tab
+@media (min-width: 768px) {
+    .member-records-page {
+        .member-records-allheld {
+            display: none;
+        }
+    }
+}
+
+// ---------- Result page: "This time is equivalent to" ----------
+// (resultDetail.html .rd-equiv) A tile per road distance, like the "In X's
+// racing" counts: the distance, the equivalent time, their best ever there
+// and how it compares. One row on desktop; two per row on phones. The age
+// grade calculator's equivalents (agegrade.html .ag-equiv) use the same tiles.
+.rd-equiv {
+    .panel-heading small {
+        margin-left: 6px;
+        color: @gray;
+        font-weight: 400;
+    }
+
+    .rd-equiv-tiles {
+        display: grid;
+        padding-top: 6px;
+        grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+        gap: 8px;
+    }
+
+    .rd-equiv-tile {
+        position: relative;
+        padding: 8px 12px 9px;
+        border: 1px solid #dce9ef;
+        border-radius: 6px;
+        background: @brand-primary-very-light;
+        color: @gray-dark;
+    }
+
+    .rd-equiv-current {
+        border-color: @brand-primary;
+        box-shadow: inset 0 0 0 1px @brand-primary;
+        background: #fff;
+    }
+
+    .rd-equiv-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: @gray;
+        white-space: nowrap;
+    }
+
+    // On the tile's top edge, so the distance keeps its room
+    .rd-equiv-tag {
+        position: absolute;
+        top: -8px;
+        right: 8px;
+        padding: 0 6px;
+        border-radius: 8px;
+        background: @brand-primary;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 16px;
+    }
+
+    .rd-equiv-time {
+        margin: 1px 0 3px;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+        color: @gray-darker;
+    }
+
+    .rd-equiv-best {
+        font-size: 12px;
+        line-height: 1.4;
+        color: @gray;
+        font-variant-numeric: tabular-nums;
+
+        a {
+            color: @brand-primary-dark;
+            font-weight: 600;
+        }
+    }
+
+    .rd-equiv-vs {
+        display: block;
+
+        &.is-faster {
+            color: #1e7b3c;
+        }
+    }
+}
+
+@media @{phone} {
+    .rd-equiv {
+        .panel-heading small {
+            display: block;
+            margin: 2px 0 0;
+            font-size: 13px;
+        }
+
+        .panel-body {
+            padding: 10px;
+        }
+
+        .rd-equiv-tiles {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .rd-equiv-time {
+            font-size: 20px;
         }
     }
 }

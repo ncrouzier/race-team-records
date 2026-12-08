@@ -301,6 +301,7 @@ angular.module('mcrrcApp.tools').controller('AgeGradeController', ['$scope', '$l
     function recalculate() {
         if (!$scope.distances) return;
         $scope.result = null;
+        $scope.equivalents = null;
         $scope.timeError = null;
 
         var distance = $scope.distances.find(function (d) { return d.key === $scope.calc.selectedDistance; });
@@ -332,7 +333,63 @@ angular.module('mcrrcApp.tools').controller('AgeGradeController', ['$scope', '$l
             targets: targetsFor(distance, seconds)
         };
         buildTableRows(distance, $scope.result.targets);
+        buildEquivalents(distance, percent);
     }
+
+    // The same age grade at every distance in the table (same age, gender
+    // and surface): the time it takes, its pace, and the logged-in member's
+    // own best there. Built once per result, never from a binding.
+    // The distances shown until "All distances" is ticked (the time typed
+    // in is always shown too)
+    var MAIN_EQUIVALENTS = {
+        Road: ['1 mile', '5k', '8k', '10k', '10 miles', 'half marathon', 'marathon'],
+        Track: ['400m', '800m', '1500m', '1 mile', '3000m', '5000m', '10000m']
+    };
+
+    function buildEquivalents(current, percent) {
+        var main = MAIN_EQUIVALENTS[$scope.currentType] || [];
+        $scope.equivalents = $scope.distances.map(function (d) {
+            var isCurrent = d.key === current.key;
+            var seconds = isCurrent ? $scope.result.seconds : roundSeconds(d.standard / (percent / 100));
+            var row = {
+                key: d.key,
+                name: d.name,
+                current: isCurrent,
+                main: isCurrent || main.indexOf(d.key) !== -1,
+                timeText: StopwatchTime.formatSeconds(seconds),
+                pace: paceFor(seconds, d.miles)
+            };
+            var best = isCurrent ? null : myBestAt(d);
+            if (best) {
+                var bestSeconds = best.time / 100;
+                var diff = bestSeconds - seconds;
+                row.best = {
+                    timeText: StopwatchTime.formatSeconds(roundSeconds(bestSeconds)),
+                    racename: best.racename,
+                    racedate: best.racedate,
+                    resultId: best.resultId,
+                    faster: diff <= -1,
+                    versus: Math.abs(diff) < 1 ? 'same' :
+                        StopwatchTime.formatSeconds(roundSeconds(Math.abs(diff))) + (diff < 0 ? ' faster' : ' slower')
+                };
+            }
+            return row;
+        });
+        $scope.equivalentsHidden = $scope.equivalents.filter(function (row) { return !row.main; }).length;
+    }
+
+    // Shown on a click, every distance on a tick, both remembered
+    $scope.equiv = {
+        open: localStorageService.get('tools.agegrade.equivalents') === true,
+        all: localStorageService.get('tools.agegrade.equivalents.all') === true
+    };
+    $scope.toggleEquivalents = function () {
+        $scope.equiv.open = !$scope.equiv.open;
+        localStorageService.set('tools.agegrade.equivalents', $scope.equiv.open);
+    };
+    $scope.saveEquivalentsAll = function () {
+        localStorageService.set('tools.agegrade.equivalents.all', $scope.equiv.all);
+    };
 
     // Rebuild the distance list only when its inputs actually change, then
     // re-derive everything downstream of it.

@@ -35,7 +35,23 @@ describe('memberRaceCounts', () => {
 
     test('Nth time at this race series', () => {
         expect(memberRaceCounts({ result: of('d'), history, series }).series)
-            .toEqual({ _id: 's1', name: 'Cherry Blossom 10 Miler', n: 2, of: 2 });
+            .toMatchObject({ _id: 's1', name: 'Cherry Blossom 10 Miler', n: 2, of: 2 });
+    });
+
+    test('through the years: their editions, oldest first, this one and the best marked', () => {
+        const timed = history.map(r => Object.assign({}, r, { time: r._id === 'b' ? 400000 : 380000, agegrade: 70 }));
+        const editions = memberRaceCounts({ result: timed.find(r => r._id === 'b'), history: timed, series }).series.editions;
+        expect(editions.map(e => [e.resultId, e.time, !!e.current, !!e.best])).toEqual([
+            ['b', 400000, true, false],
+            ['d', 380000, false, true]
+        ]);
+    });
+
+    test('through the years: an edition at another distance is never the best', () => {
+        const timed = history.map(r => Object.assign({}, r, { time: r._id === 'b' ? 300000 : 380000 }));
+        const off = Object.assign({}, series, { offDistance: new Set(['cb23']) });
+        const editions = memberRaceCounts({ result: timed.find(r => r._id === 'd'), history: timed, series: off }).series.editions;
+        expect(editions.map(e => [e.resultId, e.offDistance, !!e.best])).toEqual([['b', true, false], ['d', false, true]]);
     });
 
     test('the race before, and how long ago', () => {

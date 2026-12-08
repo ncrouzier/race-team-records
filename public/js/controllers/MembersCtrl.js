@@ -357,6 +357,22 @@ angular.module('mcrrcApp.members').controller('MembersController', ['$scope', '$
         }
     }
 
+    // Members in the list's four columns (by group)
+    function toColumns(list) {
+        var columns = [[], [], [], []];
+        list.forEach(function (person) {
+            var columnIndex = getMemberListColumnIndexForType(person);
+            // A member with no usable sex has no column to go in — skip them
+            // rather than throwing and taking the whole list down with it.
+            if (columnIndex === undefined) {
+                console.warn('Member not shown in list — unrecognised sex value:', person.sex, person.username);
+                return;
+            }
+            columns[columnIndex].push(person);
+        });
+        return columns;
+    }
+
     // The site's one cached list of all members, thumbnails embedded (the
     // Cards view's photos, and every avatar elsewhere), filtered here by
     // status rather than asked of the server per filter
@@ -367,21 +383,9 @@ angular.module('mcrrcApp.members').controller('MembersController', ['$scope', '$
             $scope.membersList = (members || []).filter(function (m) {
                 return status === 'all' || m.memberStatus === status;
             });
-            $scope.memberListcolumns = [];
-            for (var i = 0; i < 4; i++) {
-                $scope.memberListcolumns.push([]);
-            }
-            $scope.membersList.forEach(function (person) {
-                var columnIndex = getMemberListColumnIndexForType(person);
-                // A member with no usable sex has no column to go in — skip them
-                // rather than throwing and taking the whole list down with it.
-                if (columnIndex === undefined) {
-                    console.warn('Member not shown in list — unrecognised sex value:', person.sex, person.username);
-                    return;
-                }
-                $scope.memberListcolumns[columnIndex].push(person);
-            });
-
+            $scope.memberListcolumns = toColumns($scope.membersList);
+            // Every member, whatever the status: what the search looks through
+            $scope.allMemberColumns = toColumns(members || []);
         });
 
 
@@ -391,7 +395,9 @@ angular.module('mcrrcApp.members').controller('MembersController', ['$scope', '$
     // MEMBER LIST VIEWS ===================
     // =====================================
     // Three ways to show the same list: by group (sections), as photo cards,
-    // or A–Z. All filtered here by the group buttons and the search box.
+    // or A–Z. All filtered here by the group and status buttons, or, while
+    // something is typed in the search box, by the search alone: it looks
+    // through every member, past ones too.
 
     $scope.memberGroups = [
         // compact: the filter button's label when the window is too narrow
@@ -423,16 +429,17 @@ angular.module('mcrrcApp.members').controller('MembersController', ['$scope', '$
     // templates repeat over stable arrays.
     function rebuildMemberView() {
         var text = ($scope.memberSearch.text || '').trim().toLowerCase();
-        var group = $scope.paramModel.group;
+        var group = text ? 'all' : $scope.paramModel.group;
+        var columns = (text && $scope.allMemberColumns) || $scope.memberListcolumns;
         var sections = [];
         var all = [];
         $scope.memberGroups.forEach(function (g) {
             if (group !== 'all' && group !== g.index) return;
-            var members = ($scope.memberListcolumns[g.index] || []).filter(function (m) {
+            var members = (columns[g.index] || []).filter(function (m) {
                 m.$group = g;
                 return matchesSearch(m, text);
             }).sort(byLastName);
-            sections.push({ group: g, members: members, column: $scope.memberListcolumns[g.index] || [] });
+            sections.push({ group: g, members: members, column: columns[g.index] || [] });
             all = all.concat(members);
         });
         all.sort(byLastName);
@@ -456,7 +463,7 @@ angular.module('mcrrcApp.members').controller('MembersController', ['$scope', '$
         };
     }
 
-    $scope.$watchGroup(['memberListcolumns', 'paramModel.group', 'memberSearch.text'], rebuildMemberView);
+    $scope.$watchGroup(['memberListcolumns', 'allMemberColumns', 'paramModel.group', 'memberSearch.text'], rebuildMemberView);
 
     $scope.setMemberView = function (view) {
         $scope.paramModel.view = view;

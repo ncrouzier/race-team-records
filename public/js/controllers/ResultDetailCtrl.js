@@ -1,4 +1,4 @@
-angular.module('mcrrcApp.results').controller('ResultDetailController', ['$scope', '$state', '$stateParams', '$timeout', '$filter', 'AuthService', 'ResultsService', 'PageTitleService', 'ResultDetailService', 'CorrectionService', 'Analytics', function ($scope, $state, $stateParams, $timeout, $filter, AuthService, ResultsService, PageTitleService, ResultDetailService, CorrectionService, Analytics) {
+angular.module('mcrrcApp.results').controller('ResultDetailController', ['$scope', '$state', '$stateParams', '$timeout', '$filter', '$http', 'AuthService', 'ResultsService', 'PageTitleService', 'ResultDetailService', 'CorrectionService', 'Analytics', function ($scope, $state, $stateParams, $timeout, $filter, $http, AuthService, ResultsService, PageTitleService, ResultDetailService, CorrectionService, Analytics) {
 
     $scope.authService = AuthService;
     $scope.$watch('authService.isLoggedIn()', function (user) {
@@ -275,6 +275,89 @@ angular.module('mcrrcApp.results').controller('ResultDetailController', ['$scope
         buildDistributionChart();
     };
 
+    // A solo runner's times at every edition of this race's series (newest
+    // first), when they ran it more than once (app/memberRaceCounts.js series.editions). The
+    // bars run from the slowest time (a short stub) to the best (full width),
+    // so a few minutes show; an edition at another distance gets no bar.
+    function throughTheYears(memberCounts) {
+        if (memberCounts.length !== 1) return null;
+        var series = memberCounts[0].counts.series;
+        if (!series || !series.editions || series.editions.length < 2) return null;
+        var best = null, slowest = null;
+        series.editions.forEach(function (e) {
+            if (e.best) best = e.time;
+            if (!e.offDistance && e.time > 0 && (slowest === null || e.time > slowest)) slowest = e.time;
+        });
+        var editions = series.editions.map(function (e) {
+            var row = angular.extend({ year: new Date(e.racedate).getUTCFullYear() }, e);
+            if (best && e.time > 0 && !e.offDistance) {
+                row.bar = slowest > best ? Math.round(15 + 85 * (slowest - e.time) / (slowest - best)) : 100;
+                row.gap = e.time - best;
+            }
+            return row;
+        });
+        return {
+            member: memberCounts[0].member,
+            series: series,
+            // Newest first
+            editions: editions.slice().reverse(),
+            years: byYear(editions)
+        };
+    }
+
+    // A series run more than once a year (a parkrun): one row per year, newest
+    // first, with that year's best time (its bar and gap) and best age grade;
+    // its runs, newest first, open on a click. Null for a yearly race.
+    function byYear(editions) {
+        var years = {}, list = [];
+        editions.forEach(function (e) {
+            var y = years[e.year];
+            if (!y) {
+                y = years[e.year] = { year: e.year, runs: [], top: null, agegrade: null, current: false, best: false, open: false };
+                list.push(y);
+            }
+            y.runs.unshift(e);
+            if (e.current) y.current = e;
+            if (e.best) y.best = true;
+            if (!e.offDistance && e.time > 0 && (!y.top || e.time < y.top.time)) y.top = e;
+            if (e.agegrade > 0 && (y.agegrade === null || e.agegrade > y.agegrade)) y.agegrade = e.agegrade;
+        });
+        if (!list.some(function (y) { return y.runs.length > 1; })) return null;
+        return list.reverse();
+    }
+    $scope.toggleYear = function (y) { y.open = !y.open; };
+
+    // The "By result" list showing one bar's results: the chart's population
+    // (same distance, results that count for standings; the runner's own or
+    // one sex's when the chart shows those) within the bar's times. The first
+    // bar also holds anything faster than its start, and the last (overflow)
+    // one everything slower, so each is open on that side, as in
+    // app/resultStanding.js.
+    function bucketParams(dist, index) {
+        var bucket = dist.buckets[index];
+        var type = ($scope.race && $scope.race.racetype) || {};
+        var formatTime = function (centiseconds) {
+            var seconds = Math.round(centiseconds / 100);
+            var h = Math.floor(seconds / 3600), m = Math.floor(seconds % 3600 / 60), sec = seconds % 60;
+            var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+            return h ? h + ':' + pad(m) + ':' + pad(sec) : m + ':' + pad(sec);
+        };
+        var params = {
+            distance: (type.name || '').toLowerCase(),
+            surface: (type.surface || '').toLowerCase() || null,
+            eligible: '1',
+            sort: 'time',
+            atleast: index > 0 ? formatTime(bucket.start) : null,
+            under: bucket.overflow ? null : formatTime(bucket.end),
+            // This result's bar: open on its page, its row marked
+            highlight: index === dist.markIndex && $scope.result ? $scope.result._id : null
+        };
+        if ($scope.distributionScope === 'member' && $scope.result) params.runner = $scope.result.members[0].username;
+        if ($scope.distributionScope === 'gender') params.sex = $scope.stats.sex === 'Female' ? 'f' : 'm';
+        Analytics.event('select_content', { content_type: 'time_distribution_bar', item_id: params.distance });
+        return params;
+    }
+
     // Where this time sits among the team's times at the same distance
     function buildDistributionChart() {
         var canvas = document.getElementById('timeDistributionChart');
@@ -321,12 +404,23 @@ angular.module('mcrrcApp.results').controller('ResultDetailController', ['$scope
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                // A bar opens its results in the "By result" list
+                onClick: function (event, elements) {
+                    if (!elements || !elements.length) return;
+                    var params = bucketParams(dist, elements[0].index);
+                    $scope.$applyAsync(function () { $state.go('/individualresults', params); });
+                },
+                onHover: function (event, elements) {
+                    var target = event.native && event.native.target;
+                    if (target) target.style.cursor = elements && elements.length ? 'pointer' : 'default';
+                },
                 plugins: {
                     legend: {
                         display: false
                     },
                     tooltip: {
                         callbacks: {
+                            footer: function () { return 'Click to see these results'; },
                             title: function (items) {
                                 var bucket = dist.buckets[items[0].dataIndex];
                                 if (bucket.overflow) {
@@ -433,6 +527,41 @@ angular.module('mcrrcApp.results').controller('ResultDetailController', ['$scope
         $state.go('/results');
     };
 
+    // "This time is equivalent to": the age grade as a time at the road
+    // distances, for the runner's age that day (app/memberRecordsRoutes.js)
+    $scope.equivalents = null;
+    function loadEquivalents(result) {
+        $scope.equivalents = null;
+        if (!(result.agegrade > 0) || !result.members || result.members.length !== 1) return;
+        var resultId = result._id;
+        $http.get('/api/results/' + resultId + '/equivalents').then(function (res) {
+            if (!res.data || !$scope.result || $scope.result._id !== resultId) return;
+            var own = (($scope.race && $scope.race.racetype && $scope.race.racetype.name) || '').toLowerCase();
+            var road = $scope.race && $scope.race.racetype && $scope.race.racetype.surface === 'road';
+            res.data.rows.forEach(function (row) { row.current = road && row.distance === own; });
+            $scope.equivalents = res.data;
+        });
+    }
+
+    // The age-grading tables' names, as the race types write them
+    var DISTANCE_NAMES = { 'half marathon': 'Half Marathon', 'marathon': 'Marathon' };
+    $scope.distanceName = function (name) { return DISTANCE_NAMES[name] || name; };
+
+    // A gap in centiseconds, to the second: "1:12", "0:04"
+    function gapText(centiseconds) {
+        var seconds = Math.round(centiseconds / 100);
+        var h = Math.floor(seconds / 3600), m = Math.floor(seconds % 3600 / 60), sec = seconds % 60;
+        var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+        return h ? h + ':' + pad(m) + ':' + pad(sec) : m + ':' + pad(sec);
+    }
+
+    // Their best ever against the equivalent time
+    $scope.versus = function (row) {
+        var diff = row.best.time - row.time;
+        if (Math.abs(diff) < 100) return 'same';
+        return diff < 0 ? gapText(-diff) + ' faster' : gapText(diff) + ' slower';
+    };
+
     function load() {
         var resultId = $stateParams.resultId;
         if (!resultId) {
@@ -455,6 +584,7 @@ angular.module('mcrrcApp.results').controller('ResultDetailController', ['$scope
                 $scope.race.racename + ' (' + new Date($scope.race.racedate).getUTCFullYear() + ')');
             $scope.stats = detail.stats;
             $scope.memberCounts = detail.memberCounts || [];
+            $scope.throughTheYears = throughTheYears($scope.memberCounts);
             $scope.distributions = detail.distributions || null;
             // Fall back to the whole team if the gender-scoped set was too
             // small to bucket.
@@ -464,6 +594,7 @@ angular.module('mcrrcApp.results').controller('ResultDetailController', ['$scope
             $scope.distributionOptions = buildDistributionOptions(detail.result);
             $scope.placements = buildPlacements(detail.result);
             $scope.achievements = achievementRows(detail.result.achievements);
+            loadEquivalents(detail.result);
 
             // The canvas only exists once the view has rendered the result.
             $timeout(buildDistributionChart);

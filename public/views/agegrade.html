@@ -178,6 +178,41 @@
                     </tbody>
                 </table>
             </div>
+
+            <!-- The same age grade at every other distance, on a click
+                 (AgeGradeController buildEquivalents) -->
+            <div class="ag-equiv-toggle" ng-if="result">
+                <button type="button" class="mcrrc-btn" ng-click="toggleEquivalents()" aria-expanded="{{equiv.open}}">
+                    Equivalent times at other distances
+                    <i class="fa" ng-class="equiv.open ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                </button>
+            </div>
+            <div class="ag-equiv rd-equiv" ng-if="result && equiv.open && equivalents.length">
+                <div class="ag-equiv-heading">
+                    {{ result.distance.name }} in {{ result.timeText }} is equivalent to
+                    <small>{{ result.percent | number:2 }}% age grade, for a {{ currentAge }} year old
+                        {{ formData.sex === 'Male' ? 'man' : 'woman' }} on the {{ currentType === 'Road' ? 'road' : 'track' }}</small>
+                </div>
+                <!-- The main distances, unless ticked -->
+                <label class="ag-equiv-all" ng-if="equivalentsHidden">
+                    <input type="checkbox" ng-model="equiv.all" ng-change="saveEquivalentsAll()">
+                    All distances <span class="ag-equiv-all-count">({{ equivalents.length }})</span>
+                </label>
+                <div class="rd-equiv-tiles">
+                    <div class="rd-equiv-tile" ng-repeat="row in equivalents track by row.key"
+                        ng-if="row.main || equiv.all" ng-class="{'rd-equiv-current': row.current}">
+                        <div class="rd-equiv-name">{{ row.name }}<span ng-if="row.current" class="rd-equiv-tag">Your time</span></div>
+                        <div class="rd-equiv-time">{{ row.timeText }}</div>
+                        <div class="rd-equiv-best" ng-if="row.pace">{{ row.pace }} /mi</div>
+                        <div class="rd-equiv-best ag-equiv-mine" ng-if="row.best">
+                            Your best <a ui-sref="/results/result({ resultId: row.best.resultId })"
+                                uib-tooltip="{{ row.best.racename }}, {{ row.best.racedate | date:'MMM y':'UTC' }}"
+                                tooltip-append-to-body="true">{{ row.best.timeText }}</a>
+                            <span class="rd-equiv-vs" ng-class="{'is-faster': row.best.faster}">{{ row.best.versus }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- ============ TABLE ============ -->

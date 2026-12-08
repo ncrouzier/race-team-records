@@ -251,7 +251,8 @@ angular.module('mcrrcApp').factory('SeriesService', ['$http', '$q', 'ResultsServ
             var series = ctx.seriesOfRace[raceId];
             var seriesArg = series && series.editions.length >= MIN_PUBLIC_EDITIONS ? {
                 _id: series._id, name: series.name,
-                raceIds: new Set(series.editions.map(function (e) { return e.raceId; }))
+                raceIds: new Set(series.editions.map(function (e) { return e.raceId; })),
+                offDistance: new Set(series.editions.filter(function (e) { return e.offDistance; }).map(function (e) { return e.raceId; }))
             } : null;
             return (result.members || []).map(function (m) {
                 var history = [];
@@ -260,6 +261,8 @@ angular.module('mcrrcApp').factory('SeriesService', ['$http', '$q', 'ResultsServ
                         if ((r.members || []).some(function (x) { return x._id === m._id; })) {
                             history.push({
                                 _id: r._id,
+                                time: r.time,
+                                agegrade: r.agegrade,
                                 race: {
                                     _id: race._id, racename: race.racename, racedate: race.racedate, order: race.order,
                                     racetype: race.racetype, isMultisport: race.isMultisport

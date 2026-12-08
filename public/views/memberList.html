@@ -3,6 +3,8 @@
     <!-- Admin extras after a member's name, shared by the three views:
          stats / head-to-head shortcuts and the team requirements badge -->
     <script type="text/ng-template" id="member-list-extras.html">
+        <!-- Searching looks through past members too -->
+        <span class="members-past" ng-if="memberSearch.text && m.memberStatus === 'past'">Past</span>
         <a ng-click="$event.stopPropagation()" ng-if="user.role == 'admin'"
             ui-sref="/members/member/stats({member: m.username})" class="hoverhand member-list-icon"
             title="Statistics"><i class="fa fa-bar-chart"></i></a>
@@ -27,7 +29,9 @@
                 ng-click="memberSearch.text = ''"></span>
         </div>
 
-        <div class="members-filter">
+        <!-- Set aside while searching: the search looks through every member -->
+        <div class="members-filter" ng-class="{'is-ignored': memberSearch.text}"
+            title="{{memberSearch.text ? 'The search looks through every member' : ''}}">
             <span class="members-filter-label">Show</span>
             <button type="button" class="mcrrc-btn" ng-class="{'is-on': paramModel.group === 'all'}"
                 ng-click="setMemberGroup('all')">All</button>
@@ -36,7 +40,8 @@
                 ng-click="setMemberGroup(g.index)" title="{{g.label}}"><span class="members-label-full">{{g.label}}</span><span class="members-label-compact">{{g.compact}}</span></button>
         </div>
 
-        <div class="members-filter">
+        <div class="members-filter" ng-class="{'is-ignored': memberSearch.text}"
+            title="{{memberSearch.text ? 'The search looks through every member' : ''}}">
             <span class="members-filter-label">Status</span>
             <label class="mcrrc-btn" ng-model="paramModel.memberStatus" ng-change="getMembers()"
                 uib-btn-radio="'current'" ng-class="{'is-on': paramModel.memberStatus === 'current'}">Current</label>

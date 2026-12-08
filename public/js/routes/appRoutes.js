@@ -90,6 +90,16 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             templateUrl: "views/yearInReview.html",
             controller: 'YearInReviewController'
         })
+        .state('/members/member/records', {
+            // The records a member holds, and how close they are to the
+            // team's (app/memberRecordsRoutes.js)
+            url: "/members/:member/records",
+            params: {
+                member: null,
+            },
+            templateUrl: "views/memberRecords.html",
+            controller: 'MemberRecordsController'
+        })
         .state('/members/member/volunteer-jobs', {
             url: "/members/:member/volunteer-jobs",
             params: {
@@ -148,6 +158,8 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             //   sort      date|time|pace|agegrade|place|age|name|race
             //   dir       asc|desc                page      1, 2, ...
             //   under     time cutoff, strictly under: 16:00, 1:30:00
+            //   atleast   time at least (with under: a time range, as a
+            //             bar of the result page's time chart)
             //   agmin     age grade at least, e.g. 80     agmax  at most
             //   (distance and surface can list several: distance=5k,5000m,
             //   surface=road,track)
@@ -165,7 +177,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             //   club      1: only MCRRC club races
             //   highlight result id: opens on its page and marks the row
             // All dynamic: changing them updates the URL without a reload.
-            url: "/individualresults?q&types&from&to&minmi&maxmi&missing&distance&surface&year&month&day&state&country&sex&division&race&runner&age&agemin&agemax&under&agmin&agmax&variable&eligible&win&club&sort&dir&page&highlight",
+            url: "/individualresults?q&types&from&to&minmi&maxmi&missing&distance&surface&year&month&day&state&country&sex&division&race&runner&age&agemin&agemax&under&atleast&agmin&agmax&variable&eligible&win&club&sort&dir&page&highlight",
             templateUrl: "views/individualResultsPage.html",
             params: {
                 q: { value: null, squash: true, dynamic: true },
@@ -190,6 +202,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
                 agemin: { value: null, squash: true, dynamic: true },
                 agemax: { value: null, squash: true, dynamic: true },
                 under: { value: null, squash: true, dynamic: true },
+                atleast: { value: null, squash: true, dynamic: true },
                 agmin: { value: null, squash: true, dynamic: true },
                 agmax: { value: null, squash: true, dynamic: true },
                 win: { value: null, squash: true, dynamic: true },

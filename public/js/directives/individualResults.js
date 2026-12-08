@@ -159,7 +159,7 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
             // search box and links
             search: '', year: '', month: '', day: '', sex: '', division: '',
             race: '', age: null, eligible: false, win: false, club: false,
-            under: null, variable: false,
+            under: null, atleast: null, variable: false,
             highlight: '',
             sort: DEFAULT_SORT, desc: SORTS[DEFAULT_SORT].desc
         };
@@ -235,6 +235,7 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
         f.win = p.win === '1' || p.win === 'true';
         f.club = p.club === '1' || p.club === 'true';
         f.under = parseTime(p.under);
+        f.atleast = parseTime(p.atleast);
         f.variable = p.variable === '1' || p.variable === 'true';
         f.highlight = p.highlight || '';
         if (p.sort && SORTS[p.sort]) f.sort = p.sort;
@@ -298,6 +299,7 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
             win: f.win ? '1' : null,
             club: f.club ? '1' : null,
             under: f.under ? formatTime(f.under) : null,
+            atleast: f.atleast ? formatTime(f.atleast) : null,
             variable: f.variable ? '1' : null,
             agmin: f.agMin > 0 ? String(f.agMin) : null,
             agmax: f.agMax !== null && maxAgeGrade && f.agMax < maxAgeGrade ? String(f.agMax) : null,
@@ -466,6 +468,8 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
                     if (f.club && !r.race.clubRace) return false;
                     // Milestone cutoff: strictly under a time
                     if (f.under && !(r.time > 0 && r.time < f.under)) return false;
+                    // ...and at least a time (the two: a bar of the result page's chart)
+                    if (f.atleast && !(r.time >= f.atleast)) return false;
                     if (ageGradeOn && !(r.agegrade >= f.agMin && r.agegrade <= f.agMax)) return false;
                     for (var i = 0; i < words.length; i++) {
                         if (r.haystack.indexOf(words[i]) === -1) return false;
@@ -651,6 +655,7 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
                 if (f.division) chips.push({ key: 'division', label: f.division === 'Master' ? 'Masters' : 'Open (under 40)' });
                 if (f.age !== null) chips.push({ key: 'age', label: 'Age ' + f.age });
                 if (f.variable) chips.push({ key: 'variable', label: 'Other distances (odd, multisport, swim)' });
+                if (f.atleast) chips.push({ key: 'atleast', label: formatTime(f.atleast) + ' or slower' });
                 if (f.under) chips.push({ key: 'under', label: 'Under ' + formatTime(f.under) });
                 if (f.eligible) chips.push({ key: 'eligible', label: 'Counted for team standings' });
                 if (f.win) chips.push({ key: 'win', label: 'Wins (1st overall or gender)' });
@@ -682,6 +687,7 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
                 if (kind === 'win') f.win = false;
                 if (kind === 'club') f.club = false;
                 if (kind === 'under') f.under = null;
+                if (kind === 'atleast') f.atleast = null;
                 if (kind === 'variable') f.variable = false;
                 if (kind === 'agRange') scope.clearAgeGradeFilter();
                 if (kind === 'ageRange') scope.clearAgeFilter();

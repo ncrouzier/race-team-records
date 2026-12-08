@@ -1,0 +1,244 @@
+<div class="jumbotron">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="detailscontainer" ng-if="currentMember">
+
+                <div class="row text-center member-page-header">
+                    <h2 class="member-name">{{currentMember.firstname}} {{currentMember.lastname}}</h2>
+                    <div class="member-meta">
+                        <div class="member-attrs">
+                            <span class="member-attr">{{currentMember.dateofbirth | categoryFilter}} {{currentMember | memberGenderFilter}}</span>
+                            <span class="member-attr" ng-if="user.role == 'admin' || user.role == 'captain'">Age {{currentMember | memberAgeFilter}}</span>
+                        </div>
+                        <span class="member-admin-actions" ng-show="user.role == 'admin'">
+                            <i class="hoverhand fa fa-pencil-square-o" ng-click="retrieveMemberForEdit(currentMember)" title="edit user"></i>
+                            <i class="hoverhand fa fa-trash" ng-click="removeMember(currentMember)" title="remove user"></i>
+                        </span>
+                    </div>
+                    <div class="member-since">Member <span
+                            ng-repeat="membershipdate in currentMember.membershipDates | orderBy:'start' track by $index"><span
+                                ng-if="membershipdate.end === undefined">since</span><span
+                                ng-if="membershipdate.end !== undefined">from</span> {{membershipdate.start |
+                            date:'M/d/y':'UTC' }} <span ng-if="membershipdate.end !== undefined">to {{membershipdate.end
+                                | date:'M/d/y':'UTC' }}</span><span
+                                ng-if="currentMember.membershipDates.length >1 && $index < currentMember.membershipDates.length-2">,
+                            </span><span
+                                ng-if="currentMember.membershipDates.length >1  && $index < currentMember.membershipDates.length-1 && $index !== currentMember.membershipDates.length-1  && $index === currentMember.membershipDates.length-2">
+                                and </span></span></div>
+                </div>
+
+                <!-- View Toggle Buttons -->
+                <div class="row text-center member-navigation-buttons" style="margin-bottom: 20px;">
+                    <div class="btn-group" role="group">
+                        <a ui-sref="/members/member/bio({member: currentMember.username})" class="btn btn-primary">
+                            <i class="fa fa-user"></i> Bio & Results
+                        </a>
+                        <a ui-sref="/members/member/stats({member: currentMember.username})" class="btn btn-primary">
+                            <i class="fa fa-bar-chart"></i> Statistics
+                        </a>
+                        <a ui-sref="/members/member/records({member: currentMember.username})" class="btn btn-primary active">
+                            <i class="fa fa-star"></i> Records
+                        </a>
+                        <a ui-sref="/members/member/head-to-head({member: currentMember.username})"
+                            class="btn btn-primary">
+                            <i class="fa fa-trophy"></i> Head-to-Head
+                        </a>
+                        <a ui-sref="/members/member/volunteer-jobs({member: currentMember.username})"
+                            class="btn btn-primary"
+                            ng-if="user && (user.role === 'admin' || user.role === 'captain' || (user.member._id && user.member._id === currentMember._id))">
+                            <i class="fa fa-heart"></i> Volunteer Jobs
+                        </a>
+                    </div>
+                </div>
+
+
+                <!-- The records the member holds, and how close they are to the
+                     team's (MemberRecordsController) -->
+                <div ng-if="loading" class="text-center member-records-loading">
+                    <i class="fa fa-spinner fa-spin fa-2x text-primary"></i>
+                </div>
+                <div ng-if="error" class="alert alert-danger">{{error}}</div>
+
+                <div class="member-records-page" ng-if="data">
+
+                    <!-- Can't score without goals: their best against the records, at each distance -->
+                    <div class="member-card member-records-close" ng-if="data.records.distances.length">
+                        <div class="member-card-header">
+                            <h3><i class="fa fa-crosshairs"></i> Can't score without goals</h3>
+                            <span class="member-results-count">{{shown().length}} distance{{shown().length === 1 ? '' : 's'}}</span>
+                        </div>
+                        <p class="member-records-intro">
+                            {{data.member.firstname}}'s best time at each distance, against {{comparedWith()}}.                            
+                        </p>
+                        <!-- Surface filter, when they've raced on more than one -->
+                        <div class="member-records-surfaces" ng-if="surfaces.length > 1">
+                            <span class="member-records-toggle">
+                                <button type="button" class="mcrrc-btn" ng-class="{'is-on': !surface}" ng-click="setSurface(null)">All</button>
+                                <button type="button" class="mcrrc-btn" ng-repeat="s in surfaces" ng-class="{'is-on': surface === s.name}" ng-click="setSurface(s.name)">
+                                    <span class="member-records-dot surface-{{s.name}}"></span>{{s.name}} <small>{{s.count}}</small>
+                                </button>
+                            </span>
+                        </div>
+                        <div class="table-responsive pc-wrap">
+                            <table class="table member-table pc-table member-records-table">
+                                <thead>
+                                    <tr>
+                                        <th>Distance</th>
+                                        <th class="member-records-best">Best</th>
+                                        <th class="mr-k-team">Team record</th>
+                                        <th class="mr-k-masters" ng-if="data.records.masters">Masters record</th>
+                                        <th class="mr-k-age" ng-if="data.records.age !== null">Age {{data.records.age}} record</th>
+                                    </tr>
+                                </thead>
+                                <!-- One body per surface; its name heads it when every surface shows -->
+                                <tbody ng-repeat="g in distanceGroups track by g.surface" ng-if="!surface || surface === g.surface">
+                                    <tr class="pc-block member-records-group" ng-if="!surface">
+                                        <td colspan="{{2 + 1 + (data.records.masters ? 1 : 0) + (data.records.age !== null ? 1 : 0)}}">
+                                            <span class="member-records-surface surface-{{g.surface}}">{{g.surface}}</span>
+                                            <span class="member-records-group-count">{{g.distances.length}} distance{{g.distances.length === 1 ? '' : 's'}}</span>
+                                        </td>
+                                    </tr>
+                                    <tr ng-repeat="d in g.distances track by d.racetype._id + (d.mixed ? '|mixed' : '')" ng-class="{'is-allheld': allHeld(d), 'is-notraced': d.notRaced}">
+                                        <td class="pc-main"><b>{{d.racetype.name}}</b>
+                                            <span ng-if="d.relay" class="member-records-kindtext">{{d.racetype.surface}}<span ng-if="d.mixed">, mixed</span></span></td>
+                                        <td class="pc-side member-records-best">
+                                            <span ng-if="!d.best" class="member-records-notraced">Not raced yet</span>
+                                            <span ng-if="d.best" class="member-records-bestlabel">Best</span>
+                                            <a ng-if="d.best" class="time" ui-sref="/results/result({ resultId: d.best._id })"
+                                                title="{{d.best.race.racename}}, {{d.best.race.racedate | date:'mediumDate':'UTC'}}{{d.best.team ? ': ' + teamNames(d.best.team) : ''}}">{{d.best.time | secondsToTimeString}}</a>
+                                        </td>
+                                        <td class="pc-detail mr-k-team" data-label="Team"><span ng-if="true" ng-init="c = d.team" ng-include="'memberRecordsCompare.html'"></span></td>
+                                        <td class="pc-detail mr-k-masters" data-label="Masters" ng-if="data.records.masters"><span ng-if="true" ng-init="c = d.masters" ng-include="'memberRecordsCompare.html'"></span></td>
+                                        <td class="pc-detail mr-k-age" data-label="Age {{data.records.age}}" ng-if="data.records.age !== null">
+                                            <span ng-if="!d.age" class="text-muted">–</span>
+                                            <span ng-if="d.age && d.age.comparison" ng-init="c = d.age.comparison" ng-include="'memberRecordsCompare.html'"></span>
+                                            <span ng-if="d.age && !d.age.comparison" class="member-records-notyet">
+                                                <a class="time" ui-sref="/results/result({ resultId: d.age.record._id })">{{d.age.record.time | secondsToTimeString}}</a>
+                                                <a class="member-records-who" ui-sref="/members/member({ member: d.age.record.member.username })">{{d.age.record.member.firstname}} {{d.age.record.member.lastname}}</a>
+                                                <span class="member-records-gap">not run at {{d.age.age}} yet</span>
+                                            </span>
+                                        </td>
+                                        <!-- Phones: one line instead of a "Holds it" per record -->
+                                        <td class="pc-detail member-records-allheld" ng-if="allHeld(d)">
+                                            <span class="member-records-holds">Holds the {{allHeld(d)}} records</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Age records: a row per distance, a column per age, a dot for each record held -->
+                    <div class="member-card member-records-ages" ng-if="data.records.ageRecords.length">
+                        <div class="member-card-header">
+                            <h3><i class="fa fa-birthday-cake"></i> Age records</h3>
+                            <a ui-sref="/records/age" class="member-records-more">Records by Age &raquo;</a>
+                        </div>
+                        <p class="member-records-agesum">
+                            <b>{{ageGrid.total}}</b> age record{{ageGrid.total === 1 ? '' : 's'}} at
+                            <b>{{ageGrid.rows.length}}</b> distance{{ageGrid.rows.length === 1 ? '' : 's'}},
+                            <span ng-if="ageGrid.ages.length > 1">from age {{ageGrid.ages[0]}} to {{ageGrid.ages[ageGrid.ages.length - 1]}}</span>
+                            <span ng-if="ageGrid.ages.length === 1">at age {{ageGrid.ages[0]}}</span>
+                        </p>
+                        <!-- A row per distance, a column per age, a dot for each record held -->
+                        <div class="member-records-grid-wrap">
+                            <table class="member-records-grid" ng-style="{'max-width': (170 + ageGrid.ages.length * 60) + 'px'}">
+                                <thead>
+                                    <tr>
+                                        <th class="member-records-grid-name">Age</th>
+                                        <th ng-repeat="age in ageGrid.ages">{{age}}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr ng-repeat-start="row in ageGrid.rows" class="member-records-grid-group" ng-if="row.firstOfSurface && ageGrid.surfaces > 1">
+                                        <th class="member-records-grid-name"><span class="member-records-surface surface-{{row.surface}}">{{row.surface}}</span></th>
+                                        <td colspan="{{ageGrid.ages.length}}"></td>
+                                    </tr>
+                                    <tr ng-repeat-end>
+                                        <th class="member-records-grid-name">{{row.name}}</th>
+                                        <td ng-repeat="cell in row.cells track by $index">
+                                            <a ng-if="cell" class="member-records-grid-dot surface-{{row.surface}}"
+                                                ui-sref="/results/result({ resultId: cell.resultId })"
+                                                uib-tooltip="{{row.name}} {{row.surface}} at {{cell.age}}: {{cell.time | secondsToTimeString}}" tooltip-append-to-body="true"
+                                                aria-label="{{row.name}} {{row.surface}} record at age {{cell.age}}"></a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Team records since beaten, on a click: where each was set,
+                         who beat it. The ones standing show as "Holds it" in the
+                         goals above -->
+                    <div class="member-card member-records-sincebeaten" ng-if="former.length">
+                        <a href class="member-card-header member-records-collapse" ng-click="toggleFormer()" aria-expanded="{{showFormer}}">
+                            <h3><span class="member-records-h3icon">🔥</span> Team records since beaten</h3>
+                            <span class="member-results-count">{{recordCounts.beaten}} <span class="fa" ng-class="showFormer ? 'fa-chevron-up' : 'fa-chevron-down'"></span></span>
+                        </a>
+                        <p class="member-records-intro">
+                            <b>{{recordCounts.total}}</b> team record{{recordCounts.total === 1 ? '' : 's'}} set since {{teamSince}},
+                            <span ng-if="recordCounts.standing"><b>{{recordCounts.standing}}</b> still standing.</span><span ng-if="!recordCounts.standing">none still standing.</span>                            
+                        </p>
+                        <div class="table-responsive pc-wrap" ng-if="showFormer">
+                            <table class="table member-table pc-table member-records-table member-records-formertable">
+                                <thead>
+                                    <tr>
+                                        <th>Distance</th>
+                                        <th>Time</th>
+                                        <th>Set at</th>
+                                        <th>Beaten by</th>
+                                    </tr>
+                                </thead>
+                                <!-- By surface, then distance; each distance's records newest first -->
+                                <tbody ng-repeat="g in formerGroups track by g.surface">
+                                    <tr class="pc-block member-records-group" ng-if="formerGroups.length > 1">
+                                        <td colspan="4"><span class="member-records-surface surface-{{g.surface}}">{{g.surface}}</span></td>
+                                    </tr>
+                                    <tr ng-repeat="r in g.records" ng-class="{'is-samedistance': r.sameAsAbove}">
+                                        <td class="pc-main">
+                                            <b>{{r.racetypeName}}</b>
+                                            <span class="member-records-kindtext">{{kindText(r)}}</span>
+                                        </td>
+                                        <td class="pc-side">
+                                            <a class="time" ui-sref="/results/result({ resultId: r.result._id })">{{r.result.time | secondsToTimeString}}</a>
+                                        </td>
+                                        <td class="pc-detail member-records-setat">
+                                            {{r.result.race.racename}} <span class="member-records-when">{{r.result.race.racedate | date:'MMM y':'UTC'}}</span>
+                                        </td>
+                                        <td class="pc-detail member-records-beatenby" data-label="Beaten by">
+                                            <span ng-repeat="b in r.beatenList"><a ui-sref="/members/member({ member: b.member.username })">{{b.member.firstname}} {{b.member.lastname}}</a>
+                                                <span class="member-records-when">{{b.race.racedate | date:'MMM y':'UTC'}}</span>{{$last ? '' : ', '}}</span>
+                                            <span ng-if="!r.beatenList.length" class="text-muted">–</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- One comparison with a record (c, set on a scope of its own by the
+     ng-if beside each ng-init): held, or the record and how far off -->
+<script type="text/ng-template" id="memberRecordsCompare.html">
+    <span ng-if="!c" class="text-muted">–</span>
+    <span ng-if="c && c.held" class="member-records-holds">Holds it</span>
+    <span ng-if="c && c.notYet" class="member-records-notyet">
+        <a class="time" ui-sref="/results/result({ resultId: c.record._id })">{{c.record.time | secondsToTimeString}}</a>
+        <a class="member-records-who" ui-sref="/members/member({ member: c.record.member.username })">{{c.record.member.firstname}} {{c.record.member.lastname}}</a>
+        <span class="member-records-gap" ng-if="!d.notRaced">not run as a master yet</span>
+    </span>
+    <span ng-if="c && !c.held && !c.notYet" class="member-records-cmp">
+        <span class="member-records-cmp-top">
+            <a class="time" ui-sref="/results/result({ resultId: c.record._id })">{{c.record.time | secondsToTimeString}}</a>
+            <a class="member-records-who" ui-sref="/members/member({ member: c.record.member.username })">{{c.record.member.firstname}} {{c.record.member.lastname}}</a><span
+                ng-if="c.record.team" class="member-records-who" uib-tooltip="{{teamNames(c.record.team)}}" tooltip-append-to-body="true"> +{{c.record.team.length - 1}}</span>
+        </span>
+        <span class="member-records-bar"><span ng-style="{width: c.closeness + '%'}"></span></span>
+        <span class="member-records-gap">+{{gapText(c.gap)}} &middot; {{c.percent | number:1}}% off</span>
+    </span>
+</script>

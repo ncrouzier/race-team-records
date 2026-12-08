@@ -2201,11 +2201,14 @@ module.exports = async function (app, qs, passport, async) {
             const found = await RaceSeries.findOne(
                 { races: { $elemMatch: { race: result.race._id, status: 'confirmed' } } }, 'name races').lean();
             const confirmed = found ? found.races.filter(l => l.status === 'confirmed').map(l => String(l.race)) : [];
-            if (confirmed.length >= 2) series = { _id: found._id, name: found.name, raceIds: new Set(confirmed) };
+            if (confirmed.length >= 2) {
+                const offDistance = found.races.filter(l => l.status === 'confirmed' && l.offDistance).map(l => String(l.race));
+                series = { _id: found._id, name: found.name, raceIds: new Set(confirmed), offDistance: new Set(offDistance) };
+            }
             response.memberCounts = [];
             for (const m of result.members) {
                 const history = await Result.find({ 'members._id': m._id },
-                    'race._id race.racename race.racedate race.order race.racetype race.isMultisport').lean();
+                    'time agegrade race._id race.racename race.racedate race.order race.racetype race.isMultisport').lean();
                 const counts = memberRaceCounts({ result: result, history: history, series: series });
                 if (counts) {
                     response.memberCounts.push({

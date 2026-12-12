@@ -1,0 +1,24 @@
+<!-- Report a Volunteer Job: asked before sending one for a volunteer who
+     wasn't on the team that day (SubmitVolunteerCtrl.js, confirmSend) -->
+<div class="modal-header">
+    <h4 class="modal-title">
+        <i class="fa fa-exclamation-triangle srf-already-icon"></i>
+        {{ offTeam.firstname }} wasn't on the team that day
+    </h4>
+</div>
+
+<div class="modal-body">
+    <p class="srf-offteam">
+        <strong>{{ offTeam.firstname }} wasn't on the team on {{ offTeam.on }}</strong>
+        (member {{ offTeam.membership }}). Only jobs done while on the team count for the team:
+        check the name and the date.
+    </p>
+    <p class="srf-already-question"><strong>Send it anyway?</strong></p>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-default" ng-click="$dismiss()" autofocus>Don't send</button>
+    <button type="button" class="btn btn-primary" ng-click="$close()">
+        <i class="fa fa-paper-plane"></i> Send anyway
+    </button>
+</div>

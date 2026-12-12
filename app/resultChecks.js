@@ -69,6 +69,31 @@ function formatDay(date) {
     return new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
 
+// Whether a member was on the team on a day: inside one of their membership
+// periods, give or take a day (a date typed in another time zone). No
+// periods on file: nothing to go on, so yes.
+function onTeamOn(periods, date) {
+    if (!periods || !periods.length) return true;
+    const t = new Date(date).getTime();
+    return periods.some(p => (!p.start || new Date(p.start).getTime() <= t + DAY) &&
+        (!p.end || t <= new Date(p.end).getTime() + DAY));
+}
+
+// Their membership periods, said: "Jan 1, 2018 to May 1, 2022 and since Mar 3, 2024"
+function membershipText(periods) {
+    return (periods || []).slice()
+        .sort((a, b) => new Date(a.start || 0) - new Date(b.start || 0))
+        .map(p => p.end ? (p.start ? formatDay(p.start) + ' to ' : 'until ') + formatDay(p.end) : 'since ' + formatDay(p.start))
+        .join(' and ');
+}
+
+// For the submission forms: the warning when the member picked wasn't on
+// the team that day ({ firstname, on: the day, membership }), else null
+function offTeam(member, date) {
+    if (!member || !date || onTeamOn(member.membershipDates, date)) return null;
+    return { firstname: member.firstname, on: formatDay(date), membership: membershipText(member.membershipDates) };
+}
+
 function firstName(member) {
     return (member && member.firstname) || 'The runner';
 }
@@ -264,11 +289,7 @@ function checkResult(result, context) {
     // 7. Outside the runner's team membership
     if (race.racedate) {
         members.forEach(m => {
-            const periods = m.membershipDates || [];
-            if (!periods.length) return;
-            const t = new Date(race.racedate).getTime();
-            const inside = periods.some(p => (!p.start || new Date(p.start).getTime() <= t + DAY) && (!p.end || t <= new Date(p.end).getTime() + DAY));
-            if (!inside) add('membership', firstName(m) + ' wasn\'t on the team on ' + formatDay(race.racedate) + '. The wrong runner, or the wrong date?');
+            if (!onTeamOn(m.membershipDates, race.racedate)) add('membership', firstName(m) + ' wasn\'t on the team on ' + formatDay(race.racedate) + '. The wrong runner, or the wrong date?');
         });
     }
 
@@ -412,5 +433,7 @@ module.exports = {
     parkrunDay,
     daysApartInYear,
     relayRunners,
-    formatTime
+    formatTime,
+    onTeamOn,
+    offTeam
 };

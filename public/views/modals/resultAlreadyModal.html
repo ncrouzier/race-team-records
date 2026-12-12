@@ -1,15 +1,23 @@
-<!-- Submit a Result: asked before sending one the site may have already
-     (SubmitResultCtrl.js, confirmSend) -->
+<!-- Submit a Result: asked before sending one the site may have already, or
+     for a runner who wasn't on the team that day (SubmitResultCtrl.js,
+     confirmSend) -->
 <div class="modal-header">
     <h4 class="modal-title">
         <i class="fa fa-exclamation-triangle srf-already-icon"></i>
         <span ng-if="existing.inRace.length">This result is already on the site</span>
         <span ng-if="!existing.inRace.length && existing.results.length">We already have a result for {{ firstName }} that day</span>
-        <span ng-if="!existing.inRace.length && !existing.results.length">A result for that day is already waiting</span>
+        <span ng-if="!existing.inRace.length && !existing.results.length && existing.pending">A result for that day is already waiting</span>
+        <span ng-if="!existing.inRace.length && !existing.results.length && !existing.pending">{{ existing.offTeam.firstname }} wasn't on the team that day</span>
     </h4>
 </div>
 
 <div class="modal-body">
+    <!-- Not on the team on the race day: the wrong name, or the wrong date? -->
+    <p class="srf-offteam" ng-if="existing.offTeam">
+        <strong>{{ existing.offTeam.firstname }} wasn't on the team on {{ existing.offTeam.on }}</strong>
+        (member {{ existing.offTeam.membership }}). Only results run while on the team count for the team:
+        check the name and the date.
+    </p>
     <ul class="srf-already-list" ng-if="list.length">
         <li ng-repeat="r in list">
             <a ui-sref="/results/result({resultId: r._id})" target="_blank">{{ r.racename }}</a><span
@@ -34,7 +42,8 @@
         <span ng-switch-default>If something in it is wrong, a correction is better than a second result.</span>
     </p>
     <p class="srf-already-question">
-        <strong>Send this one anyway, as a different result?</strong>
+        <strong ng-if="list.length || existing.pending">Send this one anyway, as a different result?</strong>
+        <strong ng-if="!list.length && !existing.pending">Send it anyway?</strong>
     </p>
 </div>
 

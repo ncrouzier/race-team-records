@@ -27134,6 +27134,13 @@ banner-stage {
 .srf-already-fix {
   margin: 0 0 8px;
 }
+.srf-offteam {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  background: #fff8e1;
+  border: 1px solid #f0d58a;
+  border-radius: 8px;
+}
 .srf-already-question {
   margin: 0;
 }

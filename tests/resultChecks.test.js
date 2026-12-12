@@ -168,3 +168,30 @@ describe('runners', () => {
         expect(codes(result({ members: [noDob] }), { ageGrades: {} })).toContain('runner-details');
     });
 });
+
+describe('offTeam (the submission forms)', () => {
+    const { offTeam, onTeamOn } = require('../app/resultChecks');
+    const periods = [
+        { start: new Date('2018-01-01T00:00:00Z'), end: new Date('2022-05-01T00:00:00Z') },
+        { start: new Date('2024-03-03T00:00:00Z') }
+    ];
+    const sarah = { firstname: 'Sarah', membershipDates: periods };
+
+    test('on the team: nothing to say', () => {
+        expect(offTeam(sarah, new Date('2019-06-01T00:00:00Z'))).toBeNull();
+        expect(offTeam(sarah, new Date('2026-12-01T00:00:00Z'))).toBeNull();
+        // A day either side of a period counts
+        expect(onTeamOn(periods, new Date('2022-05-02T00:00:00Z'))).toBe(true);
+    });
+
+    test('between periods: the warning, with the periods said', () => {
+        expect(offTeam(sarah, new Date('2023-07-04T00:00:00Z'))).toEqual({
+            firstname: 'Sarah', on: 'Jul 4, 2023', membership: 'Jan 1, 2018 to May 1, 2022 and since Mar 3, 2024'
+        });
+    });
+
+    test('no membership on file: nothing to go on', () => {
+        expect(offTeam({ firstname: 'Ann', membershipDates: [] }, new Date('2023-07-04T00:00:00Z'))).toBeNull();
+        expect(offTeam(null, new Date())).toBeNull();
+    });
+});

@@ -1,8 +1,8 @@
 // Members report a volunteer job (views/submitVolunteer.html); admins add it
 // from the Volunteer Submissions page (VolunteerSubmissionsCtrl.js). Built
 // like the result submission page (SubmitResultCtrl.js).
-angular.module('mcrrcApp.results').controller('SubmitVolunteerController', ['$scope', '$http', '$timeout', 'SubmitPagesService', 'PageTitleService', 'Analytics',
-    function ($scope, $http, $timeout, SubmitPagesService, PageTitleService, Analytics) {
+angular.module('mcrrcApp.results').controller('SubmitVolunteerController', ['$scope', '$http', '$timeout', '$q', '$uibModal', 'SubmitPagesService', 'PageTitleService', 'Analytics',
+    function ($scope, $http, $timeout, $q, $uibModal, SubmitPagesService, PageTitleService, Analytics) {
 
     var pages = SubmitPagesService;
     PageTitleService.set($scope, 'Report a Volunteer Job');
@@ -170,10 +170,41 @@ angular.module('mcrrcApp.results').controller('SubmitVolunteerController', ['$sc
         return ok;
     }
 
+    // Before sending: whether the volunteer was on the team that day, asked
+    // again (the note on the page may be from before the last change). Not
+    // on it: a modal asks whether to send it anyway. Resolves to send,
+    // rejects to stop.
+    function confirmSend() {
+        var runner = $scope.runner;
+        var day = pages.day($scope.form.jobDate);
+        if (!runner || runner.notListed || !runner.memberId || !day) return $q.when();
+        return $http.get('/api/volunteer-submissions/check', { params: { memberId: runner.memberId, jobDate: day } }).then(function (res) {
+            $scope.existing = res.data || { jobs: [], pending: 0 };
+            if (!$scope.existing.offTeam) return;
+            Analytics.event('volunteer_submit_offteam', {});
+            var modalScope = $scope.$new();
+            modalScope.offTeam = $scope.existing.offTeam;
+            return $uibModal.open({
+                templateUrl: 'views/modals/volunteerOffTeamModal.html',
+                scope: modalScope,
+                windowClass: 'srf-already-modal'
+            }).result.finally(function () { modalScope.$destroy(); });
+        }, function () {
+            // The check failing never blocks a job
+        });
+    }
+
     $scope.submit = function () {
         $scope.error = '';
         if (!validate()) return pages.focusFirstError();
+        // The button spins while the check runs, as while sending
+        $scope.submitting = true;
+        confirmSend().then(send, function () {
+            $scope.submitting = false;
+        });
+    };
 
+    function send() {
         var f = $scope.form;
         var payload = angular.extend(pages.payload($scope.runner), {
             raceId: f.raceId,
@@ -199,7 +230,7 @@ angular.module('mcrrcApp.results').controller('SubmitVolunteerController', ['$sc
         }).finally(function () {
             $scope.submitting = false;
         });
-    };
+    }
 
     // The same volunteer and event (often several jobs there), a new job
     $scope.another = function () {

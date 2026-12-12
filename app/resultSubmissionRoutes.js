@@ -14,6 +14,7 @@ const Result = require('./models/result');
 const ResultSubmission = require('./models/resultsubmission');
 const raceLocations = require('../config/locations');
 const rules = require('./resultSubmissions');
+const { offTeam } = require('./resultChecks');
 
 const COUNTRY_CODES = raceLocations.countries.map(c => c.code);
 const STATE_CODES = raceLocations.states.map(s => s.code);
@@ -207,9 +208,10 @@ module.exports = function (app) {
         const date = rules.parseDay(req.query.racedate);
         if (!mongoose.isValidObjectId(req.query.memberId) || !date) return res.json({ results: [], pending: 0 });
         const memberId = new mongoose.Types.ObjectId(String(req.query.memberId));
-        const [byKey, pending] = await Promise.all([
+        const [byKey, pending, member] = await Promise.all([
             existingResults([{ memberId, racedate: date }]),
-            ResultSubmission.countDocuments({ 'member._id': memberId, racedate: sameDay(date), status: 'pending' })
+            ResultSubmission.countDocuments({ 'member._id': memberId, racedate: sameDay(date), status: 'pending' }),
+            Member.findById(memberId).select('firstname membershipDates').lean()
         ]);
         const results = (byKey[dayKey(memberId, date)] || []).map(r => ({
             _id: r._id, raceId: r.raceId, racename: r.racename, distance: r.distance, time: rules.formatTime(r.time)
@@ -217,7 +219,8 @@ module.exports = function (app) {
         // Their result in the race they picked, if it is in already
         const raceId = mongoose.isValidObjectId(req.query.raceId) ? String(req.query.raceId) : null;
         const inRace = raceId ? results.filter(r => String(r.raceId) === raceId) : [];
-        res.json({ results, inRace, pending });
+        // Not on the team that day: the wrong name, or the wrong date?
+        res.json({ results, inRace, pending, offTeam: offTeam(member, date) });
     }));
 
     // Public: send one

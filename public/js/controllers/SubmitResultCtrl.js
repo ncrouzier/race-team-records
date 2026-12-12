@@ -420,8 +420,9 @@ angular.module('mcrrcApp.results').controller('SubmitResultController', ['$scope
 
     // Before sending: what the site has for this runner that day, asked
     // again (the note on the page may be from before the last change). A
-    // result already in, or one already sent and waiting: a modal asks
-    // whether to send this one anyway. Resolves to send, rejects to stop.
+    // result already in, one already sent and waiting, or a runner who
+    // wasn't on the team that day: a modal asks whether to send this one
+    // anyway. Resolves to send, rejects to stop.
     function confirmSend() {
         var runner = $scope.runner;
         var day = pages.day($scope.form.racedate);
@@ -433,13 +434,13 @@ angular.module('mcrrcApp.results').controller('SubmitResultController', ['$scope
             $scope.existing = existing;
             var inRace = existing.inRace || [];
             var results = existing.results || [];
-            if (!inRace.length && !results.length && !existing.pending) return;
+            if (!inRace.length && !results.length && !existing.pending && !existing.offTeam) return;
             // What they may do about the one in already: the modal offers
             // the correction form, as the page does (suggestCorrection)
             if (inRace.length && (!$scope.correction || String($scope.correction.resultId) !== String(inRace[0]._id))) {
                 loadCorrection(inRace[0]._id);
             }
-            Analytics.event('result_submit_already', { in_race: inRace.length > 0, pending: existing.pending || 0 });
+            Analytics.event('result_submit_already', { in_race: inRace.length > 0, pending: existing.pending || 0, off_team: !!existing.offTeam });
             var modalScope = $scope.$new();
             modalScope.existing = existing;
             modalScope.list = inRace.length ? inRace : results;

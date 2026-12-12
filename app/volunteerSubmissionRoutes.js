@@ -12,6 +12,7 @@ const Race = require('./models/race');
 const VolunteerJob = require('./models/volunteerjob');
 const VolunteerSubmission = require('./models/volunteersubmission');
 const rules = require('./volunteerSubmissions');
+const { offTeam } = require('./resultChecks');
 const { EARLIEST_DATE, MAX_TEXT, parseDay } = require('./resultSubmissions');
 const { rosters, myMemberId, submitter } = require('./resultSubmissionRoutes');
 
@@ -116,11 +117,13 @@ module.exports = function (app) {
         const date = parseDay(req.query.jobDate);
         if (!mongoose.isValidObjectId(req.query.memberId) || !date) return res.json({ jobs: [], pending: 0 });
         const memberId = new mongoose.Types.ObjectId(String(req.query.memberId));
-        const [jobs, pending] = await Promise.all([
+        const [jobs, pending, member] = await Promise.all([
             VolunteerJob.find({ 'member._id': memberId, jobDate: sameDay(date) }).select('eventName description').lean(),
-            VolunteerSubmission.countDocuments({ 'member._id': memberId, jobDate: sameDay(date), status: 'pending' })
+            VolunteerSubmission.countDocuments({ 'member._id': memberId, jobDate: sameDay(date), status: 'pending' }),
+            Member.findById(memberId).select('firstname membershipDates').lean()
         ]);
-        res.json({ jobs: jobs.map(j => ({ eventName: j.eventName, description: j.description })), pending });
+        // Not on the team that day: the wrong name, or the wrong date?
+        res.json({ jobs: jobs.map(j => ({ eventName: j.eventName, description: j.description })), pending, offTeam: offTeam(member, date) });
     }));
 
     // Public: send one

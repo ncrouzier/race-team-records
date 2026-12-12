@@ -153,6 +153,16 @@
                     </div>
                 </div>
 
+                <!-- The runner picked wasn't on the team that day -->
+                <div class="srf-note srf-note-warn" ng-if="existing.offTeam">
+                    <i class="fa fa-exclamation-triangle"></i>
+                    <div>
+                        <strong>{{ existing.offTeam.firstname }} wasn't on the team on {{ existing.offTeam.on }}</strong>
+                        (member {{ existing.offTeam.membership }}). The wrong name, or the wrong date?
+                        Only results run while on the team count for the team.
+                    </div>
+                </div>
+
                 <!-- Their result in the race they picked is in already -->
                 <div class="srf-note srf-note-found" ng-if="existing.inRace.length">
                     <i class="fa fa-check-circle"></i>

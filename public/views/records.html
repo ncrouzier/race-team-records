@@ -101,7 +101,7 @@
                             <result-members-names result="::result"></result-members-names>
                         </div>
                         <div class="col-sm-4 rc-race" style="line-height: 1.1;">
-                            <span class="hoverhandandunderline resultEvent" title="view race results" ng-click="$event.stopPropagation(); showRaceModal(result.race)">{{::result.race.racename}}</span><i class="fa fa-comment-o hoverhand" tooltip-trigger="mouseenter" ng-show="::!!result.comments" uib-tooltip-html="result.comments"></i>
+                            <span class="hoverhandandunderline resultEvent" title="view race results" ng-click="$event.stopPropagation(); showRaceModal(result.race)">{{::result.race.racename}}</span><i class="fa fa-comment-o hoverhand" tooltip-trigger="mouseenter" ng-show="::!!result.comments" uib-tooltip-html="result.comments" tooltip-append-to-body="true"></i>
                             <result-icon result="::result" race="::result.race"></result-icon>
                             <br>
                             <small>{{::result.race.racedate | date:'longDate':'UTC'}} <span ng-if="::result.race.location.state !== null" ng-bind-html="::'-- ' + result.race.location.state"></span><span ng-if="::result.race.location.state === null" ng-bind-html="::'-- ' + result.race.location.country"></span></small>

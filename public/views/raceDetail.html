@@ -222,7 +222,7 @@
                                         race="raceinfo"></result-members-names-full>
                                     <result-icon result="result" race="raceinfo" race-display="true"></result-icon>
                                     <i class="fa fa-comment-o hoverhand" tooltip-trigger="mouseenter"
-                                        ng-if="result.comments" uib-tooltip-html="result.comments"></i>
+                                        ng-if="result.comments" uib-tooltip-html="result.comments" tooltip-append-to-body="true"></i>
                                 </td>
                                 <td class="text-center pc-detail" data-label="Age" ng-class="{'pc-empty': !result.ranking.agerank}">
                                     <span class="hoverhand" ng-if="result.ranking.agerank"

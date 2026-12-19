@@ -182,7 +182,7 @@
                                             result.race.racename}}</span> <i class="fa fa-comment-o hoverhand"
                                             tooltip-trigger="mouseenter"
                                             ng-show="result.comments !== undefined && result.comments !== ''"
-                                            uib-tooltip-html="result.comments"></i><span
+                                            uib-tooltip-html="result.comments" tooltip-append-to-body="true"></i><span
                                             ng-bind-html="result | resultSportIcons | unsafe"></span><result-icon
                                             result="result" race="result.race"></result-icon>
                                         <br>

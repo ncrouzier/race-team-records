@@ -261,14 +261,20 @@ angular.module('mcrrcApp').directive('raceList', function() {
                 ResultsService.showResultDetailsModal(result, raceinfo).then(function(result) {});
             };
 
+            // A click on the column sorted by flips the order; on another
+            // column, its natural order first: fastest time and pace, best
+            // age grade (as on the race page, RaceDetailCtrl sortBy). The
+            // results come sorted by time, fastest first.
             $scope.sortResultsBy = function(raceinfo, criteria) {
-                if (!raceinfo._sortCriteria) raceinfo._sortCriteria = 'time';
-                if (!raceinfo._sortDirection) raceinfo._sortDirection = true;
+                if (!raceinfo._sortCriteria) {
+                    raceinfo._sortCriteria = 'time';
+                    raceinfo._sortDirection = true;
+                }
                 if (raceinfo._sortCriteria === criteria) {
-                    raceinfo._sortDirection = raceinfo._sortDirection === true ? false : true;
+                    raceinfo._sortDirection = !raceinfo._sortDirection;
                 } else {
                     raceinfo._sortCriteria = criteria;
-                    raceinfo._sortDirection = true;
+                    raceinfo._sortDirection = criteria !== 'agegrade';
                 }
                 raceinfo.results.sort(customResultSort(raceinfo, raceinfo._sortCriteria, raceinfo._sortDirection));
             };
@@ -380,10 +386,14 @@ angular.module('mcrrcApp').directive('raceList', function() {
                         return 0;
                     }
                     if (field === 'agegrade') {
-                        if (result1.agegrade === undefined) {
+                        // No age grade: last, either way
+                        if (result1.agegrade == null && result2.agegrade == null) {
+                            return 0;
+                        }
+                        if (result1.agegrade == null) {
                             return 1;
                         }
-                        if (result2.agegrade === undefined) {
+                        if (result2.agegrade == null) {
                             return -1;
                         }
                         if (result1.agegrade < result2.agegrade) {

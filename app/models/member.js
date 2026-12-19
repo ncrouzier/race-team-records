@@ -65,11 +65,26 @@ var memberSchema = mongoose.Schema({
         time: Number,
         source: String
     }],
+    // The year's requirements so far (service.updateTeamRequirementStats):
+    // config/teamRequirements.js evaluate()'s counts, read back with its check()
     teamRequirementStats:{
         year: Number,
         raceCount: Number,
-        maxAgeGrade: mongoose.Schema.Types.Mixed,
-        volunteerJobCount: Number
+        maxAgeGrade: mongoose.Schema.Types.Mixed, // a number, or 'N/A'
+        volunteerJobCount: Number,
+        standard: String,           // the age grade standard they are judged on: 'legacy' or '2027'
+        qualifyingCount: Number,    // results that count towards it
+        longQualifyingCount: Number, // of which 5k or longer
+        // Only in a transition year (an existing member in 2027): the same
+        // counts on the standard everyone is judged on the year after
+        next: {
+            type: {
+                standard: String,
+                qualifyingCount: Number,
+                longQualifyingCount: Number
+            },
+            default: undefined
+        }
     },
     createdAt: Date,
     updatedAt: Date

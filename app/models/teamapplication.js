@@ -38,6 +38,19 @@ const teamApplicationSchema = new mongoose.Schema({
     sex: { type: String, enum: ['male', 'female', 'other'], required: true },
     dateofbirth: { type: Date, required: true },
     races: [applicationRaceSchema],
+    // The age grade standard the races are judged on: the one in force the day
+    // the application was submitted (config/teamRequirements.js
+    // standardForApplication). Applications from before it was saved have none:
+    // the routes fill it in from createdAt when they send them to the browser.
+    standard: {
+        type: {
+            key: String,          // 'legacy' or '2027'
+            minAgeGrade: Number,  // percent, for both races
+            minLong: Number,      // races that must be longMeters or longer
+            longMeters: Number
+        },
+        default: undefined
+    },
     motivation: { type: String, required: true },
     committedToRaces: { type: Boolean, required: true },
 

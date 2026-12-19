@@ -9,8 +9,23 @@ angular.module('mcrrcApp.admin').controller('TeamApplicationsController', ['$sco
 
     $scope.applications = [];
     $scope.statusCounts = { pending: 0, approved: 0, rejected: 0 };
-    $scope.minAgeGrade = 70;
+    $scope.minAgeGrade = 72; // today's, until the list loads
     $scope.raceCommitment = 8;
+
+    // The standard an application is judged on: the one in force the day it
+    // was submitted, stored with it (the server fills it in for older ones)
+    $scope.standardOf = function (application) {
+        return (application && application.standard) || { minAgeGrade: $scope.minAgeGrade, minLong: 0, longMeters: 5000 };
+    };
+    $scope.isLongRace = function (application, race) {
+        return !!(race.racetype && race.racetype.meters >= $scope.standardOf(application).longMeters);
+    };
+    // Has the application enough races 5k or longer?
+    $scope.hasLongRace = function (application) {
+        var standard = $scope.standardOf(application);
+        var long = (application.races || []).filter(function (race) { return $scope.isLongRace(application, race); }).length;
+        return long >= standard.minLong;
+    };
     $scope.statusFilter = 'pending';
     $scope.loading = true;
     $scope.error = null;
@@ -170,7 +185,7 @@ angular.module('mcrrcApp.admin').controller('TeamApplicationsController', ['$sco
             size: 'lg',
             resolve: {
                 application: function () { return application; },
-                minAgeGrade: function () { return $scope.minAgeGrade; }
+                minAgeGrade: function () { return $scope.standardOf(application).minAgeGrade; }
             }
         });
         modalInstance.result.then(function () {

@@ -25,63 +25,59 @@ app.directive('resultMembersNamesFull', function () {
 });
 
 app.directive('teamRequirements', ['TeamRequirementsConfig', function (TeamRequirementsConfig) {
-    var reqConfig = TeamRequirementsConfig.getForYear(new Date().getFullYear());
+    // A short "2/2 at 72%+, one 5k+" for a standard and the counts on it
+    function countsText(rules, counts) {
+        var txt = counts.qualifyingCount + '/' + rules.minQualifying + ' at ' + rules.minAgeGrade + '%+';
+        if (rules.minQualifyingMeters > 0) txt += ' (1 mile or longer)';
+        if (rules.minLong > 0) txt += ', ' + (counts.longQualifyingCount >= rules.minLong ? 'with' : 'needs') + ' one 5k or longer';
+        return txt;
+    }
     return {
         scope: {
             member: '=member',
         },
-        controller: function ($scope) {
-            $scope.numberOfRequiredRaces = reqConfig.minRaceCount;
-            $scope.minAgeGrade = reqConfig.minAgeGrade;
-        },
-        link: function (scope, element, attrs) {
-            scope.getProgressBarClass = function (stats) {
-                if (stats.raceCount < scope.numberOfRequiredRaces) {
-                    return 'filling';
+        link: function (scope) {
+            // The stored stats with the checks (TeamRequirementsConfig.check)
+            scope.$watch('member.teamRequirementStats', function (stats) {
+                scope.req = stats ? TeamRequirementsConfig.check(stats) : null;
+            }, true);
+
+            scope.getProgressBarClass = function (req) {
+                if (!req || !req.meetsRaces) return 'filling';
+                return req.meetsAgeGrade ? 'full complete' : 'full';
+            };
+            scope.getStarClass = function (req) {
+                if (!req || !req.meetsAgeGrade) return 'fa-star-o';
+                var value = req.maxAgeGrade;
+                if (value >= 90) return 'fa-star ageworld ageGradedRequirementMetStar';
+                if (value >= 80) return 'fa-star agenational ageGradedRequirementMetStar';
+                return 'fa-star ageregional ageGradedRequirementMetStar';
+            };
+            scope.getText = function (req) {
+                if (!req) return '';
+                var txt = '<span>' + req.raceCount + ' out of ' + req.minRaceCount + ' races ran';
+                if (req.meetsAgeGrade) {
+                    txt += ' and age grade requirement met (' + countsText(req.standardRules, req) + ')!';
+                } else if (req.maxAgeGrade === 'N/A') {
+                    txt += ' but no age graded races ran.';
                 } else {
-                    if (stats.maxAgeGrade >= scope.minAgeGrade) {
-                        return 'full complete';
-                    } else {
-                        return 'full';
-                    }
+                    txt += ' but age grade requirement NOT met: ' + countsText(req.standardRules, req) + '.';
                 }
-            };
-            scope.getStarClass = function (value) {
-                switch (true) {
-                    case value === 'N/A':
-                        return 'fa-star-o';
-                    case value >= 90:
-                        return 'fa-star ageworld ageGradedRequirementMetStar';
-                    case value >= 80:
-                        return 'fa-star agenational ageGradedRequirementMetStar';
-                    case value >= scope.minAgeGrade:
-                        return 'fa-star ageregional ageGradedRequirementMetStar';
-                    default:
-                        return 'fa-star-o';
-                }
-            };
-            scope.getText = function (stats) {
-                let txt = '<span>' + stats.raceCount + ' out of ' + scope.numberOfRequiredRaces + ' races ran';
-                if (stats.maxAgeGrade >= scope.minAgeGrade) {
-                    txt += " and age grade requirements met!";
-                } else if (stats.maxAgeGrade === 'N/A') {
-                    txt += " but no age graded races ran.";
-                } else if (stats.maxAgeGrade < scope.minAgeGrade) {
-                    txt += " but age grade requirements NOT met.";
+                if (req.inTransition) {
+                    txt += '<br>From ' + req.next.firstYear + ': ' + countsText(req.next.standardRules, req.next) + '.';
                 }
                 return txt + '</span>';
-
             };
         },
-        template: '<div class="team-requirement-bar" tooltip-placement="bottom" uib-tooltip-html="getText(member.teamRequirementStats)| unsafe">' +
+        template: '<div class="team-requirement-bar" tooltip-placement="bottom" uib-tooltip-html="getText(req)| unsafe">' +
             '<div class="requirement-progress">' +
                 '<div class="progress-track">' +
-                    '<div class="progress-fill" ng-class="getProgressBarClass(member.teamRequirementStats)" ng-style="{' +
-            'width: (member.teamRequirementStats.raceCount / numberOfRequiredRaces) * 100 + \'%\'}"></div>' +
+                    '<div class="progress-fill" ng-class="getProgressBarClass(req)" ng-style="{' +
+            'width: (req.raceCount / req.minRaceCount) * 100 + \'%\'}"></div>' +
                 '</div>' +
                 '<div class="requirement-stats">' +
-                    '<span class="race-count">{{member.teamRequirementStats.raceCount}}/{{numberOfRequiredRaces}}</span>' +
-                    '<i ng-class="getStarClass(member.teamRequirementStats.maxAgeGrade)" class="fa requirement-star"></i>' +
+                    '<span class="race-count">{{req.raceCount}}/{{req.minRaceCount}}</span>' +
+                    '<i ng-class="getStarClass(req)" class="fa requirement-star"></i>' +
                 '</div>' +
             '</div>' +
             '</div>'

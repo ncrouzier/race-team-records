@@ -17,14 +17,16 @@ angular.module('mcrrcApp.results').controller('RequirementsController',
                 $scope.yearsList.push(i);
             }
             $scope.selectedYear = currentYear;
-            $scope.reqConfig = TeamRequirementsConfig.getForYear(currentYear);
+            $scope.minRaceCount = TeamRequirementsConfig.minRaceCount;
+            $scope.describeStandard = TeamRequirementsConfig.describe;
+            $scope.standardsInYear = TeamRequirementsConfig.standardsInYear(currentYear);
 
             // =====================================
             // LOAD REQUIREMENTS DATA ==============
             $scope.loadRequirements = function () {
                 $scope.loading = true;
                 var year = $scope.selectedYear;
-                $scope.reqConfig = TeamRequirementsConfig.getForYear(year);
+                $scope.standardsInYear = TeamRequirementsConfig.standardsInYear(year);
 
                 $q.all([
                     MembersService.getMembersWithCacheSupport({ select: '-bio -personalBests' }),
@@ -44,8 +46,8 @@ angular.module('mcrrcApp.results').controller('RequirementsController',
                 var yearStart = new Date(Date.UTC(year, 0, 1, 0, 0, 0, 0));
                 var yearEnd = new Date(Date.UTC(year + 1, 0, 1, 0, 0, 0, 0));
 
-                // Build per-member race count and max age grade from race results
-                var memberRaceStats = {}; // keyed by member _id
+                // Each member's results that year, as TeamRequirementsConfig.evaluate takes them
+                var memberResults = {}; // keyed by member _id
                 races.forEach(function (race) {
                     var raceDate = new Date(race.racedate);
                     if (raceDate < yearStart || raceDate >= yearEnd) return;
@@ -53,14 +55,8 @@ angular.module('mcrrcApp.results').controller('RequirementsController',
                     (race.results || []).forEach(function (result) {
                         (result.members || []).forEach(function (m) {
                             var id = m._id.toString();
-                            if (!memberRaceStats[id]) {
-                                memberRaceStats[id] = { raceCount: 0, maxAgeGrade: 0 };
-                            }
-                            memberRaceStats[id].raceCount++;
-                            var ag = result.agegrade || 0;
-                            if (ag > memberRaceStats[id].maxAgeGrade) {
-                                memberRaceStats[id].maxAgeGrade = ag;
-                            }
+                            (memberResults[id] = memberResults[id] || [])
+                                .push(TeamRequirementsConfig.resultFacts(result, race));
                         });
                     });
                 });
@@ -88,13 +84,8 @@ angular.module('mcrrcApp.results').controller('RequirementsController',
                     if (!isActive) return;
 
                     var id = member._id.toString();
-                    var stats = memberRaceStats[id] || { raceCount: 0, maxAgeGrade: 0 };
                     var volunteerJobCount = memberVolunteerCount[id] || 0;
-
-                    var reqConfig = TeamRequirementsConfig.getForYear(year);
-                    var meetsRaceRequirement = stats.raceCount >= reqConfig.minRaceCount;
-                    var meetsAgeGradeRequirement = stats.maxAgeGrade >= reqConfig.minAgeGrade;
-                    var meetsAllRequirements = meetsRaceRequirement && meetsAgeGradeRequirement;
+                    var e = TeamRequirementsConfig.evaluate(memberResults[id] || [], member, year);
 
                     var joinedDuringYear = member.membershipDates.some(function (period) {
                         var periodStart = new Date(period.start);
@@ -106,23 +97,17 @@ angular.module('mcrrcApp.results').controller('RequirementsController',
                         return periodEnd >= yearStart && periodEnd < yearEnd;
                     });
 
-                    data.push({
+                    data.push(angular.extend(e, {
                         member: {
                             _id: member._id,
                             firstname: member.firstname,
                             lastname: member.lastname,
                             username: member.username
                         },
-                        raceCount: stats.raceCount,
-                        maxAgeGrade: stats.maxAgeGrade,
                         volunteerJobCount: volunteerJobCount,
-                        meetsRaceRequirement: meetsRaceRequirement,
-                        meetsAgeGradeRequirement: meetsAgeGradeRequirement,
-                        meetsAllRequirements: meetsAllRequirements,
-                        volunteerRequirementApplies: true,
                         joinedDuringYear: joinedDuringYear,
                         leftDuringYear: leftDuringYear
-                    });
+                    }));
                 });
 
                 return data;
@@ -155,7 +140,7 @@ angular.module('mcrrcApp.results').controller('RequirementsController',
 
                 const total = $scope.requirementsList.length;
                 const complete = $scope.requirementsList.filter(function (r) {
-                    return r.meetsAllRequirements;
+                    return r.meetsAll;
                 }).length;
 
                 const totalRaces = $scope.requirementsList.reduce(function (sum, r) {
@@ -211,63 +196,45 @@ angular.module('mcrrcApp.results').controller('RequirementsController',
             // =====================================
             // HELPER FUNCTIONS ====================
 
+            // How many of the two requirements (races, age grade) are met
+            function metCount(requirement) {
+                return [requirement.meetsRaces, requirement.meetsAgeGrade].filter(Boolean).length;
+            }
+
             // Calculate status value for sorting (0 = incomplete, 1 = partial, 2 = complete)
             $scope.calculateStatusValue = function (requirement) {
-                if (requirement.meetsAllRequirements) return 2; // Complete
-
-                // Count which requirements are met (race count and age grade)
-                var requirementsToCheck = [
-                    requirement.meetsRaceRequirement,
-                    requirement.meetsAgeGradeRequirement
-                ];
-
-                const metCount = requirementsToCheck.filter(Boolean).length;
-
-                if (metCount >= 1) return 1; // Partial
-                return 0; // Incomplete
+                if (requirement.meetsAll) return 2;
+                return metCount(requirement) >= 1 ? 1 : 0;
             };
 
             // Get status class for row background color
             $scope.getStatusClass = function (requirement) {
-                if (requirement.meetsAllRequirements) return 'status-complete';
-
-                // Count which requirements are met (race count and age grade)
-                var requirementsToCheck = [
-                    requirement.meetsRaceRequirement,
-                    requirement.meetsAgeGradeRequirement
-                ];
-
-                const metCount = requirementsToCheck.filter(Boolean).length;
-
-                // Partial: at least one requirement met, but not all
-                if (metCount >= 1) return 'status-partial';
-
-                // Incomplete: no requirements met
-                return 'status-incomplete';
+                if (requirement.meetsAll) return 'status-complete';
+                return metCount(requirement) >= 1 ? 'status-partial' : 'status-incomplete';
             };
 
             // Get status text
             $scope.getStatusText = function (requirement) {
-                if (requirement.meetsAllRequirements) return 'Complete';
+                if (requirement.meetsAll) return 'Complete';
+                var met = metCount(requirement);
+                return (met === 0 ? 'Incomplete' : 'Partial') + ' (' + met + '/2)';
+            };
 
-                // Count which requirements are met (race count and age grade)
-                var requirementsToCheck = [
-                    requirement.meetsRaceRequirement,
-                    requirement.meetsAgeGradeRequirement
-                ];
-
-                const metCount = requirementsToCheck.filter(Boolean).length;
-                const totalRequired = 2; // Always 2 requirements: race count and age grade
-
-                if (metCount === 0) return 'Incomplete (0/' + totalRequired + ')';
-
-                return 'Partial (' + metCount + '/' + totalRequired + ')';
+            // The member's results that count towards a standard, that year
+            $scope.goToQualifyingResults = function (req, standardRules) {
+                var filter = TeamRequirementsConfig.qualifyingFilter(standardRules);
+                $state.go('/individualresults', {
+                    runner: req.member.username,
+                    year: String($scope.selectedYear),
+                    agmin: filter.agmin,
+                    minmi: filter.minmi
+                }, { inherit: false });
             };
 
             // =====================================
             // SORTING =============================
             // Default sort: complete members first, then by races, age grade, volunteer jobs
-            $scope.sortBy = ['-statusValue', '-raceCount', '-maxAgeGrade', '-volunteerJobCount'];
+            $scope.sortBy = ['-statusValue', '-raceCount', '-qualifyingCount', '-maxAgeGrade', '-volunteerJobCount'];
             $scope.sortReverse = false;
 
             $scope.setSortBy = function (field) {
@@ -282,15 +249,15 @@ angular.module('mcrrcApp.results').controller('RequirementsController',
                         if ($scope.sortBy[0] === '-statusValue') {
                             // Currently complete-first, switch to incomplete-first
                             // Sort by lowest status (0=incomplete, 1=partial, 2=complete), then least races, lowest age grade, lowest volunteer jobs
-                            $scope.sortBy = ['statusValue', 'raceCount', 'maxAgeGrade', 'volunteerJobCount'];
+                            $scope.sortBy = ['statusValue', 'raceCount', 'qualifyingCount', 'maxAgeGrade', 'volunteerJobCount'];
                         } else {
                             // Currently incomplete-first, switch to complete-first
                             // Sort by highest status (2=complete, 1=partial, 0=incomplete), then most races, highest age grade, most volunteer jobs
-                            $scope.sortBy = ['-statusValue', '-raceCount', '-maxAgeGrade', '-volunteerJobCount'];
+                            $scope.sortBy = ['-statusValue', '-raceCount', '-qualifyingCount', '-maxAgeGrade', '-volunteerJobCount'];
                         }
                     } else {
                         // First time sorting by status, default to complete-first
-                        $scope.sortBy = ['-statusValue', '-raceCount', '-maxAgeGrade', '-volunteerJobCount'];
+                        $scope.sortBy = ['-statusValue', '-raceCount', '-qualifyingCount', '-maxAgeGrade', '-volunteerJobCount'];
                     }
                     $scope.sortReverse = false; // Don't use reverse flag with array sort
                 } else if (field === 'volunteerJobCount') {
@@ -304,15 +271,15 @@ angular.module('mcrrcApp.results').controller('RequirementsController',
                         if ($scope.sortBy[0] === '-volunteerJobCount') {
                             // Currently most-first, switch to least-first
                             // Sort by least volunteer jobs, then least races, then lowest age grade
-                            $scope.sortBy = ['volunteerJobCount', 'raceCount', 'maxAgeGrade'];
+                            $scope.sortBy = ['volunteerJobCount', 'raceCount', 'qualifyingCount', 'maxAgeGrade'];
                         } else {
                             // Currently least-first, switch to most-first
                             // Sort by most volunteer jobs, then most races, then highest age grade
-                            $scope.sortBy = ['-volunteerJobCount', '-raceCount', '-maxAgeGrade'];
+                            $scope.sortBy = ['-volunteerJobCount', '-raceCount', '-qualifyingCount', '-maxAgeGrade'];
                         }
                     } else {
                         // First time sorting by volunteer jobs, default to most-first
-                        $scope.sortBy = ['-volunteerJobCount', '-raceCount', '-maxAgeGrade'];
+                        $scope.sortBy = ['-volunteerJobCount', '-raceCount', '-qualifyingCount', '-maxAgeGrade'];
                     }
                     $scope.sortReverse = false; // Don't use reverse flag with array sort
                 } else {

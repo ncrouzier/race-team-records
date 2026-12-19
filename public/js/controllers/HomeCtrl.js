@@ -6,7 +6,7 @@ angular.module('mcrrcApp.results').controller('HomeController', ['$scope', 'Auth
     var today = new Date(), month = today.getMonth();
     $scope.reviewYear = month >= 10 ? $scope.currentYear
         : (month === 0 && today.getDate() <= 15 ? $scope.currentYear - 1 : null);
-    $scope.reqConfig = TeamRequirementsConfig.getForYear($scope.currentYear);
+    $scope.describeStandard = TeamRequirementsConfig.describe;
     $scope.dashboardLoaded = false;
 
     $scope.$watch('authService.isLoggedIn()', function (user) {
@@ -20,9 +20,9 @@ angular.module('mcrrcApp.results').controller('HomeController', ['$scope', 'Auth
             MembersService.getMember(user.member.username).then(function (member) {
                 $scope.dashboardMember = member;
                 if (member && member.teamRequirementStats) {
-                    var stats = member.teamRequirementStats;
-                    $scope.meetsRaceReq = stats.raceCount >= $scope.reqConfig.minRaceCount;
-                    $scope.meetsAgeGradeReq = stats.maxAgeGrade !== 'N/A' && stats.maxAgeGrade >= $scope.reqConfig.minAgeGrade;
+                    // The stored stats with the checks: meetsRaces, meetsAgeGrade,
+                    // the standard's rules, and in a transition year `next`
+                    $scope.req = TeamRequirementsConfig.check(member.teamRequirementStats);
                 }
             });
 

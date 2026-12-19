@@ -13933,6 +13933,25 @@ footer {
   color: #999999;
   margin-top: 2px;
 }
+@media (min-width: 768px) {
+  .feed-card .row.dashboard-section-body:has(> .requirement-block) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .feed-card .row.dashboard-section-body:has(> .requirement-block)::before,
+  .feed-card .row.dashboard-section-body:has(> .requirement-block)::after {
+    display: none;
+  }
+}
+.feed-card .requirement-next {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #8a5a00;
+  padding-top: 2px;
+}
+.feed-card .requirement-next.requirement-next-met {
+  color: #3c763d;
+}
 .records-toolbar-card {
   background: #fff;
   border-radius: 12px;
@@ -21051,8 +21070,30 @@ h2 .club-mark {
 .jumbotron.racing-stats-page.requirements-page .requirements-summary .stat-box p.requirements-text {
   color: #333;
 }
+.jumbotron.racing-stats-page.requirements-page .requirements-summary .stat-box .requirements-who {
+  font-weight: 600;
+  color: #006687;
+}
 .jumbotron.racing-stats-page.requirements-page .requirements-content .panel-body.no-padding {
   padding: 14px 15px 16px;
+}
+.jumbotron.racing-stats-page.requirements-page .req-transition-tag {
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+.jumbotron.racing-stats-page.requirements-page .req-long {
+  margin-left: 2px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.jumbotron.racing-stats-page.requirements-page .req-next {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #b3541e;
+  white-space: nowrap;
+}
+.jumbotron.racing-stats-page.requirements-page .req-next.req-next-met {
+  color: #3c763d;
 }
 .jumbotron.crf-list-page .feed-card {
   border: 0;
@@ -26344,6 +26385,10 @@ banner-stage {
   }
   .row.dashboard-section-body:has(> .requirement-block) .requirement-label {
     font-size: 10px;
+  }
+  .row.dashboard-section-body:has(> .requirement-block) > .requirement-next {
+    grid-column: 1 / -1;
+    padding: 0 2px;
   }
 }
 .auth-code-form {

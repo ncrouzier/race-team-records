@@ -187,7 +187,11 @@
                     <div class="ta-card">
                         <div class="ta-card-head">
                             Recent races
-                            <span class="ta-card-aside">{{ minAgeGrade }}% age grade needed</span>
+                            <span class="ta-card-aside">
+                                {{ standardOf(application).minAgeGrade }}% age grade needed<span
+                                    ng-if="standardOf(application).minLong > 0">, one race 5k or longer
+                                    <i class="fa" ng-class="hasLongRace(application) ? 'fa-check text-success' : 'fa-times text-warning'"></i></span>
+                            </span>
                         </div>
                         <table class="table ta-races">
                             <thead>
@@ -214,7 +218,7 @@
                                     <td class="text-right ta-race-time">{{ centisToString(race.timeCentiseconds) }}</td>
                                     <td class="text-right">
                                         <span ng-if="race.agegrade != null" class="ta-ag"
-                                            ng-class="race.agegrade >= minAgeGrade ? 'ta-ag-good' : 'ta-ag-low'">
+                                            ng-class="race.agegrade >= standardOf(application).minAgeGrade ? 'ta-ag-good' : 'ta-ag-low'">
                                             {{ race.agegrade | number:1 }}%
                                         </span>
                                         <span ng-if="race.agegrade == null" class="text-muted">n/a</span>

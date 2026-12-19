@@ -90,45 +90,55 @@
                                             </script>
                                             <script type="text/ng-template" id="tile-req-races.html">
                                                                 <div class="stat-box text-center hoverhand"
-                                                                    ng-class="{'requirement-met': reqMeetsAll}"
-                                                                    ng-click="trackDrill('activity_races_requirement'); goToMemberYear(reqStats.year)">
+                                                                    ng-class="{'requirement-met': req().meetsAll}"
+                                                                    ng-click="trackDrill('activity_races_requirement'); goToMemberYear(req().year)">
                                                                     <div class="stat-number">
-                                                                        {{reqStats.raceCount || 0}} / {{reqConfig.minRaceCount}}
-                                                                        <i ng-if="reqMeetsRaces" class="fa fa-check text-success"
+                                                                        {{req().raceCount || 0}} / {{req().minRaceCount}}
+                                                                        <i ng-if="req().meetsRaces" class="fa fa-check text-success"
                                                                             style="font-size: 16px;"></i>
                                                                     </div>
-                                                                    <div class="stat-label">{{reqStats.year}} Races Requirement
+                                                                    <div class="stat-label">{{req().year}} Races Requirement
 
                                                                     </div>
                                                                     <div class="stat-sublabel"
-                                                                        ng-if="reqStats.volunteerJobCount > 0"
+                                                                        ng-if="req().volunteerJobCount > 0"
                                                                         style="font-size: 11px; color: #777;">
-                                                                        {{reqStats.volunteerJobCount}} volunteer
-                                                                        {{reqStats.volunteerJobCount === 1 ? 'job' : 'jobs'}}
+                                                                        {{req().volunteerJobCount}} volunteer
+                                                                        {{req().volunteerJobCount === 1 ? 'job' : 'jobs'}}
                                                                     </div>
                                                                 </div>
                                             </script>
                                             <script type="text/ng-template" id="tile-req-agegrade.html">
-                                                                <!-- Opens the result the best age grade came from -->
-                                                                <div class="stat-box text-center"
-                                                                    ng-class="{'requirement-met': reqMeetsAll, hoverhand: !!reqBestAgeGradeResult()}"
-                                                                    ng-click="trackDrill('activity_age_grade_requirement'); goToReqBestAgeGrade()"
-                                                                    uib-tooltip="{{reqBestAgeGradeResult() ? reqBestAgeGradeResult().race.racename : ''}}"
-                                                                    tooltip-enable="!!reqBestAgeGradeResult()" tooltip-append-to-body="true">
+                                                                <!-- Opens the results that count towards the age grade standard -->
+                                                                <div class="stat-box text-center hoverhand"
+                                                                    ng-class="{'requirement-met': req().meetsAll}"
+                                                                    ng-click="trackDrill('activity_age_grade_requirement'); goToQualifyingResults()"
+                                                                    uib-tooltip="Needs {{describeStandard(req().standardRules)}}. Best: {{req().maxAgeGrade}}{{req().maxAgeGrade === 'N/A' ? '' : '%'}}"
+                                                                    tooltip-append-to-body="true">
                                                                     <div class="stat-number">
-                                                                        <span
-                                                                            ng-if="currentMember.teamRequirementStats.maxAgeGrade !== 'N/A'">{{currentMember.teamRequirementStats.maxAgeGrade
-                                                                            | number:1}}%</span>
-                                                                        <span
-                                                                            ng-if="currentMember.teamRequirementStats.maxAgeGrade === 'N/A'">N/A</span>
-                                                                        <i ng-if="currentMember.teamRequirementStats.maxAgeGrade >= reqConfig.minAgeGrade"
+                                                                        {{req().qualifyingCount}} / {{req().standardRules.minQualifying}}
+                                                                        <i ng-if="req().meetsAgeGrade"
                                                                             class="fa fa-check text-success"
                                                                             style="font-size: 16px;"></i>
                                                                     </div>
                                                                     <div class="stat-label">
-                                                                        {{currentMember.teamRequirementStats.year}} Age Grade
-                                                                        ({{reqConfig.minAgeGrade}}%+
-                                                                        needed)</div>
+                                                                        {{req().year}} Age Grade
+                                                                        ({{req().standardRules.minAgeGrade}}%+)</div>
+                                                                    <div class="stat-sublabel" ng-if="req().standardRules.minLong > 0"
+                                                                        style="font-size: 11px; color: #777;">
+                                                                        <i class="fa" ng-class="req().meetsLong ? 'fa-check text-success' : 'fa-times'"></i>
+                                                                        one 5k or longer
+                                                                    </div>
+                                                                    <!-- Transition year: next year's standard -->
+                                                                    <div class="stat-sublabel" ng-if="req().inTransition"
+                                                                        ng-click="$event.stopPropagation(); trackDrill('activity_age_grade_requirement_next'); goToQualifyingResults(req().next.standardRules)"
+                                                                        style="font-size: 11px;"
+                                                                        ng-style="{color: req().next.meetsAgeGrade ? '#3c763d' : '#8a5a00'}">
+                                                                        {{req().next.firstYear}}: {{req().next.qualifyingCount}} / {{req().next.standardRules.minQualifying}}
+                                                                        at {{req().next.standardRules.minAgeGrade}}%<span
+                                                                            ng-if="req().next.standardRules.minLong > 0">,
+                                                                            {{req().next.meetsLong ? 'with' : 'no'}} 5k+</span>
+                                                                    </div>
                                                                 </div>
                                             </script>
                                             <script type="text/ng-template" id="tile-miles.html">
@@ -237,8 +247,7 @@
                                                 </div>
 
                                             </div>
-                                                <div class="row"
-                                                    ng-init="reqStats = currentMember.teamRequirementStats; reqMeetsRaces = (reqStats.raceCount || 0) >= reqConfig.minRaceCount; reqMeetsAG = reqStats.maxAgeGrade >= reqConfig.minAgeGrade; reqMeetsAll = reqMeetsRaces && reqMeetsAG">
+                                                <div class="row">
                                                     <div class="col-sm-4" ng-include="'tile-busiest.html'"></div>
                                                     <div class="col-sm-4" ng-if="showsRequirementTiles()"
                                                         ng-include="'tile-req-races.html'"></div>

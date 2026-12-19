@@ -8437,6 +8437,33 @@ footer {
         color: @gray-light;
         margin-top: 2px;
     }
+
+    // Races and age grade blocks the same height, whichever has more lines
+    // (the 2027 standard's "one 5k or longer"). Phones have their own grid.
+    @media (min-width: 768px) {
+        .row.dashboard-section-body:has(> .requirement-block) {
+            display: flex;
+            flex-wrap: wrap;
+
+            // Bootstrap's clearfix would take a flex slot
+            &::before,
+            &::after {
+                display: none;
+            }
+        }
+    }
+
+    // Transition year: the standard the member is judged on next year
+    .requirement-next {
+        font-size: 12px;
+        line-height: 1.4;
+        color: #8a5a00;
+        padding-top: 2px;
+
+        &.requirement-next-met {
+            color: #3c763d;
+        }
+    }
 }
 
 // ========================================
@@ -16685,10 +16712,40 @@ h2 .club-mark {
         p.requirements-text {
             color: #333;
         }
+
+        // "Joined before 2027:" in a transition year, when two standards apply
+        .requirements-who {
+            font-weight: 600;
+            color: @brand-primary-dark;
+        }
     }
 
     .requirements-content .panel-body.no-padding {
         padding: 14px 15px 16px;
+    }
+
+    .req-transition-tag {
+        margin-left: 6px;
+        vertical-align: 1px;
+    }
+
+    // "· 5k+ ✓" after the qualifying count
+    .req-long {
+        margin-left: 2px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    // Transition year: the count on next year's standard, under this year's
+    .req-next {
+        margin-top: 2px;
+        font-size: 12px;
+        color: #b3541e;
+        white-space: nowrap;
+
+        &.req-next-met {
+            color: #3c763d;
+        }
     }
 }
 
@@ -23023,6 +23080,12 @@ banner-stage {
 
         .requirement-label {
             font-size: 10px;
+        }
+
+        // Under the two blocks, the width of both
+        > .requirement-next {
+            grid-column: 1 / -1;
+            padding: 0 2px;
         }
     }
 }

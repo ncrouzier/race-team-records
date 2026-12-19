@@ -57,42 +57,52 @@
                         Requirements</div>
                     <div class="row dashboard-section-body">
                         <div class="col-sm-6 requirement-block"
-                            ng-class="meetsRaceReq ? 'requirement-met' : 'requirement-unmet'">
+                            ng-class="req.meetsRaces ? 'requirement-met' : 'requirement-unmet'">
                             <div class="requirement-icon">
-                                <i class="fa" ng-class="meetsRaceReq ? 'fa-check-circle' : 'fa-circle-o'"></i>
+                                <i class="fa" ng-class="req.meetsRaces ? 'fa-check-circle' : 'fa-circle-o'"></i>
                             </div>
                             <div class="requirement-content">
                                 <div class="requirement-label">Races</div>
                                 <div class="requirement-value">
-                                    {{dashboardMember.teamRequirementStats.raceCount}} <span
-                                        class="requirement-target">/ {{reqConfig.minRaceCount}}</span>
+                                    {{req.raceCount}} <span
+                                        class="requirement-target">/ {{req.minRaceCount}}</span>
                                 </div>
                                 <div class="requirement-sub">
-                                    {{dashboardMember.teamRequirementStats.volunteerJobCount}} volunteer
-                                    job{{dashboardMember.teamRequirementStats.volunteerJobCount === 1 ? '' : 's'}}
+                                    {{req.volunteerJobCount}} volunteer
+                                    job{{req.volunteerJobCount === 1 ? '' : 's'}}
                                 </div>
                             </div>
                         </div>
                         <div class="col-sm-6 requirement-block"
-                            ng-class="meetsAgeGradeReq ? 'requirement-met' : 'requirement-unmet'">
+                            ng-class="req.meetsAgeGrade ? 'requirement-met' : 'requirement-unmet'">
                             <div class="requirement-icon">
-                                <i class="fa" ng-class="meetsAgeGradeReq ? 'fa-check-circle' : 'fa-circle-o'"></i>
+                                <i class="fa" ng-class="req.meetsAgeGrade ? 'fa-check-circle' : 'fa-circle-o'"></i>
                             </div>
                             <div class="requirement-content">
-                                <div class="requirement-label">Best Age Grade</div>
-                                <div class="requirement-value"
-                                    ng-if="dashboardMember.teamRequirementStats.maxAgeGrade !== 'N/A'">
-                                    {{dashboardMember.teamRequirementStats.maxAgeGrade}}%
+                                <div class="requirement-label">Age Grade {{req.standardRules.minAgeGrade}}%+</div>
+                                <div class="requirement-value">
+                                    {{req.qualifyingCount}} <span
+                                        class="requirement-target">/ {{req.standardRules.minQualifying}}
+                                        result{{req.standardRules.minQualifying === 1 ? '' : 's'}}</span>
                                 </div>
-                                <div class="requirement-value requirement-value-muted"
-                                    ng-if="dashboardMember.teamRequirementStats.maxAgeGrade === 'N/A'">
-                                    N/A
+                                <div class="requirement-sub" ng-if="req.standardRules.minLong > 0">
+                                    <i class="fa" ng-class="req.meetsLong ? 'fa-check' : 'fa-times'"></i>
+                                    one 5k or longer
                                 </div>
                                 <div class="requirement-sub">
-                                    <span ng-if="meetsAgeGradeReq">&ge; {{reqConfig.minAgeGrade}}% required</span>
-                                    <span ng-if="!meetsAgeGradeReq">&lt; {{reqConfig.minAgeGrade}}% required</span>
+                                    Best: <span ng-if="req.maxAgeGrade !== 'N/A'">{{req.maxAgeGrade}}%</span><span
+                                        ng-if="req.maxAgeGrade === 'N/A'">N/A</span>
                                 </div>
                             </div>
+                        </div>
+                        <!-- Transition year (on the team before 2027): next year's standard -->
+                        <div class="col-xs-12 requirement-next" ng-if="req.inTransition"
+                            ng-class="req.next.meetsAgeGrade ? 'requirement-next-met' : ''">
+                            <i class="fa fa-info-circle"></i>
+                            From {{req.next.firstYear}} the standard is
+                            {{describeStandard(req.next.standardRules)}}.
+                            So far this year: {{req.next.qualifyingCount}} / {{req.next.standardRules.minQualifying}}<span
+                                ng-if="req.next.standardRules.minLong > 0">, {{req.next.meetsLong ? 'with' : 'no'}} 5k or longer</span>.
                         </div>
                     </div>
                 </div>

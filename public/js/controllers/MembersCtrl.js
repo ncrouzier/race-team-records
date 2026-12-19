@@ -1,7 +1,6 @@
 angular.module('mcrrcApp.members').controller('MembersController', ['$scope', '$location', '$timeout', '$state', '$stateParams', '$http', 'Analytics', 'AuthService', 'MembersService', 'ResultsService', 'dialogs', '$filter', 'localStorageService', 'UtilsService', 'TeamRequirementsConfig', 'AdvancedFiltersService', function ($scope, $location, $timeout, $state, $stateParams, $http, Analytics, AuthService, MembersService, ResultsService, dialogs, $filter, localStorageService, UtilsService, TeamRequirementsConfig, AdvancedFiltersService) {
 
     $scope.authService = AuthService;
-    $scope.reqConfig = TeamRequirementsConfig.getForYear(new Date().getFullYear());
     $scope.$watch('authService.isLoggedIn()', function (user) {
         $scope.user = user;
     });
@@ -505,14 +504,8 @@ angular.module('mcrrcApp.members').controller('MembersController', ['$scope', '$
 
 
     $scope.hasTeamRequirementFulfilled = function (member) {
-        var reqConfig = TeamRequirementsConfig.getForYear(new Date().getFullYear());
-        if (member.teamRequirementStats &&
-            member.teamRequirementStats.raceCount >= reqConfig.minRaceCount &&
-            member.teamRequirementStats.maxAgeGrade >= reqConfig.minAgeGrade) {
-            return true;
-        } else {
-            return false;
-        }
+        return !!member.teamRequirementStats &&
+            TeamRequirementsConfig.check(member.teamRequirementStats).meetsAll;
     };
 
     $scope.getListOfMembersWithRequirementFulfilled = function (list) {

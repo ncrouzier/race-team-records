@@ -11,6 +11,7 @@ const AgeGrading = require('./models/agegrading');
 const VolunteerJob = require('./models/volunteerjob');
 const ActivityLog = require('./models/activitylog');
 const { teamRecordOps, locationOps, getSurfaceText } = require('./achievementUpdates');
+const teamRequirements = require('../config/teamRequirements');
 
 // Called when the data changes (onDataChange)
 const dataChangeListeners = [];
@@ -25,6 +26,37 @@ function personalBestsKey(list) {
         delete copy._id;
         return copy;
     })))));
+}
+// A member's stored teamRequirementStats for a year, from that year's results
+// ({ agegrade, meters }) and volunteer job count
+function teamRequirementStatsFor(member, year, results, volunteerJobCount) {
+    const e = teamRequirements.evaluate(results, member, year);
+    const stats = {
+        year: year,
+        raceCount: e.raceCount,
+        maxAgeGrade: e.maxAgeGrade > 0 ? e.maxAgeGrade : 'N/A',
+        volunteerJobCount: volunteerJobCount,
+        standard: e.standard,
+        qualifyingCount: e.qualifyingCount,
+        longQualifyingCount: e.longQualifyingCount
+    };
+    if (e.next) {
+        stats.next = {
+            standard: e.next.standard,
+            qualifyingCount: e.next.qualifyingCount,
+            longQualifyingCount: e.next.longQualifyingCount
+        };
+    }
+    return stats;
+}
+
+// Stored team requirement stats compared by value
+function teamRequirementStatsKey(stats) {
+    if (!stats) return '';
+    const next = stats.next && stats.next.standard
+        ? [stats.next.standard, stats.next.qualifyingCount, stats.next.longQualifyingCount] : null;
+    return JSON.stringify([stats.year, stats.raceCount, stats.maxAgeGrade, stats.volunteerJobCount,
+        stats.standard, stats.qualifyingCount, stats.longQualifyingCount, next]);
 }
 const { configDotenv } = require('dotenv');
 
@@ -1090,12 +1122,7 @@ module.exports = {
                     $gte: new Date(currentYearStart),
                     $lt: new Date(currentYearEnd)
                 }
-            });
-            //get highest agregrade attribute in the results array
-            let highestAg = "N/A";
-            if (results.length !== 0) {
-                highestAg = Math.max(...results.filter(obj => obj.agegrade !== undefined && obj.agegrade !== null).map(obj => obj.agegrade));
-            }
+            }).select('agegrade race.racetype.meters').lean();
 
             // Count volunteer jobs for the current year
             const volunteerJobCount = await VolunteerJob.countDocuments({
@@ -1103,9 +1130,11 @@ module.exports = {
                 jobDate: { $gte: new Date(currentYearStart), $lt: new Date(currentYearEnd) }
             });
 
-            member.teamRequirementStats = { year: currentYear, raceCount: results.length, maxAgeGrade: highestAg, volunteerJobCount: volunteerJobCount };
+            const stats = teamRequirementStatsFor(member, currentYear,
+                results.map(r => teamRequirements.resultFacts(r)), volunteerJobCount);
+            member.teamRequirementStats = stats;
             await member.save();
-            return [results.length, highestAg];
+            return [stats.raceCount, stats.maxAgeGrade];
         }
 
     },
@@ -1193,7 +1222,7 @@ module.exports = {
         try {
             // Fetch all members with projection for efficiency
             const members = await Member.find({ _id: { $in: memberIds } })
-                .select('_id firstname memberStatus teamRequirementStats')
+                .select('_id firstname memberStatus membershipDates teamRequirementStats')
                 .lean();
 
             const currentYear = new Date().getFullYear();
@@ -1233,18 +1262,11 @@ module.exports = {
                     }
                 },
                 {
+                    // Each member's results, as config/teamRequirements.js
+                    // evaluate() takes them
                     $group: {
                         _id: "$members._id",
-                        raceCount: { $sum: 1 },
-                        maxAgeGrade: {
-                            $max: {
-                                $cond: [
-                                    { $and: [{ $ne: ["$agegrade", null] }, { $ne: ["$agegrade", undefined] }] },
-                                    "$agegrade",
-                                    -Infinity
-                                ]
-                            }
-                        }
+                        results: { $push: { agegrade: "$agegrade", meters: "$race.racetype.meters" } }
                     }
                 }
             ]);
@@ -1273,10 +1295,7 @@ module.exports = {
             // Create maps of member stats
             const memberStatsMap = {};
             for (const stat of statsAggregation) {
-                memberStatsMap[stat._id.toString()] = {
-                    raceCount: stat.raceCount,
-                    maxAgeGrade: stat.maxAgeGrade === -Infinity ? "N/A" : stat.maxAgeGrade
-                };
+                memberStatsMap[stat._id.toString()] = stat.results;
             }
             const volunteerMap = {};
             for (const stat of volunteerAggregation) {
@@ -1303,31 +1322,18 @@ module.exports = {
                 }
 
                 // Get stats for current member
-                const stats = memberStatsMap[member._id.toString()] || { raceCount: 0, maxAgeGrade: "N/A" };
+                const results = memberStatsMap[member._id.toString()] || [];
                 const volunteerJobCount = volunteerMap[member._id.toString()] || 0;
+                const stats = teamRequirementStatsFor(member, currentYear, results, volunteerJobCount);
 
                 // Check if stats have changed
-                const currentStats = member.teamRequirementStats;
-                const statsChanged = !currentStats ||
-                    currentStats.year !== currentYear ||
-                    currentStats.raceCount !== stats.raceCount ||
-                    currentStats.maxAgeGrade !== stats.maxAgeGrade ||
-                    currentStats.volunteerJobCount !== volunteerJobCount;
+                const statsChanged = teamRequirementStatsKey(member.teamRequirementStats) !== teamRequirementStatsKey(stats);
 
                 if (statsChanged) {
                     bulkOperations.push({
                         updateOne: {
                             filter: { _id: member._id },
-                            update: {
-                                $set: {
-                                    teamRequirementStats: {
-                                        year: currentYear,
-                                        raceCount: stats.raceCount,
-                                        maxAgeGrade: stats.maxAgeGrade,
-                                        volunteerJobCount: volunteerJobCount
-                                    }
-                                }
-                            }
+                            update: { $set: { teamRequirementStats: stats } }
                         }
                     });
                     updateCount++;

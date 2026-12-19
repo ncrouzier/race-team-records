@@ -1,7 +1,6 @@
 angular.module('mcrrcApp.members').controller('MemberStatsController', ['$scope', '$location','$timeout','$state','$stateParams','$http', 'Analytics', 'AuthService', 'MembersService', 'ResultsService', 'dialogs','$filter', 'localStorageService', 'UtilsService', 'TeamRequirementsConfig', 'StatsService', 'AdvancedFiltersService', function($scope, $location,$timeout, $state, $stateParams, $http, Analytics, AuthService, MembersService, ResultsService, dialogs, $filter, localStorageService, UtilsService, TeamRequirementsConfig, StatsService, AdvancedFiltersService) {
 
     $scope.authService = AuthService;
-    $scope.reqConfig = TeamRequirementsConfig.getForYear(new Date().getFullYear());
     $scope.$watch('authService.isLoggedIn()', function(user) {
         $scope.user = user;
     });
@@ -73,28 +72,26 @@ angular.module('mcrrcApp.members').controller('MemberStatsController', ['$scope'
         });
     };
 
-    // The age grade requirement tile's figure is the member's best age grade
-    // of that year; this is the result it came from (the highest age grade
-    // among their results that year), or null when there is none.
-    // Worked out once per member and year: the tile asks on every digest.
-    var reqBest = { results: null, year: null, result: null };
-    $scope.reqBestAgeGradeResult = function() {
+    // The member's stored requirement stats with the checks
+    // (TeamRequirementsConfig.check): meetsRaces, meetsAgeGrade, the standard's
+    // rules, and in a transition year `next`. Worked out once per stats object:
+    // the tiles ask on every digest.
+    var reqCache = { stats: null, req: null };
+    $scope.req = function() {
         var stats = $scope.currentMember && $scope.currentMember.teamRequirementStats;
-        var results = $scope.currentMemberResultList;
-        if (!stats || !stats.year || !results) return null;
-        if (reqBest.results === results && reqBest.year === stats.year) return reqBest.result;
-        var best = null;
-        results.forEach(function(result) {
-            if (new Date(result.race.racedate).getUTCFullYear() !== Number(stats.year)) return;
-            if (result.agegrade > 0 && (!best || result.agegrade > best.agegrade)) best = result;
-        });
-        reqBest = { results: results, year: stats.year, result: best };
-        return best;
+        if (!stats) return null;
+        if (reqCache.stats !== stats) reqCache = { stats: stats, req: TeamRequirementsConfig.check(stats) };
+        return reqCache.req;
     };
+    $scope.describeStandard = TeamRequirementsConfig.describe;
 
-    $scope.goToReqBestAgeGrade = function() {
-        var best = $scope.reqBestAgeGradeResult();
-        if (best) $state.go('/results/result', { resultId: best._id });
+    // The age grade tile opens that year's results that count towards the
+    // standard (or, in a transition year, the one they face next year)
+    $scope.goToQualifyingResults = function(standardRules) {
+        var req = $scope.req();
+        if (!req || !req.year) return;
+        var filter = TeamRequirementsConfig.qualifyingFilter(standardRules || req.standardRules);
+        goToMemberResults({ year: String(req.year), agmin: filter.agmin, minmi: filter.minmi });
     };
 
     // The two team-requirement tiles are only anyone's business if you are an

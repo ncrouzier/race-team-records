@@ -1946,131 +1946,6 @@ module.exports = async function (app, qs, passport, async) {
 
 
     // =====================================
-    // REQUIREMENTS ========================
-    // =====================================
-
-    // get team requirements for a year
-    app.get('/api/requirements/:year', service.isCaptainOrAdminLoggedIn, async function (req, res) {
-        res.setHeader("Content-Type", "application/json");
-        try {
-            const year = req.params.year;
-            const isAllTime = year === 'all';
-
-            let dateFrom, dateTo, yearNum;
-            if (!isAllTime) {
-                yearNum = parseInt(year);
-                dateFrom = new Date(Date.UTC(yearNum, 0, 1, 0, 0, 0, 0));
-                dateTo = new Date(Date.UTC(yearNum + 1, 0, 1, 0, 0, 0, 0));
-            } else {
-                yearNum = new Date().getFullYear();
-                dateFrom = new Date(Date.UTC(2013, 0, 1, 0, 0, 0, 0));
-                dateTo = new Date();
-            }
-
-            // Volunteer jobs always count toward the race requirement (all years)
-            const volunteerRequirementApplies = true;
-
-            // Get all members with their membership dates
-            const allMembers = await Member.find({})
-                .select('_id firstname lastname username membershipDates')
-                .lean();
-
-            // Filter members who were active during the selected year
-            const members = allMembers.filter(member => {
-                if (!member.membershipDates || member.membershipDates.length === 0) {
-                    return false;
-                }
-
-                // Check if any membership period overlaps with the year
-                return member.membershipDates.some(period => {
-                    const periodStart = new Date(period.start);
-                    const periodEnd = period.end ? new Date(period.end) : new Date(9999, 11, 31); // Ongoing if no end date
-
-                    // Member is active if period overlaps with the year
-                    return periodStart < dateTo && periodEnd >= dateFrom;
-                });
-            });
-
-            // For each member, calculate requirements
-            const requirementsData = [];
-
-            for (const member of members) {
-                // Query race count and max age grade
-                const results = await Result.find({
-                    'members._id': member._id,
-                    'race.racedate': { $gte: dateFrom, $lt: dateTo }
-                }).select('agegrade');
-
-                const raceCount = results.length;
-                const ageGrades = results.map(r => r.agegrade || 0).filter(ag => ag > 0);
-                const maxAgeGrade = ageGrades.length > 0 ? Math.max(...ageGrades) : 0;
-
-                // Query volunteer jobs count
-                const volunteerJobCount = await VolunteerJob.countDocuments({
-                    'member._id': member._id,
-                    jobDate: { $gte: dateFrom, $lt: dateTo }
-                });
-
-                // Calculate if requirements are met using centralized config
-                const reqConfig = teamRequirements.getForYear(yearNum);
-                const meetsRaceRequirement = raceCount >= reqConfig.minRaceCount;
-                const meetsAgeGradeRequirement = maxAgeGrade >= reqConfig.minAgeGrade;
-
-                // Volunteer count is informational only and does not affect eligibility
-                const meetsVolunteerRequirement = volunteerJobCount >= 2;
-
-                // All requirements met: races >= minRaceCount AND age grade >= minAgeGrade
-                const meetsAllRequirements = meetsRaceRequirement && meetsAgeGradeRequirement;
-
-                // Check if member joined or left during the year
-                let joinedDuringYear = false;
-                let leftDuringYear = false;
-
-                if (member.membershipDates && member.membershipDates.length > 0) {
-                    // Check if any membership period started during the year
-                    joinedDuringYear = member.membershipDates.some(period => {
-                        const periodStart = new Date(period.start);
-                        return periodStart >= dateFrom && periodStart < dateTo;
-                    });
-
-                    // Check if any membership period ended during the year (not ongoing)
-                    leftDuringYear = member.membershipDates.some(period => {
-                        if (!period.end) return false; // Ongoing membership
-                        const periodEnd = new Date(period.end);
-                        return periodEnd >= dateFrom && periodEnd < dateTo;
-                    });
-                }
-
-                requirementsData.push({
-                    member: {
-                        _id: member._id,
-                        firstname: member.firstname,
-                        lastname: member.lastname,
-                        username: member.username
-                    },
-                    raceCount: raceCount,
-                    maxAgeGrade: maxAgeGrade,
-                    volunteerJobCount: volunteerJobCount,
-                    meetsRaceRequirement: meetsRaceRequirement,
-                    meetsAgeGradeRequirement: meetsAgeGradeRequirement,
-                    meetsVolunteerRequirement: meetsVolunteerRequirement,
-                    meetsAllRequirements: meetsAllRequirements,
-                    volunteerRequirementApplies: volunteerRequirementApplies,
-                    joinedDuringYear: joinedDuringYear,
-                    leftDuringYear: leftDuringYear
-                });
-            }
-
-            res.json(requirementsData);
-
-        } catch (error) {
-            console.error('Error fetching requirements:', error);
-            res.status(500).json({ error: 'Error fetching requirements data' });
-        }
-    });
-
-
-    // =====================================
     // RESULTS =============================
     // =====================================
 
@@ -5668,18 +5543,23 @@ module.exports = async function (app, qs, passport, async) {
                 .sort({ meters: 1 })
                 .select('name surface meters miles')
                 .lean();
-            res.render('applyForm.ejs', { social: applySocial(req), racetypes, raceCommitment: APPLICATION_RACE_COMMITMENT, raceMaxAgeDays: APPLICATION_RACE_MAX_AGE_DAYS });
+            res.render('applyForm.ejs', { social: applySocial(req), racetypes, raceCommitment: APPLICATION_RACE_COMMITMENT, raceMaxAgeDays: APPLICATION_RACE_MAX_AGE_DAYS, standard: applicationStandard(new Date()) });
         } catch (err) {
             console.error('Error loading apply page:', err);
-            res.render('applyForm.ejs', { social: applySocial(req), racetypes: [], raceCommitment: APPLICATION_RACE_COMMITMENT, raceMaxAgeDays: APPLICATION_RACE_MAX_AGE_DAYS });
+            res.render('applyForm.ejs', { social: applySocial(req), racetypes: [], raceCommitment: APPLICATION_RACE_COMMITMENT, raceMaxAgeDays: APPLICATION_RACE_MAX_AGE_DAYS, standard: applicationStandard(new Date()) });
         }
     });
 
-    // Minimum age grade we ask applicants to hit on their two submitted races.
-    const APPLICATION_MIN_AGEGRADE = 70;
-    // Races a year we ask team members to commit to. Change it here and the apply
-    // form, the review page and the emails all follow.
-    const APPLICATION_RACE_COMMITMENT = 8;
+    // The age grade standard an application submitted on this date is judged
+    // on (config/teamRequirements.js), as stored on the application: the age
+    // grade both races should reach, and how many must be 5k or longer.
+    function applicationStandard(date) {
+        const s = teamRequirements.standardForApplication(date);
+        return { key: s.key, minAgeGrade: s.minAgeGrade, minLong: s.minLong, longMeters: s.longMeters };
+    }
+    // Races a year we ask team members to commit to (config/teamRequirements.js).
+    // The apply form, the review page and the emails all follow it.
+    const APPLICATION_RACE_COMMITMENT = teamRequirements.minRaceCount;
     // How far back a submitted race can be and still count as recent.
     const APPLICATION_RACE_MAX_AGE_DAYS = 365;
     // Shortest distance the apply form will offer, in metres: one mile. Nothing
@@ -5715,7 +5595,7 @@ module.exports = async function (app, qs, passport, async) {
             const racetype = await RaceType.findById(racetype_id).lean();
             if (!racetype) return res.json({ agegrade: null });
             const agegrade = await calculateApplicantAgeGrade(sex, dateofbirth, racetype, racedate, timeCentiseconds);
-            res.json({ agegrade, minAgeGrade: APPLICATION_MIN_AGEGRADE });
+            res.json({ agegrade, minAgeGrade: applicationStandard(new Date()).minAgeGrade });
         } catch (err) {
             res.json({ agegrade: null });
         }
@@ -5799,6 +5679,14 @@ module.exports = async function (app, qs, passport, async) {
                 return res.status(400).json({ error: 'Please submit two races at different distances' });
             }
 
+            // The standard in force today, saved with the application so it is
+            // reviewed on the rules it was submitted under
+            const standard = applicationStandard(new Date());
+            const longRaces = racesToSave.filter(r => Number(r.racetype.meters) >= standard.longMeters).length;
+            if (longRaces < standard.minLong) {
+                return res.status(400).json({ error: 'At least one of your two races must be 5k or longer' });
+            }
+
             const application = new TeamApplication({
                 firstname: firstname.trim(),
                 lastname: lastname.trim(),
@@ -5806,6 +5694,7 @@ module.exports = async function (app, qs, passport, async) {
                 sex,
                 dateofbirth: new Date(dateofbirth),
                 races: racesToSave,
+                standard,
                 motivation: motivation ? String(motivation).trim() : '',
                 committedToRaces: committedToRaces,
                 isClubMember: isClubMember,
@@ -5908,6 +5797,8 @@ module.exports = async function (app, qs, passport, async) {
         const byId = {};
         logs.forEach(function (log) { byId[String(log._id)] = log; });
         list.forEach(function (a) {
+            // Applications from before the standard was saved with them
+            if (a && !(a.standard && a.standard.key)) a.standard = applicationStandard(a.createdAt);
             APPLICATION_EMAIL_FIELDS.forEach(function (field) {
                 const sent = a && a[field];
                 if (!sent || !sent.emailLog) return;
@@ -5945,6 +5836,8 @@ module.exports = async function (app, qs, passport, async) {
             '',
             'Recent races:',
             raceLines,
+            'Standard: both races at ' + application.standard.minAgeGrade + '%+'
+                + (application.standard.minLong > 0 ? ', one of them 5k or longer' : ''),
             '',
             'Current MCRRC club member: ' + (application.isClubMember ? 'Yes' : 'No — not a club member yet'),
             'Committed to ' + APPLICATION_RACE_COMMITMENT + ' races a year: ' + (application.committedToRaces ? 'Yes' : 'No'),
@@ -6062,6 +5955,7 @@ module.exports = async function (app, qs, passport, async) {
         { token: 'captainsEmail', description: "The captains' email address" },
         { token: 'signalUrl', description: 'Invite link for the Signal group chat' },
         { token: 'raceCommitment', description: 'Races a member must run per year' },
+        { token: 'minAgeGrade', description: 'The age grade (%) the application was judged on' },
         { token: 'submittedDate', description: 'The day the application was submitted' },
         { token: 'races', description: 'The races the applicant submitted, as a list' }
     ];
@@ -6075,6 +5969,7 @@ module.exports = async function (app, qs, passport, async) {
             captainsEmail: process.env.CAPTAINS_EMAIL || '',
             signalUrl: process.env.SIGNAL_URL || '',
             raceCommitment: String(APPLICATION_RACE_COMMITMENT),
+            minAgeGrade: String(((application.standard && application.standard.key) ? application.standard : applicationStandard(application.createdAt)).minAgeGrade),
             submittedDate: new Date(application.createdAt || Date.now()).toLocaleDateString('en-US',
                 { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }),
             races: applicationRacesHtml(application.races || [])
@@ -6531,7 +6426,7 @@ module.exports = async function (app, qs, passport, async) {
             const counts = await TeamApplication.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]);
             const statusCounts = { pending: 0, approved: 0, rejected: 0 };
             counts.forEach(function (c) { statusCounts[c._id] = c.count; });
-            res.json({ applications: await withSentEmails(applications), statusCounts, minAgeGrade: APPLICATION_MIN_AGEGRADE, raceCommitment: APPLICATION_RACE_COMMITMENT });
+            res.json({ applications: await withSentEmails(applications), statusCounts, minAgeGrade: applicationStandard(new Date()).minAgeGrade, raceCommitment: APPLICATION_RACE_COMMITMENT });
         } catch (err) {
             console.error('Error fetching team applications:', err);
             res.status(500).json({ error: 'Error fetching applications' });

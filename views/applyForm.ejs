@@ -133,7 +133,7 @@
         <div class="taf-section">
           <h2 class="crf-section-title"><i class="fa fa-flag-checkered"></i> Two recent races</h2>
           <p class="text-muted taf-section-hint">
-            Please provide two race results at <strong>two different distances</strong> from the <strong>last <%= raceMaxAgeDays %> days</strong> that are age graded <strong><span x-text="MIN_AG"></span>% or higher</strong>.
+            Please provide two race results at <strong>two different distances</strong> from the <strong>last <%= raceMaxAgeDays %> days</strong> that are age graded <strong><span x-text="MIN_AG"></span>% or higher</strong><% if (standard.minLong > 0) { %>, <strong>at least one of them 5k or longer</strong><% } %>.
             The form will calculate it for you as you enter your times.                       
           </p>
 
@@ -209,6 +209,13 @@
               One of your races is under <span x-text="MIN_AG"></span>%. Team membership requires two races at <span x-text="MIN_AG"></span>% or higher age grade.
             </div>
           </div>
+
+          <div class="taf-note taf-note-warn" x-show="missingLongRace" x-cloak>
+            <i class="fa fa-exclamation-triangle"></i>
+            <div class="taf-note-text">
+              At least one of your two races must be <strong>5k or longer</strong>.
+            </div>
+          </div>
         </div>
 
         <!-- Commitment -->
@@ -270,7 +277,10 @@
 
     function applyApp() {
       return {
-        MIN_AG: 70,
+        // The standard in force today (config/teamRequirements.js, from the server)
+        MIN_AG: <%= standard.minAgeGrade %>,
+        MIN_LONG: <%= standard.minLong %>,
+        LONG_METERS: <%= standard.longMeters %>,
         RACE_COMMITMENT: <%= raceCommitment %>,
         RACE_MAX_AGE_DAYS: <%= raceMaxAgeDays %>,
         racetypes: RACETYPES,
@@ -295,6 +305,15 @@
           d.setDate(d.getDate() - <%= raceMaxAgeDays %>);
           return d.toISOString().split('T')[0];
         })(),
+
+        // Both distances picked, and not enough of them 5k or longer
+        get missingLongRace() {
+          if (!this.MIN_LONG) return false;
+          var long = this.LONG_METERS;
+          var picked = this.races.map((r) => this.racetypes.find(function (rt) { return rt._id === r.racetype_id; }));
+          if (!picked[0] || !picked[1]) return false;
+          return picked.filter(function (rt) { return rt.meters >= long; }).length < this.MIN_LONG;
+        },
 
         get hasLowAgeGrade() {
           var min = this.MIN_AG;
@@ -401,6 +420,12 @@
             var msg = 'Please submit two races at different distances.';
             this.errors.races[0].racetype_id = this.errors.races[0].racetype_id || msg;
             this.errors.races[1].racetype_id = this.errors.races[1].racetype_id || msg;
+            ok = false;
+          }
+          if (this.missingLongRace) {
+            var longMsg = 'At least one of your two races must be 5k or longer.';
+            this.errors.races[0].racetype_id = this.errors.races[0].racetype_id || longMsg;
+            this.errors.races[1].racetype_id = this.errors.races[1].racetype_id || longMsg;
             ok = false;
           }
 

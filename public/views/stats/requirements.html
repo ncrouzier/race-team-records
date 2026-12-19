@@ -42,8 +42,12 @@
                 <div class="stat-box">
                     <h4>Requirements</h4>
                     <p class="requirements-text">
-                        <i class="fa fa-check-circle text-success"></i> {{reqConfig.minRaceCount}}+ races<br>
-                        <i class="fa fa-check-circle text-success"></i> {{reqConfig.minAgeGrade}}%+ age grade
+                        <i class="fa fa-check-circle text-success"></i> {{minRaceCount}}+ races<br>
+                        <span ng-repeat="s in standardsInYear">
+                            <i class="fa fa-check-circle text-success"></i>
+                            <span class="requirements-who" ng-if="s.who">{{s.who}}:</span>
+                            {{describeStandard(s.standard)}}<br>
+                        </span>
                     </p>
                 </div>
             </div>
@@ -80,6 +84,11 @@
                                 <i class="fa"
                                     ng-class="{'fa-sort-up': sortBy === 'raceCount' && !sortReverse, 'fa-sort-down': sortBy === 'raceCount' && sortReverse}"></i>
                             </th>
+                            <th ng-click="setSortBy('qualifyingCount')" class="sortable pc-sortable">
+                                Qualifying
+                                <i class="fa"
+                                    ng-class="{'fa-sort-up': sortBy === 'qualifyingCount' && !sortReverse, 'fa-sort-down': sortBy === 'qualifyingCount' && sortReverse}"></i>
+                            </th>
                             <th ng-click="setSortBy('maxAgeGrade')" class="sortable pc-sortable">
                                 Best Age Grade
                                 <i class="fa"
@@ -108,24 +117,44 @@
                                     title="Joined during {{selectedYear}}"></i>
                                 <i ng-if="req.leftDuringYear" class="fa fa-sign-out text-warning status-icon"
                                     title="Left during {{selectedYear}}"></i>
+                                <span ng-if="req.inTransition" class="site-tag site-tag-info req-transition-tag"
+                                    uib-tooltip="On the team before {{req.next.firstYear - 1}}: judged on {{describeStandard(req.standardRules)}} this year, and on {{describeStandard(req.next.standardRules)}} from {{req.next.firstYear}}."
+                                    tooltip-append-to-body="true">Transition</span>
                             </td>
                             <td class="pc-detail" data-label="Races">
                                 <span
                                     ng-click="trackDrill('requirements_member'); goToResultsWithQuery({members:[{username: req.member.username}], year: selectedYear})"
                                     class="hoverhand"
-                                    ng-class="{'text-success': req.meetsRaceRequirement, 'text-danger': !req.meetsRaceRequirement}">
+                                    ng-class="{'text-success': req.meetsRaces, 'text-danger': !req.meetsRaces}">
                                     <i class="fa"
-                                        ng-class="{'fa-check-circle': req.meetsRaceRequirement, 'fa-times-circle': !req.meetsRaceRequirement}"></i>
+                                        ng-class="{'fa-check-circle': req.meetsRaces, 'fa-times-circle': !req.meetsRaces}"></i>
                                     {{req.raceCount}}
                                 </span>
                             </td>
-                            <td class="pc-detail" data-label="Best AG">
-                                <span
-                                    ng-class="{'text-success': req.meetsAgeGradeRequirement, 'text-danger': !req.meetsAgeGradeRequirement}">
+                            <td class="pc-detail" data-label="Qualifying">
+                                <span class="hoverhand"
+                                    ng-click="trackDrill('requirements_qualifying'); goToQualifyingResults(req, req.standardRules)"
+                                    ng-class="{'text-success': req.meetsAgeGrade, 'text-danger': !req.meetsAgeGrade}"
+                                    uib-tooltip="Needs {{describeStandard(req.standardRules)}}" tooltip-append-to-body="true">
                                     <i class="fa"
-                                        ng-class="{'fa-check-circle': req.meetsAgeGradeRequirement, 'fa-times-circle': !req.meetsAgeGradeRequirement}"></i>
-                                    {{req.maxAgeGrade | number:2}}%
+                                        ng-class="{'fa-check-circle': req.meetsAgeGrade, 'fa-times-circle': !req.meetsAgeGrade}"></i>
+                                    {{req.qualifyingCount}}/{{req.standardRules.minQualifying}}
+                                    <span ng-if="req.standardRules.minLong > 0" class="req-long">&middot; 5k+
+                                        <i class="fa" ng-class="req.meetsLong ? 'fa-check' : 'fa-times'"></i></span>
                                 </span>
+                                <!-- Transition year: how they do on the standard they face next year -->
+                                <div ng-if="req.inTransition" class="req-next hoverhand"
+                                    ng-click="trackDrill('requirements_qualifying_next'); goToQualifyingResults(req, req.next.standardRules)"
+                                    ng-class="{'req-next-met': req.next.meetsAgeGrade}"
+                                    uib-tooltip="From {{req.next.firstYear}}: {{describeStandard(req.next.standardRules)}}" tooltip-append-to-body="true">
+                                    {{req.next.firstYear}}: {{req.next.qualifyingCount}}/{{req.next.standardRules.minQualifying}}
+                                    at {{req.next.standardRules.minAgeGrade}}%<span ng-if="req.next.standardRules.minLong > 0">
+                                        &middot; 5k+ <i class="fa" ng-class="req.next.meetsLong ? 'fa-check' : 'fa-times'"></i></span>
+                                </div>
+                            </td>
+                            <td class="pc-detail" data-label="Best AG">
+                                <span ng-if="req.maxAgeGrade > 0">{{req.maxAgeGrade | number:2}}%</span>
+                                <span ng-if="!(req.maxAgeGrade > 0)" class="text-muted">&ndash;</span>
                             </td>
                             <td class="pc-detail" data-label="Volunteer jobs">
                                 <span ng-if="req.volunteerJobCount > 0"

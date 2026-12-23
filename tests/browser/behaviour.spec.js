@@ -369,7 +369,7 @@ test.describe('dialogs that are cancelled', () => {
         'edit a member': ['/members/robinashdown/bio', '[ng-click="retrieveMemberForEdit(currentMember)"]', 'Cancel'],
         'remove a member': ['/members/robinashdown/bio', '[ng-click="removeMember(currentMember)"]', 'No'],
         'add a member': ['/members', '[ng-click="showAddMemberModal()"]', 'Cancel'],
-        'add a race type': ['/racetypes', '[ng-click="showAddRaceTypeModal()"]', 'Cancel'],
+        'add a race type': ['/racetypes', '.member-primary-btn:has-text("Add Race Type")', 'Cancel'],
         'edit a race type': ['/racetypes', '[title="Edit race type"]', 'Cancel'],
         'remove a race type': ['/racetypes', '[title="Remove race type"]', 'No'],
         'add a user': ['/users', '[ng-click="addUser()"]', 'Cancel'],
@@ -410,11 +410,142 @@ test.describe('dialogs that are cancelled', () => {
     });
 });
 
+// The first page moved to Angular (docs/ANGULAR_MIGRATION.md), and what all
+// such pages use: the loader, the dialogs, the searchable list
+test.describe('Angular pages', () => {
+    const angularFiles = page => {
+        const files = [];
+        page.on('request', request => { if (request.url().includes('/dist/ng/')) files.push(request.url()); });
+        return files;
+    };
+    const rows = page => page.locator('.rt-table tbody tr');
+
+    test('only a page moved to Angular downloads it, and it can be left and opened again', async ({ page, loginAs }) => {
+        const files = angularFiles(page);
+        await loginAs('admin');
+        await open(page, '/volunteer-jobs');
+        expect(files).toEqual([]);
+        for (let visit = 0; visit < 2; visit++) {
+            await page.getByRole('link', { name: 'Admin tools' }).click();
+            await page.getByRole('link', { name: 'Race Types' }).first().click();
+            await expect(rows(page)).toHaveCount(12);
+            await page.goBack();
+            await expect(page.locator('.racetypes-page .rt-table')).toHaveCount(0);
+        }
+        // Each file once
+        expect(files.length).toBeGreaterThan(0);
+        expect(new Set(files).size).toBe(files.length);
+    });
+
+    test('a visitor sees the race types without the buttons', async ({ page }) => {
+        await open(page, '/racetypes');
+        await expect(rows(page)).toHaveCount(12);
+        await expect(page.getByRole('button', { name: 'Add Race Type' })).toHaveCount(0);
+        await expect(page.getByTitle('Edit race type')).toHaveCount(0);
+    });
+
+    test('an edit that is cancelled changes nothing', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/racetypes');
+        const before = await rows(page).allInnerTexts();
+        await page.getByTitle('Edit race type').first().click();
+        await dialog(page).locator('input[name=racetypename]').fill('Something else');
+        await answer(page, 'Cancel');
+        expect(await rows(page).allInnerTexts()).toEqual(before);
+    });
+
+    test('a race type whose distance varies needs none', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/racetypes');
+        await page.getByRole('button', { name: 'Add Race Type' }).click();
+        await dialog(page).locator('input[name=racetypename]').fill('Any distance');
+        await choose(dialog(page).locator('[name=surface]'), 'open water');
+        const add = dialog(page).getByRole('button', { name: 'Add Race Type' });
+        await expect(add).toBeDisabled();
+        await dialog(page).getByRole('button', { name: 'false' }).last().click();
+        await expect(dialog(page).locator('input[name=meters]')).toBeHidden();
+        await add.click();
+        const row = rows(page).filter({ hasText: 'Any distance' });
+        await expect(row).toContainText('varies');
+        await row.getByTitle('Remove race type').click();
+        await answer(page, 'Yes');
+        await expect(row).toHaveCount(0);
+    });
+
+    test('the list and the dialog work from the keyboard', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/racetypes');
+        const add = page.getByRole('button', { name: 'Add Race Type' });
+        await add.click();
+        const surface = dialog(page).locator('[name=surface]');
+        await surface.locator('.select2-choice').focus();
+        await page.keyboard.press('Enter');
+        await expect(surface.locator('input.select2-input')).toBeFocused();
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('Enter');
+        await expect(surface.locator('.select2-chosen')).toHaveText('track');
+        // Escape: the list first, then the dialog
+        await page.keyboard.press('Enter');
+        await expect(surface.locator('.ui-select-choices-row')).toHaveCount(8);
+        await page.keyboard.press('Escape');
+        await expect(surface.locator('.ui-select-choices-row')).toHaveCount(0);
+        await expect(dialog(page)).toBeVisible();
+        // Tab goes round inside the dialog
+        for (let i = 0; i < 15; i++) {
+            await page.keyboard.press('Tab');
+            expect(await page.evaluate(() => !!document.activeElement.closest('.modal'))).toBe(true);
+        }
+        await page.keyboard.press('Escape');
+        await expect(dialog(page)).toHaveCount(0);
+        await expect(add).toBeFocused();
+    });
+
+    test('a click outside, or the Back button, closes the dialog', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/volunteer-jobs');
+        await page.getByRole('link', { name: 'Admin tools' }).click();
+        await page.getByRole('link', { name: 'Race Types' }).first().click();
+        await page.getByRole('button', { name: 'Add Race Type' }).click();
+        await expect(dialog(page)).toBeVisible();
+        await page.mouse.click(5, 800);
+        await expect(dialog(page)).toHaveCount(0);
+        await page.getByRole('button', { name: 'Add Race Type' }).click();
+        await expect(dialog(page)).toBeVisible();
+        await page.goBack();
+        await expect(dialog(page)).toHaveCount(0);
+        await expect(page.locator('body')).not.toHaveClass(/modal-open/);
+        await expect(page.locator('.modal-backdrop')).toHaveCount(0);
+    });
+
+    test('a save or removal that fails says so and changes nothing', async ({ page, loginAs, problems }) => {
+        await loginAs('admin');
+        await open(page, '/racetypes');
+        const before = await rows(page).allInnerTexts();
+        await page.route('**/api/racetypes**', route => route.request().method() === 'GET' ? route.fallback() : route.fulfill({ status: 500, body: '{}' }));
+        await page.getByTitle('Edit race type').first().click();
+        await dialog(page).locator('input[name=racetypename]').fill('Not saved');
+        await dialog(page).getByRole('button', { name: 'Edit Race Type' }).click();
+        await expect(page.getByText('Error while saving race type.')).toBeVisible();
+        await page.getByTitle('Remove race type').first().click();
+        await answer(page, 'Yes');
+        await expect(page.getByText('Error while removing race type.')).toBeVisible();
+        expect(await rows(page).allInnerTexts()).toEqual(before);
+        expect(problems.splice(0).map(p => p.slice(0, 7))).toEqual(['500 PUT', '500 DEL']);
+    });
+
+    test('a page that cannot be downloaded says so', async ({ page, problems }) => {
+        await page.route('**/dist/ng/**', route => route.abort());
+        await open(page, '/racetypes');
+        await expect(page.getByText('This page could not be loaded.')).toBeVisible();
+        expect(problems.splice(0).length).toBeGreaterThan(0);
+    });
+});
+
 test.describe('changes', () => {
     test('a race type is added, edited and removed', async ({ page, loginAs }) => {
         await loginAs('admin');
         await open(page, '/racetypes');
-        await page.locator('[ng-click="showAddRaceTypeModal()"]').click();
+        await page.getByRole('button', { name: 'Add Race Type' }).click();
         await dialog(page).locator('input[name=racetypename]').fill('12k');
         await choose(dialog(page).locator('[name=surface]'), 'road');
         await dialog(page).locator('input[name=meters]').fill('12000');

@@ -58,3 +58,42 @@ for (const [role, pages] of Object.entries(PAGES)) {
         });
     }
 }
+
+// The pop-ups of a page moved to Angular (docs/ANGULAR_MIGRATION.md), first
+// pictured in AngularJS. The window only: what is behind it is pictured above.
+test('admin: race type dialogs', async ({ page, loginAs }) => {
+    await loginAs('admin');
+    await open(page, '/racetypes');
+    const dialog = page.locator('.modal-dialog');
+    const picture = async name => {
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(600);
+        await expect(page).toHaveScreenshot('race-type-' + name + '.png');
+    };
+
+    await page.locator('.member-primary-btn', { hasText: 'Add Race Type' }).click();
+    await expect(dialog).toBeVisible();
+    await picture('add');
+    await dialog.locator('.select2-choice').click();
+    await picture('surfaces');
+    await dialog.locator('input.select2-input').fill('tr');
+    await picture('surfaces-search');
+    await dialog.locator('.ui-select-choices-row').filter({ hasText: 'track' }).click();
+    await dialog.locator('input[name=racetypename]').fill('12k');
+    await dialog.locator('input[name=meters]').fill('12000');
+    await picture('filled');
+    await dialog.locator('input[name=racetypename]').fill('');
+    await picture('invalid');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+
+    await page.getByTitle('Edit race type').first().click();
+    await expect(dialog).toBeVisible();
+    await picture('edit');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+
+    await page.getByTitle('Remove race type').first().click();
+    await expect(dialog).toBeVisible();
+    await picture('remove');
+});

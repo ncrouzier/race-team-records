@@ -100,7 +100,7 @@ async function settled(page) {
         const $http = app.get('$http');
         let quiet = 0;
         for (let i = 0; i < 300 && quiet < 6; i++) {
-            const busy = $http.pendingRequests.some(r => !/heartbeat/.test(r.url)) || document.querySelector('.cfp-loading-bar, #loading-bar');
+            const busy = $http.pendingRequests.some(r => !/heartbeat/.test(r.url)) || document.querySelector('.cfp-loading-bar, #loading-bar, .ng-page-loading');
             quiet = busy ? 0 : quiet + 1;
             await new Promise(resolve => setTimeout(resolve, 50));
         }

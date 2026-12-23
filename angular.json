@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": { "analytics": false, "packageManager": "npm" },
+  "projects": {
+    "team": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "ng",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "ng/main.ts",
+            "index": false,
+            "tsConfig": "ng/tsconfig.json",
+            "outputPath": { "base": "public/dist/ng", "browser": "" },
+            "outputHashing": "none"
+          },
+          "configurations": {
+            "production": {},
+            "development": { "optimization": false, "sourceMap": true, "extractLicenses": false }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    }
+  }
+}

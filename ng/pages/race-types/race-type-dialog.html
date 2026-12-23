@@ -1,0 +1,62 @@
+<div class="modal-header">
+    <h3 class="modal-title">{{ raceType() ? 'Edit Race Type' : 'Add Race Type' }}</h3>
+</div>
+<div class="modal-body">
+    <form [formGroup]="form">
+
+        <div class="row">
+            <div class="col-md-5">
+                <div class="form-group" [class.has-error]="wrong(form.controls.name)">
+                    <label class="text-left" for="raceTypeName">Race type name:</label>
+                    <input type="text" id="raceTypeName" name="racetypename" class="form-control input-md text-left" formControlName="name" required>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="form-group" [class.has-error]="wrong(form.controls.surface)">
+                    <label class="text-left">Surface:</label>
+                    <br>
+                    <app-search-select name="surface" formControlName="surface" [options]="surfaces" keepAll
+                        placeholder="Select a surface" label="Surface" style="min-width: 300px;" />
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="text-left">Age Graded?</label><br>
+                <button type="button" class="btn btn-primary" [class.active]="form.controls.hasAgeGradedInfo.value"
+                    [attr.aria-pressed]="form.controls.hasAgeGradedInfo.value" (click)="toggle(form.controls.hasAgeGradedInfo)">
+                    {{ form.controls.hasAgeGradedInfo.value }}
+                </button>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <label class="text-left">Variable Distance?</label><br>
+                <button type="button" class="btn btn-primary" [class.active]="form.controls.isVariable.value"
+                    [attr.aria-pressed]="form.controls.isVariable.value" (click)="toggle(form.controls.isVariable)">
+                    {{ form.controls.isVariable.value }}
+                </button>
+            </div>
+        </div>
+        <div class="row" [hidden]="form.controls.isVariable.value">
+            <div class="col-md-5">
+                <div class="form-group" [class.has-error]="wrong(form.controls.meters)">
+                    <label class="text-left" for="raceTypeMeters">Distance in meters:</label>
+                    <input type="text" id="raceTypeMeters" name="meters" class="form-control input-md text-left" formControlName="meters" (input)="metersChanged()">
+                </div>
+            </div>
+            <div class="col-md-1 text-center">
+                <label for="raceTypeConvert"><small>Auto convert</small></label>
+                <input type="checkbox" id="raceTypeConvert" #convert [checked]="autoConvert" (change)="autoConvert = convert.checked">
+            </div>
+            <div class="col-md-5">
+                <div class="form-group" [class.has-error]="wrong(form.controls.miles)">
+                    <label class="text-left" for="raceTypeMiles">Distance in miles:</label>
+                    <input type="text" id="raceTypeMiles" name="miles" class="form-control input-md text-left" formControlName="miles" (input)="milesChanged()">
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">{{ raceType() ? 'Edit Race Type' : 'Add Race Type' }}</button>
+    <button type="button" class="btn btn-danger" (click)="close()">Cancel</button>
+</div>

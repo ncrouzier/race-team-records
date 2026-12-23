@@ -10,7 +10,8 @@ They open the real site in Chrome and check two things:
 
 ## Running them
 
-You need MongoDB running on this machine, and Google Chrome.
+You need MongoDB running on this machine, Google Chrome, and a built site
+(`npm run build`): the tests use what is in `public/dist`.
 
 | Command | What it does |
 |---|---|

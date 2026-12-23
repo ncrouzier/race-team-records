@@ -257,8 +257,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             controller: 'ProfileController'
         }).state('/racetypes', {
             url: "/racetypes",
-            templateUrl: "views/racetypes.html",
-            controller: 'RaceTypeController'
+            template: '<ng-page page="race-types"></ng-page>'
         }).state('/users', {
             // q: the search box filled in (a link from the Email Log)
             url: "/users?q",

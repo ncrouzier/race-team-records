@@ -7,6 +7,7 @@ Author: **[Nicolas Crouzier](https://github.com/ncrouzier)**
 * [Node.js](http://nodejs.org)
 * [Express](http://expressjs.com)
 * [AngularJS](https://angularjs.org)
+* [Angular](https://angular.dev), replacing AngularJS page by page: [docs/ANGULAR_MIGRATION.md](docs/ANGULAR_MIGRATION.md)
 * [MongoDB](http://www.mongodb.org)
 * [Mongoose](http://mongoosejs.com)
 * [Bootstrap](http://getbootstrap.com)

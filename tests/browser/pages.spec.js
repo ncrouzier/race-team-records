@@ -7,7 +7,7 @@ const { id } = require('./seed');
 const RACE = id('c1', 6), MULTISPORT = id('c1', 51), RESULT = id('d1', 4), SERIES = id('f2', 1), FORM = id('f8', 1);
 
 // Menus whose text Chrome draws a pixel higher or lower, by chance
-const jumpy = page => [page.locator('.rs-details select, .requirements-page select, .crf-sort-select')];
+const jumpy = page => [page.locator('.rs-details select, .requirements-page select, .crf-sort-select, .member-volunteer-filters select')];
 
 const PAGES = {
     visitor: {
@@ -1741,4 +1741,203 @@ test('tools: pace adjustment', async ({ page, isMobile }) => {
     await page.getByRole('button', { name: /current conditions/ }).click();
     await expect(page.locator('.leaflet-marker-icon')).toHaveCount(2);
     await picture(page, 'pace-weather');
+});
+
+// The member pages (batch 5), first pictured in AngularJS
+test('members: the views and filters', async ({ page, loginAs, isMobile }) => {
+    await loginAs('admin');
+    await open(page, '/members');
+    const button = text => page.locator('.members-filter-card .mcrrc-btn').filter({ hasText: text }).first();
+    await page.locator('.members-view-switch a').filter({ hasText: 'Cards' }).click();
+    await picture(page, 'members-cards');
+    await page.locator('.members-view-switch a').filter({ hasText: 'A–Z' }).click();
+    await picture(page, 'members-az');
+    await button('Off').click();
+    await expect(page.locator('.team-requirement-bar').first()).toBeVisible();
+    await picture(page, 'members-az-requirements');
+    await page.locator('.members-view-switch a').filter({ hasText: 'By category' }).click();
+    await picture(page, 'members-requirements');
+    if (!isMobile) {
+        await tooltip(page, page.locator('.members-section-req').first(), 'members-section');
+        await tooltip(page, page.locator('.team-requirement-bar').first(), 'members-bar');
+    }
+    await page.locator('.members-filter').nth(1).getByText('Past', { exact: true }).click();
+    await picture(page, 'members-past');
+    await page.locator('.members-filter').nth(1).getByText('All', { exact: true }).click();
+    await button('Masters W').click();
+    await picture(page, 'members-masters');
+    await page.getByPlaceholder('Search').fill('at');
+    await expect(page.locator('.members-past').first()).toBeVisible();
+    await picture(page, 'members-search');
+    await page.getByPlaceholder('Search').fill('nobody');
+    await expect(page.locator('.members-empty')).toBeVisible();
+    await picture(page, 'members-none');
+});
+
+// Someone with awards, a photo, a long bio, and who came back to the team
+const withEverything = page => page.route(url => ['/api/members/' + id('b1', 1), '/api/members/robinashdown'].includes(url.pathname), async route => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    const response = await route.fetch();
+    await route.fulfill({ response, json: {
+        ...await response.json(),
+        bio: '<span class="bold">Occupation: </span>Lighthouse keeper<br>' + '<span class="bold">Goals: </span>To run <a href="https://example.com/far" target="_blank">far</a>.<br>'.repeat(50),
+        pictureLink: '/images/roy.svg',
+        achievements: [
+            { name: 'ROY', text: 'Runner of the Year Open Female 2024', value: { img: '/images/roy.svg' } },
+            { name: 'Star', text: 'A <b>star</b> in 2025', value: { icon: 'fa-star', color: '#fc0' } },
+            { name: 'Kind', text: 'Always kind', value: null }
+        ],
+        membershipDates: [
+            { start: '2024-03-01T00:00:00.000Z' },
+            { start: '2018-01-01T00:00:00.000Z', end: '2019-12-31T00:00:00.000Z' },
+            { start: '2021-01-01T00:00:00.000Z', end: '2022-06-30T00:00:00.000Z' }
+        ]
+    } });
+});
+test('member bio: everything there can be', async ({ page, loginAs, isMobile }) => {
+    await withEverything(page);
+    await loginAs('member');
+    await open(page, '/members/robinashdown/bio');
+    await expect(page.locator('.member-picture')).toBeVisible();
+    await picture(page, 'bio-full');
+    if (!isMobile) await tooltip(page, page.locator('.member-award').nth(1), 'bio-award');
+    await page.locator('.show-more-toggle').click();
+    await picture(page, 'bio-more');
+    await page.locator('.show-more-toggle').click();
+    await picture(page, 'bio-less');
+});
+test('member bio: the results', async ({ page, loginAs, isMobile }) => {
+    await loginAs('admin');
+    await open(page, '/members/robinashdown/bio');
+    const list = async name => {
+        await page.mouse.move(0, 0);
+        await still(page);
+        await expect(page.locator('.member-results-card')).toHaveScreenshot('state-bio-results-' + name + '.png');
+    };
+    await page.locator('.pagination a').filter({ hasText: '2' }).first().click();
+    await list('page-2');
+    if (!isMobile) {
+        const head = text => page.locator('.resultlistheader .listheader').filter({ hasText: text });
+        await head('PACE').click();
+        await list('by-pace');
+        await head('NET TIME').click();
+        await list('by-time');
+        await head('NET TIME').click();
+        await list('by-time-down');
+        await page.locator('.resultlistheader .agesort').click();
+        await list('by-agegrade');
+        await head('EVENT').click();
+        await list('by-date');
+        await tooltip(page, page.locator('.resultlistrow .rr-place .hoverhand:visible').first(), 'bio-place');
+        await tooltip(page, page.locator('.resultlistrow .resultPace .hoverhand:visible').first(), 'bio-pace');
+        await tooltip(page, page.locator('.resultlistrow .resultEvent').first(), 'bio-event');
+        await page.locator('.resultlistrow').first().hover();
+        await expect(page.locator('.member-results-card')).toHaveScreenshot('state-bio-results-hover.png');
+    }
+    await page.getByPlaceholder('Filter results').fill('half');
+    await page.waitForTimeout(300);
+    await list('search');
+    await page.getByPlaceholder('Filter results').fill('');
+    await page.locator('.member-results-filters .select2-choice').click();
+    await list('types');
+    await page.locator('.member-results-filters input.select2-input').fill('ro');
+    await page.waitForTimeout(400);
+    await list('types-search');
+    await page.locator('.member-results-filters .ui-select-choices-row').first().click();
+    await list('one-type');
+    await page.getByPlaceholder('Filter results').fill('nothing');
+    await page.waitForTimeout(300);
+    await list('none');
+});
+
+test('member records: as those who see ages', async ({ page, loginAs, isMobile }) => {
+    await loginAs('member');
+    await open(page, '/members/robinashdown/records');
+    await picture(page, 'records-own');
+    await loginAs('admin');
+    for (const name of ['tesscalloway', 'marcobellweather']) {
+        await open(page, '/members/' + name + '/records');
+        await picture(page, 'records-' + name);
+    }
+});
+// Made up: every kind of comparison, and records since beaten
+test('member records: every case', async ({ page, loginAs, isMobile }) => {
+    const [ann, bo] = ['Ann', 'Bo'].map(firstname => ({ _id: firstname, firstname, lastname: 'Runner', username: firstname.toLowerCase() }));
+    const race = (racename, date) => ({ racename, racedate: date + 'T00:00:00.000Z' });
+    const type = (name, surface, meters) => ({ _id: name + surface, name, surface, meters });
+    const record = (time, member = bo, more) => ({ _id: 'r' + time, time, member, ...more });
+    const best = time => ({ _id: 'b' + time, time, race: race('Cherry Pit', '2026-04-04') });
+    const off = (time, gap, percent, more) => ({ held: false, record: record(time, bo, more), gap, percent, closeness: 100 - percent * 2 });
+    const held = { held: true };
+    const team = (racetypeName, surface, meters, date, categories, standingIn, beatenBy, more) => ({
+        racetypeName, surface, meters, categories, standingIn, beatenBy, result: { _id: 't' + date, time: 120000 + meters, race: race('Race of ' + date, date) }, ...more
+    });
+    const beat = (member, date) => ({ member, race: race('Later', date) });
+    await page.route('**/api/members/robinashdown/records', route => route.fulfill({ json: {
+        member: { firstname: 'Robin', sex: 'Female' },
+        records: {
+            masters: true, age: 41,
+            distances: [
+                { racetype: type('1 mile', 'road', 1609), best: best(33000), team: held, masters: held, age: { age: 41, comparison: held } },
+                { racetype: type('5k', 'road', 5000), best: best(120000), team: off(110000, 10049, 9.14), masters: held, age: { age: 41, record: record(130000), comparison: null } },
+                { racetype: type('10k', 'road', 10000), notRaced: true, best: null, team: { notYet: true, record: record(230000) }, masters: { notYet: true, record: record(240000) }, age: null },
+                { racetype: type('5000m', 'track', 5000), best: best(119000), team: off(100000, 366000, 31.2), masters: { notYet: true, record: record(118000) }, age: { age: 41, comparison: off(118000, 1000, 0.85) } },
+                { racetype: type('Marathon', 'road', 42195), relay: true, mixed: true, best: { ...best(900000), team: [ann, bo] }, team: off(890000, 10000, 1.12, { team: [bo, ann, ann] }), masters: null, age: null }
+            ],
+            teamRecords: [
+                team('5k', 'road', 5000, '2019-05-01', ['Open', 'Master'], ['Open'], { Master: beat(ann, '2022-07-01') }),
+                team('5k', 'road', 5000, '2021-05-01', ['Open', 'Master'], [], { Open: beat(ann, '2023-07-01'), Master: beat(ann, '2023-07-01') }),
+                team('10k', 'trail', 10000, '2020-05-01', ['Open', 'Master'], [], { Open: beat(ann, '2023-07-01'), Master: beat(bo, '2024-07-01') }),
+                team('Marathon', 'road', 42195, '2020-06-01', ['Open'], [], {}, { relay: true }),
+                team('Mile', 'road', 1609, '2022-06-01', ['Open'], ['Open'], {})
+            ],
+            ageRecords: [
+                { name: '3000m', surface: 'track', meters: 3000, ages: [{ age: 38, time: 70000, resultId: 'x1' }] },
+                { name: '5k', surface: 'road', meters: 5000, ages: [{ age: 36, time: 118000, resultId: 'x2' }, { age: 37, time: 117050, resultId: 'x3' }] },
+                { name: '10k', surface: 'road', meters: 10000, ages: [{ age: 41, time: 250000, resultId: 'x4' }] }
+            ]
+        }
+    } }));
+    await loginAs('admin');
+    await open(page, '/members/robinashdown/records');
+    await page.locator('.member-records-collapse').click();
+    await picture(page, 'records-every-case');
+    await page.locator('.member-records-toggle button').filter({ hasText: 'relay' }).click();
+    await picture(page, 'records-relays');
+    if (!isMobile) {
+        await tooltip(page, page.locator('.member-records-grid-dot').nth(1), 'records-dot');
+        await tooltip(page, page.locator('.member-records-who').filter({ hasText: '+2' }), 'records-team');
+    }
+});
+test('member records: refused', async ({ page, problems }) => {
+    await page.route('**/api/members/robinashdown/records', route => route.fulfill({ status: 500, json: {} }));
+    await open(page, '/members/robinashdown/records');
+    await expect(page.locator('.alert-danger')).toBeVisible();
+    await picture(page, 'records-refused');
+    problems.length = 0;
+});
+
+test('member volunteer jobs', async ({ page, loginAs }) => {
+    await loginAs('captain');
+    await page.route(/\/api\/members\/[^/]+\/volunteerjobs/, route => route.fulfill({ json: [
+        { _id: 'j1', eventName: 'Midsummer Mile', jobDate: '2025-06-05T00:00:00.000Z', description: 'Timing', race: { _id: RACE } },
+        { _id: 'j2', eventName: 'Track night', jobDate: '2026-01-01T00:00:00.000Z', description: 'Lap counting', race: null },
+        { _id: 'j3', eventName: 'Cleanup', jobDate: '2026-09-05T00:00:00.000Z', description: 'Carrying the mile markers', race: null }
+    ] }));
+    await open(page, '/members/robinashdown/volunteer-jobs');
+    await picture(page, 'volunteering-latest');
+    await page.locator('.member-volunteer-filters select').selectOption({ label: 'All' });
+    await picture(page, 'volunteering-all');
+    await page.locator('.member-volunteer-search input').fill('mile');
+    await expect(page.locator('.member-results-count')).toHaveText('2 jobs');
+    await picture(page, 'volunteering-search');
+    await page.locator('.member-volunteer-search input').fill('nothing');
+    await expect(page.locator('.member-results-count')).toHaveText('0 jobs');
+    await picture(page, 'volunteering-no-match');
+});
+test('member volunteer jobs: none', async ({ page, loginAs }) => {
+    await loginAs('captain');
+    await page.route(/\/api\/members\/[^/]+\/volunteerjobs/, route => route.fulfill({ json: [] }));
+    await open(page, '/members/robinashdown/volunteer-jobs');
+    await picture(page, 'volunteering-none');
 });

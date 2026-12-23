@@ -51,7 +51,7 @@ export interface SiteBridge {
     // The lists this browser keeps (DataCacheService.js), as copies: whatever
     // is done to them stays in the page. Except the races, every one with its
     // results: too many to copy, so never change anything in them.
-    cached(list: 'members' | 'membersWithAwards' | 'volunteerJobs' | 'races'): PromiseLike<unknown>;
+    cached(list: 'members' | 'membersWithAwards' | 'membersWithPhotos' | 'volunteerJobs' | 'races'): PromiseLike<unknown>;
     // The admin's count of activity log entries not seen yet, which the menus
     // show too. Calls back now and at each change, until the function it gives
     // back is called.
@@ -63,6 +63,14 @@ export interface SiteBridge {
     editResult(id: string, request?: object): PromiseLike<SavedThing | null>;
     editRace(id: string, request?: object): PromiseLike<SavedThing | null>;
     addResult(submission: object): PromiseLike<SavedThing | null>;
+    // The member forms, still AngularJS too (MembersService.js): whether
+    // something was saved. Fails when the server refused it.
+    addMember(): PromiseLike<boolean>;
+    editMember(id: string): PromiseLike<boolean>;
+    editBio(id: string): PromiseLike<boolean>;
+    editPhoto(id: string): PromiseLike<boolean>;
+    // The legs of a triathlon
+    showLegs(result: object): void;
     // The race series that visitors see (SeriesService.js); one that is not
     // there fails with status 404
     series(): PromiseLike<unknown>;

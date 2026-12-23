@@ -39,5 +39,9 @@ export const PAGES: Record<string, () => Promise<Type<unknown>>> = {
     'series-list': () => import('./pages/series/series-list-page').then(m => m.SeriesListPage),
     'series': () => import('./pages/series/series-page').then(m => m.SeriesPage),
     'awards': () => import('./pages/awards/awards-page').then(m => m.AwardsPage),
-    'not-a-cult': () => import('./pages/not-a-cult/not-a-cult-page').then(m => m.NotACultPage)
+    'not-a-cult': () => import('./pages/not-a-cult/not-a-cult-page').then(m => m.NotACultPage),
+    'members': () => import('./pages/members/member-list-page').then(m => m.MemberListPage),
+    'member-bio': () => import('./pages/members/member-bio-page').then(m => m.MemberBioPage),
+    'member-records': () => import('./pages/members/member-records-page').then(m => m.MemberRecordsPage),
+    'member-volunteer-jobs': () => import('./pages/members/member-volunteer-page').then(m => m.MemberVolunteerPage)
 };

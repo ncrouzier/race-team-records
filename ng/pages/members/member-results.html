@@ -1,0 +1,88 @@
+<div class="member-card member-results-card">
+    <div class="member-card-header">
+        <h3>{{ member().firstname }}'s Results</h3>
+        <span class="member-results-count">{{ shown().length }} races</span>
+    </div>
+    <div class="btn-group member-results-filters">
+        <div class="input-wrapper">
+            <input #field class="form-control" type="text" placeholder="Filter results" [value]="query()" (input)="query.set(field.value)">
+            @if (query()) {<span class="searchclear fa fa-times-circle" (click)="query.set('')"></span>}
+        </div>
+        <app-search-select [formControl]="type" [options]="types()" [text]="typeText" [key]="typeId" placeholder="Select a race type">
+            <ng-template #row let-type let-term="term"><div><app-highlight [text]="type.name" [term]="term" /> <span class="{{ colorOf(type) }}">(<app-highlight [text]="type.surface" [term]="term" />)</span></div></ng-template>
+            <ng-template #chosen let-type>{{ type.name }} ({{ type.surface }})</ng-template>
+        </app-search-select>
+        @if (picked()) {<span class="raceTypeClear fa fa-times-circle" (click)="type.setValue(null)"></span>}
+    </div>
+    <ul class="results-list list-group">
+        @if (results().length) {
+            <li class="list-group-item text-left resultlistheader">
+                <div class="row result-list-head">
+                    <div class="col-sm-5 rr-sorthead">
+                        <span (click)="sortOn('date')" class="listheader hoverhand" title="Sort by race date">EVENT</span>
+                    </div>
+                    <div class="col-sm-1 rr-place" style="text-align: center;">
+                        <span class="listheader hoverhand" title="Age Group Ranking">AGE</span>
+                    </div>
+                    <div class="col-sm-1 rr-place" style="text-align: center;">
+                        <span class="listheader hoverhand" title="Gender Ranking">GENDER</span>
+                    </div>
+                    <div class="col-sm-1 rr-place" style="text-align: center;">
+                        <span class="listheader hoverhand" title="Overall Ranking">OVERALL</span>
+                    </div>
+                    <div class="col-sm-2 rr-pace" style="text-align: center;">
+                        <span (click)="sortOn('pace')" class="listheader hoverhand" title="Sort by pace">PACE</span> <i
+                            (click)="sortOn('agegrade')" title="Sort by age grading" class="hoverhand agesort fa fa-star"></i>
+                    </div>
+                    <div class="rr-time {{ admin() ? 'col-sm-1' : 'col-sm-2' }}" style="text-align: center;">
+                        <span (click)="sortOn('time')" class="listheader hoverhand" title="Sort by net time">NET TIME</span>
+                    </div>
+                    @if (admin()) {
+                        <div class="col-sm-1 rr-admin">
+                            <span class="listheader hoverhand" title="Edit">EDIT</span>
+                        </div>
+                    }
+                </div>
+            </li>
+        }
+
+        @for (result of paging.rows(); track result._id) {
+            <li class="list-group-item text-left resultlistrow" role="link" [class.hoverlistbg]="hovered() === result._id" (click)="open(result)"
+                title="Open this result" style="cursor: pointer;" (mouseenter)="hovered.set(result._id)" (mouseleave)="hovered.set(null)">
+                <div class="row result-list-row">
+                    <div class="col-sm-5 rr-name" style="line-height: 1.1;">
+                        <span class="hoverhandandunderline resultEvent" [appTooltip]="runnersOf(result)" title="view race results"
+                            (click)="openRace($event, result)">{{ result.race.racename }}</span>
+                        @if (result.comments !== undefined && result.comments !== '') {<i class="fa fa-comment-o hoverhand" [appTooltip]="{ html: result.comments }" tap="comment"></i> }
+                        @for (sport of sportsOf(result); track $index) {<span class="hoverhand" [title]="sport.title">{{ sport.icon }}</span>}<result-icon [result]="result" />
+                        <br>
+                        <small>{{ result.race.racedate | date:'longDate':'UTC' }} <span>-- {{ result.race.location.state ?? result.race.location.country }}</span></small>
+                    </div>
+                    @for (place of placesOf(result); track place.label) {
+                        <div class="col-sm-1 rr-place" [attr.data-label]="place.label" [class.rr-empty]="!place.rank" style="text-align: center;">
+                            @if (place.rank) {<span class="hoverhand" [title]="place.title" [appTooltip]="{ html: placesHtml(result.ranking) }" tap="rank"><app-ordinal [n]="place.rank" /></span>}
+                        </div>
+                    }
+                    <div class="col-sm-2 rr-pace" style="text-align: center;">
+                        @if (result.race.isMultisport) {<span class="hoverhandandunderline resultPace" title="View details" (click)="showLegs($event, result)">View details</span>}
+                        @else {<result-pace [result]="result" [race]="result.race" />}
+                    </div>
+                    <div class="rr-time {{ admin() ? 'col-sm-1' : 'col-sm-2' }}" style="text-align: center;">
+                        <span class="resultTime">{{ timeText(result.time) }}</span>
+                        @if (result.resultlink !== undefined && result.resultlink !== '') {<a [href]="result.resultlink" target="_blank" (click)="$event.stopPropagation()"><i class="fa fa-link" title="view result"></i></a>}
+                    </div>
+
+                    @if (admin()) {
+                        <div class="col-sm-1 site-admin-actions site-admin-actions-end rr-admin">
+                            <button type="button" class="mcrrc-btn site-icon-btn is-compact" (click)="edit($event, result)" title="Edit result"><i class="fa fa-pencil"></i></button>
+                            <button type="button" class="mcrrc-btn site-icon-btn is-compact is-danger" (click)="remove($event, result)" title="Remove result"><i class="fa fa-trash"></i></button>
+                        </div>
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+    <div class="text-center">
+        <app-pages [paging]="paging" />
+    </div>
+</div>

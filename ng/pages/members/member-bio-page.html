@@ -1,0 +1,78 @@
+<div class="jumbotron">
+    <div class="row">
+        <div class="col-sm-12">
+            @if (member(); as member) {
+                <div class="detailscontainer" style="position: relative;">
+
+                    <!-- Awards: icon and short caption ("ROY 2017"); the full text in the tooltip -->
+                    @if (member.achievements?.length) {
+                        <div class="member-awards">
+                            <span class="member-awards-title">Awards</span>
+                            <div class="member-awards-list">
+                                @for (award of member.achievements; track $index) {
+                                    <a class="member-award" siteLink href="/stats/awards" [appTooltip]="{ html: award.text }" side="bottom">
+                                        <span class="member-award-icon">
+                                            @if (award.value?.img) {<img [src]="award.value!.img" [alt]="award.name">}
+                                            @else if (award.value?.icon) {<i class="fa {{ award.value!.icon }}" [style.color]="award.value!.color || '#fff'"></i>}
+                                            @else {<span>{{ award.name }}</span>}
+                                        </span>
+                                        <span class="member-award-caption">{{ award.name }} {{ yearOf(award.text) }}</span>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="row text-center member-page-header" [appMemberHeader]="member" (edited)="reload()"></div>
+                    <div class="row text-center member-navigation-buttons" [appMemberTabs]="member" active="bio"></div>
+
+                    <div class="row">
+                        <div class="col-sm-5">
+                            <div class="row ">
+                                <div class="col-sm-12">
+                                    @if (member.pictureLink) {
+                                        <div>
+                                            @if (pictureLoading()) {
+                                                <div>
+                                                    <i style="font-size: 50px;" class="fa fa-spinner fa-spin"></i>
+                                                </div>
+                                            }
+                                            <img class="member-picture" [style.display]="pictureLoading() ? 'none' : null" [src]="member.pictureLink" alt="Member's Picture"
+                                                (load)="pictureLoading.set(false)" (error)="pictureLoading.set(false)">
+                                        </div>
+                                    }
+                                    <div class="member-photo-actions">
+                                        @if (mine()) {
+                                            <button type="button" class="btn member-edit-btn member-edit-photo-btn" (click)="editPhoto(member)">
+                                                <i class="fa fa-camera"></i> Edit Photo
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-7">
+                            <div class="member-card member-bio-card">
+                                <div class="member-card-header">
+                                    <h3>About {{ member.firstname }}</h3>
+                                    @if (mine()) {
+                                        <button type="button" class="btn member-edit-btn" (click)="editBio(member)">
+                                            <i class="fa fa-pencil"></i> Edit Bio
+                                        </button>
+                                    }
+                                </div>
+                                <div class="member-bio" [innerHTML]="member.bio" [appShowMore]="800" [phone]="360" [content]="member.bio"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="member-list" class="row">
+                        <div class="col-md-12">
+                            @if (results(); as results) {<app-member-results-card [member]="member" [results]="results" (changed)="loadRaces()" />}
+                            @else if (failed()) {<div class="alert alert-danger">Could not load the results. Try again in a moment.</div>}
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

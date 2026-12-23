@@ -1,12 +1,16 @@
-import { Directive, ElementRef, OnDestroy, inject, input } from '@angular/core';
+import { Directive, ElementRef, OnDestroy, SecurityContext, inject, input } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { SITE } from '../site/site';
-import { placeAbove, placeRight } from './place';
+import { placeAbove, placeRight, placeUnder } from './place';
 
 // Lines of a tooltip, each with a class of its own
 export interface TipLine { name: string; text: string }
+// Or one with markup in it, of which anything unsafe is dropped (uib-tooltip-html)
+export interface TipHtml { html: string | null | undefined }
 
 const NO_HOVER = !!window.matchMedia?.('(hover: none)').matches;
-const TAPPABLE = 'a, button, label, input, select, textarea, [href]';
+const TAPPABLE = 'a, button, label, input, select, textarea, [href], [role=link]';
+const PLACES = { top: placeAbove, right: placeRight, bottom: placeUnder };
 
 // A few words above what the pointer is on, like uib-tooltip:
 //   <button appTooltip="Copy link">
@@ -22,15 +26,16 @@ const TAPPABLE = 'a, button, label, input, select, textarea, [href]';
     host: { '(mouseenter)': 'hover()', '(mouseleave)': 'unhover()', '(click)': 'tapped($event)' }
 })
 export class Tooltip implements OnDestroy {
-    readonly appTooltip = input.required<string | readonly TipLine[] | null | undefined>();
+    readonly appTooltip = input.required<string | readonly TipLine[] | TipHtml | null | undefined>();
     // A class of its own on it (tooltip-class), and around its lines
     readonly tooltipClass = input('');
     readonly linesClass = input('');
     readonly tap = input('');
-    readonly side = input<'top' | 'right'>('top');
+    readonly side = input<keyof typeof PLACES>('top');
 
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly site = inject(SITE);
+    private readonly sanitizer = inject(DomSanitizer);
     private tip: HTMLElement | null = null;
     private readonly elsewhere = (event: Event) => {
         if (!this.host.nativeElement.contains(event.target as Node)) this.hide();
@@ -59,7 +64,7 @@ export class Tooltip implements OnDestroy {
 
     private show(): void {
         const content = this.appTooltip();
-        if (!content?.length || this.tip) return;
+        if (!content || this.tip || !('html' in Object(content) ? (content as TipHtml).html : (content as string).length)) return;
         const tip = this.tip = document.createElement('div');
         tip.className = ('tooltip ' + this.side() + ' fade ' + this.tooltipClass()).trim();
         tip.setAttribute('role', 'tooltip');
@@ -67,9 +72,10 @@ export class Tooltip implements OnDestroy {
         tip.children[0].className = 'tooltip-arrow';
         tip.children[1].className = 'tooltip-inner';
         if (typeof content === 'string') tip.children[1].textContent = content;
+        else if ('html' in content) tip.children[1].innerHTML = this.sanitizer.sanitize(SecurityContext.HTML, content.html!) ?? '';
         else tip.children[1].append(this.box(content));
         document.body.append(tip);
-        (this.side() === 'top' ? placeAbove : placeRight)(tip, this.host.nativeElement);
+        PLACES[this.side()](tip, this.host.nativeElement);
         tip.classList.add('in');
     }
 

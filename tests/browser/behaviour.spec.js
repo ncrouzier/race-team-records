@@ -258,11 +258,13 @@ test.describe('lists', () => {
 
     test('the members list searches, groups and shows past members', async ({ page }) => {
         await open(page, '/members');
+        await expect(page.getByText('Irvington').first()).toBeVisible();
         await expect(page.getByText('Kingsley')).toHaveCount(0);
-        await page.locator('[uib-btn-radio="\'past\'"]').click();
+        await page.getByRole('button', { name: 'Past', exact: true }).click();
         await expect(page.getByText('Kingsley').first()).toBeVisible();
-        await page.locator('[uib-btn-radio="\'all\'"]').click();
-        await page.locator('input[ng-model="memberSearch.text"]').fill('zoe');
+        await expect(page.getByText('Irvington')).toHaveCount(0);
+        await page.getByRole('button', { name: 'All', exact: true }).last().click();
+        await page.getByPlaceholder('Search').fill('zoe');
         await expect(page.getByText('Irvington').first()).toBeVisible();
         await expect(page.getByText('Kingsley')).toHaveCount(0);
     });
@@ -339,7 +341,7 @@ test.describe('dates and menus', () => {
         const member = async () => (await (await page.request.get('/api/members')).json()).find(m => m.username === 'tesscalloway');
         const before = await member();
         await open(page, '/members/tesscalloway/bio');
-        await page.locator('[ng-click="retrieveMemberForEdit(currentMember)"]').click();
+        await page.getByTitle('edit user').click();
         await expect(dialog(page).locator('[ng-model="formData.dateofbirth"]')).toHaveValue('1979-09-30');
         await dialog(page).locator('button[type=submit], .member-primary-btn').locator('visible=true').last().click();
         await expect(dialog(page)).toHaveCount(0);
@@ -368,10 +370,10 @@ test.describe('dialogs that are cancelled', () => {
         'edit a race': ['/races/' + RACE, '[ng-click="editRace()"]', 'Cancel'],
         'edit a result': ['/results/' + RESULT, '[ng-click="editResult()"]', 'Cancel'],
         'delete a result': ['/races/' + RACE, '[title="Delete result"]', 'No'],
-        'edit a bio': ['/members/marcobellweather/bio', '[ng-click="editMyBio(currentMember)"]', 'Cancel'],
-        'edit a member': ['/members/robinashdown/bio', '[ng-click="retrieveMemberForEdit(currentMember)"]', 'Cancel'],
-        'remove a member': ['/members/robinashdown/bio', '[ng-click="removeMember(currentMember)"]', 'No'],
-        'add a member': ['/members', '[ng-click="showAddMemberModal()"]', 'Cancel'],
+        'edit a bio': ['/members/marcobellweather/bio', 'button:has-text("Edit Bio")', 'Cancel'],
+        'edit a member': ['/members/robinashdown/bio', '[title="edit user"]', 'Cancel'],
+        'remove a member': ['/members/robinashdown/bio', '[title="remove user"]', 'No'],
+        'add a member': ['/members', '[title="Add member"]', 'Cancel'],
         'add a race type': ['/racetypes', '.member-primary-btn:has-text("Add Race Type")', 'Cancel'],
         'edit a race type': ['/racetypes', '[title="Edit race type"]', 'Cancel'],
         'remove a race type': ['/racetypes', '[title="Remove race type"]', 'No'],
@@ -414,6 +416,130 @@ test.describe('dialogs that are cancelled', () => {
     });
 });
 
+// The member pages in Angular; the forms they open are still AngularJS's
+test.describe('member pages', () => {
+    const edit = page => page.getByTitle('edit user');
+    const save = page => dialog(page).locator('button[type=submit], .member-primary-btn').locator('visible=true').last();
+
+    test('the list keeps its view and filters, and opens a member', async ({ page }) => {
+        await open(page, '/members');
+        await page.getByRole('tab', { name: 'Cards' }).click();
+        await page.getByRole('button', { name: 'Masters Men' }).click();
+        await expect(page.locator('.members-card')).toHaveCount(3);
+        await open(page, '/members');
+        await expect(page.locator('.members-card')).toHaveCount(3);
+        await page.locator('.members-card', { hasText: 'Ivo Drummond' }).click();
+        await expect(page).toHaveURL(/\/members\/ivodrummond\/bio$/);
+        await expect(page.locator('.member-name')).toHaveText('Ivo Drummond');
+        await expect(page).toHaveTitle(/^Ivo Drummond \|/);
+        await page.goBack();
+        await expect(page.locator('.members-card')).toHaveCount(3);
+    });
+
+    test('a letter in A–Z goes to its members', async ({ page, isMobile }) => {
+        await page.setViewportSize({ width: 390, height: 500 });
+        await open(page, '/members');
+        await page.getByRole('tab', { name: 'A–Z' }).click();
+        await page.locator('.members-jump a', { hasText: 'L' }).or(page.locator('.members-jump a').last()).last().click();
+        await expect(page.locator('.members-letter').last()).toBeInViewport();
+        await expect(page).toHaveURL(/\/members$/);
+    });
+
+    test('a member that is added is in the list, edited on their page, then removed', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/members');
+        await page.getByTitle('Add member').click();
+        await dialog(page).locator('[ng-model="formData.firstname"]').fill('Wilma');
+        await dialog(page).locator('[ng-model="formData.lastname"]').fill('Zephyr');
+        await dialog(page).locator('[ng-model="formData.dateofbirth"]').fill('1990-05-05');
+        await dialog(page).locator('[ng-model="formData.sex"]').first().click();
+        await save(page).click();
+        await expect(dialog(page)).toHaveCount(0);
+        const row = page.locator('.members-name', { hasText: 'Wilma Zephyr' });
+        await expect(row).toHaveCount(1);
+        await row.click();
+        await expect(page.locator('.member-name')).toHaveText('Wilma Zephyr');
+
+        await edit(page).click();
+        await dialog(page).locator('[ng-model="formData.lastname"]').fill('Zenith');
+        await save(page).click();
+        await expect(page.locator('.member-name')).toHaveText('Wilma Zenith');
+
+        await page.getByTitle('remove user').click();
+        await answer(page, 'Yes');
+        await expect(page).toHaveURL(/\/members$/);
+        await expect(page.locator('.members-name').first()).toBeVisible();
+        await expect(page.locator('.members-name', { hasText: 'Wilma' })).toHaveCount(0);
+    });
+
+    test('a refused edit says so and changes nothing', async ({ page, loginAs, problems }) => {
+        await loginAs('admin');
+        await open(page, '/members/ivodrummond/records');
+        await page.route('**/api/members/*', route => route.request().method() === 'PUT' ? route.fulfill({ status: 500, json: { error: 'Not today' } }) : route.fallback());
+        await edit(page).click();
+        await dialog(page).locator('[ng-model="formData.lastname"]').fill('Changed');
+        await save(page).click();
+        await expect(page.getByText('Not today')).toBeVisible();
+        await expect(page.locator('.member-name')).toHaveText('Ivo Drummond');
+        problems.length = 0;
+    });
+
+    test('a row opens the result, its race and its legs', async ({ page }) => {
+        await open(page, '/members/ivodrummond/bio');
+        const row = page.locator('.resultlistrow').first();
+        const name = await row.locator('.resultEvent').innerText();
+        await row.locator('.resultEvent').click();
+        await expect(page).toHaveURL(/\/races\/\w+$/);
+        // (the address changes first, and the router ignores a Back pressed
+        // before the page has)
+        await expect(page.locator('.member-results-card')).toHaveCount(0);
+        await expect(page.locator('body')).toContainText(name);
+        await page.goBack();
+        await expect(page.locator('.member-results-card')).toBeVisible();
+        await page.locator('.resultlistrow').first().locator('small').first().click();
+        await expect(page).toHaveURL(/\/results\/\w+$/);
+        await expect(page.locator('.member-results-card')).toHaveCount(0);
+        await page.goBack();
+        await expect(page.locator('.member-results-card')).toBeVisible();
+        await page.getByPlaceholder('Filter results').fill('triathlon');
+        const triathlon = await page.locator('.resultlistrow').filter({ hasText: 'View details' }).first().locator('.resultEvent').innerText();
+        await page.getByText('View details').first().click();
+        await expect(dialog(page)).toContainText('Swim');
+        await expect(dialog(page).locator('.race-title')).toHaveText(triathlon.trim());
+        await expect(page).toHaveURL(/\/members\/ivodrummond\/bio$/);
+    });
+
+    test('an admin edits, then removes, a result from the list', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/members/desmondjessup/bio');
+        const count = async () => Number((await page.locator('.member-results-count').innerText()).split(' ')[0]);
+        const before = await count();
+        const row = page.locator('.resultlistrow').first();
+        await row.getByTitle('Edit result').click();
+        await dialog(page).getByRole('button', { name: 'Cancel', exact: true }).click();
+        await expect(dialog(page)).toHaveCount(0);
+        await expect(page).toHaveURL(/\/desmondjessup\/bio$/);
+        await row.getByTitle('Remove result').click();
+        await answer(page, 'Yes');
+        await expect.poll(count).toBe(before - 1);
+    });
+
+    test('ages come with the login, and a stranger leads to the list', async ({ page, loginAs, problems }) => {
+        await open(page, '/members/tesscalloway/records');
+        await expect(page.locator('.member-records-page')).toBeVisible();
+        await expect(page.locator('.mr-k-age')).toHaveCount(0);
+        await expect(page.locator('.member-attr')).toHaveCount(1);
+        await loginAs('captain');
+        await open(page, '/members/tesscalloway/records');
+        await expect(page.locator('.mr-k-age').first()).toBeVisible();
+        await expect(page.locator('.member-attr')).toHaveText([/Master Female/, 'Age 47']);
+        await expect(page).toHaveTitle(/^Tess Calloway – Records \|/);
+        await open(page, '/members/nobody/bio');
+        await expect(page).toHaveURL(/\/members$/);
+        problems.length = 0;
+    });
+});
+
 // The first page moved to Angular (docs/ANGULAR_MIGRATION.md), and what all
 // such pages use: the loader, the dialogs, the searchable list
 test.describe('Angular pages', () => {
@@ -427,7 +553,8 @@ test.describe('Angular pages', () => {
     test('only a page moved to Angular downloads it, and it can be left and opened again', async ({ page, loginAs }) => {
         const files = angularFiles(page);
         await loginAs('admin');
-        await open(page, '/members');
+        // (one that has not moved)
+        await open(page, '/results');
         expect(files).toEqual([]);
         for (let visit = 0; visit < 2; visit++) {
             await page.getByRole('link', { name: 'Admin tools' }).click();
@@ -868,6 +995,8 @@ test.describe('changes', () => {
         await expect(page.getByText('Browser Test 5K').first()).toBeVisible();
 
         const races = await (await page.request.get('/api/raceinfos')).json();
+        // (failed once on December 23, 2026, never again: the names say what came)
+        expect(races.map(r => r.racename)).toContain('Browser Test 5K');
         const race = races.find(r => r.racename === 'Browser Test 5K');
         expect(race.results).toHaveLength(1);
         expect(race.results[0].time).toBe(129000);
@@ -896,7 +1025,7 @@ test.describe('changes', () => {
     test('a member edits their bio', async ({ page, loginAs }) => {
         await loginAs('member');
         await open(page, '/members/robinashdown/bio');
-        await page.locator('[ng-click="editMyBio(currentMember)"]').click();
+        await page.getByRole('button', { name: 'Edit Bio' }).click();
         const editor = dialog(page).frameLocator('iframe').first().locator('body');
         await editor.fill('Keeper of the test lighthouse');
         await dialog(page).getByRole('button', { name: 'Save' }).click();

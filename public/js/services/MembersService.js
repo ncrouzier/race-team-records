@@ -70,16 +70,12 @@ angular.module('mcrrcApp.members').factory('MembersService', ['Restangular', '$u
 
     //create a member
     factory.createMember = function (member) {
-        return members.post(member).then(
-            function (members) { },
-            function (res) {
-                console.log('Error: ' + res.status);
-            });
+        return members.post(member);
     };
 
     //edit a member
     factory.editMember = function (member) {
-        member.save();
+        return member.save();
     };
 
     //edit a member's bio only
@@ -215,8 +211,7 @@ angular.module('mcrrcApp.members').factory('MembersService', ['Restangular', '$u
         });
 
         return modalInstance.result.then(function (member) {
-            factory.createMember(member);
-            return member;
+            return factory.createMember(member);
         }, function () {
             return null;
         });
@@ -237,7 +232,7 @@ angular.module('mcrrcApp.members').factory('MembersService', ['Restangular', '$u
             });
 
             return modalInstance.result.then(function (member) {
-                factory.editMember(member);
+                return factory.editMember(member);
             }, function () {
                 return null;
             });

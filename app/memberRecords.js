@@ -1,4 +1,4 @@
-// A member's Records tab (public/views/memberRecords.html): the records they
+// A member's Records tab (ng/pages/members/member-records-page.html): the records they
 // hold, and how close their best time at each distance is to the team's
 // records; and equivalents(), what a result's age grade is worth at other
 // distances (the result page). Pure: app/memberRecordsRoutes.js loads the

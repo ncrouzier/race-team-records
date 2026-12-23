@@ -1,0 +1,237 @@
+<div class="jumbotron">
+    <div class="row">
+        <div class="col-sm-12">
+            @if (member(); as member) {
+                <div class="detailscontainer">
+                    <div class="row text-center member-page-header" [appMemberHeader]="member" (edited)="reload()"></div>
+                    <div class="row text-center member-navigation-buttons" [appMemberTabs]="member" active="records"></div>
+
+                    @if (failed()) {<div class="alert alert-danger">Could not load the records. Try again in a moment.</div>}
+                    @if (data(); as data) {
+                        <div class="member-records-page">
+
+                            <!-- Can't score without goals: their best against the records, at each distance -->
+                            @if (data.records.distances.length) {
+                                <div class="member-card member-records-close">
+                                    <div class="member-card-header">
+                                        <h3><i class="fa fa-crosshairs"></i> Can't score without goals</h3>
+                                        <span class="member-results-count">{{ count() }} distance{{ count() === 1 ? '' : 's' }}</span>
+                                    </div>
+                                    <p class="member-records-intro">
+                                        {{ data.member.firstname }}'s best time at each distance, against {{ comparedWith(data) }}.
+                                    </p>
+                                    <!-- Surface filter, when they've raced on more than one -->
+                                    @if (groups().length > 1) {
+                                        <div class="member-records-surfaces">
+                                            <span class="member-records-toggle">
+                                                <button type="button" class="mcrrc-btn" [class.is-on]="!surface()" (click)="surface.set(null)">All</button>
+                                                @for (group of groups(); track group.surface) {
+                                                    <button type="button" class="mcrrc-btn" [class.is-on]="surface() === group.surface" (click)="surface.set(group.surface)">
+                                                        <span class="member-records-dot surface-{{ group.surface }}"></span>{{ group.surface }} <small>{{ group.distances.length }}</small>
+                                                    </button>
+                                                }
+                                            </span>
+                                        </div>
+                                    }
+                                    <div class="table-responsive pc-wrap">
+                                        <table class="table member-table pc-table member-records-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Distance</th>
+                                                    <th class="member-records-best">Best</th>
+                                                    <th class="mr-k-team">Team record</th>
+                                                    @if (data.records.masters) {<th class="mr-k-masters">Masters record</th>}
+                                                    @if (data.records.age !== null) {<th class="mr-k-age">Age {{ data.records.age }} record</th>}
+                                                </tr>
+                                            </thead>
+                                            <!-- One body per surface; its name heads it when every surface shows -->
+                                            @for (group of shown(); track group.surface) {
+                                                <tbody>
+                                                    @if (!surface()) {
+                                                        <tr class="pc-block member-records-group">
+                                                            <td [attr.colspan]="3 + (data.records.masters ? 1 : 0) + (data.records.age !== null ? 1 : 0)">
+                                                                <span class="member-records-surface surface-{{ group.surface }}">{{ group.surface }}</span>
+                                                                <span class="member-records-group-count">{{ group.distances.length }} distance{{ group.distances.length === 1 ? '' : 's' }}</span>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                    @for (d of group.distances; track d.racetype._id + (d.mixed ? '|mixed' : '')) {
+                                                        @let held = allHeld(d, data.records);
+                                                        <tr [class.is-allheld]="held" [class.is-notraced]="d.notRaced">
+                                                            <td class="pc-main"><b>{{ d.racetype.name }}</b>
+                                                                @if (d.relay) {<span class="member-records-kindtext">{{ d.racetype.surface }}{{ d.mixed ? ', mixed' : '' }}</span>}</td>
+                                                            <td class="pc-side member-records-best">
+                                                                @if (d.best; as best) {
+                                                                    <span class="member-records-bestlabel">Best </span>
+                                                                    <a class="time" siteLink [href]="'/results/' + best._id" [title]="bestTitle(d)">{{ timeText(best.time) }}</a>
+                                                                } @else {<span class="member-records-notraced">Not raced yet</span>}
+                                                            </td>
+                                                            <td class="pc-detail mr-k-team" data-label="Team"><span><ng-container [ngTemplateOutlet]="compared" [ngTemplateOutletContext]="{ $implicit: d.team, d }" /></span></td>
+                                                            @if (data.records.masters) {
+                                                                <td class="pc-detail mr-k-masters" data-label="Masters"><span><ng-container [ngTemplateOutlet]="compared" [ngTemplateOutletContext]="{ $implicit: d.masters, d }" /></span></td>
+                                                            }
+                                                            @if (data.records.age !== null) {
+                                                                <td class="pc-detail mr-k-age" [attr.data-label]="'Age ' + data.records.age">
+                                                                    @if (d.age && !d.age.comparison) {
+                                                                        <span class="member-records-notyet">
+                                                                            <ng-container [ngTemplateOutlet]="holder" [ngTemplateOutletContext]="{ $implicit: d.age.record }" />
+                                                                            <span class="member-records-gap">not run at {{ d.age.age }} yet</span>
+                                                                        </span>
+                                                                    } @else {<span><ng-container [ngTemplateOutlet]="compared" [ngTemplateOutletContext]="{ $implicit: d.age?.comparison, d }" /></span>}
+                                                                </td>
+                                                            }
+                                                            <!-- Phones: one line instead of a "Holds it" per record -->
+                                                            @if (held) {
+                                                                <td class="pc-detail member-records-allheld">
+                                                                    <span class="member-records-holds">Holds the {{ held }} records</span>
+                                                                </td>
+                                                            }
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            }
+                                        </table>
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- Age records: a row per distance, a column per age, a dot for each record held -->
+                            @if (ages().total) {
+                                <div class="member-card member-records-ages">
+                                    <div class="member-card-header">
+                                        <h3><i class="fa fa-birthday-cake"></i> Age records</h3>
+                                        <a siteLink href="/records/age" class="member-records-more">Records by Age &raquo;</a>
+                                    </div>
+                                    <p class="member-records-agesum">
+                                        <b>{{ ages().total }}</b> age record{{ ages().total === 1 ? '' : 's' }} at
+                                        <b>{{ ages().rows.length }}</b> distance{{ ages().rows.length === 1 ? '' : 's' }},
+                                        <span>{{ ages().ages.length > 1 ? 'from age ' + ages().ages[0] + ' to ' + ages().ages[ages().ages.length - 1] : 'at age ' + ages().ages[0] }}</span>
+                                    </p>
+                                    <div class="member-records-grid-wrap">
+                                        <table class="member-records-grid" [style.max-width.px]="170 + ages().ages.length * 60">
+                                            <thead>
+                                                <tr>
+                                                    <th class="member-records-grid-name">Age</th>
+                                                    @for (age of ages().ages; track age) {<th>{{ age }}</th>}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @for (row of ages().rows; track $index) {
+                                                    @if (row.firstOfSurface && ages().surfaces > 1) {
+                                                        <tr class="member-records-grid-group">
+                                                            <th class="member-records-grid-name"><span class="member-records-surface surface-{{ row.surface }}">{{ row.surface }}</span></th>
+                                                            <td [attr.colspan]="ages().ages.length"></td>
+                                                        </tr>
+                                                    }
+                                                    <tr>
+                                                        <th class="member-records-grid-name">{{ row.name }}</th>
+                                                        @for (cell of row.cells; track $index) {
+                                                            <td>
+                                                                @if (cell) {<a class="member-records-grid-dot surface-{{ row.surface }}" siteLink [href]="'/results/' + cell.resultId"
+                                                                    [appTooltip]="row.name + ' ' + row.surface + ' at ' + cell.age + ': ' + timeText(cell.time)"
+                                                                    [attr.aria-label]="row.name + ' ' + row.surface + ' record at age ' + cell.age"></a>}
+                                                            </td>
+                                                        }
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- Team records since beaten, on a click: where each was set, who beat it. The
+                                 ones standing show as "Holds it" in the goals above -->
+                            @if (former().beaten) {
+                                <div class="member-card member-records-sincebeaten">
+                                    <a href="" class="member-card-header member-records-collapse" (click)="toggleFormer($event)" [attr.aria-expanded]="showFormer()">
+                                        <h3><span class="member-records-h3icon">🔥</span> Team records since beaten</h3>
+                                        <span class="member-results-count">{{ former().beaten }} <span class="fa {{ showFormer() ? 'fa-chevron-up' : 'fa-chevron-down' }}"></span></span>
+                                    </a>
+                                    <p class="member-records-intro">
+                                        <b>{{ former().total }}</b> team record{{ former().total === 1 ? '' : 's' }} set since {{ former().since }},
+                                        @if (former().standing) {<span><b>{{ former().standing }}</b> still standing.</span>} @else {<span>none still standing.</span>}
+                                    </p>
+                                    @if (showFormer()) {
+                                        <div class="table-responsive pc-wrap">
+                                            <table class="table member-table pc-table member-records-table member-records-formertable">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Distance</th>
+                                                        <th>Time</th>
+                                                        <th>Set at</th>
+                                                        <th>Beaten by</th>
+                                                    </tr>
+                                                </thead>
+                                                <!-- By surface, then distance; each distance's records newest first -->
+                                                @for (group of former().groups; track group.surface) {
+                                                    <tbody>
+                                                        @if (former().groups.length > 1) {
+                                                            <tr class="pc-block member-records-group">
+                                                                <td colspan="4"><span class="member-records-surface surface-{{ group.surface }}">{{ group.surface }}</span></td>
+                                                            </tr>
+                                                        }
+                                                        @for (r of group.records; track $index) {
+                                                            <tr [class.is-samedistance]="r.sameAsAbove">
+                                                                <td class="pc-main">
+                                                                    <b>{{ r.racetypeName }}</b>
+                                                                    <span class="member-records-kindtext">{{ r.kind }}</span>
+                                                                </td>
+                                                                <td class="pc-side">
+                                                                    <a class="time" siteLink [href]="'/results/' + r.result._id">{{ timeText(r.result.time) }}</a>
+                                                                </td>
+                                                                <td class="pc-detail member-records-setat">
+                                                                    {{ r.result.race.racename }} <span class="member-records-when">{{ r.result.race.racedate | date:'MMM y':'UTC' }}</span>
+                                                                </td>
+                                                                <td class="pc-detail member-records-beatenby" data-label="Beaten by">
+                                                                    @for (b of r.beatenList; track b.member.username) {<span><a siteLink [href]="'/members/' + b.member.username">{{ nameOf(b.member) }}</a>
+                                                                        <span class="member-records-when">{{ b.race.racedate | date:'MMM y':'UTC' }}</span>{{ $last ? '' : ', ' }}</span>}
+                                                                    @empty {<span class="text-muted">–</span>}
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                }
+                                            </table>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    } @else if (!failed()) {
+                        <div class="text-center member-records-loading">
+                            <i class="fa fa-spinner fa-spin fa-2x text-primary"></i>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- One comparison with a record: held, or the record and how far off -->
+<ng-template #compared let-c let-d="d">
+    @if (!c) {<span class="text-muted">–</span>}
+    @else if (c.held) {<span class="member-records-holds">Holds it</span>}
+    @else if (c.notYet) {
+        <span class="member-records-notyet">
+            <ng-container [ngTemplateOutlet]="holder" [ngTemplateOutletContext]="{ $implicit: c.record }" />
+            @if (!d.notRaced) {<span class="member-records-gap">not run as a master yet</span>}
+        </span>
+    }
+    @else {
+        <span class="member-records-cmp">
+            <span class="member-records-cmp-top">
+                <a class="time" siteLink [href]="'/results/' + c.record._id">{{ timeText(c.record.time) }}</a>
+                <a class="member-records-who" siteLink [href]="'/members/' + c.record.member.username">{{ nameOf(c.record.member) }}</a>
+                @if (c.record.team) {<span class="member-records-who" [appTooltip]="teamNames(c.record.team)"> +{{ c.record.team.length - 1 }}</span>}
+            </span>
+            <span class="member-records-bar"><span [style.width.%]="c.closeness"></span></span>
+            <span class="member-records-gap">+{{ gapText(c.gap) }} &middot; {{ c.percent | number:'1.1-1' }}% off</span>
+        </span>
+    }
+</ng-template>
+<ng-template #holder let-record>
+    <a class="time" siteLink [href]="'/results/' + record._id">{{ timeText(record.time) }}</a>
+    <a class="member-records-who" siteLink [href]="'/members/' + record.member.username">{{ nameOf(record.member) }}</a>
+</ng-template>

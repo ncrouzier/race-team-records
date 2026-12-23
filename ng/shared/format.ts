@@ -30,6 +30,15 @@ export function ordinalSuffix(n: number): string {
     return 'th';
 }
 
+// Per 100 meters, as 1:45 (resultToSwimPace)
+export function swimPaceText(hundredths: number, meters: number): string {
+    const seconds = Math.floor(Math.ceil(hundredths / 100) / (meters / 100));
+    return Math.floor(seconds / 60) + ':' + two(seconds % 60);
+}
+
+// Miles per hour (resultToBikePace)
+export const bikeSpeed = (hundredths: number, miles: number): number => Math.floor(miles / (hundredths / 360000));
+
 export interface Ranking {
     agerank?: number | null; agetotal?: number | null;
     genderrank?: number | null; gendertotal?: number | null;
@@ -43,4 +52,14 @@ export function placesText(ranking: Ranking): string {
     ];
     return places.filter(([, rank]) => rank)
         .map(([what, rank, total]) => what + ' rank: ' + rank + ordinalSuffix(rank!) + (total ? ' of ' + total : '')).join(', ');
+}
+
+// The same, one under the other, for a tooltip (rankTooltip)
+export function placesHtml(ranking: Ranking | null | undefined): string {
+    const line = (what: string, rank?: number | null, total?: number | null) => rank ?
+        '<span class="ranking-tooltip-cat">' + what + ' rank: </span><span class="ranking-tooltip-rank">' + rank +
+        '<span class="ordinal_suffix ordinal_suffix_' + ordinalSuffix(rank) + '">' + ordinalSuffix(rank) + '</span>' + (total ? ' of ' + total : '') + '</span>' : '';
+    if (!ranking) return '';
+    const age = line('Age group', ranking.agerank, ranking.agetotal), gender = line('Gender', ranking.genderrank, ranking.gendertotal);
+    return (age && age + '<br>') + (gender && gender + '<br>') + line('Overall', ranking.overallrank, ranking.overalltotal);
 }

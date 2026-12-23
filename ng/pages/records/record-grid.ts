@@ -1,5 +1,6 @@
 // The team's records as a grid: the best result of each distance, for each age
 // or year
+import { ageAt } from '../../shared/members';
 
 export interface Runner {
     _id: string; firstname: string; lastname: string; username?: string; sex: string; dateofbirth?: string;
@@ -39,13 +40,6 @@ export const isSurface = (text: string | null): text is Surface => !!text && Obj
 const keyOf = (member: Runner) => member.username || member.firstname + member.lastname;
 export const initialsOf = (member: Runner) => (member.firstname.charAt(0) + member.lastname.charAt(0)).toUpperCase();
 
-// Both by the calendar of the database (UTC)
-export function ageAt(birthday: string, date: string): number {
-    const born = new Date(birthday), then = new Date(date);
-    const early = then.getUTCMonth() < born.getUTCMonth() ||
-        (then.getUTCMonth() === born.getUTCMonth() && then.getUTCDate() < born.getUTCDate());
-    return Math.max(0, then.getUTCFullYear() - born.getUTCFullYear() - (early ? 1 : 0));
-}
 // The row a result goes in, or null for none
 export type RowOf = (race: GridRace, member: Runner) => number | null;
 export const byAge: RowOf = (race, member) => member.dateofbirth ? ageAt(member.dateofbirth, race.racedate) : null;

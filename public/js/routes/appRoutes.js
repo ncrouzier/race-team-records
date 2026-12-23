@@ -18,8 +18,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             controller: 'HomeController'
         }).state('/members', {
             url: "/members?member",
-            templateUrl: "views/memberList.html",
-            controller: 'MembersController',
+            template: '<ng-page page="members"></ng-page>',
             redirectTo: function (transition) {
                 //backward compatibility
                 var member = transition.params().member;
@@ -44,8 +43,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             params: {
                 member: null,
             },
-            templateUrl: "views/memberDetail.html",
-            controller: 'MembersController'
+            template: '<ng-page page="member-bio"></ng-page>'
         })
         .state('/members/member/stats', {
             url: "/members/:member/stats",
@@ -97,16 +95,14 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             params: {
                 member: null,
             },
-            templateUrl: "views/memberRecords.html",
-            controller: 'MemberRecordsController'
+            template: '<ng-page page="member-records"></ng-page>'
         })
         .state('/members/member/volunteer-jobs', {
             url: "/members/:member/volunteer-jobs",
             params: {
                 member: null,
             },
-            templateUrl: "views/memberVolunteerJobs.html",
-            controller: 'MemberVolunteerJobsController'
+            template: '<ng-page page="member-volunteer-jobs"></ng-page>'
         })
 
         .state('/members/head-to-head', {

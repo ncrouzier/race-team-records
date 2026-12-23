@@ -5,10 +5,12 @@ a time, with both running side by side, and must **look and work the same**
 throughout. This document says how it works, how to move a page, what is done
 and what is left. Keep it up to date with every page.
 
-**Status (December 23, 2026):** 36 pages moved: the pilot (Race Types), batch 1
+**Status (December 23, 2026):** 40 pages moved: the pilot (Race Types), batch 1
 (Contact, Gallery, the account pages), batch 2 (the admin lists), batch 3 (the
-larger admin pages) and batch 4 (the public pages, except the Records list).
-Next: batch 5, the member pages, at high effort.
+larger admin pages), batch 4 (the public pages, except the Records list) and the
+first half of batch 5 (Team Members, and a member's bio, records and volunteer
+jobs). Next: the second half (a member's stats, head to head and year in review,
+then the member, bio and photo forms), at high effort.
 
 ## How the two run together
 
@@ -60,6 +62,10 @@ exactly as before and never downloads Angular.
   them through the bridge: `site.editResult()`, `editRace()` and `addResult()`
   give what was saved, or null. The request or submission passed is shown above
   the form, whose tick boxes write in that object (`keepOpen`, `addPhotoLink`).
+- **So do the member, bio and photo forms, until the end of batch 5**
+  (`site.addMember()`, `editMember()`, `editBio()`, `editPhoto()`): they give true
+  once saved, false when cancelled, and fail when the save is refused. The legs of
+  a multisport result (`site.showLegs()`) wait for batch 7.
 - **No zone.js.** Angular redraws when a signal changes, so keep what a
   template shows in signals (or reactive forms), never in plain fields changed
   later by a promise.
@@ -105,6 +111,10 @@ In `ng/shared/`. Each file starts with an example.
 | Time typed as on a stopwatch | `stopwatch.ts`, `clock-text.ts` | `stopwatch-time` |
 | What this browser remembers | `kept.ts` | `localStorageService` (same names, so nothing was lost) |
 | Tab row that scrolls on a phone | `tab-row.ts` | `navTabs`, without the Stats pages' swipe |
+| A result: its icons, texts and sports | `result.ts`, `result-icons.ts` | `result-icon`, `race-icon`, `raceinfoSportIcons` |
+| A result's pace, by sport | `result-pace.ts` | `resultPace`, with `resultToPace` and the swim and bike ones |
+| 1st, 2nd, 3rd | `ordinal.ts` | `inline_ordinal_suffix_of` |
+| "Show more" under a long text | `show-more.ts` | `showMore` (removed) |
 | Form fields | `fields.ts` | `required`, `ng-minlength`... |
 
 **Dates.** The database keeps a race day as midnight UTC, which is the evening
@@ -146,7 +156,7 @@ To go back, revert that page's commit.
 | `$uibModal`, `dialogs.confirm` | `Dialogs` (`ng/shared/dialogs.ts`) |
 | `ui-select` | `<app-search-select>`, `<app-member-select>`, `<app-race-select>`. `append-to-body` is `appendToBody` |
 | `uib-datepicker-popup` | `<p appDatePicker>`, with a `Day` as its value |
-| `uib-tooltip` | `appTooltip`. `side="right"` is `tooltip-placement`, `tap` is `tapTooltipTrigger`. Lines instead of a text for `uib-tooltip-html` |
+| `uib-tooltip` | `appTooltip`. `side="right"` is `tooltip-placement`, `tap` is `tapTooltipTrigger`. Lines instead of a text for `uib-tooltip-html`, or `{ html }` when it has formatting (what is unsafe is dropped) |
 | `PageTitleService.set()` | `inject(SITE).setTitle()` |
 | `dir-paginate` | `Paging` and `<app-pages>` |
 | `date:'yyyy-MM-dd':'UTC'` | The same: Angular's `DatePipe` takes the same formats |
@@ -229,6 +239,16 @@ To go back, revert that page's commit.
   the exact text of a `style` attribute, which Angular writes with other spaces.
   Search `mcrrc.less` for `[ng-` and `[style` before moving a page, and give the
   element a class.
+- `null >= 0` and `null < x` are not what a sort expects: results without an age
+  grade came first in one direction. Say where they go (last, in both).
+- Putting an element back where it already is takes the focus from it. A
+  directive that moves an element checks `isConnected` first.
+- A list that comes from the caches is empty at first: do not say "nothing
+  matches" before it has loaded.
+- A browser test that presses Back must wait for the page to have changed, not
+  only the address. The router ignores a Back pressed in between: the address
+  goes back and the page does not. It did so before Angular, and takes less than
+  a few hundredths of a second when the page's files are already there.
 - `new Date(race.racedate)` in a native date field showed the day before, and
   saved it. `dayOf()` and `midnight()` do not.
 - Someone with the site open during a deploy may ask for an Angular file that is
@@ -283,6 +303,26 @@ What changed for the admins using it:
 | Pace adjustment | Dec 23, 2026 | None |
 | Series (list, one series) | Dec 23, 2026 | None |
 | Not a Cult | Dec 23, 2026 | With no parkrun at all, it says so (it stayed empty) |
+| Team Members | Dec 23, 2026 | A member just added is in the list at once (it took a reload). A refused save says so |
+| Member's bio and results | Dec 23, 2026 | See "Member pages" below |
+| Member's records | Dec 23, 2026 | The edit and remove icons work (they did nothing) |
+| Member's volunteer jobs | Dec 23, 2026 | The year menu and the search work (they did nothing), and so does the remove icon |
+
+Member pages:
+
+- Swimming results show their pace per 100 m and cycling results their speed in
+  mph; both were in minutes per mile.
+- Sorted by age grade, results without one are always last. Everything else sorts
+  and filters as before: compared on the real data, 191 members and 8,679 results.
+- "View details" shows the race's name, date and type. They were blank, with
+  errors in the console.
+- The bio shows before the results have loaded.
+- After removing a member, the page goes to the list. So does the address of a
+  member who does not exist (it stayed empty).
+- Saves, removals and loads that fail say so.
+- The tooltip of a comment opens with a tap on a phone, and the one on places is
+  no longer cut off at the edge of the card.
+- The search field in the list of race types is about 10 pixels wider.
 
 Users, Activity Log, Age-grading Tables, Hosted Pages and Race Series now send anyone who is
 not an admin to the home page, as the others did. Before, they showed an empty
@@ -323,7 +363,7 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 | ~~2. Admin lists~~ (done) | Race Types, Volunteer Jobs, Volunteer Submissions, Users, Activity Log, Email Log, Age-grading Tables, Hosted Pages, Corrections, Result Submissions | Medium |
 | 3. Larger admin | ~~Race Series, Report, Requirements, Comp Race Forms, Applications, Banners~~ (done) | Medium |
 | ~~4. Public reading~~ (done) | About age grading, Tools (2), Age and Year records, Series, Awards, Not a Cult | Medium |
-| 5. Members | Member list, bio, stats, head to head, year in review, records, volunteer jobs | High |
+| 5. Members | ~~Member list, bio, records, volunteer jobs~~ (done). Then stats, head to head, year in review, and the member, bio and photo forms | High |
 | 6. Stats | Team, Volunteering, maps, Participation, Members, Progress map | High |
 | 7. Results | The Records list, by race, by result, race and result pages, the result form, Submit, Result extractor | High: the largest and most used, last |
 | 8. The end | Home, menus, routes to Angular's router; remove AngularJS, bower and their libraries | High |

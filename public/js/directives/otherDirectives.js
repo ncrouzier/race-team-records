@@ -15,18 +15,6 @@ app.directive('selectOnClick', function ($window) {
   };
 });
 
-app.directive('imageonload', function () {
-  return {
-    restrict: 'A',
-    link: function (scope, element, attrs) {
-      element.bind('load', function () {
-        //call the function that was passed
-        scope.$apply(attrs.imageonload);
-      });
-    }
-  };
-});
-
 // US and world race maps (Datamaps). By default they show the whole team's
 // races per state / country (the locations API). With map-counts — an array
 // of [code, count] — they show those instead (one member's races), redrawn

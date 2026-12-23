@@ -6,7 +6,8 @@ const runner = (id, more) => ({ _id: id, firstname: id, lastname: 'Runner', user
 const ana = runner('ana'), ben = runner('ben', { sex: 'Male' });
 
 describe('record grids', () => {
-    const { bestsOf, byAge, byYear, gridOf, groupsOf, holdersOf, ageAt } = load('pages/records/record-grid.ts');
+    const { bestsOf, byAge, byYear, gridOf, groupsOf, holdersOf } = load('pages/records/record-grid.ts');
+    const { ageAt } = load('shared/members.ts');
     const race = (id, date, type, results, more) => ({ _id: id, racename: id, racedate: date + 'T00:00:00.000Z', racetype: { surface: 'road', ...type }, results, ...more });
     const FIVE = { name: '5k', meters: 5000 }, TEN = { name: '10k', meters: 10000 };
     const races = [

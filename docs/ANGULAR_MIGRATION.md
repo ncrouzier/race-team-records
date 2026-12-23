@@ -5,12 +5,11 @@ a time, with both running side by side, and must **look and work the same**
 throughout. This document says how it works, how to move a page, what is done
 and what is left. Keep it up to date with every page.
 
-**Status (December 23, 2026):** 40 pages moved: the pilot (Race Types), batch 1
+**Status (December 23, 2026):** 43 pages moved: the pilot (Race Types), batch 1
 (Contact, Gallery, the account pages), batch 2 (the admin lists), batch 3 (the
-larger admin pages), batch 4 (the public pages, except the Records list) and the
-first half of batch 5 (Team Members, and a member's bio, records and volunteer
-jobs). Next: the second half (a member's stats, head to head and year in review,
-then the member, bio and photo forms), at high effort.
+larger admin pages), batch 4 (the public pages, except the Records list) and
+batch 5 (Team Members, every page about a member with its forms, and Year in
+Review). Next: batch 6 (Stats), at high effort.
 
 ## How the two run together
 
@@ -62,10 +61,7 @@ exactly as before and never downloads Angular.
   them through the bridge: `site.editResult()`, `editRace()` and `addResult()`
   give what was saved, or null. The request or submission passed is shown above
   the form, whose tick boxes write in that object (`keepOpen`, `addPhotoLink`).
-- **So do the member, bio and photo forms, until the end of batch 5**
-  (`site.addMember()`, `editMember()`, `editBio()`, `editPhoto()`): they give true
-  once saved, false when cancelled, and fail when the save is refused. The legs of
-  a multisport result (`site.showLegs()`) wait for batch 7.
+- **The legs of a multisport result** (`site.showLegs()`) wait for batch 7 too.
 - **No zone.js.** Angular redraws when a signal changes, so keep what a
   template shows in signals (or reactive forms), never in plain fields changed
   later by a promise.
@@ -115,6 +111,13 @@ In `ng/shared/`. Each file starts with an example.
 | A result's pace, by sport | `result-pace.ts` | `resultPace`, with `resultToPace` and the swim and bike ones |
 | 1st, 2nd, 3rd | `ordinal.ts` | `inline_ordinal_suffix_of` |
 | "Show more" under a long text | `show-more.ts` | `showMore` (removed) |
+| Calendar of the days raced | `race-calendar.ts`, `race-calendar-panel.ts` | `StatsService.buildRaceCalendar`, and its table in each view |
+| Pie of the distances raced | `distance-pie.ts` | `d3-pie-chart` (kept for the team stats until batch 6). Plain SVG, without d3 |
+| Chart.js chart | `chart.ts` | The canvas part of `chartDirectives.js` |
+| Links to a list of results | `results-lists.ts` | `$state.go('/results', { search })` |
+| Text editor (TinyMCE) | `rich-text.ts` | `app-tinymce` (removed) |
+| Libraries loaded when needed | `lazy-load.ts` | `LazyLoadService.js` |
+| A photo to upload: its checks and size | `photo.ts` | Copied in each form |
 | Form fields | `fields.ts` | `required`, `ng-minlength`... |
 
 **Dates.** The database keeps a race day as midnight UTC, which is the evening
@@ -170,6 +173,7 @@ To go back, revert that page's commit.
 | `auto-focus` | `autoFocus` |
 
 | A native date field | `<input type="date" [value]="from()" (input)="...">`: its value is already a `Day` |
+| `<input type="file" photo-file-input>` | `<input #file type="file" (change)="choose(file)">`; empty the field after |
 | `ng-bind-html` | `[innerHTML]`, which drops anything unsafe too. Never `bypassSecurityTrust...` |
 | `$rootScope.unseenActivityCount` | `inject(SITE).watchUnseen()` and `setUnseen()` |
 | `$transitions.onStart()` to ask about unsaved changes | `inject(SITE).beforeLeaving()`; stop it in `ngOnDestroy` |
@@ -255,6 +259,17 @@ To go back, revert that page's commit.
   a few hundredths of a second when the page's files are already there.
 - `new Date(race.racedate)` in a native date field showed the day before, and
   saved it. `dayOf()` and `midnight()` do not.
+- What an `<ng-template>` is given (`let-x`) has no type: a wrong name shows
+  nothing and the build does not complain. Prefer `@if (x(); as x)` in place.
+- Chart.js's own functions need the chart they belong to:
+  `chart.getDatasetMeta(0)`, never `const { getDatasetMeta } = chart`.
+- Styles for `[ui-view] > div` do not reach a page inside `<ng-page>`. On a phone
+  one of them keeps rows from sticking out past the screen.
+- Two date fields in one group (`.input-group`), as for a membership: see
+  `.daterangecol` in `mcrrc.less`.
+- `{` and `}` in the text of an attribute end the template's blocks: put such a
+  text in the component.
+- `POST /api/members` answers a refusal with status 200: look for `success`.
 - Someone with the site open during a deploy may ask for an Angular file that is
   gone. `<ng-page>` then offers to reload.
 
@@ -310,7 +325,34 @@ What changed for the admins using it:
 | Team Members | Dec 23, 2026 | A member just added is in the list at once (it took a reload). A refused save says so |
 | Member's bio and results | Dec 23, 2026 | See "Member pages" below |
 | Member's records | Dec 23, 2026 | The edit and remove icons work (they did nothing) |
-| Member's volunteer jobs | Dec 23, 2026 | The year menu and the search work (they did nothing), and so does the remove icon |
+| Member's volunteer jobs | Dec 23, 2026 | **Public**, as asked: visitors had to log in. The year menu and the search work (they did nothing), and so does the remove icon |
+| Member's statistics | Dec 23, 2026 | See "Statistics and head to head" below |
+| Head to head (all teammates, two members) | Dec 23, 2026 | See below. The old address `/members/head-to-head/...`, whose page was gone, leads to the list |
+| Year in review (a member's, the team's) | Dec 23, 2026 | None. Under the Stats tabs for the team's |
+| Forms: a member, their bio, their photo | Dec 23, 2026 | See "Member forms" below |
+
+Statistics and head to head:
+
+- Every figure was compared with the old code on the real data, for all 191
+  members: the same.
+- Dates of races are the right day in the chart and in head to head (they were a
+  day early in Maryland).
+- Head to head shows all five tabs (it lacked Records and Volunteer Jobs), and
+  "0 races" for two who never met (the number was missing).
+- Personal bests open on the first surface that has any (always on road before).
+- Data that cannot be loaded says so.
+
+Member forms:
+
+- **"Remove photo" works.** Its question never showed, so no photo could be
+  removed.
+- On a wide photo, the thumbnail's square no longer starts partly outside it.
+- Each membership needs a start date. An empty end date is an ongoing one.
+- An empty date of birth has to be filled in.
+- A new member that the server refuses says so.
+- The bio form only knows its ten questions, and **drops any other from a bio
+  when it is saved, as before**: "PRs", "Running goals for 2016" and the like, in
+  56 of the 148 bios. Kept as it was; to be decided.
 
 Member pages:
 
@@ -356,7 +398,6 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 | Filters (`filters.js`, 1,400 lines: ages, ranks and more; times, paces and places are done) | Nearly every page | High: port with unit tests against the current results |
 | Cached data (`DataCacheService`, `staleCache`) and `ResultsService`, `MembersService` | Members, results, stats | High |
 | Charts and maps (`chartDirectives`, `otherDirectives`) | Stats, members | Medium |
-| Text editor | Bios | Medium |
 | The Stats frame: its tabs, their underline and the swipe (`navTabs`) | Stats | Medium |
 
 ### Pages, in the suggested order
@@ -367,7 +408,7 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 | ~~2. Admin lists~~ (done) | Race Types, Volunteer Jobs, Volunteer Submissions, Users, Activity Log, Email Log, Age-grading Tables, Hosted Pages, Corrections, Result Submissions | Medium |
 | 3. Larger admin | ~~Race Series, Report, Requirements, Comp Race Forms, Applications, Banners~~ (done) | Medium |
 | ~~4. Public reading~~ (done) | About age grading, Tools (2), Age and Year records, Series, Awards, Not a Cult | Medium |
-| 5. Members | ~~Member list, bio, records, volunteer jobs~~ (done). Then stats, head to head, year in review, and the member, bio and photo forms | High |
+| ~~5. Members~~ (done) | Member list, bio, records, volunteer jobs, stats, head to head, year in review, and the member, bio and photo forms | High |
 | 6. Stats | Team, Volunteering, maps, Participation, Members, Progress map | High |
 | 7. Results | The Records list, by race, by result, race and result pages, the result form, Submit, Result extractor | High: the largest and most used, last |
 | 8. The end | Home, menus, routes to Angular's router; remove AngularJS, bower and their libraries | High |

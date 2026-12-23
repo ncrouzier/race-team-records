@@ -1,4 +1,4 @@
-angular.module('mcrrcApp.members').factory('MembersService', ['Restangular', '$uibModal', '$q', '$http', 'DexieService', 'DataCacheService', function (Restangular, $uibModal, $q, $http, DexieService, DataCacheService) {
+angular.module('mcrrcApp.members').factory('MembersService', ['Restangular', '$q', 'DexieService', 'DataCacheService', function (Restangular, $q, DexieService, DataCacheService) {
     var factory = {};
     var members = Restangular.all('members');
 
@@ -56,7 +56,6 @@ angular.module('mcrrcApp.members').factory('MembersService', ['Restangular', '$u
         return memberLists[key].get();
     };
 
-
     //retrieve a member by id
     factory.getMember = function (id) {
         return Restangular.one('members', id).get().then(
@@ -67,118 +66,6 @@ angular.module('mcrrcApp.members').factory('MembersService', ['Restangular', '$u
                 console.log('Error: ' + res.status);
             });
     };
-
-    //create a member
-    factory.createMember = function (member) {
-        return members.post(member);
-    };
-
-    //edit a member
-    factory.editMember = function (member) {
-        return member.save();
-    };
-
-    //edit a member's bio only
-    factory.editMemberBio = function (memberId, bio) {
-        return Restangular.one('members', memberId).customPUT({ bio: bio }, 'bio');
-    };
-
-    factory.showEditBioModal = function (member) {
-        var modalInstance = $uibModal.open({
-            templateUrl: 'views/modals/bioEditModal.html',
-            controller: 'BioEditModalInstanceController',
-            size: 'lg',
-            backdrop: 'static',
-            resolve: {
-                member: function () {
-                    return member;
-                }
-            }
-        });
-
-        return modalInstance.result.then(function (bio) {
-            return factory.editMemberBio(member._id, bio).then(function (saved) {
-                // As the server kept it: anything unsafe is taken out (app/bioHtml.js)
-                member.bio = saved.bio;
-                return saved.bio;
-            });
-        }, function () {
-            return null;
-        });
-    };
-
-    // Upload a member's photo: the file (or the browser's resized copy) is the
-    // request body. Resolves to { pictureLink }.
-    factory.uploadMemberPhoto = function (memberId, blob) {
-        return $http.put('/api/members/' + memberId + '/photo', blob, {
-            headers: { 'Content-Type': blob.type || 'image/jpeg' },
-            transformRequest: angular.identity
-        }).then(function (res) { return res.data; });
-    };
-
-    factory.removeMemberPhoto = function (memberId) {
-        return $http.delete('/api/members/' + memberId + '/photo').then(function (res) { return res.data; });
-    };
-
-    // The modal uploads (or removes) the photo and saves the thumbnail crop
-    // itself, so errors show in it. Resolves to the new pictureLink ('' once
-    // removed), null when cancelled with nothing changed.
-    factory.showEditPhotoModal = function (member) {
-        var modalInstance = $uibModal.open({
-            templateUrl: 'views/modals/photoEditModal.html',
-            controller: 'PhotoEditModalInstanceController',
-            // Its own width (mcrrc.less): the site's large modals go to 1200px
-            windowClass: 'photo-edit-window',
-            backdrop: 'static',
-            // Esc would dismiss and lose track of an upload already saved
-            keyboard: false,
-            resolve: {
-                member: function () {
-                    return member;
-                }
-            }
-        });
-
-        return modalInstance.result.then(function (changed) {
-            member.pictureLink = changed.pictureLink;
-            member.profileThumbCrop = changed.profileThumbCrop;
-            return changed.pictureLink;
-        }, function () {
-            return null;
-        });
-    };
-
-    // Admin: which square of the photo makes the thumbnail ({ left, top,
-    // size } fractions), or null to go back to automatic face detection
-    factory.setThumbnailCrop = function (memberId, crop) {
-        return Restangular.one('members', memberId).customPUT({ crop: crop }, 'thumbnail-crop');
-    };
-
-    // The square the current thumbnail is cut from: { crop, chosen }
-    factory.getThumbnailCrop = function (memberId) {
-        return $http.get('/api/members/' + memberId + '/thumbnail-crop').then(function (res) { return res.data; });
-    };
-
-    //delete a member
-    factory.deleteMember = function (member) {
-        return member.remove().then(
-            function () { },
-            function (res) {
-                console.log('Error: ' + res.status);
-            });
-    };
-
-    //retrieve a member by id
-    factory.getMemberPbs = function (member) {
-        return Restangular.one('members', member._id).customGET("pbs").then(
-            function (results) {
-                return results;
-            },
-            function (res) {
-                console.log('Error: ' + res.status);
-            });
-    };
-
 
     factory.getParticipation = function (params) {
         return Restangular.one('stats/participation').get(params).then(function (results) {
@@ -193,50 +80,6 @@ angular.module('mcrrcApp.members').factory('MembersService', ['Restangular', '$u
         return Restangular.one('stats/volunteering').get({ year: year || 'all' }).then(function (stats) {
             return stats.plain ? stats.plain() : stats;
         });
-    };
-
-    // =====================================
-    // MEMBER MODALS ======================
-    // =====================================
-
-    factory.showAddMemberModal = function () {
-        var modalInstance = $uibModal.open({
-            templateUrl: 'views/modals/memberModal.html',
-            controller: 'MemberModalInstanceController',
-            size: 'lg',
-            backdrop: 'static',
-            resolve: {
-                member: false
-            }
-        });
-
-        return modalInstance.result.then(function (member) {
-            return factory.createMember(member);
-        }, function () {
-            return null;
-        });
-    };
-
-    factory.retrieveMemberForEdit = function (member) {
-        if (member) {
-            var modalInstance = $uibModal.open({
-                templateUrl: 'views/modals/memberModal.html',
-                controller: 'MemberModalInstanceController',
-                size: 'lg',
-                backdrop: 'static',
-                resolve: {
-                    member: function () {
-                        return member;
-                    }
-                }
-            });
-
-            return modalInstance.result.then(function (member) {
-                return factory.editMember(member);
-            }, function () {
-                return null;
-            });
-        }
     };
 
     return factory;

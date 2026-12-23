@@ -2,15 +2,20 @@ import { DestroyRef, Signal, WritableSignal, inject, signal } from '@angular/cor
 import { Member, ownMemberId } from '../../shared/members';
 import { Api } from '../../site/api';
 import { SITE, User } from '../../site/site';
+import type { PersonalBest } from './member-stats';
 
 export interface Award { name: string; text?: string; value?: { img?: string; icon?: string; color?: string } | null }
 
 // One member, with everything their pages show
 export interface FullMember extends Member {
     bio?: string;
+    alternateFullNames?: string[];
     pictureLink?: string;
     membershipDates?: { start: string; end?: string | null }[];
     achievements?: Award[];
+    personalBests?: PersonalBest[];
+    // Only sent to who is logged in
+    teamRequirementStats?: object;
 }
 
 export const isStaff = (user: User | null): boolean => user?.role === 'admin' || user?.role === 'captain';

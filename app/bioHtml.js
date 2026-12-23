@@ -27,7 +27,7 @@ const OPTIONS = {
         'h4': ['style'], 'h5': ['style'], 'h6': ['style']
     },
     // "bold" is not only looks: the bio editor finds each field by its
-    // <span class="bold">Label: </span> (parseBio in MembersCtrl.js)
+    // <span class="bold">Label: </span> (ng/pages/members/bio-fields.ts)
     allowedClasses: { 'span': ['bold', 'hoverhand'] },
     allowedStyles: STYLED,
     allowedSchemes: ['http', 'https', 'mailto']

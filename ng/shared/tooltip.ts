@@ -1,7 +1,7 @@
 import { Directive, ElementRef, OnDestroy, SecurityContext, inject, input } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { SITE } from '../site/site';
-import { placeAbove, placeRight, placeUnder } from './place';
+import { placeAbove, placeLeft, placeRight, placeUnder } from './place';
 
 // Lines of a tooltip, each with a class of its own
 export interface TipLine { name: string; text: string }
@@ -10,7 +10,7 @@ export interface TipHtml { html: string | null | undefined }
 
 const NO_HOVER = !!window.matchMedia?.('(hover: none)').matches;
 const TAPPABLE = 'a, button, label, input, select, textarea, [href], [role=link]';
-const PLACES = { top: placeAbove, right: placeRight, bottom: placeUnder };
+const PLACES = { top: placeAbove, right: placeRight, left: placeLeft, bottom: placeUnder };
 
 // A few words above what the pointer is on, like uib-tooltip:
 //   <button appTooltip="Copy link">
@@ -32,18 +32,26 @@ export class Tooltip implements OnDestroy {
     readonly linesClass = input('');
     readonly tap = input('');
     readonly side = input<keyof typeof PLACES>('top');
+    // Only after the pointer rested on it this long, where many are side by side
+    readonly delay = input(0);
 
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly site = inject(SITE);
     private readonly sanitizer = inject(DomSanitizer);
     private tip: HTMLElement | null = null;
+    private waiting = 0;
     private readonly elsewhere = (event: Event) => {
         if (!this.host.nativeElement.contains(event.target as Node)) this.hide();
     };
 
     ngOnDestroy(): void { this.hide(); }
 
-    protected hover(): void { if (!this.byTap()) this.show(); }
+    protected hover(): void {
+        if (this.byTap()) return;
+        if (!this.delay()) return this.show();
+        clearTimeout(this.waiting);
+        this.waiting = window.setTimeout(() => this.show(), this.delay());
+    }
     protected unhover(): void { if (!this.byTap()) this.hide(); }
 
     protected tapped(event: Event): void {
@@ -92,6 +100,7 @@ export class Tooltip implements OnDestroy {
     }
 
     private hide(): void {
+        clearTimeout(this.waiting);
         document.removeEventListener('click', this.elsewhere, true);
         this.tip?.remove();
         this.tip = null;

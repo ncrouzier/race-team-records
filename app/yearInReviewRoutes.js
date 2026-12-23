@@ -1,5 +1,5 @@
 // Year in review (app/yearInReview.js): a member's year and the team's, as
-// data for the page (public/views/yearInReview.html) and as a share image
+// data for the page (ng/pages/year-in-review) and as a share image
 // (app/yearInReviewImage.js). Public, like the member and stats pages.
 //
 //   GET /api/year-in-review/team/:year            the team's year
@@ -9,7 +9,7 @@
 //
 // The image in two formats: the page shows the WebP (a tenth of the PNG's
 // size, and it is downloaded on every visit to the page), and makes the PNG
-// to share or copy from it in the browser (YearInReviewCtrl). The PNG is for
+// to share or copy from it in the browser (ng/pages/year-in-review/share-image.ts). The PNG is for
 // link previews (og:image) and the "open image" button.
 
 const Member = require('./models/member');

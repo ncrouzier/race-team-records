@@ -16,6 +16,8 @@ export interface Race {
     order?: number;
     racetype: RaceType;
     isMultisport?: boolean;
+    // Its own, for a race of no set length: "7.3 miles"
+    distanceName?: string;
     location: { country: string; state: string | null };
     customOptions?: CustomOption[];
     results?: Omit<Result, 'race'>[];

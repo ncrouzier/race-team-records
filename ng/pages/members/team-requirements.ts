@@ -1,23 +1,33 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Tooltip } from '../../shared/tooltip';
 
-interface Standard { minAgeGrade: number; minQualifying: number; minQualifyingMeters: number; minLong: number }
+export interface Standard { minAgeGrade: number; minQualifying: number; minQualifyingMeters: number; minLong: number }
 interface Counts { qualifyingCount: number; longQualifyingCount: number }
-interface Check extends Counts {
+export interface Check extends Counts {
+    year: number;
+    volunteerJobCount?: number;
     raceCount: number;
     minRaceCount: number;
     maxAgeGrade: number | 'N/A';
     standardRules: Standard;
     meetsRaces: boolean;
     meetsAgeGrade: boolean;
+    // One 5k or longer among them
+    meetsLong: boolean;
     meetsAll: boolean;
     inTransition: boolean;
-    next: Counts & { firstYear: number; standardRules: Standard };
+    next: Counts & { firstYear: number; standardRules: Standard; meetsAgeGrade: boolean; meetsLong: boolean };
 }
 
-// The server's own rules (config/teamRequirements.js), in the page already:
-// a member's stored counts (teamRequirementStats), checked
-export const checkOf = (stats: object): Check => (window as unknown as { teamRequirements: { check(stats: object): Check } }).teamRequirements.check(stats);
+// The server's own rules (config/teamRequirements.js), in the page already
+const rules = () => (window as unknown as { teamRequirements: {
+    check(stats: object): Check; describe(standard: Standard): string; qualifyingFilter(standard: Standard): { agmin: string; minmi: string | null };
+} }).teamRequirements;
+// A member's stored counts (teamRequirementStats), checked
+export const checkOf = (stats: object): Check => rules().check(stats);
+export const describe = (standard: Standard): string => rules().describe(standard);
+// The filters of the results that count towards a standard (results-lists.ts)
+export const countingFilter = (standard: Standard) => rules().qualifyingFilter(standard);
 
 // "2/2 at 72%+ (1 mile or longer), with one 5k or longer"
 function countsText({ minAgeGrade, minQualifying, minQualifyingMeters, minLong }: Standard, { qualifyingCount, longQualifyingCount }: Counts): string {

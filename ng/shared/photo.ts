@@ -1,4 +1,4 @@
-// A photo is sent as it is: the banner is made from the original and compressed
+// A photo is sent as it is: the server works from the original and compresses it
 // once. Only one over the server's limits (20 MB, 100 megapixels) is shrunk
 // first, to SHRINK_TO px at high quality.
 const SHRINK_TO = 6000;
@@ -6,9 +6,9 @@ const SHRINK_ABOVE_BYTES = 19.5 * 1024 * 1024;
 const SHRINK_ABOVE_PIXELS = 100 * 1000 * 1000;
 export const MAX_BYTES = 20 * 1024 * 1024;
 
-// Why a file cannot be used, or ''
-export function refused(file: Pick<File, 'type' | 'name'>): string {
-    if (/heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name)) return 'iPhone HEIC photos are not accepted. Export it as JPEG first.';
+// Why a file cannot be used, or ''. hint: what to add where that can be helped
+export function refused(file: Pick<File, 'type' | 'name'>, hint = ''): string {
+    if (/heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name)) return 'iPhone HEIC photos are not accepted. Export it as JPEG first' + hint + '.';
     return ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ? '' : 'Only JPEG, PNG or WebP photos are accepted.';
 }
 
@@ -30,6 +30,8 @@ export async function shrinkIfNeeded(file: File): Promise<Blob> {
     canvas.height = Math.round(height * scale);
     const context = canvas.getContext('2d')!;
     context.imageSmoothingQuality = 'high';
+    context.fillStyle = '#fff'; // (behind what is transparent, or it would be black)
+    context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close();
     return new Promise(resolve => canvas.toBlob(blob => resolve(blob || file), 'image/jpeg', 0.95));

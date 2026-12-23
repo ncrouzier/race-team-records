@@ -112,7 +112,14 @@ app.config(['$httpProvider', function($httpProvider) {
     }]);
 }]);
 
-app.run(['$http', '$rootScope', '$interval', '$q', 'AuthService', 'Restangular', '$transitions', 'Analytics', '$timeout', 'PageTitleService', function($http, $rootScope, $interval, $q, AuthService, Restangular, $transitions, Analytics, $timeout, PageTitleService) {
+app.run(['$http', '$rootScope', '$interval', '$q', 'AuthService', 'Restangular', '$transitions', 'Analytics', '$timeout', 'PageTitleService', '$state', function($http, $rootScope, $interval, $q, AuthService, Restangular, $transitions, Analytics, $timeout, PageTitleService, $state) {
+    // Going elsewhere before the page before has come (type 2: superseded) is
+    // nothing gone wrong, and stays out of the console
+    var logRouterError = $state.defaultErrorHandler();
+    $state.defaultErrorHandler(function (error) {
+        if (!error || error.type !== 2) logRouterError(error);
+    });
+
     Restangular.setBaseUrl('/api/');
     Restangular.setRestangularFields({
         id: "_id"

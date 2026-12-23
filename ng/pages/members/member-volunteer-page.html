@@ -6,13 +6,7 @@
                     <div class="row text-center member-page-header" [appMemberHeader]="member" (edited)="reload()"></div>
                     <div class="row text-center member-navigation-buttons" [appMemberTabs]="member" active="volunteer-jobs"></div>
 
-                    @if (known() && !allowed()) {
-                        <div class="text-center" style="padding: 60px;">
-                            <i class="fa fa-lock fa-3x text-muted"></i>
-                            <p style="margin-top: 10px;" class="text-muted">You must be logged in to view this member's
-                                volunteer jobs.</p>
-                        </div>
-                    } @else if (failed()) {
+                    @if (failed()) {
                         <div class="alert alert-danger">Could not load the volunteer jobs. Try again in a moment.</div>
                     } @else if (jobs(); as jobs) {
                         <div class="member-card member-volunteer-card">

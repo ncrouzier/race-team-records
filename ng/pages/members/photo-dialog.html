@@ -1,0 +1,83 @@
+<div class="photo-edit-modal">
+    <div class="modal-header">
+        <h3 class="modal-title">{{ step() === 'thumb' ? 'Adjust thumbnail' : 'Edit photo' }}</h3>
+        <p class="bio-edit-subtitle">{{ name() }}</p>
+        <ol class="photo-steps">
+            <li [class.is-on]="step() === 'photo'" [class.is-done]="step() === 'thumb'"><span class="photo-step-num">1</span> Photo</li>
+            <li [class.is-on]="step() === 'thumb'"><span class="photo-step-num">2</span> Thumbnail</li>
+        </ol>
+    </div>
+
+    @if (step() === 'thumb') {
+        <div class="modal-body">
+            <p class="thumb-crop-intro">
+                @if (justUploaded()) {<span><i class="fa fa-check-circle photo-saved-icon"></i> Photo saved.</span>}
+                The square is the part of the photo used for the round profile picture across the site
+                (member cards, awards, results, the menu bar)@if (justUploaded()) {<span>, picked around the face automatically</span>}. Move or resize it if you want, or keep it as it is.
+            </p>
+            <app-thumbnail-cropper [src]="current()" [(square)]="square" />
+            @if (error()) {<div class="photo-error"><i class="fa fa-exclamation-circle"></i> {{ error() }}</div>}
+        </div>
+        <div class="modal-footer thumb-crop-footer">
+            <span class="thumb-crop-spacer"></span>
+            @if (!justUploaded()) {<button type="button" class="mcrrc-btn" [disabled]="busy()" (click)="back()"><i class="fa fa-arrow-left"></i> Back</button>}
+            <button type="button" class="member-primary-btn" [disabled]="busy()" (click)="done()">
+                <i class="fa {{ busy() ? 'fa-spinner fa-spin' : 'fa-check' }}"></i>
+                {{ moved() ? 'Save thumbnail' : 'Done' }}
+            </button>
+        </div>
+    } @else {
+        <div class="modal-body">
+            <div class="photo-upload-grid">
+                <div class="photo-preview-box" [class.is-empty]="!chosen() && !current()">
+                    @if (chosen()?.url || current(); as url) {<img [src]="url" alt="Photo preview">}
+                    @else {<div class="photo-preview-empty"><i class="fa fa-user-circle-o"></i> <span>No photo yet</span></div>}
+                    @if (chosen()) {<span class="site-tag site-tag-info photo-preview-tag">New</span>}
+                </div>
+
+                <div class="photo-upload-side">
+                    <label class="mcrrc-btn member-primary-btn photo-pick-btn" [class.is-disabled]="busy()">
+                        <i class="fa fa-upload"></i> {{ current() || chosen() ? 'Choose another photo' : 'Choose a photo' }}
+                        <input #file type="file" accept="image/jpeg,image/png,image/webp" [disabled]="busy()" (change)="choose(file)">
+                    </label>
+                    @if (chosen(); as chosen) {<div class="photo-file-name"><i class="fa fa-file-image-o"></i> {{ chosen.name }} <small>{{ chosen.size }}</small></div>}
+                    @if (error()) {<div class="photo-error"><i class="fa fa-exclamation-circle"></i> {{ error() }}</div>}
+                    @if (current() && !chosen()) {
+                        @if (removing()) {
+                            <div class="photo-remove-confirm">
+                                Remove the photo? The member will show initials until a new one is uploaded.
+                                <div class="photo-remove-actions">
+                                    <button type="button" class="mcrrc-btn" [disabled]="busy()" (click)="removing.set(false)">Keep it</button>
+                                    <button type="button" class="mcrrc-btn is-danger" [disabled]="busy()" (click)="remove()"><i class="fa {{ busy() ? 'fa-spinner fa-spin' : 'fa-trash' }}"></i> Remove</button>
+                                </div>
+                            </div>
+                        } @else {
+                            <button type="button" class="mcrrc-btn photo-thumb-btn" [disabled]="busy()" (click)="adjustOnly()">
+                                <i class="fa {{ busy() ? 'fa-spinner fa-spin' : 'fa-crop' }}"></i> Adjust the thumbnail only
+                            </button>
+                            <button type="button" class="mcrrc-btn is-danger photo-remove-btn" [disabled]="busy()" (click)="removing.set(true)"><i class="fa fa-trash"></i> Remove photo</button>
+                        }
+                    }
+                </div>
+            </div>
+
+            <div class="photo-tip-card">
+                <strong><i class="fa fa-lightbulb-o"></i> Before you upload</strong>
+                <ul>
+                    <li><strong>JPEG, PNG or WebP</strong>, up to 20 MB.</li>
+                    <li><strong>iPhone HEIC photos are not accepted.</strong> Picking the photo from your iPhone's
+                        library in Safari usually sends a JPEG on its own. On a Mac, open it in Preview and use
+                        <em>File &rsaquo; Export</em>, format <em>JPEG</em>.</li>
+                    <li>Uploading replaces the current photo. Only use a photo you have the right to share.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="mcrrc-btn" [disabled]="busy()" (click)="close()">Cancel</button>
+            <button type="button" class="mcrrc-btn member-primary-btn" [disabled]="!chosen() || busy()" (click)="save()">
+                <i class="fa {{ busy() && chosen() ? 'fa-spinner fa-spin' : 'fa-arrow-right' }}"></i>
+                {{ busy() && chosen() ? 'Uploading…' : 'Save photo, next' }}
+            </button>
+        </div>
+    }
+</div>

@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, Signal, computed, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Signal, booleanAttribute, computed, input, linkedSignal } from '@angular/core';
 
 // A long list, a page at a time (dir-paginate):
 //   protected readonly paging = new Paging(this.jobs, 25);
 //   @for (job of paging.rows(); track job._id) {...}
 //   <app-pages [paging]="paging" />
+// with fewer numbers, and « and » to the first and last: <app-pages [paging]="paging" [links]="5" ends />
 export class Paging<T> {
     readonly last = computed(() => Math.max(1, Math.ceil(this.all().length / this.size)));
     // A search that leaves fewer pages goes to the last one
@@ -20,16 +21,16 @@ export class Paging<T> {
 export type PageLink = number | '...';
 const LINKS = 9;
 
-// The numbers offered: at most nine, always with the first and the last
-export function pageLinks(page: number, last: number): PageLink[] {
-    if (last <= LINKS) return Array.from({ length: last }, (_, i) => i + 1);
-    const half = Math.ceil(LINKS / 2);
+// The numbers offered: at most nine (or as many as asked), always with the first and the last
+export function pageLinks(page: number, last: number, links = LINKS): PageLink[] {
+    if (last <= links) return Array.from({ length: last }, (_, i) => i + 1);
+    const half = Math.ceil(links / 2);
     const atStart = page <= half, atEnd = !atStart && last - half < page;
-    const from = atStart ? 0 : atEnd ? last - LINKS : page - half;
-    return Array.from({ length: LINKS }, (_, i): PageLink => {
+    const from = atStart ? 0 : atEnd ? last - links : page - half;
+    return Array.from({ length: links }, (_, i): PageLink => {
         if (i === 0) return 1;
-        if (i === LINKS - 1) return last;
-        if ((i === 1 && !atStart) || (i === LINKS - 2 && !atEnd)) return '...';
+        if (i === links - 1) return last;
+        if ((i === 1 && !atStart) || (i === links - 2 && !atEnd)) return '...';
         return from + i + 1;
     });
 }
@@ -40,19 +41,23 @@ export function pageLinks(page: number, last: number): PageLink[] {
     template: `
         @if (paging().last() > 1) {
             <ul class="pagination">
+                @if (ends()) {<li [class.disabled]="paging().page() === 1"><a href="" aria-label="First page" (click)="go($event, 1)">&laquo;</a></li>}
                 <li [class.disabled]="paging().page() === 1"><a href="" aria-label="Previous page" (click)="go($event, paging().page() - 1)">&lsaquo;</a></li>
-                @for (link of links(); track $index) {
+                @for (link of numbers(); track $index) {
                     <li [class.active]="link === paging().page()" [class.disabled]="link === '...'"
                         ><a href="" [attr.aria-current]="link === paging().page() ? 'page' : null" (click)="go($event, link)">{{ link }}</a></li>
                 }
                 <li [class.disabled]="paging().page() === paging().last()"><a href="" aria-label="Next page" (click)="go($event, paging().page() + 1)">&rsaquo;</a></li>
+                @if (ends()) {<li [class.disabled]="paging().page() === paging().last()"><a href="" aria-label="Last page" (click)="go($event, paging().last())">&raquo;</a></li>}
             </ul>
         }
     `
 })
 export class Pages {
     readonly paging = input.required<Paging<unknown>>();
-    protected readonly links = computed(() => pageLinks(this.paging().page(), this.paging().last()));
+    readonly links = input(LINKS);
+    readonly ends = input(false, { transform: booleanAttribute });
+    protected readonly numbers = computed(() => pageLinks(this.paging().page(), this.paging().last(), this.links()));
 
     protected go(event: Event, link: PageLink): void {
         event.preventDefault();

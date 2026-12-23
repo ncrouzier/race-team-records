@@ -31,6 +31,12 @@ export function placeRight(popup: HTMLElement, host: HTMLElement): void {
     move(popup, Math.round(at.top) + Math.round(at.height) / 2 - popup.offsetHeight / 2, at.right);
 }
 
+// To the left, halfway down
+export function placeLeft(popup: HTMLElement, host: HTMLElement): void {
+    const at = host.getBoundingClientRect();
+    move(popup, Math.round(at.top) + Math.round(at.height) / 2 - popup.offsetHeight / 2, at.left - popup.offsetWidth);
+}
+
 function move(popup: HTMLElement, top: number, left: number): void {
     popup.style.top = Math.round(top + window.scrollY) + 'px';
     popup.style.left = Math.round(left + window.scrollX) + 'px';

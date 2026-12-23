@@ -2,9 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { ageAt, categoryOf, genderOf, nameOf } from '../../shared/members';
 import { Api, reason } from '../../site/api';
 import { Dialogs } from '../../shared/dialogs';
+import { Tooltip } from '../../shared/tooltip';
 import { SITE, USER } from '../../site/site';
 import { SiteLink } from '../../site/site-link';
-import { FullMember, isOwn, isStaff } from './member';
+import { FullMember, isStaff } from './member';
+import { MemberDialog } from './member-dialog';
 import { membershipText } from './membership';
 
 // The top of each page about a member: who they are, and the tabs to the others
@@ -13,6 +15,7 @@ import { membershipText } from './membership';
 @Component({
     selector: '[appMemberHeader]',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [Tooltip],
     template: `
         <h2 class="member-name">{{ nameOf(member()) }}</h2>
         <div class="member-meta">
@@ -27,12 +30,14 @@ import { membershipText } from './membership';
                 </span>
             }
         </div>
-        <div class="member-since">{{ membershipText(member().membershipDates) }}</div>
+        <div class="member-since" [appTooltip]="sinceTip()">{{ membershipText(member().membershipDates) }}</div>
     `
 })
 export class MemberHeader {
     readonly member = input.required<FullMember>({ alias: 'appMemberHeader' });
     readonly edited = output();
+    // Told over the dates of their membership
+    readonly sinceTip = input<string>();
 
     private readonly site = inject(SITE);
     private readonly api = inject(Api);
@@ -48,8 +53,12 @@ export class MemberHeader {
     });
 
     protected async edit(): Promise<void> {
+        const member = this.member();
+        const details = await this.dialogs.open<object, MemberDialog>(MemberDialog, { member }, { keepOpen: true });
+        if (!details) return;
         try {
-            if (await this.site.editMember(this.member()._id)) this.edited.emit();
+            await this.api.put('members/' + member._id, details);
+            this.edited.emit();
         } catch (error) {
             this.site.notify(false, reason(error, 'The member could not be saved.'));
         }
@@ -79,7 +88,7 @@ export type MemberTab = 'bio' | 'stats' | 'records' | 'head-to-head' | 'voluntee
     imports: [SiteLink],
     host: { style: 'margin-bottom: 20px;' },
     template: `<div class="btn-group" role="group">
-        @for (tab of tabs(); track tab.path) {<a siteLink [href]="'/members/' + member().username + '/' + tab.path" class="btn btn-primary" [class.active]="tab.path === active()"
+        @for (tab of tabs; track tab.path) {<a siteLink [href]="'/members/' + member().username + '/' + tab.path" class="btn btn-primary" [class.active]="tab.path === active()"
             ><i class="fa {{ tab.icon }}"></i> {{ tab.title }}</a>}
     </div>`
 })
@@ -87,8 +96,5 @@ export class MemberTabs {
     readonly member = input.required<FullMember>({ alias: 'appMemberTabs' });
     readonly active = input.required<MemberTab>();
 
-    private readonly user = inject(USER);
-    // Their volunteer jobs: for themselves, captains and admins
-    protected readonly tabs = computed(() => TABS.filter(({ path }) =>
-        path !== 'volunteer-jobs' || path === this.active() || isStaff(this.user()) || isOwn(this.user(), this.member())));
+    protected readonly tabs = TABS;
 }

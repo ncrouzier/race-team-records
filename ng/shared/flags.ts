@@ -1,4 +1,12 @@
-// The flags of the places raced in (the site's UtilsService)
+// The names and flags of the places raced in (the site's UtilsService)
+
+interface Coded { code: string; name: string }
+// config/locations.js, in the page already
+const named = (kind: 'states' | 'countries', code: string): string =>
+    (window as unknown as { raceLocations: Record<typeof kind, Coded[]> }).raceLocations[kind].find(place => place.code.toLowerCase() === code.toLowerCase())?.name ?? code;
+export const stateName = (code: string): string => named('states', code);
+export const countryName = (code: string): string => named('countries', code);
+
 const STATES = new Set('AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC'.split(' '));
 
 export function stateFlag(code: string | null | undefined): string | null {

@@ -1,0 +1,336 @@
+<div class="jumbotron racing-stats-page yir-page" [class.yir-team]="isTeam">
+    @switch (state()) {
+        @case ('loading') {<div class="text-muted yir-state"><i class="fa fa-spinner fa-spin"></i> Loading the year…</div>}
+        @case ('not found') {
+            <div class="yir-state">
+                <p>No year in review here.</p>
+                <a siteLink href="/members">Team members</a>
+            </div>
+        }
+        @case ('failed') {<div class="alert alert-danger">The year could not be loaded. Please try again.</div>}
+    }
+    @if (any(); as y) {
+        <div>
+            <div class="member-card yir-hero">
+                @if (mine(); as mine) {<a class="yir-back" siteLink href="/members/{{ mine.member.username }}/stats"><i class="fa fa-arrow-left"></i> {{ mine.member.firstname }}'s page</a>}
+                <div class="yir-hero-main">
+                    @if (mine(); as mine) {<member-avatar [member]="mine.member" [size]="88" />}
+                    @else {<img class="yir-hero-logo" src="/images/mcrrc_logo_256.png" alt="">}
+                    <div class="yir-hero-text">
+                        <div class="yir-kicker">Year in review</div>
+                        <h2 class="yir-title">{{ mine() ? mine()!.member.firstname + ' ' + mine()!.member.lastname : 'The team' }} <span class="yir-title-year">in {{ y.year }}</span></h2>
+                        @if (y.partial) {<div class="yir-sub">So far this year, to {{ today | date:'MMMM d' }}</div>}
+                        @if (mine()?.firstYear) {<div class="yir-sub">Their first year with the team</div>}
+                    </div>
+                </div>
+                <div class="yir-hero-actions">
+                    <select #yearField class="form-control input-sm yir-year" aria-label="Year" (change)="pickYear(yearField.value)">
+                        @for (one of years(); track one) {<option [value]="one" [selected]="one === year">{{ one }}</option>}
+                    </select>
+                </div>
+            </div>
+
+            @if (mine() && !y.totals.races) {
+                <div class="member-card yir-empty">No races with the team in {{ y.year }}@if (mine()!.volunteerJobs; as jobs) {, but {{ jobs }} volunteer job{{ jobs === 1 ? '' : 's' }}: thank you!} @else {.}</div>
+            }
+
+            @if (y.totals.races || y.totals.results) {
+                <div class="yir-figures">
+                    @if (team(); as team) {
+                        <ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ value: (y.totals.results | number), label: 'results', change: change(y.totals.results, y.lastYear?.results) }" />
+                        <ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ value: (y.totals.runners | number), label: 'members raced', change: change(y.totals.runners, y.lastYear?.runners) }" />
+                        @if (y.totals.newMembers || y.totals.returning) {
+                            <ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ value: y.totals.newMembers + y.totals.returning, label: 'new or returning', title: joinedText(team),
+                                change: y.totals.newMembers + ' new' + (y.totals.returning ? ' · ' + y.totals.returning + ' returning' : '') }" />
+                        }
+                        <ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ value: (y.totals.races | number), label: 'races' }" />
+                    } @else {
+                        <ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ value: (y.totals.races | number), label: y.totals.races === 1 ? 'race' : 'races', change: change(y.totals.races, y.lastYear?.races) }" />
+                    }
+                    <ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ value: (y.totals.miles | number:'1.0-0'), label: 'miles raced', change: change(y.totals.miles, y.lastYear?.miles) }" />
+                    <ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ value: hoursText(y.totals.time), label: 'racing' }" />
+                    <ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ value: places(), label: (places() === 1 ? 'state' : 'states') + ' & countries' }" />
+                    @if (team(); as team) {
+                        <ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ value: (y.totals.pbs | number), label: 'personal bests' }" />
+                        <ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ value: y.teamRecords.length, label: 'team records' }" />
+                        @if (team.volunteer.jobs; as jobs) {
+                            <ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ value: jobs, label: jobs === 1 ? 'volunteer job' : 'volunteer jobs',
+                                change: 'by ' + team.volunteer.volunteers + (team.volunteer.volunteers === 1 ? ' member' : ' members') }" />
+                        }
+                    } @else if (mine()?.volunteerJobs; as jobs) {
+                        <ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ value: jobs, label: jobs === 1 ? 'volunteer job' : 'volunteer jobs' }" />
+                    }
+                </div>
+
+                <div class="row yir-columns">
+                    <div class="col-md-7">
+                        @if (y.fun.miles || y.fun.stats?.length) {
+                            <div class="member-card yir-card yir-fun">
+                                <div class="member-card-header"><h3>Fun facts</h3></div>
+                                <ul class="yir-list">
+                                    @if (isTeam && y.fun.miles; as miles) {
+                                        <li><span class="yir-emoji">👟</span> <span>{{ y.totals.miles | number:'1.0-0' }} miles: that's <strong>{{ miles.count | number }} {{ miles.text }}</strong></span></li>
+                                    }
+                                    @for (fact of y.fun.stats; track fact.key) {
+                                        <li [class.is-picked]="fact.key === picks()?.stat"><span class="yir-emoji">{{ icons[fact.key] }}</span> <span>{{ fact.key === 'miles' ? '' : fact.label + ': ' }}<strong>{{ fact.text }}</strong></span></li>
+                                    }
+                                    @if (pickedPlace() && pickedRace(); as race) {
+                                        <li><span class="yir-emoji">🏁</span>
+                                            <span>Best race: <strong>{{ pickedPlace() }}</strong> at <a siteLink href="/results/{{ race.resultId }}">{{ race.racename }}</a> in {{ timeText(race.time) }}
+                                                <span class="yir-muted">({{ race.racedate | date:'MMM d':'UTC' }})</span></span></li>
+                                    }
+                                    @if (y.fun.fastestPace; as fastest) {
+                                        <li><span class="yir-emoji">⚡</span>
+                                            <span>Fastest pace: <strong>{{ perMile(fastest.pace) }}</strong> at <a siteLink href="/results/{{ fastest.resultId }}">{{ fastest.racename }}</a>
+                                                <span class="yir-muted">({{ fastest.distance }})</span></span></li>
+                                    }
+                                    @if (y.fun.mostRaces; as most) {
+                                        <li><span class="yir-emoji">🏃</span>
+                                            <span>Most races: <a siteLink [href]="pathOf(most.username)">{{ most.name }}</a>@for (other of most.others; track $index) {<span> &amp; {{ other }}</span>}, <strong>{{ most.races }} races</strong></span></li>
+                                    }
+                                    @if (y.fun.ace; as ace) {
+                                        <li><span class="yir-emoji">⚡</span>
+                                            <span>Age grade of the year: <a siteLink [href]="pathOf(ace.username)">{{ ace.name }}</a>, <strong>{{ ace.agegrade | number:'1.2-2' }}%</strong></span></li>
+                                    }
+                                    @if (y.fun.turnout; as turnout) {
+                                        <li><span class="yir-emoji">🎉</span>
+                                            <span>Biggest turnout: <a siteLink href="/races/{{ turnout.raceId }}">{{ turnout.racename }}</a>, {{ turnout.runners }} members</span></li>
+                                    }
+                                    @if (pickedFood(); as food) {
+                                        @if (food.count) {<li><span class="yir-emoji">🔥</span> <span>Fuel burned racing: about <strong>{{ food.count | number }} {{ food.text }}</strong></span></li>}
+                                    }
+                                </ul>
+                            </div>
+                        }
+
+                        @if (mine(); as mine) {
+                            @if (hasHighlights(mine)) {
+                                <div class="member-card yir-card">
+                                    <div class="member-card-header"><h3> Highlights</h3></div>
+                                    <ul class="yir-list">
+                                        @for (award of mine.awards; track $index) {
+                                            <li class="yir-highlight-gold"><i class="fa fa-trophy"></i> <span><strong>{{ award.text || award.name }}</strong></span></li>
+                                        }
+                                        @if (mine.bestAgeGrade; as best) {
+                                            <li><i class="fa fa-line-chart"></i>
+                                                <span>Best age grade <strong>{{ best.agegrade | number:'1.2-2' }}%</strong> at <a siteLink href="/results/{{ best.resultId }}">{{ best.racename }}</a>
+                                                    <span class="yir-muted">({{ best.distance }})</span>@if (mine.lastYear?.bestAgeGrade; as before) { <span class="yir-muted">· {{ before | number:'1.2-2' }}% in {{ mine.year - 1 }}</span>}</span></li>
+                                        }
+                                        @for (record of mine.teamRecords; track $index) {
+                                            <li class="yir-highlight-red"><span class="yir-emoji">🔥</span>
+                                                <span>{{ record.text }} <a siteLink href="/results/{{ record.resultId }}">{{ timeText(record.time) }}</a>
+                                                    <span class="yir-muted">at {{ record.racename }}, {{ record.racedate | date:'MMM d':'UTC' }}</span></span></li>
+                                        }
+                                        @if (mine.ranking.wins; as wins) {
+                                            <li><i class="fa fa-flag-checkered"></i> <span><strong>{{ wins }}</strong> race win{{ wins === 1 ? '' : 's' }}</span></li>
+                                        }
+                                        @if (mine.ranking.overallPodiums || mine.ranking.genderPodiums) {
+                                            <li><i class="fa fa-trophy"></i>
+                                                <span><strong>{{ mine.ranking.genderPodiums }}</strong> gender podium{{ mine.ranking.genderPodiums === 1 ? '' : 's' }}@if (mine.ranking.overallPodiums) {<span>, <strong>{{ mine.ranking.overallPodiums }}</strong> overall</span>}</span></li>
+                                        }
+                                        @if (mine.ranking.ageWins; as wins) {
+                                            <li><i class="fa fa-certificate"></i> <span><strong>{{ wins }}</strong> age-group win{{ wins === 1 ? '' : 's' }}</span></li>
+                                        }
+                                        @for (milestone of mine.milestones; track $index) {
+                                            <li><i class="fa fa-flag"></i> <span>{{ milestone.count }}th race with the team, at <a siteLink href="/results/{{ milestone.resultId }}">{{ milestone.racename }}</a></span></li>
+                                        }
+                                        @if (mine.totals.newPlaces.length) {
+                                            <li><i class="fa fa-map-marker"></i> <span>First race{{ mine.totals.newPlaces.length === 1 ? '' : 's' }} in <strong>{{ mine.totals.newPlaces.join(', ') }}</strong></span></li>
+                                        }
+                                        @for (birthday of mine.birthdayRaces; track $index) {
+                                            <li><span class="yir-emoji">🎂</span> <span>Raced on their birthday: <a siteLink href="/results/{{ birthday.resultId }}">{{ birthday.racename }}</a></span></li>
+                                        }
+                                        @if (mine.firstYear) {<li><i class="fa fa-user-plus"></i> <span>First year racing with the team</span></li>}
+                                    </ul>
+                                </div>
+                            }
+                            @if (mine.pbs.length) {
+                                <div class="member-card yir-card">
+                                    <div class="member-card-header">
+                                        <h3>Personal bests <small class="yir-h3-note">while on the team</small></h3>
+                                        <span class="member-results-count">{{ mine.pbs.length }}</span>
+                                    </div>
+                                    <ul class="yir-list yir-rows">
+                                        @for (best of mine.pbs; track $index) {
+                                            <li>
+                                                <span class="yir-row-main">{{ best.distance }} <span class="yir-muted">{{ best.racename }}, {{ best.racedate | date:'MMM d':'UTC' }}</span></span>
+                                                <a class="yir-row-value" siteLink href="/results/{{ best.resultId }}">{{ timeText(best.time) }}</a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+                        } @else {
+                            <div class="member-card yir-card">
+                                <div class="member-card-header"><h3><i class="fa fa-trophy"></i> Leaders</h3></div>
+                                <div class="yir-leaders">
+                                    @for (board of boards(); track board.title) {
+                                        <div class="yir-leader-list">
+                                            <div class="yir-leader-title">{{ board.title }}</div>
+                                            <ol>
+                                                @for (leader of board.list; track leader._id) {
+                                                    <li>
+                                                        <member-avatar [member]="leader" [size]="28" />
+                                                        <a siteLink [href]="pathOf(leader.username)">{{ leader.name }}</a>
+                                                        <span class="yir-row-value">{{ board.unit === '%' ? (leader.value | number:'1.2-2') + '%' : (leader.value | number) + ' ' + board.unit }}</span>
+                                                    </li>
+                                                }
+                                            </ol>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            @if (y.teamRecords.length) {
+                                <div class="member-card yir-card">
+                                    <div class="member-card-header">
+                                        <h3><span class="yir-emoji">🔥</span> Team records</h3>
+                                        <span class="member-results-count">{{ y.teamRecords.length }}</span>
+                                    </div>
+                                    <ul class="yir-list yir-rows">
+                                        @for (record of y.teamRecords; track $index) {
+                                            <li>
+                                                <span class="yir-row-main">{{ recordText(record.text) }} <span class="yir-muted">{{ record.racedate | date:'MMM d':'UTC' }} · {{ record.names }}, {{ record.racename }}</span></span>
+                                                <a class="yir-row-value" siteLink href="/results/{{ record.resultId }}">{{ timeText(record.time) }}</a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+                        }
+                    </div>
+
+                    <div class="col-md-5">
+                        <div class="member-card yir-card">
+                            <div class="member-card-header"><h3>Month by month</h3></div>
+                            <div class="yir-months" role="img" aria-label="Races each month">
+                                @for (count of y.months; track $index) {
+                                    <div class="yir-month" [class.yir-month-top]="y.busiestMonth?.index === $index" title="{{ months[$index] }}: {{ count }}">
+                                        <span class="yir-month-count">{{ count || '' }}</span>
+                                        <span class="yir-month-bar" [style.height.%]="count / highest() * 100"></span>
+                                        <span class="yir-month-name">{{ months[$index].charAt(0) }}</span>
+                                    </div>
+                                }
+                            </div>
+                            <ul class="yir-list yir-facts">
+                                @if (y.busiestMonth; as busiest) {
+                                    <li><span>Busiest month</span> <strong>{{ busiest.month }} <span class="yir-muted">({{ busiest.count }} {{ isTeam ? 'results' : busiest.count === 1 ? 'race' : 'races' }})</span></strong></li>
+                                }
+                                @if (mine()?.mostRun; as most) {<li><span>Most raced</span> <strong>{{ most.name }} <span class="yir-muted">({{ most.count }})</span></strong></li>}
+                                @if (mine()?.longest; as longest) {<li><span>Longest race</span> <strong><a siteLink href="/results/{{ longest.resultId }}">{{ longest.racename }}</a></strong></li>}
+                                @if (isTeam) {
+                                    @if (y.ranking.wins) {<li><span>Race wins</span><strong>{{ y.ranking.wins }}</strong></li>}
+                                    @if (y.ranking.ageWins) {<li><span>Age-group wins</span><strong>{{ y.ranking.ageWins }}</strong></li>}
+                                    @if (y.totals.newPlaces.length) {<li><span>New places</span> <strong>{{ y.totals.newPlaces.join(', ') }}</strong></li>}
+                                }
+                            </ul>
+                        </div>
+
+                        @if (places()) {
+                            <div class="member-card yir-card">
+                                <div class="member-card-header"><h3> Where</h3></div>
+                                <div class="yir-places">
+                                    @for (state of y.totals.states; track state.code) { <span class="site-tag site-tag-info">{{ state.name }}</span> }
+                                    @for (country of y.totals.countries; track country.code) {@if (country.code !== 'USA') { <span class="site-tag site-tag-muted">{{ country.name }}</span> }}
+                                </div>
+                            </div>
+                        }
+
+                        @if (mine()?.teammates?.length) {
+                            <div class="member-card yir-card">
+                                <div class="member-card-header"><h3> Raced most with</h3></div>
+                                <ul class="yir-list yir-rows">
+                                    @for (mate of mine()!.teammates; track mate._id) {
+                                        <li>
+                                            <span class="yir-row-main">
+                                                <member-avatar [member]="mate" [size]="28" />
+                                                <a siteLink [href]="pathOf(mate.username)">{{ mate.name }}</a></span>
+                                            <span class="yir-row-value">{{ mate.count }} race{{ mate.count === 1 ? '' : 's' }}</span>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+                        @if (team()?.biggestTurnouts?.length) {
+                            <div class="member-card yir-card">
+                                <div class="member-card-header"><h3> Biggest turnouts</h3></div>
+                                <ul class="yir-list yir-rows">
+                                    @for (race of team()!.biggestTurnouts; track race.raceId) {
+                                        <li>
+                                            <span class="yir-row-main"><a siteLink href="/races/{{ race.raceId }}">{{ race.racename }}</a> <span class="yir-muted">{{ race.racedate | date:'MMM d':'UTC' }}</span></span>
+                                            <span class="yir-row-value">{{ race.runners }} members</span>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+
+                        <div class="member-card yir-card yir-share">
+                            <div class="member-card-header"><h3> Share it</h3></div>
+                            <picture>
+                                <source type="image/webp" [attr.srcset]="webp()">
+                                <img [src]="png()" alt="{{ mine() ? mine()!.member.firstname : 'The team' }}'s {{ y.year }} in review" loading="lazy">
+                            </picture>
+                            @if (mine(); as mine) {
+                                @if (picks(); as picks) {
+                                    <div class="yir-customize">
+                                        <div class="yir-customize-title">Customize the Year In Review</div>
+                                        @if (mine.fun.raceChoices?.length) {
+                                            <div class="form-group">
+                                                <label for="yirRace">Best race</label>
+                                                <select #race id="yirRace" class="form-control input-sm" (change)="pickRace(race.value)">
+                                                    @for (choice of mine.fun.raceChoices; track choice.resultId) {<option [value]="choice.resultId" [selected]="choice.resultId === picks.race">{{ raceText(choice) }}</option>}
+                                                </select>
+                                                <div class="yir-place-picker" role="group" aria-label="Place">
+                                                    @for (place of placeKinds; track place.kind) {
+                                                        <button type="button" class="{{ picks.place === place.kind ? 'member-primary-btn' : 'mcrrc-btn' }}" [disabled]="!pickedRace()?.places?.[place.kind]"
+                                                            (click)="pickPlace(place.kind)">{{ place.label }}</button>
+                                                    }
+                                                </div>
+                                                <div class="yir-muted">{{ pickedPlace() }}</div>
+                                            </div>
+                                        }
+                                        @if (mine.fun.stats?.length) {
+                                            <div class="form-group">
+                                                <label for="yirStat">Stat</label>
+                                                <select #stat id="yirStat" class="form-control input-sm" (change)="pickStat(stat.value)">
+                                                    @for (fact of mine.fun.stats; track fact.key) {<option [value]="fact.key" [selected]="fact.key === picks.stat">{{ fact.key === 'miles' ? 'Miles comparison' : fact.label }}: {{ fact.text }}</option>}
+                                                </select>
+                                            </div>
+                                        }
+                                        <div class="form-group">
+                                            <label>Background</label>
+                                            <div class="yir-place-picker" role="group" aria-label="Background">
+                                                <button type="button" class="{{ picks.bg === 'calendar' ? 'member-primary-btn' : 'mcrrc-btn' }}" (click)="pickBackground('calendar')"><i class="fa fa-calendar"></i> Calendar</button>
+                                                @if (mine.member.hasPhoto) {<button type="button" class="{{ picks.bg === 'photo' ? 'member-primary-btn' : 'mcrrc-btn' }}" (click)="pickBackground('photo')"><i class="fa fa-user"></i> Bio photo</button>}
+                                                <button type="button" class="{{ picks.bg === 'plain' ? 'member-primary-btn' : 'mcrrc-btn' }}" (click)="pickBackground('plain')"><i class="fa fa-square-o"></i> Plain</button>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="yirFood">Fuel burned as</label>
+                                            <select #food id="yirFood" class="form-control input-sm" (change)="pickFood(food.value)">
+                                                @for (one of mine.foods; track one.key) {<option [value]="one.key" [selected]="one.key === picks.food">{{ one.label }}</option>}
+                                            </select>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            <div class="yir-share-actions">
+                                <button type="button" class="member-primary-btn" (click)="share()"><i class="fa {{ canShare ? 'fa-share-alt' : 'fa-download' }}"></i> {{ canShare ? 'Share' : 'Open the image to save it' }}</button>
+                                @if (canCopy) { <button type="button" class="mcrrc-btn" (click)="copy()"><i class="fa {{ copied() ? 'fa-check' : 'fa-clipboard' }}"></i> {{ copied() ? 'Copied' : 'Copy image' }}</button>}
+                            </div>
+                            @if (copied() === false) {<div class="yir-muted">The image could not be copied here: use {{ canShare ? 'Share' : 'Open the image' }} instead.</div>}
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<ng-template #figure let-value="value" let-label="label" let-change="change" let-title="title">
+    <div class="yir-figure" [attr.title]="title">
+        <div class="yir-figure-value">{{ value }}</div>
+        <div class="yir-figure-label">{{ label }}</div>
+        @if (change) {<div class="yir-figure-change">{{ change }}</div>}
+    </div>
+</ng-template>

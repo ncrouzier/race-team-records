@@ -5,7 +5,6 @@
 //
 //   datamaps  the US and world race maps (otherDirectives.js), with topojson
 //   leaflet   the progress map and the pace tool's weather map
-//   tinymce   the bio editor (tinymceDirective.js)
 //
 // Files from a CDN keep their integrity hash: the browser refuses a copy that
 // is not byte-for-byte this version. Update the hash with the version.
@@ -36,10 +35,6 @@ angular.module('mcrrcApp').factory('LazyLoad', ['$q', function ($q) {
                     integrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='
                 }
             ]
-        },
-        tinymce: {
-            loaded: function () { return !!window.tinymce; },
-            files: [{ script: '/libs/tinymce/tinymce.min.js' }]
         }
     };
 

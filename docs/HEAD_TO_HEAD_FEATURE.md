@@ -1,5 +1,8 @@
 # Head-to-Head Comparison Feature
 
+> **Moved to Angular on December 23, 2026:** the code is now in `ng/pages/members/`
+> (`head-to-head-page.ts`, `head-to-head.ts`, `wins-by-year.ts`). The files named below are gone.
+
 ## Overview
 The Head-to-Head Comparison feature allows users to compare two team members side-by-side, showing their racing statistics, performance metrics, and direct race results when they've participated in the same events.
 

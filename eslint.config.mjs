@@ -40,7 +40,6 @@ export default [
                 d3: 'readonly',
                 topojson: 'readonly',
                 noUiSlider: 'readonly',
-                tinymce: 'readonly',
                 gtag: 'readonly',
                 // App globals (defined in app.js / filters.js)
                 app: 'writable',

@@ -50,8 +50,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             params: {
                 member: null,
             },
-            templateUrl: "views/memberStats.html",
-            controller: 'MemberStatsController'
+            template: '<ng-page page="member-stats"></ng-page>'
         })
         .state('/members/member/head-to-head-compare', {
             url: "/members/:member/head-to-head/:member2",
@@ -59,18 +58,16 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
                 member: null,
                 member2: null,
             },
-            templateUrl: "views/memberHeadToHead.html",
-            controller: 'HeadToHeadController'
+            template: '<ng-page page="head-to-head"></ng-page>'
         })
         .state('/members/member/head-to-head', {
             url: "/members/:member/head-to-head",
             params: {
                 member: null,
             },
-            templateUrl: "views/memberHeadToHead.html",
-            controller: 'HeadToHeadController'
+            template: '<ng-page page="head-to-head"></ng-page>'
         })
-        // A member's year in review (views/yearInReview.html); no year: the
+        // A member's year in review (ng/pages/year-in-review); no year: the
         // one just finished early in the new year, this one after
         .state('/members/member/year-in-review', {
             // race, place, food, stat, bg: the share image's picks (dynamic: picking
@@ -85,8 +82,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
                 stat: { value: null, dynamic: true },
                 bg: { value: null, dynamic: true }
             },
-            templateUrl: "views/yearInReview.html",
-            controller: 'YearInReviewController'
+            template: '<ng-page page="year-in-review"></ng-page>'
         })
         .state('/members/member/records', {
             // The records a member holds, and how close they are to the
@@ -106,13 +102,9 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
         })
 
         .state('/members/head-to-head', {
+            // An old address, whose page is gone
             url: "/members/head-to-head/:member1/:member2?",
-            params: {
-                member1: null,
-                member2: null,
-            },
-            templateUrl: "views/headToHead.html",
-            controller: 'HeadToHeadController'
+            redirectTo: '/members'
         })
         .state('/results', {
             // Filters live in the URL (see ResultsCtrl processStateParams)
@@ -340,12 +332,11 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             templateUrl: "views/stats/progress-map.html",
             controller: 'ProgressMapController'
         }).state('/stats/year-in-review', {
-            // The team's year in review, a Stats tab (views/yearInReview.html)
+            // The team's year in review, a Stats tab (ng/pages/year-in-review)
             parent: '/stats',
             url: "/year-in-review/{year:[0-9]{4}}",
             params: { year: { value: null, squash: true } },
-            templateUrl: "views/yearInReview.html",
-            controller: 'YearInReviewController'
+            template: '<ng-page page="year-in-review"></ng-page>'
         }).state('/stats/awards', {
             parent: '/stats',
             url: "/awards",

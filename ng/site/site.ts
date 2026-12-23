@@ -63,12 +63,6 @@ export interface SiteBridge {
     editResult(id: string, request?: object): PromiseLike<SavedThing | null>;
     editRace(id: string, request?: object): PromiseLike<SavedThing | null>;
     addResult(submission: object): PromiseLike<SavedThing | null>;
-    // The member forms, still AngularJS too (MembersService.js): whether
-    // something was saved. Fails when the server refused it.
-    addMember(): PromiseLike<boolean>;
-    editMember(id: string): PromiseLike<boolean>;
-    editBio(id: string): PromiseLike<boolean>;
-    editPhoto(id: string): PromiseLike<boolean>;
     // The legs of a triathlon
     showLegs(result: object): void;
     // The race series that visitors see (SeriesService.js); one that is not

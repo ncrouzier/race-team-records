@@ -342,7 +342,7 @@ test.describe('dates and menus', () => {
         const before = await member();
         await open(page, '/members/tesscalloway/bio');
         await page.getByTitle('edit user').click();
-        await expect(dialog(page).locator('[ng-model="formData.dateofbirth"]')).toHaveValue('1979-09-30');
+        await expect(dialog(page).getByLabel('Date of Birth').first()).toHaveValue('1979-09-30');
         await dialog(page).locator('button[type=submit], .member-primary-btn').locator('visible=true').last().click();
         await expect(dialog(page)).toHaveCount(0);
         const after = await member();
@@ -449,21 +449,40 @@ test.describe('member pages', () => {
         await loginAs('admin');
         await open(page, '/members');
         await page.getByTitle('Add member').click();
-        await dialog(page).locator('[ng-model="formData.firstname"]').fill('Wilma');
-        await dialog(page).locator('[ng-model="formData.lastname"]').fill('Zephyr');
-        await dialog(page).locator('[ng-model="formData.dateofbirth"]').fill('1990-05-05');
-        await dialog(page).locator('[ng-model="formData.sex"]').first().click();
+        await expect(save(page)).toBeDisabled();
+        await dialog(page).locator('input[name=firstname]').fill('Wilma');
+        await dialog(page).locator('input[name=lastname]').fill('Zephyr');
+        await dialog(page).getByLabel('Date of Birth').first().fill('1990-05-05');
+        await dialog(page).getByText('Women', { exact: true }).click();
         await save(page).click();
         await expect(dialog(page)).toHaveCount(0);
         const row = page.locator('.members-name', { hasText: 'Wilma Zephyr' });
         await expect(row).toHaveCount(1);
         await row.click();
         await expect(page.locator('.member-name')).toHaveText('Wilma Zephyr');
+        await page.getByRole('link', { name: 'Bio & Results' }).click();
+        await expect(page).toHaveURL(/\/bio$/);
 
         await edit(page).click();
-        await dialog(page).locator('[ng-model="formData.lastname"]').fill('Zenith');
+        await dialog(page).locator('input[name=lastname]').fill('Zenith');
+        await dialog(page).getByPlaceholder('Type name and press Enter').fill('Wilma Of Zenith');
+        await dialog(page).getByPlaceholder('Type name and press Enter').press('Enter');
+        await dialog(page).getByTitle('Add achievement').click();
+        await dialog(page).locator('.caret').click();
+        // Escape closes the menu, not the form
+        await page.keyboard.press('Escape');
+        await expect(dialog(page).locator('.dropdown.open')).toHaveCount(0);
+        await dialog(page).locator('.caret').click();
+        await dialog(page).getByText('ROY', { exact: true }).click();
         await save(page).click();
         await expect(page.locator('.member-name')).toHaveText('Wilma Zenith');
+        await expect(page.locator('.member-award')).toHaveCount(1);
+        await expect(page.locator('.member-attr').last()).toHaveText('Age 37');
+        await edit(page).click();
+        await expect(dialog(page).locator('.bubble')).toContainText('Wilma Of Zenith');
+        await expect(dialog(page).getByLabel('Date of Birth').first()).toHaveValue('1990-05-05');
+        await dialog(page).getByRole('button', { name: 'Cancel' }).click();
+        await expect(dialog(page)).toHaveCount(0);
 
         await page.getByTitle('remove user').click();
         await answer(page, 'Yes');
@@ -493,12 +512,101 @@ test.describe('member pages', () => {
         await expect(page.locator('.fa-spinner:visible')).toHaveCount(0);
     });
 
+    test('a member uploads a photo, moves the thumbnail, then removes the photo', async ({ page, loginAs }) => {
+        await loginAs('member');
+        await open(page, '/members/robinashdown/bio');
+        const photo = page.locator('.member-edit-photo-btn');
+        await photo.click();
+        await dialog(page).locator('input[type=file]').setInputFiles('public/images/topcover2.jpg');
+        await dialog(page).getByRole('button', { name: 'Save photo, next' }).click();
+        await expect(dialog(page).locator('.tcrop-box')).toBeVisible({ timeout: 20000 });
+        await dialog(page).locator('#tcropSize').fill('0.5');
+        await dialog(page).getByRole('button', { name: 'Save thumbnail' }).click();
+        await expect(dialog(page)).toHaveCount(0, { timeout: 20000 });
+        await expect(page.locator('.member-picture')).toBeVisible();
+
+        await photo.click();
+        // Escape would lose track of a photo on its way
+        await page.keyboard.press('Escape');
+        await dialog(page).getByRole('button', { name: 'Adjust the thumbnail only' }).click();
+        await expect(dialog(page).locator('#tcropSize')).toHaveValue('0.5');
+        await expect(dialog(page).getByRole('button', { name: 'Done' })).toBeVisible();
+        await dialog(page).getByRole('button', { name: 'Back' }).click();
+        await dialog(page).getByRole('button', { name: 'Remove photo' }).click();
+        await dialog(page).locator('.photo-remove-confirm .is-danger').click();
+        await expect(dialog(page)).toHaveCount(0);
+        await expect(page.locator('.member-picture')).toHaveCount(0);
+    });
+
+    test('a photo that is refused says why', async ({ page, loginAs, problems }) => {
+        await loginAs('member');
+        await open(page, '/members/robinashdown/bio');
+        await page.route('**/api/members/*/photo', route => route.fulfill({ status: 400, json: { error: 'Not a photo' } }));
+        await page.locator('.member-edit-photo-btn').click();
+        await dialog(page).locator('input[type=file]').setInputFiles('public/images/topcover2.jpg');
+        await dialog(page).getByRole('button', { name: 'Save photo, next' }).click();
+        await expect(dialog(page)).toContainText('Not a photo');
+        await expect(dialog(page).getByRole('button', { name: 'Save photo, next' })).toBeEnabled();
+        await answer(page, 'Cancel');
+        problems.length = 0;
+    });
+
+    test('a visitor sees the volunteer jobs of a member', async ({ page }) => {
+        await open(page, '/members/robinashdown/bio');
+        await page.getByRole('link', { name: 'Volunteer Jobs' }).click();
+        await expect(page).toHaveURL(/\/robinashdown\/volunteer-jobs$/);
+        await expect(page.locator('.member-name')).toHaveText('Robin Ashdown');
+        await expect(page.locator('body')).not.toContainText(/log in to/i);
+    });
+
+    test('statistics lead to the results behind them', async ({ page }) => {
+        await open(page, '/members/robinashdown/stats');
+        const box = page.locator('.jumbotron');
+        await expect(box).toContainText('Robin Ashdown');
+        await page.locator('.cal-clickable').first().click();
+        await expect(page).toHaveURL(/results\?.*robin/i);
+        await expect(page.locator('.cal-clickable')).toHaveCount(0);
+        await page.goBack();
+        await expect(page.locator('.cal-panel')).toBeVisible();
+    });
+
+    test('head to head: a teammate, a year, the mode, and Back', async ({ page }) => {
+        await open(page, '/members/robinashdown/head-to-head');
+        await page.locator('tr').filter({ hasText: 'Tess Calloway' }).getByRole('button', { name: 'Compare' }).click();
+        await expect(page).toHaveURL(/\/members\/robinashdown\/head-to-head\/tesscalloway$/);
+        await expect(page.locator('body')).toContainText('Races They Both Participated In');
+        await page.getByRole('button', { name: 'Age Grade Mode' }).click();
+        await open(page, '/members/robinashdown/head-to-head/tesscalloway');
+        await expect(page.getByRole('button', { name: 'Regular Mode' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Age Grade Mode' })).toHaveClass(/activated/);
+        await page.getByRole('button', { name: 'Regular Mode' }).click();
+        await open(page, '/members/head-to-head/robinashdown/tesscalloway');
+        await expect(page).toHaveURL(/\/members$/);
+    });
+
+    test('year in review: the picks are in the address, and another year keeps the food', async ({ page }) => {
+        await open(page, '/members/robinashdown/year-in-review/2026');
+        await expect(page).toHaveTitle(/^Robin Ashdown: 2026 in Review/);
+        await page.locator('#yirFood').selectOption({ index: 1 });
+        await page.getByRole('button', { name: 'Plain' }).click();
+        await expect(page).toHaveURL(/\/2026\?food=\w+&bg=plain$/);
+        await expect(page.locator('.yir-share img')).toHaveAttribute('src', /image\.png\?food=\w+&bg=plain$/);
+        await page.getByLabel('Year', { exact: true }).selectOption('2025');
+        await expect(page).toHaveURL(/\/2025\?food=\w+&bg=plain$/);
+        await expect(page.locator('.yir-title')).toContainText('in 2025');
+        await expect(page.getByRole('button', { name: 'Plain' })).toHaveClass(/member-primary-btn/);
+        await page.goBack();
+        await expect(page.locator('.yir-title')).toContainText('in 2026');
+        await page.getByRole('link', { name: "Robin's page" }).click();
+        await expect(page).toHaveURL(/robinashdown\/stats$/);
+    });
+
     test('a refused edit says so and changes nothing', async ({ page, loginAs, problems }) => {
         await loginAs('admin');
         await open(page, '/members/ivodrummond/records');
         await page.route('**/api/members/*', route => route.request().method() === 'PUT' ? route.fulfill({ status: 500, json: { error: 'Not today' } }) : route.fallback());
         await edit(page).click();
-        await dialog(page).locator('[ng-model="formData.lastname"]').fill('Changed');
+        await dialog(page).locator('input[name=lastname]').fill('Changed');
         await save(page).click();
         await expect(page.getByText('Not today')).toBeVisible();
         await expect(page.locator('.member-name')).toHaveText('Ivo Drummond');
@@ -1049,9 +1157,18 @@ test.describe('changes', () => {
         await page.getByRole('button', { name: 'Edit Bio' }).click();
         const editor = dialog(page).frameLocator('iframe').first().locator('body');
         await editor.fill('Keeper of the test lighthouse');
+        // The window for a link is its own: Escape closes that one only
+        await dialog(page).getByTitle('Insert Strava link').click();
+        await expect(page.locator('.tox-dialog')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('.tox-dialog')).toHaveCount(0);
+        await dialog(page).getByTitle('Insert Strava link').click();
+        await page.locator('.tox-dialog input').fill('https://example.com/athletes/1');
+        await page.locator('.tox-dialog').getByRole('button', { name: 'Insert' }).click();
         await dialog(page).getByRole('button', { name: 'Save' }).click();
         await expect(dialog(page)).toHaveCount(0);
         await expect(page.locator('body')).toContainText('Keeper of the test lighthouse');
+        await expect(page.locator('a[href="https://example.com/athletes/1"]')).toContainText('Strava');
     });
 
     test('a member suggests a correction and an admin dismisses it', async ({ page, loginAs }) => {
@@ -1287,6 +1404,7 @@ test.describe('changes', () => {
         await row.locator('[data-label="Qualifying"] .hoverhand').first().click();
         await expect(page).toHaveURL(/\/individualresults\?.*year=2027/);
         expect(new URL(page.url()).searchParams.get('agmin')).toBeTruthy();
+        await expect(row).toHaveCount(0);
         await page.goBack();
         await row.locator('.pc-main a').click();
         await expect(page).toHaveURL(/\/members\//);
@@ -1493,6 +1611,7 @@ test.describe('the public pages', () => {
         await open(page, '/records/age');
         await page.locator('td.record-cell.has-record').first().click();
         await expect(page).toHaveURL(/\/races\/\w+/);
+        await expect(page.locator('td.record-cell')).toHaveCount(0); // (the router ignores a Back pressed before the page has changed)
         await page.goBack();
         await expect(page.locator('td.record-cell.has-record').first()).toBeVisible();
     });

@@ -18,13 +18,6 @@ angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$e
         return $q.when().then(open).then(function(saved) { return saved && saved._id ? { _id: saved._id } : null; }, function() { return null; });
     }
 
-    // The same for a member's: true once saved, false when cancelled
-    function memberForm(id, open) {
-        return $q.when(id && MembersService.getMember(id)).then(function(member) {
-            return id && !member ? $q.reject(new Error('Member not found')) : open(member);
-        }).then(function(saved) { return saved !== null; });
-    }
-
     // A directive drawn in an element of Angular's
     function part(html, element, values) {
         var scope = angular.extend($rootScope.$new(true), values);
@@ -84,10 +77,6 @@ angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$e
         addResult: function(submission) {
             return form(function() { return ResultsService.showAddResultFromSubmission(submission); });
         },
-        addMember: function() { return memberForm(null, MembersService.showAddMemberModal); },
-        editMember: function(id) { return memberForm(id, MembersService.retrieveMemberForEdit); },
-        editBio: function(id) { return memberForm(id, MembersService.showEditBioModal); },
-        editPhoto: function(id) { return memberForm(id, MembersService.showEditPhotoModal); },
         showLegs: function(result) { $rootScope.$evalAsync(function() { ResultsService.showResultDetailsModal(result, result.race); }); },
         series: function() { return SeriesService.getList(); },
         oneSeries: function(id) { return SeriesService.getSeries(id); },

@@ -30,7 +30,8 @@ export class Api {
     }
 
     put<T>(path: string, data: unknown): Promise<T> {
-        return this.send<T>('PUT', path, { data });
+        // (a file, as a photo is, goes as it is)
+        return this.send<T>('PUT', path, data instanceof Blob ? { data, headers: { 'Content-Type': data.type || 'image/jpeg' } } : { data });
     }
 
     delete<T>(path: string): Promise<T> {

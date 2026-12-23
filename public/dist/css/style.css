@@ -8912,6 +8912,13 @@ footer {
 .daterangecol {
   padding-right: 0px;
 }
+.daterangecol .input-group .input-group {
+  display: contents;
+}
+.daterangecol > .input-group > .input-group:first-child > .input-group-btn > .btn.btn-default,
+.daterangecol > .input-group > .input-group:last-child > input.form-control {
+  border-radius: 2px;
+}
 .daterangeoptioncol {
   padding-left: 5px;
   padding-right: 5px;
@@ -24632,7 +24639,8 @@ app-banner-stage {
     margin-bottom: 0;
     padding: 12px 15px 18px;
   }
-  [ui-view] > div:not(.jumbotron) > .row {
+  [ui-view] > div:not(.jumbotron) > .row,
+  .head-to-head-page > .row {
     margin-left: 0;
     margin-right: 0;
   }
@@ -26209,14 +26217,14 @@ app-banner-stage {
   .member-modal .daterangeoptioncol {
     padding-left: 15px;
   }
-  .member-modal .daterangecol .input-group {
+  .member-modal .daterangecol > .input-group {
     display: flex;
   }
-  .member-modal .daterangecol .input-group > .form-control {
+  .member-modal .daterangecol > .input-group .form-control {
     flex: 1 1 0;
     min-width: 0;
   }
-  .member-modal .daterangecol .input-group > .input-group-btn {
+  .member-modal .daterangecol > .input-group .input-group-btn {
     width: auto;
   }
 }

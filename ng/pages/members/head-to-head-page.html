@@ -1,0 +1,316 @@
+<div class="head-to-head-page">
+    <div class="row">
+        <div class="col-md-12">
+            @if (!ready()) {
+                <div class="text-center" style="padding: 50px;">
+                    <i class="fa fa-spinner fa-spin fa-3x"></i>
+                    <p>Loading head-to-head comparison...</p>
+                </div>
+            } @else if (member(); as member) {
+                <div><div class="jumbotron">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="detailscontainer">
+                                <div class="row text-center member-page-header" [appMemberHeader]="member" (edited)="reload()"></div>
+                                <div class="row text-center member-navigation-buttons" [appMemberTabs]="member" active="head-to-head"></div>
+                                @if (failed()) {<div class="alert alert-danger">Could not load the results. Try again in a moment.</div>}
+                                @else {
+                                    <ng-container [ngTemplateOutlet]="picks" />
+                                    @if (second(); as second) {<ng-container [ngTemplateOutlet]="pair" [ngTemplateOutletContext]="{ first: member, second }" />}
+                                    @else if (opponents().length) {<ng-container [ngTemplateOutlet]="everyone" />}
+                                    @else {
+                                        <div class="row">
+                                            <div class="col-md-12 text-center" style="padding: 30px;">
+                                                <i class="fa fa-calendar-times-o fa-3x text-muted"></i>
+                                                <h4 class="text-muted">No head-to-head records found{{ allTime() ? '' : ' for ' + year() }}.</h4>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div></div>
+            }
+        </div>
+    </div>
+</div>
+
+<ng-template #picks>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="well well-sm">
+                <div class="row">
+                    <div class="col-sm-8">
+                        <label class="control-label"><i class="fa fa-users"></i> Compare with:</label>
+                        <app-search-select class="stats-year-select h2h-member-select" [formControl]="opponent" [options]="toPick()" [text]="nameOf" [key]="idOf"
+                            label="Compare with" placeholder="Select team member...">
+                            <ng-template #chosen let-other>{{ nameOf(other) }} <span>({{ together(other) }} {{ byAgeGrade() ? 'age-graded races' : 'races' }})</span></ng-template>
+                            <ng-template #row let-other let-term="term">
+                                <div [class.past-member]="other.memberStatus === 'past'">
+                                    <strong><app-highlight [text]="nameOf(other)" [term]="term" /></strong> {{ other.memberStatus === 'past' ? '(past)' : '' }}
+                                    <br>
+                                    <small>{{ together(other) }} {{ byAgeGrade() ? 'age-graded races' : 'races' }} together</small>
+                                </div>
+                            </ng-template>
+                        </app-search-select>
+                        @if (second() && opponents().length) { <a class="btn member-edit-btn" siteLink [href]="path(member()!)"><i class="fa fa-list"></i> View All Team Members</a>}
+                    </div>
+                    <div class="col-sm-4 text-right">
+                        <div class="age-grade-mode-toggle btn-group" role="group" style="margin-bottom: 10px;">
+                            <button style="margin-right: 5px" type="button" class="btn btn-sm {{ byAgeGrade() ? 'deactivated' : 'activated' }}" (click)="setMode(false)"
+                                appTooltip="Switch to regular time-based comparison">
+                                <i class="fa fa-clock-o"></i>
+                                Regular Mode
+                            </button>
+                            <button type="button" class="btn btn-sm {{ byAgeGrade() ? 'activated' : 'deactivated' }}" (click)="setMode(true)"
+                                appTooltip="Switch to age grade-based comparison">
+                                <i class="fa fa-percent"></i>
+                                Age Grade Mode
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12 text-right">
+                        <label class="control-label" style="margin-right: 5px;"><i class="fa fa-calendar"></i> Year:</label>
+                        <app-search-select class="stats-year-select h2h-year-select" [formControl]="yearPicked" [options]="years()" keepAll label="Year" placeholder="Select a year" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>
+
+<ng-template #everyone>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-default shared-races-table">
+                <div class="panel-heading">
+                    <div class="panel-heading-content">
+                        <h4><i class="fa fa-users"></i> Head-to-Head Records vs Team Members - {{ year() }} ({{ opponents().length }})</h4>
+                        <div class="gender-filter-container">
+                            <div class="h2h-gender-filter" role="group">
+                                <button type="button" class="mcrrc-btn" [class.is-on]="!sex()" (click)="sex.set(null)">
+                                    <i class="fa fa-users"></i>
+                                    All Members
+                                </button>
+                                <button type="button" class="mcrrc-btn" [class.is-on]="sex() === 'Female'" (click)="sex.set('Female')" appTooltip="Show only female team members">
+                                    <i class="fa fa-venus"></i>
+                                    Women Only
+                                </button>
+                                <button type="button" class="mcrrc-btn" [class.is-on]="sex() === 'Male'" (click)="sex.set('Male')" appTooltip="Show only male team members">
+                                    <i class="fa fa-mars"></i>
+                                    Men Only
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="table-responsive head-to-head-tables pc-wrap">
+                        <table class="table pc-table">
+                            <thead>
+                                <tr>
+                                    @for (column of columns(); track column.by) {
+                                        <th class="hoverhand {{ column.style }} pc-sortable" (click)="sortOn(column.by)">{{ column.title }} <i class="fa fa-sort{{ sort().by !== column.by ? '' : sort().up ? '-asc' : '-desc' }}"></i></th>
+                                    }
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (other of shown(); track other._id) {
+                                    <tr>
+                                        <td class="pc-main">
+                                            <a class="hoverhand h2h-member-cell" [class.past-member]="other.memberStatus === 'past'" [style.color]="other.memberStatus === 'past' ? null : 'inherit'" siteLink href="/members/{{ other.username }}/bio"
+                                                ><member-avatar [member]="other" [size]="30" /><strong>{{ nameOf(other) }}</strong> {{ other.memberStatus === 'past' ? '(past)' : '' }}</a>
+                                        </td>
+                                        <td class="text-center pc-detail" data-label="Races">{{ other.count }}</td>
+                                        <td class="text-center member-1-color pc-detail" data-label="Wins"><strong>{{ other.wins }}</strong></td>
+                                        <td class="text-center member-2-color pc-detail" data-label="Losses"><strong>{{ other.losses }}</strong></td>
+                                        <td class="text-center text-warning pc-detail" data-label="Ties"><strong>{{ other.ties }}</strong></td>
+                                        <td class="text-center pc-side"><strong>{{ other.winRate | number:'1.1-1' }}%</strong></td>
+                                        <td class="text-center pc-actions">
+                                            <button type="button" class="btn member-edit-btn" title="Compare head-to-head" (click)="compare(other)"><i class="fa fa-trophy"></i> Compare</button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>
+
+<!-- side: 0 or 1 for the winner's, null for a tie -->
+<ng-template #winner let-side="side" let-first="first" let-second="second">
+    @if (side === null) {<span class="member-tie-color"><i class="fa fa-equals"></i> Tie</span>}
+    @else {<span class="member-{{ side + 1 }}-color"><i class="fa fa-trophy"></i> {{ side ? second.firstname : first.firstname }}</span>}
+</ng-template>
+
+<ng-template #pair let-first="first" let-second="second">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4><i class="fa fa-trophy"></i> <span>Head-to-Head Record{{ byAgeGrade() ? ' for Age-Graded Races' : '' }} - {{ year() }}</span></h4>
+                </div>
+                <div class="panel-body">
+                    @if (shared().length) {
+                        <div class="row text-center h2h-record-row">
+                            <div class="col-md-4">
+                                <member-avatar class="h2h-photo h2h-photo-1" [member]="first" [size]="88" />
+                                <h3 class="member-1-color">{{ nameOf(first) }}</h3>
+                                <div class="win-count">
+                                    <h2 class="member-1-color">{{ score().wins }}</h2>
+                                    <p>Wins</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="vs-section">
+                                    <h2 class="text-muted">VS</h2>
+                                    @if (score().ties) {
+                                        <div class="ties-count"><span class="member-tie-color number">{{ score().ties }}</span><span class="text"> Ties</span></div>
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <member-avatar class="h2h-photo h2h-photo-2 hoverhand" [member]="second" [size]="88" (click)="openRecords(second)" />
+                                <h3 class="member-2-color hoverhand" [appTooltip]="'View head-to-head records for ' + nameOf(second)" (click)="openRecords(second)">{{ nameOf(second) }}</h3>
+                                <div class="win-count">
+                                    <h2 class="member-2-color">{{ score().losses }}</h2>
+                                    <p>Wins</p>
+                                </div>
+                            </div>
+                        </div>
+                    } @else {
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="text-center">
+                                    <div class="no-races-message">
+                                        <i class="fa fa-users fa-3x text-muted"></i>
+                                        <h4 class="text-muted">No Head-to-Head Yet!</h4>
+                                        @if (allTime()) {
+                                            <p class="text-muted">{{ first.firstname }} and {{ second.firstname }} haven't raced together yet.</p>
+                                            <p class="text-muted">Maybe they'll meet at the next race! 🏃‍♂️🏃‍♀️</p>
+                                        } @else {
+                                            <p class="text-muted">{{ first.firstname }} and {{ second.firstname }} didn't race together in {{ year() }}.</p>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (allTime() && chart(); as chart) {
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h4><i class="fa fa-bar-chart"></i> Head-to-Head by Year</h4>
+                    </div>
+                    <div class="panel-body">
+                        <div style="position: relative; height: 300px;"><canvas [appChart]="chart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-default comparison-table">
+                <div class="panel-heading">
+                    <h4><i class="fa fa-bar-chart"></i> Statistics Comparison</h4>
+                </div>
+                <div class="panel-body">
+                    <div class="table-responsive head-to-head-tables">
+                        <table class="table h2h-compare-table">
+                            <thead>
+                                <tr>
+                                    <th>Statistic</th>
+                                    <th class="member-1-color">{{ first.firstname }}</th>
+                                    <th class="member-2-color">{{ second.firstname }}</th>
+                                    <th>Winner</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (line of lines(); track line.of) {
+                                    <tr>
+                                        <td><strong>{{ line.label }}</strong></td>
+                                        @for (value of line.values; track $index) {
+                                            <td class="text-center" [class.winning-cell]="line.winner === $index">
+                                                @if (line.panel) {<span class="hoverhand" [attr.title]="line.places ? null : 'Open this result'" (click)="open(line, $index)">{{ valueText(line, value) }}</span>}
+                                                @else {{{ valueText(line, value) }}}
+                                            </td>
+                                        }
+                                        <td class="text-center"><ng-container [ngTemplateOutlet]="winner" [ngTemplateOutletContext]="{ side: line.winner, first, second }" /></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (shared().length) {
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-default shared-races-table">
+                    <div class="panel-heading">
+                        <h4><i class="fa fa-flag-checkered"></i> <span>{{ byAgeGrade() ? 'Age-Graded Races' : 'Races' }} They Both Participated In</span></h4>
+                    </div>
+                    <div class="panel-body">
+                        <div class="table-responsive head-to-head-tables pc-wrap">
+                            <table class="table pc-table h2h-races-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Date</th>
+                                        <th>Race Name</th>
+                                        <th>Distance</th>
+                                        <th class="member-1-color">{{ first.firstname }}</th>
+                                        <th class="member-2-color">{{ second.firstname }}</th>
+                                        <th>{{ byAgeGrade() ? 'Age Grade Diff' : 'Margin' }}</th>
+                                        <th>Winner</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (one of shared(); track one.race._id) {
+                                        <tr class="{{ one.winner === 'first' ? 'member-1-bg' : one.winner === 'second' ? 'member-2-bg' : 'member-tie-bg' }}">
+                                            <td class="pc-hide">{{ shared().length - $index }}</td>
+                                            <td class="pc-detail">{{ dayOf(one.race.racedate) }}</td>
+                                            <td class="pc-main"><a class="hoverhand" siteLink href="/races/{{ one.race._id }}" (click)="track('h2h_race')">{{ one.race.racename }}</a></td>
+                                            <td class="pc-detail">{{ one.race.distanceName || one.race.racetype.name }}</td>
+                                            @for (run of [one.first, one.second]; track $index) {
+                                                <td class="pc-line member-{{ $index + 1 }}-color" [attr.data-label]="($index ? second : first).firstname">
+                                                    <div>
+                                                        @if (byAgeGrade()) {<strong class="time">{{ run.agegrade | number:'1.1-1' }}%</strong><br><small>{{ timeText(run.time) }}</small>}
+                                                        @else {<strong class="time">{{ timeText(run.time) }}</strong><br>@if (run.agegrade) {<small>({{ run.agegrade | number:'1.1-1' }}%)</small>}}
+                                                    </div>
+                                                </td>
+                                            }
+                                            <td class="pc-detail" [attr.data-label]="byAgeGrade() ? 'Diff' : 'Margin'">
+                                                @if (one.winner === 'tie') {<span>-</span>}
+                                                @else {<span class="time" [class.ranking-tiebreaker]="!one.margin" [appTooltip]="tiebreak(one)">{{ byAgeGrade() ? (one.margin | number:'1.1-1') + '%' : timeText(one.margin) }}</span>}
+                                            </td>
+                                            <td class="pc-side"><ng-container [ngTemplateOutlet]="winner" [ngTemplateOutletContext]="{ side: one.winner === 'first' ? 0 : one.winner === 'second' ? 1 : null, first, second }" /></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</ng-template>

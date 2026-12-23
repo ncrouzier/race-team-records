@@ -4,7 +4,7 @@ import { Api, Failure, reason } from '../../site/api';
 import { Banner, Card } from './banner';
 import { BannerStage } from './banner-stage';
 import { Crop, Draft, roundedCrop, sameCrop } from './framing';
-import { MAX_BYTES, pastedPhoto, refused, shrinkIfNeeded } from './photo';
+import { MAX_BYTES, pastedPhoto, refused, shrinkIfNeeded } from '../../shared/photo';
 
 const NAME_DELAY_MS = 250;
 const PREVIEW_KEY = 'bannerEditorPreview'; // (kept in this browser)

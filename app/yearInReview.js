@@ -1,7 +1,7 @@
 // A year in review: a member's year (their races, highlights, teammates) or
 // the team's. Pure: given the results (and the rest) loaded by
 // app/yearInReviewRoutes.js, it works out the figures the page
-// (public/views/yearInReview.html) and the share image
+// (ng/pages/year-in-review) and the share image
 // (app/yearInReviewImage.js) show. Times are in centiseconds, as stored.
 
 const raceLocations = require('../config/locations');

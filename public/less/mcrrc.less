@@ -2097,6 +2097,16 @@ footer {
 
 .daterangecol {
     padding-right: 0px;
+
+    // Its two date fields, as one group (ng/shared/date-picker.ts)
+    .input-group .input-group {
+        display: contents;
+    }
+
+    > .input-group > .input-group:first-child > .input-group-btn > .btn.btn-default,
+    > .input-group > .input-group:last-child > input.form-control {
+        border-radius: 2px;
+    }
 }
 
 .daterangeoptioncol {
@@ -20813,7 +20823,7 @@ app-banner-stage {
 
     // A page without the padded .jumbotron wrapper: its rows' negative
     // margins would stick out past the screen
-    [ui-view] > div:not(.jumbotron) > .row {
+    [ui-view] > div:not(.jumbotron) > .row, .head-to-head-page > .row {
         margin-left: 0;
         margin-right: 0;
     }
@@ -22832,7 +22842,7 @@ app-banner-stage {
     }
 }
 
-// ---------- Member form (modals/memberModal.html) ----------
+// ---------- Member form (ng/pages/members/member-dialog.html) ----------
 @media @{phone} {
     // A membership's start and end dates share the row and shrink to fit
     // (stacked, the columns get back the padding the row's margins expect)
@@ -22844,15 +22854,15 @@ app-banner-stage {
         padding-left: 15px;
     }
 
-    .member-modal .daterangecol .input-group {
+    .member-modal .daterangecol > .input-group {
         display: flex;
 
-        > .form-control {
+        .form-control {
             flex: 1 1 0;
             min-width: 0;
         }
 
-        > .input-group-btn {
+        .input-group-btn {
             width: auto;
         }
     }

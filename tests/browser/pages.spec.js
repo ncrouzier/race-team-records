@@ -1,13 +1,14 @@
 // Every page, as each kind of visitor sees it, on a computer and on a phone:
 // it opens without an error and looks as it did when the screenshots were
 // taken (npm run test:browser:update).
+const fs = require('fs');
 const { test, expect, open, still } = require('./fixtures');
 const { id } = require('./seed');
 
 const RACE = id('c1', 6), MULTISPORT = id('c1', 51), RESULT = id('d1', 4), SERIES = id('f2', 1), FORM = id('f8', 1);
 
 // Menus whose text Chrome draws a pixel higher or lower, by chance
-const jumpy = page => [page.locator('.rs-details select, .requirements-page select, .crf-sort-select, .member-volunteer-filters select')];
+const jumpy = page => [page.locator('.rs-details select, .requirements-page select, .crf-sort-select, .member-volunteer-filters select, .yir-page select')];
 
 const PAGES = {
     visitor: {
@@ -1940,4 +1941,260 @@ test('member volunteer jobs: none', async ({ page, loginAs }) => {
     await page.route(/\/api\/members\/[^/]+\/volunteerjobs/, route => route.fulfill({ json: [] }));
     await open(page, '/members/robinashdown/volunteer-jobs');
     await picture(page, 'volunteering-none');
+});
+
+// The second half of the member pages
+const settledChart = async page => { await page.mouse.move(0, 0); await page.waitForTimeout(1500); };
+test('member stats: a visitor', async ({ page, isMobile }) => {
+    await open(page, '/members/robinashdown/stats');
+    await settledChart(page);
+    const panel = text => page.locator('.panel').filter({ has: page.locator('h4', { hasText: text }) }).first();
+    await page.locator('.stat-carousel-nav .fa-chevron-right').click();
+    await page.waitForTimeout(700);
+    await picture(page, 'stats-tiles-2');
+    const shot = async (what, name) => {
+        await page.mouse.move(0, 0);
+        await still(page);
+        await expect(what).toHaveScreenshot('state-stats-' + name + '.png');
+    };
+    await panel('Personal').getByText('track', { exact: true }).click();
+    await shot(panel('Personal'), 'pbs-track');
+    const chart = panel('Performances');
+    await chart.getByRole('button', { name: 'Best per Year' }).click();
+    await settledChart(page);
+    await shot(chart, 'chart-best');
+    await chart.locator('input[type=checkbox]').click();
+    await settledChart(page);
+    await shot(chart, 'chart-no-levels');
+    await chart.locator('.select2-choice').click();
+    await shot(chart, 'chart-types');
+    await chart.locator('input.select2-input').fill('tr');
+    await page.waitForTimeout(400);
+    await shot(chart, 'chart-types-search');
+    await chart.locator('.ui-select-choices-row').first().click();
+    await chart.getByRole('button', { name: 'All Performances' }).click();
+    await settledChart(page);
+    await shot(chart, 'chart-other-type');
+    if (isMobile) return;
+    await page.locator('.stat-carousel-nav .fa-chevron-left').click();
+    await page.waitForTimeout(700);
+    await page.mouse.move(0, 0);
+    await expect(page.locator('.tooltip')).toHaveCount(0);
+    await tooltip(page, page.locator('.member-since').first(), 'stats-since');
+    await tooltip(page, page.locator('.stat-box').filter({ hasText: 'Total Miles' }).first(), 'stats-miles');
+    await tooltip(page, panel('Personal').locator('.pb-name:visible a').first(), 'stats-pb');
+    await tooltip(page, panel('Racing Calendar').locator('.cal-clickable:visible').first(), 'stats-day');
+    await tooltip(page, page.locator('.team-member-count').first(), 'stats-teammate');
+    await page.locator('.d3-pie-svg path').first().hover();
+    await page.waitForTimeout(800);
+    await expect(panel('Distribution')).toHaveScreenshot('state-stats-pie-hover.png');
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(800);
+    await page.locator('.d3-pie-legend .legend-item').nth(1).hover();
+    await page.waitForTimeout(800);
+    await expect(panel('Distribution')).toHaveScreenshot('state-stats-pie-legend.png');
+});
+test('member stats: the requirements', async ({ page, loginAs, isMobile }) => {
+    await loginAs('admin');
+    for (const name of ['tesscalloway', 'zoeirvington', 'gretakingsley']) {
+        await open(page, '/members/' + name + '/stats');
+        await settledChart(page);
+        await picture(page, 'stats-' + name);
+    }
+    await open(page, '/members/marcobellweather/stats');
+    if (!isMobile) await tooltip(page, page.locator('.stat-box').filter({ hasText: 'Age Grade (' }).first(), 'stats-requirement');
+    await page.locator('.stat-carousel-dot').nth(1).click();
+    await settledChart(page);
+    await picture(page, 'stats-admin-tiles-2');
+});
+
+test('head to head: the list', async ({ page, isMobile }) => {
+    await open(page, '/members/robinashdown/head-to-head');
+    if (!isMobile) {
+        await page.locator('th').filter({ hasText: 'Team Member' }).click();
+        await page.locator('th').filter({ hasText: 'Team Member' }).click();
+        await picture(page, 'h2h-by-name');
+        await page.locator('th').filter({ hasText: 'Win Rate' }).click();
+        await picture(page, 'h2h-by-rate');
+    }
+    await page.getByRole('button', { name: 'Women Only' }).click();
+    await picture(page, 'h2h-women');
+    await page.getByRole('button', { name: 'Age Grade Mode' }).click();
+    await picture(page, 'h2h-age-grade');
+    if (!isMobile) await tooltip(page, page.getByRole('button', { name: 'Regular Mode' }), 'h2h-mode');
+    await page.locator('.h2h-year-select .select2-choice').click();
+    await picture(page, 'h2h-years');
+    await page.locator('.h2h-year-select .ui-select-choices-row').filter({ hasText: '2022' }).click();
+    await picture(page, 'h2h-2022');
+    await page.locator('.h2h-member-select .select2-choice').click();
+    await picture(page, 'h2h-members');
+    await page.locator('.h2h-member-select input.select2-input').fill('all');
+    await page.waitForTimeout(400);
+    await picture(page, 'h2h-members-search');
+});
+test('head to head: two members', async ({ page, isMobile }) => {
+    await open(page, '/members/robinashdown/head-to-head/gretakingsley');
+    await settledChart(page);
+    await picture(page, 'h2h-pair');
+    if (!isMobile) await tooltip(page, page.locator('h3.member-2-color'), 'h2h-pair-name');
+    await page.getByRole('button', { name: 'Age Grade Mode' }).click();
+    await settledChart(page);
+    await picture(page, 'h2h-pair-age-grade');
+    await page.getByRole('button', { name: 'Regular Mode' }).click();
+    await page.locator('.h2h-year-select .select2-choice').click();
+    await page.locator('.h2h-year-select .ui-select-choices-row').filter({ hasText: '2027' }).click();
+    await picture(page, 'h2h-pair-2027');
+    await open(page, '/members/zoeirvington/head-to-head/gretakingsley');
+    await picture(page, 'h2h-pair-never');
+});
+
+// Made up: everything a year can have
+const YEAR_RACE = { resultId: 'r1', racename: 'Cherry Pit 5K', racedate: '2026-04-10T00:00:00.000Z', time: 120050 };
+const withFullYear = page => page.route('**/api/year-in-review/members/robinashdown/2026', async route => {
+    const y = await (await route.fetch()).json();
+    await route.fulfill({ json: {
+        ...y, partial: true, firstYear: true, volunteerJobs: 1,
+        awards: [{ name: 'ROY', text: 'Runner of the Year' }, { name: 'Kind' }],
+        teamRecords: [{ ...YEAR_RACE, text: 'New team record: 5k!' }], milestones: [{ count: 100, resultId: 'r2', racename: 'Midsummer Mile' }],
+        birthdayRaces: [{ resultId: 'r3', racename: 'Birthday Dash' }],
+        ranking: { ...y.ranking, wins: 1, genderPodiums: 2, overallPodiums: 1, ageWins: 3 },
+        totals: { ...y.totals, newPlaces: ['Ohio', 'France'], countries: [{ code: 'USA', name: 'USA' }, { code: 'FRA', name: 'France' }] },
+        member: { ...y.member, hasPhoto: true }
+    } });
+});
+const image = page => page.route('**/api/year-in-review/**/image.*', route => route.fulfill({ path: 'public/images/app-icon-512.png' }));
+test('year in review: a member', async ({ page }) => {
+    await image(page);
+    await withFullYear(page);
+    await open(page, '/members/robinashdown/year-in-review/2026');
+    await picture(page, 'year-full');
+    await page.getByRole('button', { name: 'Age group' }).click();
+    await page.getByRole('button', { name: 'Bio photo' }).click();
+    await page.locator('#yirStat').selectOption({ index: 2 });
+    await page.locator('#yirFood').selectOption({ index: 2 });
+    await page.locator('#yirRace').selectOption({ index: 3 });
+    await picture(page, 'year-picks');
+    await open(page, '/members/robinashdown/year-in-review/2015');
+    await picture(page, 'year-none');
+});
+test('year in review: not there', async ({ page, problems }) => {
+    await open(page, '/members/nobody/year-in-review/2026');
+    await picture(page, 'year-unknown');
+    await answer(page, '**/api/year-in-review/team/2026', 500, {});
+    await open(page, '/stats/year-in-review/2026');
+    await picture(page, 'year-refused');
+    problems.length = 0;
+});
+test('year in review: the team', async ({ page }) => {
+    await image(page);
+    await page.route('**/api/year-in-review/team/2027', async route => {
+        const y = await (await route.fetch()).json();
+        await route.fulfill({ json: {
+            ...y, volunteer: { jobs: 5, volunteers: 1 }, teamRecords: [{ ...YEAR_RACE, text: 'New team record: 5k!', names: 'Robin Ashdown' }],
+            joined: { new: [{ name: 'Ann Runner' }], returning: [{ name: 'Bo Runner' }] },
+            totals: { ...y.totals, newMembers: 1, returning: 1, newPlaces: ['Ohio'] }
+        } });
+    });
+    await open(page, '/stats/year-in-review/2027');
+    await picture(page, 'year-team');
+});
+
+// The forms about a member, on a window high enough to show them whole
+const openForm = async (page, isMobile, button) => {
+    await page.setViewportSize({ width: isMobile ? 390 : 1280, height: 2000 });
+    await open(page, '/members/robinashdown/bio');
+    await button().click();
+    await expect(page.locator('.modal-content')).toBeVisible();
+};
+const formPicture = async (page, name) => {
+    await page.mouse.move(0, 0);
+    await still(page);
+    await expect(page.locator('.modal-content')).toHaveScreenshot('state-' + name + '.png');
+};
+test('member form: edit', async ({ page, loginAs, isMobile }) => {
+    await withEverything(page);
+    await loginAs('admin');
+    await openForm(page, isMobile, () => page.getByTitle('edit user'));
+    const form = page.locator('.member-modal');
+    await formPicture(page, 'member-form-edit');
+    const name = page.getByPlaceholder('Type name and press Enter');
+    for (const one of ['Robin Of Ashdown', 'R. Ashdown']) {
+        await name.fill(one);
+        await name.press('Enter');
+    }
+    await form.locator('.fa-plus').nth(0).click();
+    await form.locator('.fa-plus').nth(1).click();
+    await expect(form.locator('.caret')).toHaveCount(4);
+    await form.locator('.caret').last().click();
+    await formPicture(page, 'member-form-preset');
+    await form.getByText('MUTROY', { exact: true }).locator('visible=true').last().click();
+    await form.locator('.remove-bubble').first().click();
+    await form.getByText('Women', { exact: true }).click();
+    await formPicture(page, 'member-form-more');
+    await form.locator('input[name=firstname]').fill('');
+    await formPicture(page, 'member-form-invalid');
+});
+test('member form: add', async ({ page, loginAs, isMobile }) => {
+    await loginAs('admin');
+    await page.setViewportSize({ width: isMobile ? 390 : 1280, height: 2000 });
+    await open(page, '/members');
+    await page.getByTitle('Add member').click();
+    await expect(page.locator('.modal-content')).toBeVisible();
+    await formPicture(page, 'member-form-add');
+});
+test('member form: bio', async ({ page, loginAs, isMobile }) => {
+    await withEverything(page);
+    await loginAs('admin');
+    await openForm(page, isMobile, () => page.getByRole('button', { name: 'Edit Bio' }));
+    await expect(page.locator('.tox-tinymce')).toHaveCount(10);
+    await expect(page.locator('.tox-tinymce').last()).toBeVisible();
+    await expect(page.frameLocator('.tox-tinymce iframe').first().locator('body')).toContainText('Lighthouse');
+    await formPicture(page, 'member-form-bio');
+    await page.locator('.tox-tinymce').last().getByTitle('Insert Strava link').click();
+    await still(page);
+    await expect(page.locator('.tox-dialog')).toHaveScreenshot('state-member-form-bio-strava.png');
+});
+const BIO_PHOTO = '/images/topcover2.jpg';
+const withPhoto = async (page, pictureLink) => {
+    await page.route(url => ['/api/members/' + id('b1', 1), '/api/members/robinashdown'].includes(url.pathname), async route => {
+        const response = await route.fetch();
+        await route.fulfill({ response, json: { ...await response.json(), pictureLink } });
+    });
+    await page.route('**/thumbnail-crop', route => route.fulfill({ json: { crop: { left: 0.3, top: 0.1, size: 0.6 }, chosen: false } }));
+    await page.route('**/api/members/*/photo', route => route.fulfill({ json: { pictureLink: BIO_PHOTO, thumbCrop: null } }));
+};
+const photoButton = page => () => page.locator('.member-edit-photo-btn');
+test('member form: a first photo', async ({ page, loginAs, isMobile }) => {
+    await withPhoto(page, '');
+    await loginAs('admin');
+    await openForm(page, isMobile, photoButton(page));
+    await formPicture(page, 'member-form-photo-none');
+    const choose = (name, mimeType) => page.locator('.photo-edit-modal input[type=file]').setInputFiles({ name, mimeType, buffer: fs.readFileSync('public' + BIO_PHOTO) });
+    await choose('from-iphone.heic', 'image/heic');
+    await formPicture(page, 'member-form-photo-refused');
+    await choose('finish line.jpg', 'image/jpeg');
+    await expect(page.locator('.photo-preview-tag')).toBeVisible();
+    await formPicture(page, 'member-form-photo-chosen');
+    await page.getByRole('button', { name: 'Save photo, next' }).click();
+    await expect(page.locator('.tcrop-box')).toBeVisible();
+    await formPicture(page, 'member-form-thumb-new');
+});
+test('member form: another photo', async ({ page, loginAs, isMobile }) => {
+    await withPhoto(page, BIO_PHOTO);
+    await loginAs('admin');
+    await openForm(page, isMobile, photoButton(page));
+    await formPicture(page, 'member-form-photo');
+    await page.getByRole('button', { name: 'Adjust the thumbnail only' }).click();
+    await expect(page.locator('.tcrop-box')).toBeVisible();
+    await formPicture(page, 'member-form-thumb');
+    const box = await page.locator('.tcrop-box').boundingBox();
+    await page.mouse.move(box.x + 20, box.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 40, box.y + 30, { steps: 3 });
+    await page.mouse.up();
+    await page.locator('#tcropSize').fill('0.5');
+    await formPicture(page, 'member-form-thumb-moved');
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('button', { name: 'Remove photo' }).click();
+    await formPicture(page, 'member-form-photo-remove');
 });

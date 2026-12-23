@@ -1,11 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, effect, inject, signal } from '@angular/core';
+import { Dialogs } from '../../shared/dialogs';
 import { keep, recall } from '../../shared/kept';
 import { ownMemberId } from '../../shared/members';
 import { Tooltip } from '../../shared/tooltip';
-import { reason } from '../../site/api';
+import { Api, reason } from '../../site/api';
 import { SITE, USER } from '../../site/site';
 import { SiteLink } from '../../site/site-link';
+import { MemberDialog } from './member-dialog';
 import { GROUPS, ListedMember, Options, Section, Status, View, listingOf } from './member-list';
 import { TeamRequirements, checkOf } from './team-requirements';
 
@@ -21,6 +23,8 @@ const KEPT = 'members.options', SEARCH_DELAY_MS = 100;
 export class MemberListPage implements OnDestroy {
     private readonly site = inject(SITE);
     private readonly user = inject(USER);
+    private readonly api = inject(Api);
+    private readonly dialogs = inject(Dialogs);
     protected readonly admin = computed(() => this.user()?.role === 'admin');
     private readonly myId = computed(() => ownMemberId(this.user()));
 
@@ -77,8 +81,13 @@ export class MemberListPage implements OnDestroy {
     }
 
     protected async add(): Promise<void> {
+        const details = await this.dialogs.open<object, MemberDialog>(MemberDialog, {}, { keepOpen: true });
+        if (!details) return;
         try {
-            if (await this.site.addMember()) await this.load();
+            // (what is wrong with it comes with a status that says all is well)
+            const answer = await this.api.post<{ success?: string }>('members', details);
+            if (!answer.success) throw new Error('Refused');
+            await this.load();
         } catch (error) {
             this.site.notify(false, reason(error, 'The member could not be added.'));
         }

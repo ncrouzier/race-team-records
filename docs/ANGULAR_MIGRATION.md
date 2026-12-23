@@ -5,10 +5,9 @@ a time, with both running side by side, and must **look and work the same**
 throughout. This document says how it works, how to move a page, what is done
 and what is left. Keep it up to date with every page.
 
-**Status (December 23, 2026):** 12 pages moved: the pilot (Race Types), batch 1
-(Contact, Gallery, the account pages), and the first two of batch 2 (Volunteer
-Jobs, Volunteer Submissions), which came with the shared parts its other pages
-need. Next: the rest of batch 2.
+**Status (December 23, 2026):** 19 pages moved: the pilot (Race Types), batch 1
+(Contact, Gallery, the account pages) and batch 2 (the admin lists). Next:
+batch 3.
 
 ## How the two run together
 
@@ -49,6 +48,10 @@ exactly as before and never downloads Angular.
 - **Requests go through AngularJS's `$http`.** Its interceptors keep the admin
   menu's counts and the cached race and member data right, and the loading bar
   sees every request. At the end only `ng/site/api.ts` changes.
+- **The result and race forms stay AngularJS until batch 7.** A moved page opens
+  them through the bridge: `site.editResult()`, `editRace()` and `addResult()`
+  give what was saved, or null. The request or submission passed is shown above
+  the form, whose tick boxes write in that object (`keepOpen`, `addPhotoLink`).
 - **No zone.js.** Angular redraws when a signal changes, so keep what a
   template shows in signals (or reactive forms), never in plain fields changed
   later by a promise.
@@ -74,13 +77,14 @@ In `ng/shared/`. Each file starts with an example.
 
 | Part | File | In AngularJS |
 |---|---|---|
-| Dialogs, confirmations | `dialogs.ts` | `$uibModal`, `dialogs.confirm`. `keepOpen` is `backdrop: 'static'` |
+| Dialogs, confirmations | `dialogs.ts` | `$uibModal`, `dialogs.confirm`. `keepOpen` is `backdrop: 'static'`, `className` is `windowClass`. A confirmation can have its middle part in bold |
 | Date field and calendar | `date-picker.ts`, `calendar.ts` | `uib-datepicker-popup` |
 | Days | `days.ts` | `new Date()`, `timezone: 'utc'` |
-| Searchable list | `search-select.ts` | `ui-select`, of texts or of anything |
+| Searchable list | `search-select.ts` | `ui-select`, of texts or of anything. `clearable` is `allow-clear` |
 | Pick a member, pick a race | `member-select.ts`, `race-select.ts` | The same `ui-select`, copied in each view |
 | Members to pick from, name, age | `members.ts` | `MembersService`, `ageFilter` |
 | Pages of a long list | `paging.ts` | `dir-paginate`, `dir-pagination-controls` |
+| Previous / Next, for a list the server pages | `pager.ts` | The buttons of the two logs |
 | Search box with its "x" | `search-box.ts` | `ng-model-options="{debounce: 150}"` |
 | Tooltip | `tooltip.ts` | `uib-tooltip` |
 | Marked search matches | `highlight.ts` | `highlight` |
@@ -136,6 +140,11 @@ To go back, revert that page's commit.
 | `Analytics.event` | `inject(SITE).track()` |
 | `auto-focus` | `autoFocus` |
 
+| A native date field | `<input type="date" [value]="from()" (input)="...">`: its value is already a `Day` |
+| `ng-bind-html` | `[innerHTML]`, which drops anything unsafe too. Never `bypassSecurityTrust...` |
+| `$rootScope.unseenActivityCount` | `inject(SITE).watchUnseen()` and `setUnseen()` |
+| `$state.go(..., { location: 'replace' })` | `inject(SITE).setParams(params, true)` |
+
 ### Traps
 
 - `[hidden]` does nothing on an element whose class sets `display` (buttons,
@@ -155,6 +164,14 @@ To go back, revert that page's commit.
 - In AngularJS an invalid field has no value, so messages comparing two fields
   wait until both are valid (`mismatch()`).
 - `.gitignore` ignores every folder named `results`, except under `ng/`.
+- `[srcdoc]` on an `<iframe>` goes through Angular's sanitizer, which would strip
+  an email's styles. `email-frame.ts` sets it itself, with the sandbox first.
+- `uib-tooltip` without `tooltip-append-to-body` put the tooltip beside the
+  element, which nudged its neighbours. `appTooltip` does not, so pictures of
+  an open tooltip can differ there.
+- The rules shared with the server (`window.CorrectionRequests`,
+  `window.ResultSubmissions`...) come with `app.min.js`. Describe them in
+  TypeScript next to the page (`correction.ts`); import them for real in batch 8.
 - Some `ui-select` lists only highlight what is typed and do not filter
   (no `| filter` in the view). `keepAll` does the same.
 - AngularJS edit dialogs often edit the row itself, so a cancelled edit stayed
@@ -190,9 +207,18 @@ What changed for the admins using it:
 | Contact, Gallery | Dec 23, 2026 | The "x" on a message closes it (it did nothing) |
 | Log in, Sign up, Forgot and Reset password, Email and Magic login | Dec 23, 2026 | A login that fails for want of a connection says so (it said nothing). A link asking to return to another site no longer passes that address on |
 | Profile | Dec 23, 2026 | None |
-
 | Volunteer Jobs | Dec 23, 2026 | Cancelled edits are discarded; refused saves and removals say so. See "Dates" below |
 | Volunteer Submissions | Dec 23, 2026 | None. It shares the add dialog of Volunteer Jobs, so both moved together |
+| Users | Dec 23, 2026 | Refused saves and removals say why, and a user stays in the list when not deleted. "Add" and "Edit" wait for the members to be loaded |
+| Activity Log | Dec 23, 2026 | The comments diff has no stray indent or empty line. A deletion that fails says so |
+| Email Log | Dec 23, 2026 | None |
+| Age-grading Tables | Dec 23, 2026 | None |
+| Hosted Pages | Dec 23, 2026 | An old error message goes away on the next change. The icon buttons have names for screen readers |
+| Corrections, Result Submissions | Dec 23, 2026 | None. The forms they open are still AngularJS |
+
+Users, Activity Log, Age-grading Tables and Hosted Pages now send anyone who is
+not an admin to the home page, as the others did. Before, they showed an empty
+page (the server gave them nothing).
 
 Dates, on both volunteer pages:
 
@@ -214,7 +240,7 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 | Part | Needed by | Effort |
 |---|---|---|
 | ~~Date picker, tooltips, paging, lists of members and races~~ (done) | Most forms and lists | |
-| Searchable list: several choices, photos, an "x" to clear | Users (the "x"), Banners, filters | Medium |
+| Searchable list: several choices, photos (the "x" to clear is done) | Banners, filters | Medium |
 | Filters (`filters.js`, 1,400 lines: times, paces, ages, ranks) | Nearly every page | High: port with unit tests against the current results |
 | Cached data (`DataCacheService`, `staleCache`) and `ResultsService`, `MembersService` | Members, results, stats | High |
 | Charts and maps (`chartDirectives`, `otherDirectives`) | Stats, members | Medium |
@@ -225,7 +251,7 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 | Batch | Pages | Effort |
 |---|---|---|
 | ~~1. Simple~~ (done) | Contact, Gallery, Log in, Sign up, Forgot and Reset password, Email and Magic login, Profile | Medium |
-| 2. Admin lists | ~~Race Types, Volunteer Jobs, Volunteer Submissions~~ (done), Users, Activity Log, Email Log, Age-grading Tables, Hosted Pages, Corrections and Result Submissions (these two open the result and race forms, still AngularJS: they need a way to) | Medium |
+| ~~2. Admin lists~~ (done) | Race Types, Volunteer Jobs, Volunteer Submissions, Users, Activity Log, Email Log, Age-grading Tables, Hosted Pages, Corrections, Result Submissions | Medium |
 | 3. Larger admin | Race Series, Applications, Comp Race Forms, Banners, Report, Requirements | Medium |
 | 4. Public reading | About age grading, Tools, Records (3), Series, Awards, Not a Cult | Medium |
 | 5. Members | Member list, bio, stats, head to head, year in review, records, volunteer jobs | High |

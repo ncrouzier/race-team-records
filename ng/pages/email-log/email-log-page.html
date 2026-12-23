@@ -1,0 +1,114 @@
+<div class="jumbotron email-log-page">
+    <div class="racetypes-content">
+        <div class="member-card email-log-card">
+            <div class="member-card-header">
+                <h3><i class="fa fa-envelope-o"></i> Email Log</h3>
+                <span class="member-results-count">{{ total() | number }} email{{ total() === 1 ? '' : 's' }}</span>
+            </div>
+            @if (user()?.role !== 'admin') {
+                <p class="email-log-intro">
+                    The emails sent about team applications and comp race forms.
+                </p>
+            }
+
+            <div class="site-filters site-filters-stack email-log-filters">
+                <label>
+                    Type
+                    <select #kinds class="form-control input-sm email-log-type" (change)="filter({ kind: kinds.value })">
+                        <option value="" [selected]="!filters().kind">All types</option>
+                        @for (option of kindOptions(); track option.kind) {
+                            <option [value]="option.kind" [selected]="option.kind === filters().kind">{{ option.label }}</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    Status
+                    <select #statuses class="form-control input-sm" (change)="filter({ status: statuses.value })">
+                        <option value="" [selected]="!filters().status">Any</option>
+                        @for (option of statusOptions; track option.key) {
+                            <option [value]="option.key" [selected]="option.key === filters().status">{{ option.label }}</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    From
+                    <input #first type="date" class="form-control input-sm" [value]="filters().from" (input)="filter({ from: first.value })">
+                </label>
+                <label>
+                    To
+                    <input #last type="date" class="form-control input-sm" [value]="filters().to" (input)="filter({ to: last.value })">
+                </label>
+                <!-- Search, Hide automatic and Clear stay together: the row only
+                     breaks before them, never leaving Clear on its own line -->
+                <div class="site-filters-tail">
+                <label class="site-search">
+                    Search
+                    <span appSearchBox [value]="filters().q" (valueChange)="filter({ q: $event })" [delay]="400" placeholder="Subject, recipient, sender..."></span>
+                </label>
+                <label class="site-filters-check" title="Leave out what the site sends by itself: notices to the captains and admin, confirmations, account emails">
+                    <input #manual type="checkbox" [checked]="!!filters().manual" (change)="filter({ manual: manual.checked ? '1' : '' })"> Hide automatic
+                </label>
+                @if (filtered()) {
+                    <button type="button" class="mcrrc-btn site-filters-clear" (click)="clear()">
+                        <i class="fa fa-times"></i> Clear
+                    </button>
+                }
+                </div>
+            </div>
+
+            @if (failed()) {<div class="alert alert-danger">Could not load the email log.</div>}
+
+            <div class="table-responsive pc-wrap">
+                <table class="table member-table pc-table email-log-table">
+                    <thead>
+                        <tr>
+                            <th class="email-log-date">Sent</th>
+                            <th>Email</th>
+                            <th>To</th>
+                            <th>Status</th>
+                            <th>By</th>
+                            <th>About</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (email of emails(); track email._id) {
+                            <tr class="hoverhand" (click)="open(email)" title="Open this email">
+                                <td class="pc-side email-log-date">{{ email.createdAt | date:'MMM d, y, h:mm a' }}</td>
+                                <td class="pc-main">
+                                    <div class="email-log-subject">{{ email.subject || '(no subject)' }}</div>
+                                    <div class="email-log-type-label">{{ kindLabel(email.kind) }}</div>
+                                </td>
+                                <td class="pc-detail email-log-to" data-label="To">{{ addresses(email.to) }}</td>
+                                <td class="pc-detail" data-label="Status">
+                                    @switch (email.status) {
+                                        @case ('sent') {<span class="site-tag site-tag-success">Sent</span>}
+                                        @case ('failed') {<span class="site-tag site-tag-danger" [appTooltip]="email.error">Failed</span>}
+                                        @case ('off') {<span class="site-tag site-tag-muted" appTooltip="Email is switched off on this site (SEND_EMAIL_FOR_FORM)">Not sent</span>}
+                                    }
+                                </td>
+                                <td class="pc-detail" data-label="By">{{ email.sentBy?.username === 'system' ? 'Automatic' : email.sentBy?.username }}</td>
+                                <td class="pc-detail email-log-about" [class.pc-empty]="!email.about?.name" data-label="About">
+                                    @if (aboutHref(email.about); as href) {<a siteLink [href]="href" (click)="$event.stopPropagation()" [title]="'Open ' + email.about?.name">{{ email.about?.name }}</a>}
+                                    @else {<span>{{ email.about?.name }}</span>}
+                                </td>
+                            </tr>
+                        } @empty {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted pc-line email-log-empty">
+                                    @if (loading()) {
+                                        <i class="fa fa-spinner fa-spin"></i> Loading…
+                                    } @else {
+                                        <i class="fa fa-info-circle"></i>
+                                        {{ filtered() ? 'No email matches these filters.' : 'No emails yet.' }}
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <app-pager [page]="page()" [pages]="pages()" (go)="goTo($event)" />
+        </div>
+    </div>
+</div>

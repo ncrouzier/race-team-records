@@ -254,16 +254,14 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
         }).state('/users', {
             // q: the search box filled in (a link from the Email Log)
             url: "/users?q",
-            templateUrl: "views/users.html",
-            controller: 'UsersController'
+            template: '<ng-page page="users"></ng-page>'
         }).state('/banners', {
             url: "/banners",
             templateUrl: "views/banners.html",
             controller: 'BannersController'
         }).state('/activitylogs', {
             url: "/activitylogs",
-            templateUrl: "views/activitylogs.html",
-            controller: 'ActivityLogController'
+            template: '<ng-page page="activity-log"></ng-page>'
         }).state('/email-log', {
             // The emails the site sent: captains see their duties' (applications,
             // comp race forms), admins all (app/emailLogRoutes.js). Filters in the URL.
@@ -279,12 +277,10 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
                 q: { dynamic: true, squash: true, value: null },
                 page: { dynamic: true, squash: true, value: null }
             },
-            templateUrl: "views/emailLog.html",
-            controller: 'EmailLogController'
+            template: '<ng-page page="email-log"></ng-page>'
         }).state('/agegrading-tables', {
             url: "/agegrading-tables",
-            templateUrl: "views/ageGradingTables.html",
-            controller: 'AgeGradingTablesController'
+            template: '<ng-page page="age-grading-tables"></ng-page>'
         }).state('/volunteer-jobs', {
             url: "/volunteer-jobs",
             template: '<ng-page page="volunteer-jobs"></ng-page>'
@@ -438,8 +434,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
         // not this app: see app/routes.js)
         .state('/hosted-pages', {
             url: "/hosted-pages",
-            templateUrl: "views/hostedPages.html",
-            controller: 'HostedPagesController'
+            template: '<ng-page page="hosted-pages"></ng-page>'
         })
         // Public: the same race across editions, confirmed links only
         .state('/series', {
@@ -456,8 +451,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
         .state('/corrections', {
             url: "/corrections?tab",
             params: { tab: { value: 'open', dynamic: true, squash: true } },
-            templateUrl: "views/corrections.html",
-            controller: 'CorrectionsController'
+            template: '<ng-page page="corrections"></ng-page>'
         })
         // Members report a result or a volunteer job; admins add them from
         // the Result / Volunteer Submissions pages below
@@ -475,8 +469,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
         .state('/result-submissions', {
             url: "/result-submissions?tab",
             params: { tab: { value: 'pending', dynamic: true, squash: true } },
-            templateUrl: "views/resultSubmissions.html",
-            controller: 'ResultSubmissionsController'
+            template: '<ng-page page="result-submissions"></ng-page>'
         })
         // Admin: volunteer jobs members submitted (app/volunteerSubmissionRoutes.js)
         .state('/volunteer-submissions', {

@@ -1,0 +1,55 @@
+<div class="modal-header">
+    <h4 class="modal-title"><i class="fa fa-envelope-o"></i> {{ email().subject || '(no subject)' }}</h4>
+</div>
+
+<div class="modal-body email-log-detail">
+    @if (email().status === 'failed') {
+        <div class="alert alert-danger">
+            <i class="fa fa-exclamation-triangle"></i> This email could not be sent: {{ email().error }}
+        </div>
+    }
+    @if (email().status === 'off') {
+        <div class="alert alert-warning">
+            <i class="fa fa-ban"></i> Not sent: email is switched off on this site (SEND_EMAIL_FOR_FORM).
+        </div>
+    }
+
+    <dl class="email-log-headers">
+        <dt>Type</dt><dd>{{ kindLabel() }}</dd>
+        <dt>Sent</dt><dd>{{ email().createdAt | date:'EEE, MMM d, y, h:mm a' }}
+            by {{ email().sentBy?.username === 'system' ? 'the site (automatic)' : email().sentBy?.username }}</dd>
+        <dt>From</dt><dd>{{ addresses([email().from]) }}</dd>
+        <dt>To</dt><dd>{{ addresses(email().to) }}</dd>
+        @if (email().cc?.length) {<dt>Cc</dt><dd>{{ addresses(email().cc) }}</dd>}
+        @if (email().bcc?.length) {<dt>Bcc</dt><dd>{{ addresses(email().bcc) }}</dd>}
+        @if (email().replyTo?.address) {<dt>Reply to</dt><dd>{{ addresses([email().replyTo!]) }}</dd>}
+        @if (email().about?.name) {
+            <dt>About</dt>
+            <dd>
+                @if (aboutHref(email().about); as href) {<a siteLink [href]="href" (click)="close()">{{ email().about?.name }}</a>}
+                @else {<span>{{ email().about?.name }}</span>}
+            </dd>
+        }
+        @if (email().providerMessageId) {<dt>Message id</dt><dd class="email-log-msgid">{{ email().providerMessageId }}</dd>}
+    </dl>
+
+    @if (loading()) {
+        <div class="email-log-loading"><i class="fa fa-spinner fa-spin"></i> Loading the email…</div>
+    } @else if (failed()) {
+        <div class="alert alert-danger">Could not load this email.</div>
+    } @else {
+        <div>
+            @if (email().redacted) {
+                <p class="email-log-redacted">
+                    <i class="fa fa-lock"></i> The sign-in link or code in this email is replaced by [removed]: it is not kept.
+                </p>
+            }
+            @if (email().html; as html) {<iframe class="email-log-body" [appEmailFrame]="html" title="The email"></iframe>}
+            @else {<pre class="email-log-body email-log-text">{{ email().text }}</pre>}
+        </div>
+    }
+</div>
+
+<div class="modal-footer site-modal-footer">
+    <button class="mcrrc-btn" (click)="close()">Close</button>
+</div>

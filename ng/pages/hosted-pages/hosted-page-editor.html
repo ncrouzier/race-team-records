@@ -1,0 +1,84 @@
+<h4 class="hp-editor-title">{{ page() ? 'Edit "' + form.controls.title.value.trim() + '"' : 'Upload a page' }}</h4>
+<form [formGroup]="form" (ngSubmit)="save()">
+    <div class="hp-field">
+        <label>HTML file</label>
+        <input #files type="file" accept=".html,.htm,text/html" aria-label="HTML file" (change)="choose(files.files?.[0])">
+        @if (file(); as file) {
+            <p class="help-block">
+                <i class="fa fa-check text-success"></i> {{ file.name }} ({{ formatSize(file.html.length) }}) ready
+            </p>
+        } @else if (page()) {
+            <p class="help-block">
+                Current file: {{ page()?.filename || 'uploaded page' }}. Choose a file only to replace it.
+            </p>
+        }
+        <p class="help-block">
+            One self-contained file: images and styles inside it, or linked from elsewhere on the web. Up to 10 MB.
+        </p>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-6 hp-field">
+            <label>Title</label>
+            <input class="form-control" aria-label="Title" formControlName="title" (input)="titleChanged()" maxlength="200" required>
+        </div>
+        <div class="col-sm-6 hp-field">
+            <label>Address</label>
+            <div class="input-group">
+                <span class="input-group-addon">/pages/</span>
+                <input class="form-control" aria-label="Address" formControlName="slug" (input)="slugChanged()" maxlength="80"
+                    placeholder="team-handbook">
+            </div>
+            <p class="help-block">Lowercase letters, numbers and dashes. Changing it breaks links already shared.</p>
+        </div>
+    </div>
+
+    <div class="hp-field">
+        <label>Description <span class="hp-optional">(optional)</span></label>
+        <input class="form-control" aria-label="Description" formControlName="description" maxlength="300"
+            placeholder="Shown when the link is shared on social media or in messages">
+    </div>
+
+    <div class="hp-field">
+        <label>Who can see it</label>
+        <div class="hp-btn-row" role="group">
+            @for (level of levels; track level.key) {<button type="button" class="mcrrc-btn" [class.is-on]="form.controls.access.value === level.key"
+                (click)="form.controls.access.setValue(level.key)">
+                <i class="fa fa-fw" [class]="level.icon"></i> {{ level.label }}
+            </button>}
+        </div>
+    </div>
+
+    <div class="hp-checks">
+        <label class="hp-check">
+            <input type="checkbox" formControlName="published">
+            <span><strong>Published</strong> <span class="text-muted">(a draft can only be opened by admins)</span></span>
+        </label>
+        <label class="hp-check">
+            <input type="checkbox" formControlName="showBanner">
+            <span><strong>Show the site bar</strong> <span class="text-muted">(a bar at the very top with a link back to the site)</span></span>
+        </label>
+        <label class="hp-check">
+            <input type="checkbox" formControlName="trusted">
+            <span><strong>Trusted</strong> <span class="text-muted">(run as part of the site, not sandboxed)</span></span>
+        </label>
+    </div>
+    @if (form.controls.trusted.value) {
+        <div class="alert alert-warning hp-trusted-warning">
+            <i class="fa fa-exclamation-triangle"></i>
+            A trusted page's scripts act as whoever is viewing it: they can use that person's login and the
+            site's data, including an admin's. Only turn this on for a page you wrote or fully trust, and only
+            if it needs the site's API. Most pages work sandboxed.
+        </div>
+    }
+
+    @if (error()) {<div class="alert alert-danger">{{ error() }}</div>}
+
+    <div class="hp-btn-row">
+        <button type="submit" class="member-primary-btn" [disabled]="saving()">
+            <i class="fa" [class]="saving() ? 'fa-spinner fa-spin' : 'fa-check'"></i>
+            {{ page() ? 'Save' : 'Upload' }}
+        </button>
+        <button type="button" class="mcrrc-btn" (click)="cancelled.emit()">Cancel</button>
+    </div>
+</form>

@@ -1,5 +1,5 @@
 // Correction requests (app/correctionRoutes.js): members suggest fixes to
-// their own results; admins review them on /corrections.
+// their own results. (Admins review them on /corrections: ng/pages/corrections.)
 angular.module('mcrrcApp').factory('CorrectionService', ['$http', '$uibModal', function ($http, $uibModal) {
 
     var factory = {};
@@ -19,19 +19,6 @@ angular.module('mcrrcApp').factory('CorrectionService', ['$http', '$uibModal', f
 
     factory.withdraw = function (id) {
         return $http.delete('/api/corrections/' + id).then(data);
-    };
-
-    // status: 'open' or 'done'
-    factory.list = function (status) {
-        return $http.get('/api/corrections', { params: { status: status } }).then(data);
-    };
-
-    factory.markSaved = function (id, kind, keepOpen) {
-        return $http.post('/api/corrections/' + id + '/saved', { kind: kind, keepOpen: !!keepOpen }).then(data);
-    };
-
-    factory.dismiss = function (id, reason) {
-        return $http.post('/api/corrections/' + id + '/dismiss', { reason: reason }).then(data);
     };
 
     // The member's form. status: what forResult answered. Resolves 'sent' or

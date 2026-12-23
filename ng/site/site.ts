@@ -10,6 +10,10 @@ export interface User {
     role: 'user' | 'captain' | 'admin';
 }
 
+export interface SavedThing {
+    _id: string;
+}
+
 export interface SiteBridge {
     // Through AngularJS's $http, so that its interceptors (the admin menu's
     // counts, the cached data) and the loading bar see every request
@@ -25,15 +29,27 @@ export interface SiteBridge {
     go(path: string): void;
     // The same, without leaving this page to come Back to
     replaceWith(path: string): void;
-    // Changes the page's own address (?tab=done) and nothing else
-    setParams(params: Record<string, string | null>): void;
+    // Changes the page's own address (?tab=done) and nothing else. replace: Back
+    // does not return to the address before
+    setParams(params: Record<string, string | null>, replace?: boolean): void;
     // The lists this browser keeps (DataCacheService.js), as copies: whatever
     // is done to them stays in the page
     cached(list: 'members' | 'volunteerJobs'): PromiseLike<unknown>;
+    // The admin's count of activity log entries not seen yet, which the menus
+    // show too. Calls back now and at each change, until the function it gives
+    // back is called.
+    watchUnseen(callback: (count: number) => void): () => void;
+    setUnseen(count: number): void;
+    // The result and race forms, still AngularJS (ResultsService.js): what was
+    // saved, or nothing when cancelled. A request or submission is shown above
+    // the form, whose tick boxes write in it (keepOpen, addPhotoLink).
+    editResult(id: string, request?: object): PromiseLike<SavedThing | null>;
+    editRace(id: string, request?: object): PromiseLike<SavedThing | null>;
+    addResult(submission: object): PromiseLike<SavedThing | null>;
     // Who just logged in, and how: reloads the site at that page, or at home
     loggedIn(user: User, method: string, returnTo: string | null): void;
     // Google Analytics (AnalyticsService.js): never names or emails
-    track(event: string, params?: Record<string, string>): void;
+    track(event: string, params?: Record<string, string | boolean>): void;
     notify(successful: boolean, text: string): void;
     reportError(error: unknown): void;
 }

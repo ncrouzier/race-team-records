@@ -349,7 +349,7 @@ test.describe('dates and menus', () => {
     test('the email log filters by type, and back to all', async ({ page, loginAs }) => {
         await loginAs('captain');
         await open(page, '/email-log');
-        const status = page.locator('[ng-model="filters.status"]');
+        const status = page.getByLabel('Status');
         await expect(status.locator('option:checked')).toHaveText('Any');
         await status.selectOption({ index: 1 });
         await expect(page).toHaveURL(/status=/);
@@ -373,7 +373,7 @@ test.describe('dialogs that are cancelled', () => {
         'add a race type': ['/racetypes', '.member-primary-btn:has-text("Add Race Type")', 'Cancel'],
         'edit a race type': ['/racetypes', '[title="Edit race type"]', 'Cancel'],
         'remove a race type': ['/racetypes', '[title="Remove race type"]', 'No'],
-        'add a user': ['/users', '[ng-click="addUser()"]', 'Cancel'],
+        'add a user': ['/users', '.member-primary-btn:has-text("Add User")', 'Cancel'],
         'edit a user': ['/users', '[title="Edit user"]', 'Cancel'],
         'delete a user': ['/users', '[title="Delete user"]', 'No'],
         'add a volunteer job': ['/volunteer-jobs', '.member-primary-btn:has-text("Add Volunteer Job")', 'Cancel'],
@@ -382,9 +382,9 @@ test.describe('dialogs that are cancelled', () => {
         'create a race form': ['/comp-race-forms', '[ng-click="createForm()"]', 'Cancel'],
         'approve an application': ['/applications', '[ng-click="approve(application)"]', 'Cancel'],
         'reject an application': ['/applications', '[ng-click="reject(application)"]', 'Cancel'],
-        'delete a hosted page': ['/hosted-pages', '[ng-click="deletePage(page)"]', 'No'],
+        'delete a hosted page': ['/hosted-pages', '[aria-label="Delete"]', 'No'],
         'delete a log entry': ['/activitylogs', '[title="Delete entry"]', 'No'],
-        'add a submitted result': ['/result-submissions', '[ng-click="addResult(s)"]', 'Cancel']
+        'add a submitted result': ['/result-submissions', 'button:has-text("Create result")', 'Cancel']
     };
     for (const [name, [url, opener, button]] of Object.entries(CASES)) {
         test(name, async ({ page, loginAs }) => {
@@ -425,7 +425,7 @@ test.describe('Angular pages', () => {
     test('only a page moved to Angular downloads it, and it can be left and opened again', async ({ page, loginAs }) => {
         const files = angularFiles(page);
         await loginAs('admin');
-        await open(page, '/users');
+        await open(page, '/banners');
         expect(files).toEqual([]);
         for (let visit = 0; visit < 2; visit++) {
             await page.getByRole('link', { name: 'Admin tools' }).click();
@@ -504,7 +504,7 @@ test.describe('Angular pages', () => {
 
     test('a click outside, or the Back button, closes the dialog', async ({ page, loginAs }) => {
         await loginAs('admin');
-        await open(page, '/users');
+        await open(page, '/banners');
         await page.getByRole('link', { name: 'Admin tools' }).click();
         await page.getByRole('link', { name: 'Race Types' }).first().click();
         await page.getByRole('button', { name: 'Add Race Type' }).click();
@@ -605,6 +605,12 @@ test.describe('Angular pages', () => {
         await page.keyboard.press('Escape');
         await expect(page.locator('body > .select2-container')).toHaveCount(0);
         await expect(dialog(page).locator('.vj-event-fields .select2-choice')).toBeFocused();
+        // However fast it comes
+        await dialog(page).locator('.vj-event-fields .select2-choice').evaluate(choice => {
+            choice.click();
+            document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        });
+        await expect(page.locator('body > .select2-container')).toHaveCount(0);
         await page.mouse.click(5, 800);
         await page.waitForTimeout(400);
         await expect(dialog(page)).toBeVisible();
@@ -909,9 +915,133 @@ test.describe('changes', () => {
         const card = page.locator('.crq-card', { hasText: 'Please check the time' });
         await expect(card).toHaveCount(1);
         await card.getByRole('button', { name: 'Dismiss' }).click();
-        await page.locator('[ng-model="dismissing.reason"]').fill('A test');
+        await page.getByPlaceholder('Reason (optional').fill('A test');
         await page.locator('button[type=submit]', { hasText: 'Dismiss' }).click();
         await expect(page.locator('.crq-card', { hasText: 'Please check the time' })).toHaveCount(0);
+    });
+
+    // The result and race forms are AngularJS's own, opened from these pages
+    test('a correction saved from the result form is handled', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/corrections');
+        const card = page.locator('.crq-card', { hasText: 'The gun time was entered.' });
+        await card.getByRole('button', { name: 'Edit race' }).click();
+        await expect(dialog(page)).toContainText('The gun time was entered.');
+        await answer(page, 'Cancel');
+        await expect(card).toHaveCount(1);
+        await card.getByRole('button', { name: 'Edit result' }).click();
+        await expect(dialog(page)).toContainText('The gun time was entered.');
+        await dialog(page).locator('.site-modal-footer .member-primary-btn').locator('visible=true').click();
+        // (what the form thinks of the test data)
+        const anyway = dialog(page).getByRole('button', { name: 'Save anyway' });
+        await expect.poll(async () => await dialog(page).count() === 0 || await anyway.isVisible()).toBe(true);
+        if (await anyway.isVisible()) await anyway.click();
+        await expect(dialog(page)).toHaveCount(0);
+        await expect(card).toHaveCount(0);
+        await page.getByRole('tab', { name: 'Done' }).click();
+        await expect(card).toContainText('Handled');
+        await card.getByRole('link', { name: /10K/ }).click();
+        await expect(page).toHaveURL(/results\/\w{24}$/);
+    });
+
+    test('a submitted result is added from the result form, and can be seen', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/result-submissions');
+        const card = page.locator('.crq-card', { hasText: 'Riverbend 5K' });
+        await card.getByRole('button', { name: 'Create result' }).click();
+        await expect(dialog(page)).toContainText('Riverbend 5K');
+        await dialog(page).locator('.site-modal-footer .member-primary-btn').locator('visible=true').click();
+        await expect(dialog(page)).toHaveCount(0);
+        await expect(page.getByText('Nothing to add. All caught up.')).toBeVisible();
+        await page.getByRole('tab', { name: 'Done' }).click();
+        await expect(card).toContainText('Added');
+        await card.getByRole('link', { name: 'View result' }).click();
+        await expect(page).toHaveURL(/results\/\w{24}$/);
+        await expect(page.locator('body')).toContainText('Riverbend 5K');
+    });
+
+    test('an admin adds, edits and deletes a user', async ({ page, loginAs, problems }) => {
+        await loginAs('admin');
+        await open(page, '/users');
+        const row = page.locator('.users-table tbody tr', { hasText: 'added@example.com' });
+        const save = () => dialog(page).locator('button[type=submit]').click();
+        await page.getByRole('button', { name: 'Add User' }).click();
+        await expect(dialog(page).locator('button[type=submit]')).toBeDisabled();
+        await dialog(page).locator('input[name=username]').fill(' Added User ');
+        await dialog(page).locator('input[name=email]').fill('added@example.com');
+        await dialog(page).locator('input[name=password]').fill(PASSWORD);
+        await dialog(page).locator('.select2-choice').click();
+        await page.locator('.ui-select-dropdown:visible input').fill('calloway');
+        await page.locator('.ui-select-choices-row:visible').first().click();
+        await save();
+        await expect(row).toContainText('Calloway');
+        await expect(row.locator('.users-name')).toHaveText('Added User');
+
+        await row.getByTitle('Edit user').click();
+        await dialog(page).locator('.select2-search-choice-close').click();
+        await dialog(page).locator('select').selectOption({ label: 'captain' });
+        await dialog(page).getByRole('button', { name: 'Disabled' }).click();
+        await save();
+        await expect(row).toContainText('disabled');
+        await expect(row).toContainText('captain');
+        await expect(row).not.toContainText('Calloway');
+        const saved = (await (await page.request.get('/api/users')).json()).find(user => user.email === 'added@example.com');
+        expect([saved.member, saved.enabled, saved.role]).toEqual([null, false, 'captain']);
+
+        await row.getByTitle('Delete user').click();
+        await expect(dialog(page).locator('strong')).toHaveText('Added User');
+        await answer(page, 'Yes');
+        await expect(row).toHaveCount(0);
+        expect(problems).toEqual([]);
+    });
+
+    test('a hosted page is uploaded, published and deleted', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/hosted-pages');
+        await page.getByRole('button', { name: 'Upload a page' }).click();
+        await page.locator('input[type=file]').setInputFiles({ name: 'plan.html', mimeType: 'text/html', buffer: Buffer.from('<html><head><title>Race plan</title></head><body>Go</body></html>') });
+        await expect(page.locator('.hp-editor input[required]')).toHaveValue('Race plan');
+        await page.locator('.hp-editor button[type=submit]').click();
+        const row = page.locator('.hp-table tbody tr', { hasText: '/pages/race-plan' });
+        await expect(row).toContainText('Draft');
+        await row.locator('.fa-eye').click();
+        await expect(row).toContainText('Published');
+        expect(await (await page.request.get('/pages/race-plan')).text()).toContain('Go');
+        await row.locator('.fa-trash').click();
+        await answer(page, 'Yes');
+        await expect(row).toHaveCount(0);
+    });
+
+    test('marking the activity log as seen clears it in the menu too', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/activitylogs');
+        const badge = page.locator('a[ui-sref="/activitylogs"] .crf-unseen-badge');
+        await expect(badge.first()).toBeAttached();
+        const unseen = page.locator('.crf-row-unseen');
+        const rows = await unseen.count();
+        await unseen.first().getByTitle('View details').click();
+        await answer(page, 'Close');
+        await expect(unseen).toHaveCount(rows - 1);
+        if (rows > 1) await expect(badge.first()).toHaveText(String(rows - 1));
+        else await expect(badge).toHaveCount(0);
+        const all = page.getByRole('button', { name: 'Mark all as seen' });
+        if (rows > 1) await all.click();
+        else await expect(all).toBeDisabled();
+        await expect(unseen).toHaveCount(0);
+        await expect(badge).toHaveCount(0);
+    });
+
+    test('the age grading tables are exported as they are shown', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/agegrading-tables');
+        await expect(page.locator('.agt-table tbody tr').first()).toBeVisible();
+        const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export CSV' }).click()]);
+        expect(download.suggestedFilename()).toMatch(/^agegrading-road-male-\d+\.csv$/);
+        const lines = require('fs').readFileSync(await download.path(), 'utf8').split('\n');
+        const shown = await page.locator('.agt-table tbody tr').first().locator('th, td').allTextContents();
+        expect(lines[1].split(',')).toEqual(shown);
+        await page.getByRole('button', { name: 'Refresh server cache' }).click();
+        await expect(page.getByText('Age grading cache refreshed.')).toBeVisible();
     });
 
     test('a visitor sends a message, and it arrives', async ({ page, request }) => {

@@ -1,0 +1,96 @@
+<div class="jumbotron activity-log-page">
+    <div class="racetypes-content">
+        <div class="member-card activity-log-card">
+            <div class="member-card-header">
+                <h3><i class="fa fa-list-alt"></i> Activity Log</h3>
+                <div class="activity-log-header-actions">
+                    <span class="member-results-count">{{ total() | number }} entr{{ total() === 1 ? 'y' : 'ies' }}</span>
+                    <button class="mcrrc-btn" [disabled]="!unseen()" (click)="markAllSeen()">
+                        <i class="fa fa-check"></i> Mark all as seen
+                        @if (unseen()) {<span>({{ unseen() }})</span>}
+                    </button>
+                </div>
+            </div>
+            <div>
+                <!-- Filters row -->
+                <div class="site-filters site-filters-stack activity-log-filters">
+                    <!-- Its own row on a phone, so From and To share one -->
+                    <label class="site-filters-wide">
+                        Action
+                        <select #actions class="form-control input-sm activity-log-action" (change)="filter(action, actions.value)">
+                            <option value="" [selected]="!action()">All actions</option>
+                            @for (option of actionOptions(); track option) {
+                                <option [value]="option" [selected]="option === action()">{{ actionLabel(option) }}</option>
+                            }
+                        </select>
+                    </label>
+                    <label>
+                        From
+                        <input #first type="date" class="form-control input-sm" [value]="from()" (input)="filter(from, first.value)">
+                    </label>
+                    <label>
+                        To
+                        <input #last type="date" class="form-control input-sm" [value]="to()" (input)="filter(to, last.value)">
+                    </label>
+                    <!-- Half a row on a phone: Clear goes beside it -->
+                    <label class="site-search site-filters-half">
+                        User
+                        <span appSearchBox [value]="search()" (valueChange)="filter(search, $event)" [delay]="400" placeholder="Username…"></span>
+                    </label>
+                    @if (filtered()) {
+                        <button type="button" class="mcrrc-btn site-filters-clear" (click)="clear()">
+                            <i class="fa fa-times"></i> Clear
+                        </button>
+                    }
+                </div>
+                <!-- Table -->
+                <div class="table-responsive pc-wrap">
+                <table class="table member-table pc-table activity-log-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 140px;">Date</th>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Description</th>
+                            <th>Target</th>
+                            <th style="width: 50px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (log of logs(); track log._id) {
+                            <tr [class.crf-row-unseen]="log.unseen">
+                                <td class="pc-side" style="white-space: nowrap;">
+                                    @if (log.unseen) {<span class="crf-nav-dot" title="Unseen"></span> }
+                                    {{ log.createdAt | date:'yyyy-MM-dd HH:mm' }}
+                                </td>
+                                <td class="pc-detail" data-label="By">{{ log.username }}</td>
+                                <td class="pc-main">
+                                    <span class="label label-info"
+                                        style="display: inline-block; min-width: 75px; text-align: center;">{{ log.action }}</span>
+                                </td>
+                                <td class="pc-line al-desc">{{ log.description }}</td>
+                                <td class="pc-detail" [class.pc-empty]="!log.targetName" data-label="Target">
+                                    @if (targetHref(log); as href) {<a siteLink [href]="href">{{ log.targetName }}</a>}
+                                    @else if (log.targetName) {<span>{{ log.targetName }}</span>}
+                                    @else {<span class="text-muted">-</span>}
+                                </td>
+                                <td class="text-center pc-actions" style="white-space: nowrap;">
+                                    <i class="fa fa-eye hoverhand" (click)="view(log)" title="View details" style="margin-right: 8px;"></i>
+                                    <i class="fa fa-trash hoverhand" (click)="remove(log)" title="Delete entry"></i>
+                                </td>
+                            </tr>
+                        } @empty {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted pc-line" style="padding: 40px;">
+                                    <i class="fa fa-info-circle"></i> No activity logs found.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                </div>
+                <app-pager [page]="page()" [pages]="pages()" (go)="goTo($event)" />
+            </div>
+        </div>
+    </div>
+</div>

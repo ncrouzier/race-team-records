@@ -3,11 +3,16 @@
 // Downloads Angular the first time one is opened, has it draw the page in
 // here, and removes it when the visitor leaves. `site` is all that Angular
 // uses of AngularJS: ng/site/site.ts describes it, and the two must agree.
-angular.module('mcrrcApp').directive('ngPage', ['$http', '$rootScope', '$exceptionHandler', '$state', '$location', 'AuthService', 'NotificationService', 'Analytics', 'MembersService', 'VolunteerJobsService', function($http, $rootScope, $exceptionHandler, $state, $location, AuthService, NotificationService, Analytics, MembersService, VolunteerJobsService) {
+angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$exceptionHandler', '$state', '$location', 'AuthService', 'NotificationService', 'Analytics', 'MembersService', 'VolunteerJobsService', 'ResultsService', function($http, $q, $rootScope, $exceptionHandler, $state, $location, AuthService, NotificationService, Analytics, MembersService, VolunteerJobsService, ResultsService) {
     var cachedLists = {
         members: function() { return MembersService.getMembersWithCacheSupport({}); },
         volunteerJobs: function() { return VolunteerJobsService.getVolunteerJobsWithCacheSupport(); }
     };
+
+    // A form of AngularJS's, opened from outside it: what was saved, or null
+    function form(open) {
+        return $q.when().then(open).then(function(saved) { return saved && saved._id ? { _id: saved._id } : null; }, function() { return null; });
+    }
 
     var site = {
         request: function(method, url, options) {
@@ -34,11 +39,26 @@ angular.module('mcrrcApp').directive('ngPage', ['$http', '$rootScope', '$excepti
         replaceWith: function(path) {
             $rootScope.$evalAsync(function() { $location.url(path).replace(); });
         },
-        setParams: function(params) {
-            $rootScope.$evalAsync(function() { $state.go('.', params); });
+        setParams: function(params, replace) {
+            $rootScope.$evalAsync(function() { $state.go('.', params, replace ? { location: 'replace' } : {}); });
         },
         cached: function(list) {
             return cachedLists[list]().then(function(rows) { return rows.plain(); });
+        },
+        watchUnseen: function(callback) {
+            return $rootScope.$watch('unseenActivityCount', function(count) { callback(count || 0); });
+        },
+        setUnseen: function(count) {
+            $rootScope.$evalAsync(function() { $rootScope.unseenActivityCount = count; });
+        },
+        editResult: function(id, request) {
+            return form(function() { return ResultsService.retrieveResultForEdit({ _id: id }, { request: request }); });
+        },
+        editRace: function(id, request) {
+            return form(function() { return ResultsService.showEditRaceModal({ _id: id }, { request: request }); });
+        },
+        addResult: function(submission) {
+            return form(function() { return ResultsService.showAddResultFromSubmission(submission); });
         },
         loggedIn: function(user, method, returnTo) {
             AuthService.setUser(user);

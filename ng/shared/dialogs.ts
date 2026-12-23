@@ -2,7 +2,10 @@ import { ApplicationRef, ComponentRef, Injectable, Type, createComponent, inject
 import { ConfirmDialog } from './confirm-dialog';
 
 export interface DialogOptions {
-    size?: 'sm' | 'lg';
+    // 'lg' unless said otherwise; null for Bootstrap's own width
+    size?: 'sm' | 'lg' | null;
+    // On the whole pop-up, for styles of its own (windowClass)
+    className?: string;
     // The same markup as angular-dialog-service's confirm, which has classes
     // of its own and does not fade
     plain?: boolean;
@@ -33,18 +36,18 @@ export class Dialogs {
 
     // The result, or undefined when cancelled
     open<R, C extends DialogContent<R>>(content: Type<C>, inputs: Record<string, unknown> = {}, options: DialogOptions = {}): Promise<R | undefined> {
-        const { size = 'lg', plain = false, keepOpen = false } = options;
+        const { size = 'lg', className = '', plain = false, keepOpen = false } = options;
         const before = document.activeElement as HTMLElement | null;
         const level = this.stack.length;
 
         const backdrop = div(plain ? 'modal-backdrop dialogs-backdrop-default' : 'modal-backdrop fade');
         backdrop.style.zIndex = String(1040 + (level ? 1 : 0) + level * 10);
-        const modal = div(plain ? 'modal dialogs-default' : 'modal fade');
+        const modal = div((plain ? 'modal dialogs-default' : 'modal fade') + (className && ' ' + className));
         modal.style.cssText = 'display: block; z-index: ' + (1050 + level * 10);
         modal.tabIndex = -1;
         modal.setAttribute('role', 'dialog');
         modal.setAttribute('aria-modal', 'true');
-        const box = modal.appendChild(div('modal-dialog modal-' + size));
+        const box = modal.appendChild(div('modal-dialog' + (size ? ' modal-' + size : '')));
         const host = box.appendChild(div('modal-content'));
 
         const hidden = Array.from(document.body.children).filter(el => !el.hasAttribute('aria-hidden') && el.tagName !== 'SCRIPT');
@@ -95,8 +98,10 @@ export class Dialogs {
         });
     }
 
-    async confirm(title: string, message: string): Promise<boolean> {
-        return !!await this.open<boolean, ConfirmDialog>(ConfirmDialog, { title, message }, { plain: true });
+    // message: a text, or its three parts when the middle one is in bold
+    async confirm(title: string, message: string | [string, string, string]): Promise<boolean> {
+        const [before, bold, after] = typeof message === 'string' ? [message, '', ''] : message;
+        return !!await this.open<boolean, ConfirmDialog>(ConfirmDialog, { title, before, bold, after }, { plain: true });
     }
 
     // The page they belong to is gone (the browser's Back button)

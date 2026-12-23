@@ -393,3 +393,378 @@ test('volunteer submissions: states', async ({ page, loginAs, problems, isMobile
     await picture(page, 'submissions-error');
     expect(problems.splice(0)).toEqual(['500 GET /api/volunteer-submissions']);
 });
+
+// The other admin lists. Everything they show comes from here, so that each
+// kind of row is there.
+const shot = async (page, name) => {
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(600);
+    await expect(page).toHaveScreenshot('admin-' + name + '.png');
+};
+const tooltip = async (page, target, name) => {
+    await target.hover();
+    await expect(page.locator('.tooltip')).toBeVisible();
+    await page.waitForTimeout(600);
+    await expect(page).toHaveScreenshot('admin-' + name + '.png');
+    await page.mouse.move(0, 0);
+    await expect(page.locator('.tooltip')).toHaveCount(0);
+};
+const dialogOf = page => page.locator('.modal-dialog');
+const cancel = async (page, name = 'Cancel') => {
+    await dialogOf(page).getByRole('button', { name, exact: true }).click();
+    await expect(dialogOf(page)).toHaveCount(0);
+};
+const ROBIN = { _id: id('b1', 1), firstname: 'Robin', lastname: 'Ashdown', username: 'robinashdown', sex: 'Male', memberStatus: 'current' };
+
+test('users: states', async ({ page, loginAs }) => {
+    const user = { role: 'user', enabled: true, createdAt: '2026-01-05T12:00:00.000Z', lastLogin: '2027-06-10T13:05:00.000Z', lastActive: '2027-06-12T22:40:00.000Z' };
+    const users = [
+        { ...user, _id: 'u1', username: 'Robin Ashdown', email: 'robin@example.com', member: ROBIN },
+        { ...user, _id: 'u2', username: 'thecaptain', email: 'captain@example.com', role: 'captain', member: { ...ROBIN, _id: id('b1', 2), firstname: 'Tess', lastname: 'Calloway' } },
+        { ...user, _id: 'u3', username: 'Anadmin', email: 'admin@example.com', role: 'admin', lastActive: null },
+        { ...user, _id: 'u4', username: 'waiting', email: 'waiting@example.com', enabled: false, createdAt: undefined, lastLogin: undefined, lastActive: undefined }
+    ];
+    await loginAs('admin');
+    await page.route('**/api/users', route => route.fulfill({ json: users }));
+    await open(page, '/users');
+    await picture(page, 'users');
+    const names = page.locator('.users-name');
+    if (await page.locator('.users-table thead').isVisible()) {
+        const sort = title => page.locator('.users-table th', { hasText: title }).click();
+        await sort('Last Login');
+        await expect(names.last()).toHaveText('waiting');
+        await picture(page, 'users-by-login');
+        await sort('Last Login');
+        await expect(names.last()).toHaveText('waiting');
+        await sort('Member');
+        await picture(page, 'users-by-member');
+        await sort('Name');
+        await expect(names.first()).toHaveText('Anadmin');
+    }
+    await page.locator('.users-filters select').selectOption({ label: 'captain' });
+    await expect(names).toHaveCount(1);
+    await picture(page, 'users-captains');
+    await page.locator('.users-filters select').selectOption({ label: 'All' });
+    await page.locator('.users-filters input').fill('disabled');
+    await expect(names).toHaveCount(1);
+    await picture(page, 'users-search');
+    await page.locator('.users-filters input').fill('nobody like that');
+    await expect(names).toHaveCount(0);
+    await picture(page, 'users-none');
+    await page.locator('.users-filters input').fill('');
+    await expect(names).toHaveCount(4);
+
+    const dialog = dialogOf(page);
+    await page.getByRole('button', { name: 'Add User' }).click();
+    await expect(dialog).toBeVisible();
+    await shot(page, 'user-add');
+    await dialog.locator('input[name=username]').fill('x');
+    await dialog.locator('input[name=username]').fill('');
+    await dialog.locator('input[name=email]').fill('not an email');
+    await dialog.locator('input[name=password]').fill('short');
+    await shot(page, 'user-invalid');
+    await dialog.locator('.select2-choice').click();
+    await expect(openList(page).locator('.ui-select-choices-row').first()).toBeVisible();
+    await shot(page, 'user-members');
+    await openList(page).locator('input').fill('ar');
+    await shot(page, 'user-members-search');
+    await openList(page).locator('.ui-select-choices-row').first().click();
+    await shot(page, 'user-member-chosen');
+    await dialog.locator('.select2-search-choice-close').click();
+    await expect(dialog.locator('.select2-chosen').filter({ visible: true })).toContainText('Select a member');
+    await shot(page, 'user-member-cleared');
+    await cancel(page);
+
+    const edit = async name => {
+        await page.locator('.users-table tbody tr', { hasText: name }).getByTitle('Edit user').click();
+        await expect(dialog).toBeVisible();
+    };
+    await edit('robin@example.com');
+    await shot(page, 'user-edit');
+    await dialog.getByRole('button', { name: 'Disabled' }).click();
+    await shot(page, 'user-disabled');
+    await cancel(page);
+    await edit('waiting@example.com');
+    await shot(page, 'user-waiting');
+    await dialog.getByRole('button', { name: 'Enabled' }).click();
+    await shot(page, 'user-approved');
+    await cancel(page);
+    await page.locator('.users-table tbody tr', { hasText: 'captain@example.com' }).getByTitle('Delete user').click();
+    await expect(dialog).toBeVisible();
+    await shot(page, 'user-delete');
+});
+
+test('activity log: states', async ({ page, loginAs }) => {
+    const entry = { username: 'memberuser', targetType: 'member', targetName: 'Robin Ashdown', targetId: 't1', createdAt: '2027-06-12T22:15:30.000Z' };
+    const form = { title: 'Lakeside comps', race: { racename: 'Lakeside', racedate: '2027-09-01T12:00:00.000Z' }, isOpen: true, numComps: 4, splitCompsByGender: false };
+    const response = { recentResult: { racename: 'Pikes Creek 10K', time: 215000, agegrade: 77.123, isManual: false }, projectedTimeCentiseconds: 560000, comments: 'Aiming for a PB' };
+    const logs = [
+        ['bio_edit', 'Updated bio', { metadata: { targetUsername: 'robinashdown', oldValue: '<b>Runs</b> slowly<br>and <a href="https://example.com">far</a>', newValue: '<b>Runs</b> quickly<br>and <a href="https://example.com">very far</a>' }, unseen: true, ipAddress: '10.0.0.1' }],
+        ['bio_edit', 'First bio', { metadata: { oldValue: '', newValue: '<i>Hello</i>' } }],
+        ['comprace_response_edit', 'Edited an entry', { targetType: 'compraceform_response', targetName: 'Lakeside comps', metadata: { formId: 'f1', oldValue: response, newValue: { ...response, projectedTimeCentiseconds: 90000, comments: 'Aiming for a big PB' } } }],
+        ['comprace_form_edit', 'Edited a form', { targetType: 'compraceform', targetName: 'Lakeside comps', metadata: { oldValue: form, newValue: { ...form, isOpen: false, numComps: 6, description: 'New' } } }],
+        ['comprace_form_edit', 'Saved a form', { targetType: 'compraceform', targetName: 'Lakeside comps', metadata: { oldValue: form, newValue: form } }],
+        ['comprace_form_create', 'Created a form', { targetType: 'compraceform', targetName: 'Lakeside comps', metadata: { newValue: form } }],
+        ['comprace_response_submit', 'Submitted an entry', { targetType: 'compraceform_response', targetName: 'Lakeside comps', metadata: { formId: 'f1', newValue: response } }],
+        ['photo_edit', 'Changed the photo', { metadata: { oldValue: '', newValue: 'photos/robin.jpg' } }],
+        ['user_signup', 'New account: pat', { targetType: 'user', targetName: 'Pat Visitor', unseen: true }],
+        ['application_submit', 'New application', { targetType: 'teamapplication', targetName: 'Hollis Quillfeather' }],
+        ['login', 'Logged in', { targetType: undefined, targetName: undefined }]
+    ].map(([action, description, more], i) => ({ ...entry, _id: 'l' + i, action, description, ...more }));
+    await loginAs('admin');
+    await page.route(/api\/activitylogs(\?|$)/, route => {
+        const query = new URL(route.request().url()).searchParams;
+        const found = query.get('username') ? [] : logs.filter(log => !query.get('action') || log.action === query.get('action'));
+        const all = !query.get('action') && !query.get('username');
+        return route.fulfill({ json: { logs: found, total: all ? 1111 : found.length, pages: all ? 23 : 1, page: Number(query.get('page')) } });
+    });
+    await answer(page, '**/api/activitylogs/actions', 200, ['user_signup', 'bio_edit', 'photo_edit']);
+    await answer(page, '**/api/activitylogs/*/seen', 200, {});
+    await answer(page, '**/api/activitylogs/unseen-count', 200, { count: 1 });
+    await answer(page, '**/api/activitylogs/mark-seen', 200, {});
+    await open(page, '/activitylogs');
+    await expect(page.locator('.activity-log-table tbody tr')).toHaveCount(11);
+    await picture(page, 'log');
+    const view = page.getByTitle('View details');
+    for (let i = 0; i < 8; i++) {
+        await view.nth(i).click();
+        await expect(dialogOf(page)).toBeVisible();
+        await shot(page, 'log-detail-' + i);
+        await cancel(page, 'Close');
+    }
+    await expect(page.locator('.crf-row-unseen')).toHaveCount(1);
+    await page.getByTitle('Delete entry').first().click();
+    await expect(dialogOf(page)).toBeVisible();
+    await shot(page, 'log-delete');
+    await cancel(page, 'No');
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.locator('.activity-log-pager')).toContainText('Page 2 of 23');
+    await picture(page, 'log-second');
+    await page.getByRole('button', { name: 'Mark all as seen' }).click();
+    await expect(page.locator('.crf-row-unseen')).toHaveCount(0);
+    await picture(page, 'log-seen');
+    await page.locator('.activity-log-action').selectOption({ label: 'User signup' });
+    await expect(page.locator('.activity-log-table tbody tr')).toHaveCount(1);
+    await picture(page, 'log-signups');
+    await page.locator('.activity-log-filters input[type=date]').first().fill('2027-06-01');
+    await page.locator('.activity-log-filters input[type=text]').fill('nobody');
+    await expect(page.getByText('No activity logs found.')).toBeVisible();
+    await picture(page, 'log-none');
+    await page.getByRole('button', { name: 'Clear' }).click();
+    await expect(page.locator('.activity-log-table tbody tr')).toHaveCount(11);
+});
+
+test('email log: states', async ({ page, loginAs, problems, isMobile }) => {
+    const email = {
+        kind: 'application.approval', from: { name: 'Team', address: 'team@example.com' }, to: [{ name: 'Maren', address: 'maren@example.com' }, { address: 'two@example.com' }],
+        cc: [], bcc: [], subject: 'Welcome to the team', status: 'sent', sentBy: { username: 'captainuser' }, createdAt: '2027-06-02T18:30:00.000Z'
+    };
+    const emails = [
+        { ...email, _id: 'm1', about: { type: 'teamapplication', id: 'a1', name: 'Maren Stroud' } },
+        { ...email, _id: 'm2', status: 'failed', error: 'Mailbox full', sentBy: { username: 'system' }, about: { type: 'member', id: 'x', name: 'Robin Ashdown' } },
+        { ...email, _id: 'm3', status: 'off', subject: '', kind: 'unheard.of' },
+        { ...email, _id: 'm4', about: { type: 'user', id: 'u', name: 'Pat & Co' } }
+    ];
+    const details = {
+        m1: { ...emails[0], cc: [{ address: 'cc@example.com' }], bcc: [{ address: 'bcc@example.com' }], replyTo: { address: 'reply@example.com' }, providerMessageId: '<abc@example.com>',
+            redacted: true, html: '<p>Welcome, <b>Maren</b>! <a href="https://example.com">Start here</a></p>' + '<p>And more.</p>'.repeat(12) },
+        m2: { ...emails[1], text: 'Plain words\n  and an indent' }, m3: { ...emails[2], text: 'Off' }
+    };
+    const kinds = [{ kind: 'application.approval', label: 'Application approved' }, { kind: 'account.activated', label: 'Account activated' }];
+    await loginAs('captain');
+    await page.route(/api\/email-logs(\?|$)/, route => {
+        const query = new URL(route.request().url()).searchParams;
+        const found = query.get('q') ? [] : emails.filter(e => !query.get('status') || e.status === query.get('status'));
+        return route.fulfill({ json: { emails: found, total: query.get('status') || query.get('q') ? found.length : 1200, pageSize: 50, kinds } });
+    });
+    await page.route(/api\/email-logs\/m\d/, route => {
+        const found = details[route.request().url().slice(-2)];
+        return found ? route.fulfill({ json: found }) : route.fulfill({ status: 500, json: {} });
+    });
+    await open(page, '/email-log');
+    const rows = page.locator('.email-log-table tbody tr');
+    await expect(rows).toHaveCount(4);
+    await picture(page, 'emails');
+    if (!isMobile) {
+        await tooltip(page, page.getByText('Failed', { exact: true }).last(), 'email-failed');
+        await tooltip(page, page.locator('.site-tag', { hasText: 'Not sent' }), 'email-off');
+    }
+    for (let i = 0; i < 4; i++) {
+        await rows.nth(i).locator('.email-log-subject').click();
+        await expect(dialogOf(page)).toBeVisible();
+        await expect(page.locator('.email-log-loading')).toHaveCount(0);
+        await shot(page, 'email-' + i);
+        await cancel(page, 'Close');
+    }
+    // (the email's frame runs no scripts, the test clock's included)
+    expect(problems.splice(0).filter(p => !p.includes('frame is sandboxed'))).toEqual(['500 GET /api/email-logs/m4']);
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page).toHaveURL('/email-log?page=2');
+    await picture(page, 'emails-second');
+    await page.locator('.email-log-filters select').last().selectOption({ label: 'Failed' });
+    await expect(page).toHaveURL('/email-log?status=failed');
+    await expect(rows).toHaveCount(1);
+    await picture(page, 'emails-failed');
+    await page.locator('.email-log-filters input[type=date]').first().fill('2027-06-01');
+    await page.getByLabel('Hide automatic').check();
+    await page.locator('.email-log-filters input[type=text]').fill('nothing');
+    await expect(page).toHaveURL(/from=2027-06-01/);
+    await expect(page.getByText('No email matches these filters.')).toBeVisible();
+    await picture(page, 'emails-none');
+    await page.getByRole('button', { name: 'Clear' }).click();
+    await expect(page).toHaveURL('/email-log');
+    await expect(rows).toHaveCount(4);
+    await answer(page, /api\/email-logs(\?|$)/, 500, {});
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.locator('.alert-danger')).toBeVisible();
+    await picture(page, 'emails-error');
+    expect(problems.splice(0).length).toBe(1);
+});
+
+test('age grading tables: states', async ({ page, loginAs }) => {
+    await loginAs('admin');
+    await open(page, '/agegrading-tables');
+    await expect(page.locator('.agt-table tbody tr').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Women', exact: true }).click();
+    await page.getByRole('button', { name: 'Seconds' }).click();
+    await expect(page.locator('.agt-table-what')).toContainText('Women');
+    await picture(page, 'tables-women');
+    await page.getByRole('button', { name: 'track', exact: true }).click();
+    await page.getByRole('button', { name: 'Time', exact: true }).click();
+    await expect(page.locator('.agt-table-what')).toContainText('track');
+    await picture(page, 'tables-track');
+    await answer(page, '**/api/agegrading/meta', 200, { tables: [] });
+    await open(page, '/agegrading-tables');
+    await picture(page, 'tables-none');
+});
+
+test('hosted pages: states', async ({ page, loginAs, problems, isMobile }) => {
+    const hosted = { slug: 'handbook', title: 'Team handbook', description: 'How', access: 'members', published: true, trusted: false, showBanner: true, filename: 'handbook.html', size: 60, updatedBy: { username: 'adminuser' }, updatedAt: '2027-01-01T12:00:00.000Z' };
+    let list = [
+        { ...hosted, _id: 'h1' }, { ...hosted, _id: 'h2', title: 'Draft', slug: 'draft', access: 'public', published: false, size: 20480 },
+        { ...hosted, _id: 'h3', title: 'App', slug: 'app', access: 'admin', trusted: true, size: 3500000, updatedBy: undefined }, { ...hosted, _id: 'h4', title: 'Captains', slug: 'captains', access: 'captains' }
+    ];
+    await loginAs('admin');
+    await page.route('**/api/hosted-pages', route => route.request().method() === 'GET' ? route.fulfill({ json: list }) : route.fulfill({ status: 400, json: { error: 'That address is taken.' } }));
+    await open(page, '/hosted-pages');
+    await picture(page, 'hosted');
+    if (!isMobile) {
+        await tooltip(page, page.locator('.hp-table .fa-link').first(), 'hosted-copy');
+        await tooltip(page, page.locator('.hp-table .fa-eye-slash').first(), 'hosted-unpublish');
+        await tooltip(page, page.locator('.site-tag', { hasText: 'Trusted' }), 'hosted-trusted');
+    }
+    await page.locator('.hp-table .fa-trash').first().click();
+    await expect(dialogOf(page)).toBeVisible();
+    await shot(page, 'hosted-delete');
+    await cancel(page, 'No');
+    await page.locator('.hp-table .fa-pencil').first().click();
+    await expect(page.locator('.hp-editor')).toBeVisible();
+    await picture(page, 'hosted-edit');
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await page.getByRole('button', { name: 'Upload a page' }).click();
+    await page.locator('.hp-editor button[type=submit]').click();
+    await picture(page, 'hosted-no-file');
+    await page.locator('input[type=file]').setInputFiles({ name: 'plan.html', mimeType: 'text/html', buffer: Buffer.from('<title>Été 2027 &  Plan</title>' + 'x'.repeat(3000)) });
+    await expect(page.locator('.hp-editor input[maxlength="80"]')).toHaveValue('ete-2027-plan');
+    await page.getByRole('button', { name: 'Everyone' }).click();
+    await page.getByLabel('Trusted').check();
+    await page.locator('.hp-editor button[type=submit]').click();
+    await expect(page.locator('.alert-danger')).toBeVisible();
+    await picture(page, 'hosted-refused');
+    expect(problems.splice(0)).toEqual(['400 POST /api/hosted-pages']);
+    list = [];
+    await open(page, '/hosted-pages');
+    await picture(page, 'hosted-none');
+    await answer(page, '**/api/hosted-pages', 500, {});
+    await open(page, '/hosted-pages');
+    await picture(page, 'hosted-error');
+    expect(problems.splice(0).length).toBe(1);
+});
+
+const RACE_REF = { _id: RACE, racename: 'Riverbend 5K', racedate: '2027-06-06T00:00:00.000Z' };
+const CLOSED = { closedBy: { username: 'adminuser' }, closedAt: '2027-06-13T12:00:00.000Z' };
+
+test('corrections: states', async ({ page, loginAs, problems }) => {
+    const request = { result: RESULT, race: RACE_REF, sender: { member: ROBIN }, runners: [ROBIN], savedKinds: [], status: 'open', createdAt: '2027-06-12T12:00:00.000Z' };
+    const time = { field: 'time', label: 'Time', from: 121500, to: 120831, raceWide: false };
+    const name = { field: 'racename', label: 'Race name', from: 'Riverbend 5K', to: '', raceWide: true };
+    const lists = {
+        open: [
+            { ...request, _id: 'c1', changes: [time], note: 'The gun time was entered.' },
+            { ...request, _id: 'c2', changes: [name], runners: [ROBIN, ROBIN] },
+            { ...request, _id: 'c3', changes: [time, name], savedKinds: ['result'] },
+            { ...request, _id: 'c4', changes: [], note: 'Only words' }
+        ],
+        done: [
+            { ...request, ...CLOSED, _id: 'c5', status: 'handled', changes: [time] },
+            { ...request, ...CLOSED, _id: 'c6', status: 'declined', changes: [name], dismissReason: 'It was right' },
+            { ...request, _id: 'c7', status: 'withdrawn', changes: [], closedAt: CLOSED.closedAt }
+        ]
+    };
+    await loginAs('admin');
+    await page.route(/api\/corrections\?/, route => route.fulfill({ json: lists[new URL(route.request().url()).searchParams.get('status')] }));
+    await open(page, '/corrections');
+    await expect(page.locator('.crq-card')).toHaveCount(4);
+    await picture(page, 'corrections-open');
+    await page.getByRole('button', { name: 'Dismiss' }).nth(1).click();
+    await picture(page, 'corrections-dismiss');
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await page.getByRole('tab', { name: 'Done' }).click();
+    await expect(page).toHaveURL('/corrections?tab=done');
+    await expect(page.locator('.crq-card')).toHaveCount(3);
+    await picture(page, 'corrections-done');
+    lists.open = [];
+    await page.getByRole('tab', { name: 'Open' }).click();
+    await picture(page, 'corrections-none');
+    await answer(page, /api\/corrections\?/, 500, {});
+    await page.getByRole('tab', { name: 'Done' }).click();
+    await picture(page, 'corrections-error');
+    expect(problems.splice(0).length).toBe(1);
+});
+
+test('result submissions: states', async ({ page, loginAs, problems, isMobile }) => {
+    const submission = {
+        member: ROBIN, racename: 'Riverbend 5K', racedate: '2027-06-06T00:00:00.000Z', location: { country: 'USA', state: 'MD' }, racetype: { _id: 't1', name: '5k', surface: 'road' },
+        time: 121500, ranking: {}, status: 'pending', createdAt: '2027-06-11T12:00:00.000Z', checks: [], existingResults: [], sameDayRaces: []
+    };
+    const race = { ...RACE_REF, racetype: { name: '5k' }, location: { country: 'USA', state: 'MD' } };
+    const lists = {
+        pending: [
+            { ...submission, _id: 'r1', ranking: { agerank: 2, agetotal: 40, overallrank: 18, gendertotal: 90 }, resultlink: 'https://example.com/riverbend', photoLink: 'https://example.com/photos',
+                comments: 'First race back.', highlight: 'Won the raffle', splits: '3:10, 3:12', race: RACE_REF, sameDayRaces: [race, { ...race, _id: 'x', racename: 'Abroad', distanceName: '12 km', location: { country: 'France' } }],
+                checks: [{ level: 'danger', message: 'Much faster than usual' }, { level: 'warning', message: 'No age group' }] },
+            { ...submission, _id: 'r2', member: undefined, runnerName: 'Pat Visitor', racetype: undefined, distanceText: 'about 7k', distance: 'about 7k', location: { country: 'France' } },
+            { ...submission, _id: 'r3', time: 512345, existingResults: [{ _id: RESULT, racename: 'Riverbend 5K', distance: '5k', time: 121500 }, { _id: 'y', racename: 'Relay', time: 60000 }] }
+        ],
+        done: [
+            { ...submission, ...CLOSED, _id: 'r4', status: 'added', result: RESULT }, { ...submission, ...CLOSED, _id: 'r5', status: 'already' },
+            { ...submission, ...CLOSED, _id: 'r6', status: 'dismissed', dismissReason: 'Sent twice' }
+        ]
+    };
+    await loginAs('admin');
+    await page.route(/api\/result-submissions\?/, route => route.fulfill({ json: lists[new URL(route.request().url()).searchParams.get('status')] }));
+    await open(page, '/result-submissions');
+    await expect(page.locator('.crq-card')).toHaveCount(3);
+    await picture(page, 'results-pending');
+    if (!isMobile) {
+        await tooltip(page, page.getByRole('button', { name: 'Already entered' }).first(), 'results-already');
+        await tooltip(page, page.getByText('not on the roster'), 'results-roster');
+        await tooltip(page, page.getByText('race on the site', { exact: true }), 'results-race');
+    }
+    await page.getByRole('button', { name: 'Dismiss' }).first().click();
+    await picture(page, 'results-dismiss');
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await page.getByRole('tab', { name: 'Done' }).click();
+    await expect(page.locator('.crq-card')).toHaveCount(3);
+    await picture(page, 'results-done');
+    await page.locator('.crq-card-head').last().click({ position: { x: 5, y: 5 } });
+    await expect(page.locator('.crq-card-body')).toHaveCount(1);
+    await picture(page, 'results-opened');
+    lists.pending = [];
+    await page.getByRole('tab', { name: 'To add' }).click();
+    await picture(page, 'results-none');
+    await answer(page, /api\/result-submissions\?/, 500, {});
+    await page.getByRole('tab', { name: 'Done' }).click();
+    await picture(page, 'results-error');
+    expect(problems.splice(0).length).toBe(1);
+});

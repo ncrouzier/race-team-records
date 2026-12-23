@@ -112,7 +112,7 @@ app.config(['$httpProvider', function($httpProvider) {
     }]);
 }]);
 
-app.run(['$http', '$rootScope', '$interval', '$q', 'AuthService', 'Restangular', '$transitions', 'ActivityLogService', 'Analytics', '$timeout', 'PageTitleService', function($http, $rootScope, $interval, $q, AuthService, Restangular, $transitions, ActivityLogService, Analytics, $timeout, PageTitleService) {
+app.run(['$http', '$rootScope', '$interval', '$q', 'AuthService', 'Restangular', '$transitions', 'Analytics', '$timeout', 'PageTitleService', function($http, $rootScope, $interval, $q, AuthService, Restangular, $transitions, Analytics, $timeout, PageTitleService) {
     Restangular.setBaseUrl('/api/');
     Restangular.setRestangularFields({
         id: "_id"
@@ -126,8 +126,8 @@ app.run(['$http', '$rootScope', '$interval', '$q', 'AuthService', 'Restangular',
     $rootScope.noHover = noHover;
 
     // Lives on $rootScope (rather than a per-controller $scope) so the nav
-    // badge and the Activity Log page itself share one live value — marking
-    // logs as seen from either place clears the dot everywhere immediately.
+    // badge and the Activity Log page itself share one live value — opening
+    // or marking them there (ngPageDirective.js) clears the dot everywhere immediately.
     $rootScope.unseenActivityCount = 0;
 
     // The Admin tools dot's tooltip: what is waiting ("2 result submissions,
@@ -151,17 +151,6 @@ app.run(['$http', '$rootScope', '$interval', '$q', 'AuthService', 'Restangular',
     $rootScope.adminWaiting = function () {
         return $rootScope.pendingSubmissionsCount > 0 || $rootScope.pendingVolunteerSubmissionsCount > 0 ||
             $rootScope.pendingCorrectionsCount > 0 || $rootScope.pendingSeriesCount > 0;
-    };
-
-    $rootScope.markActivityLogsSeen = function() {
-        ActivityLogService.markAllSeen().then(function() {
-            $rootScope.unseenActivityCount = 0;
-            // The server has moved the last-seen cursor, so any page fetched
-            // from now on comes back already marked seen — but rows already on
-            // screen still carry unseen: true and would keep their highlight
-            // until a reload. Tell the log page to clear them.
-            $rootScope.$broadcast('activityLogsMarkedSeen');
-        });
     };
 
     // Until this resolves nothing knows whether anyone is signed in, and a

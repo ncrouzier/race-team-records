@@ -10,7 +10,7 @@ import { DialogContent } from './dialogs';
             <button type="button" class="close" aria-label="Close" (click)="close(false)">&times;</button>
             <h4 class="modal-title"><span class="glyphicon glyphicon-check"></span> {{ title() }}</h4>
         </div>
-        <div class="modal-body">{{ message() }}</div>
+        <div class="modal-body">{{ before() }}@if (bold()) {<strong>{{ bold() }}</strong>}{{ after() }}</div>
         <div class="modal-footer">
             <button type="button" class="btn btn-default" (click)="close(true)">Yes</button
             ><button type="button" class="btn btn-primary" (click)="close(false)">No</button>
@@ -19,6 +19,8 @@ import { DialogContent } from './dialogs';
 })
 export class ConfirmDialog implements DialogContent<boolean> {
     readonly title = input.required<string>();
-    readonly message = input.required<string>();
+    readonly before = input.required<string>();
+    readonly bold = input('');
+    readonly after = input('');
     close!: (result?: boolean) => void;
 }

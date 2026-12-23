@@ -15,5 +15,12 @@ export const PAGES: Record<string, () => Promise<Type<unknown>>> = {
     'magic-login': () => import('./pages/account/magic-login-page').then(m => m.MagicLoginPage),
     'profile': () => import('./pages/account/profile-page').then(m => m.ProfilePage),
     'volunteer-jobs': () => import('./pages/volunteer/volunteer-jobs-page').then(m => m.VolunteerJobsPage),
-    'volunteer-submissions': () => import('./pages/volunteer/volunteer-submissions-page').then(m => m.VolunteerSubmissionsPage)
+    'volunteer-submissions': () => import('./pages/volunteer/volunteer-submissions-page').then(m => m.VolunteerSubmissionsPage),
+    'users': () => import('./pages/users/users-page').then(m => m.UsersPage),
+    'activity-log': () => import('./pages/activity-log/activity-log-page').then(m => m.ActivityLogPage),
+    'email-log': () => import('./pages/email-log/email-log-page').then(m => m.EmailLogPage),
+    'age-grading-tables': () => import('./pages/age-grading-tables/age-grading-tables-page').then(m => m.AgeGradingTablesPage),
+    'hosted-pages': () => import('./pages/hosted-pages/hosted-pages-page').then(m => m.HostedPagesPage),
+    'corrections': () => import('./pages/corrections/corrections-page').then(m => m.CorrectionsPage),
+    'result-submissions': () => import('./pages/result-submissions/result-submissions-page').then(m => m.ResultSubmissionsPage)
 };

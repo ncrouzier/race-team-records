@@ -1,0 +1,123 @@
+<div class="jumbotron agt-tool">
+    <div class="racetypes-content">
+
+        <div class="member-card agt-card">
+            <div class="agt-header">
+                <div>
+                    <h2 class="agt-title">Age Grading Tables</h2>
+                    <p class="agt-subtitle">
+                        The raw standards behind every graded result: the world-best time for each age and distance, as
+                        stored in the database. A result is graded as <code>standard &divide; time &times; 100</code>.
+                    </p>
+                </div>
+                <div class="agt-header-actions">
+                    <button class="mcrrc-btn" [disabled]="!table()" (click)="exportCsv()">
+                        <i class="fa fa-download"></i> Export CSV
+                    </button>
+                    <button class="mcrrc-btn" [disabled]="refreshing()" (click)="refreshCache()">
+                        <i class="fa fa-refresh" [class.fa-spin]="refreshing()"></i> Refresh server cache
+                    </button>
+                </div>
+            </div>
+
+            @if (shown(); as shown) {
+                <form class="agt-controls" (submit)="$event.preventDefault()">
+                    <div class="agt-field">
+                        <label>Surface</label>
+                        <div class="agt-toggle">
+                            @for (type of types(); track type) {<button type="button" class="mcrrc-btn" [class.is-on]="shown.type === type" (click)="choose({ type })">{{ type }}</button>}
+                        </div>
+                    </div>
+
+                    <div class="agt-field">
+                        <label>Gender</label>
+                        <div class="agt-toggle">
+                            <button type="button" class="mcrrc-btn" [class.is-on]="shown.sex === 'male'" (click)="choose({ sex: 'male' })">Men</button>
+                            <button type="button" class="mcrrc-btn" [class.is-on]="shown.sex === 'female'" (click)="choose({ sex: 'female' })">Women</button>
+                        </div>
+                    </div>
+
+                    <div class="agt-field">
+                        <label>Version</label>
+                        <div class="agt-toggle">
+                            @for (version of versionsOf(shown.type); track version) {<button type="button" class="mcrrc-btn" [class.is-on]="shown.version === version" (click)="choose({ version })">{{ version }}</button>}
+                        </div>
+                    </div>
+
+                    <div class="agt-field">
+                        <label>Show as</label>
+                        <div class="agt-toggle">
+                            <button type="button" class="mcrrc-btn" [class.is-on]="!inSeconds()" (click)="inSeconds.set(false)">Time</button>
+                            <button type="button" class="mcrrc-btn" [class.is-on]="inSeconds()" (click)="inSeconds.set(true)">Seconds</button>
+                        </div>
+                    </div>
+                </form>
+            }
+
+            @if (table(); as table) {
+                <div class="agt-summary">
+                    <div class="agt-stat">
+                        <span class="agt-stat-value">{{ table.rows.length }}</span>
+                        <span class="agt-stat-label">ages, {{ info()?.minAge }}&ndash;{{ info()?.maxAge }}</span>
+                    </div>
+                    <div class="agt-stat">
+                        <span class="agt-stat-value">{{ table.distances.length }}</span>
+                        <span class="agt-stat-label">distances</span>
+                    </div>
+                    @if (table.appliesTo) {
+                        <div class="agt-stat agt-stat-wide">
+                            <span class="agt-stat-value">{{ table.version }}</span>
+                            <span class="agt-stat-label">used for {{ table.appliesTo }}</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="agt-note">
+                    <i class="fa fa-info-circle"></i>
+                    Older versions are kept because a result is always graded against the table in force on its race date.
+                    Editing these values requires a database migration &mdash; they are read-only here.
+                </div>
+            }
+        </div>
+
+        @if (loading()) {
+            <div class="agt-empty">
+                <i class="fa fa-spinner fa-spin"></i> Loading standards&hellip;
+            </div>
+        } @else if (!tables().length) {
+            <div class="agt-empty">
+                <i class="fa fa-info-circle"></i> No age grading data found in the database.
+            </div>
+        }
+
+        @if (!loading() && table()?.rows?.length) {
+            <div class="member-card agt-card agt-table-card">
+                <div class="member-card-header">
+                    <h3><i class="fa fa-table"></i> Standards
+                        <small class="agt-table-what">{{ shown()?.type }} &middot; {{ shown()?.sex === 'female' ? 'Women' : 'Men' }} &middot; {{ table()?.version }}</small>
+                    </h3>
+                    <span class="member-results-count">{{ inSeconds() ? 'in seconds' : 'as times' }}</span>
+                </div>
+                <div class="agt-table-wrap">
+                    <table class="agt-table">
+                        <thead>
+                            <tr>
+                                <th class="agt-age-col">Age</th>
+                                @for (distance of table()!.distances; track distance) {<th>{{ distance }}</th>}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (row of table()!.rows; track row.age) {
+                                <tr [class.agt-decade]="row.age % 10 === 0">
+                                    <th class="agt-age-col">{{ row.age }}</th>
+                                    @for (distance of table()!.distances; track distance) {<td [class.agt-missing]="row.values[distance] === null">{{ cell(row, distance) }}</td>}
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+    </div>
+</div>

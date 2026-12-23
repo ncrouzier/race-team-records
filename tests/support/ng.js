@@ -8,6 +8,7 @@ module.exports = function loadNg(file) {
     const source = fs.readFileSync(path.join(__dirname, '../../ng', file), 'utf8');
     const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
     const loaded = { exports: {} };
-    new Function('module', 'exports', 'require', outputText)(loaded, loaded.exports, require);
+    const need = name => name.startsWith('.') ? loadNg(path.join(path.dirname(file), name + '.ts')) : require(name);
+    new Function('module', 'exports', 'require', outputText)(loaded, loaded.exports, need);
     return loaded.exports;
 };

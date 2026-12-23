@@ -1,0 +1,162 @@
+<div class="jumbotron corrections-page result-submissions-page">
+    <div class="member-card crq-page-head">
+        <div class="member-card-header">
+            <h3><i class="fa fa-inbox"></i> Result Submissions</h3>
+        </div>
+        <p class="crq-subtitle">Results runners sent from the <a siteLink href="/submit-result">submission page</a>.
+            Create result opens the result form filled in from the submission; saving it marks the submission added.</p>
+        <div class="crq-tabs" role="tablist">
+            <a role="tab" href="" [class.active]="tab() === 'pending'" [attr.aria-selected]="tab() === 'pending'" (click)="show($event, 'pending')">
+                <i class="fa fa-inbox"></i> To add@if (tab() === 'pending' && submissions()?.length) {<span class="crq-tab-count">{{ submissions()?.length }}</span>}</a>
+            <a role="tab" href="" [class.active]="tab() === 'done'" [attr.aria-selected]="tab() === 'done'" (click)="show($event, 'done')">
+                <i class="fa fa-check"></i> Done</a>
+        </div>
+    </div>
+
+    @if (failed()) {
+        <div class="alert alert-danger">The submissions could not be loaded.</div>
+    } @else if (!submissions()) {
+        <div class="text-muted crq-state"><i class="fa fa-spinner fa-spin"></i> Loading…</div>
+    }
+    @if (submissions()?.length === 0) {
+        <div class="crq-state crq-empty">
+            <i class="fa" [class]="tab() === 'pending' ? 'fa-check-circle' : 'fa-inbox'"></i>
+            {{ tab() === 'pending' ? 'Nothing to add. All caught up.' : 'Nothing here yet.' }}
+        </div>
+    }
+
+    @for (s of submissions(); track s._id) {
+        <div class="member-card crq-card" [class.crq-card-collapsible]="tab() === 'done'" [class.crq-card-collapsed]="!isOpen(s)">
+            <div class="crq-card-head" [attr.aria-expanded]="tab() === 'done' ? isOpen(s) : null" (click)="toggle(s, $event)">
+                <div class="crq-card-title">
+                    <span class="crq-card-race">{{ s.racename }}</span>
+                    <span class="crq-card-date">{{ s.racedate | date:'EEE, MMM d, y':'UTC' }}</span>
+                    <div class="crq-card-meta">
+                        <span><i class="fa fa-user"></i> {{ rules.runnerName(s) }}
+                            @if (!s.member?._id) {<span class="site-tag site-tag-warning rsb-tag" appTooltip="Typed by the runner: pick the member in the form">not on the roster</span>}</span>
+                        <span><i class="fa fa-map-marker"></i> {{ s.location?.state ? s.location?.state + ', ' : '' }}{{ s.location?.country }}</span>
+                        @if (s.race?._id) {<span appTooltip="Picked from the races on the site: Create result adds it to that race"><i class="fa fa-flag-checkered"></i> race on the site</span> }
+                        <span><i class="fa fa-clock-o"></i> sent {{ s.createdAt | date:'MMM d' }}</span>
+                    </div>
+                </div>
+                <!-- To add: what to do with it -->
+                @if (tab() === 'pending' && dismissing() !== s._id) {
+                    <div class="crq-card-actions">
+                        <button type="button" [class]="s.existingResults?.length ? 'mcrrc-btn' : 'member-primary-btn'" (click)="addResult(s)">
+                            <i class="fa fa-plus"></i> Create result</button>
+                        <!-- Prominent when the site already has something that day -->
+                        <button type="button" [class]="s.existingResults?.length ? 'member-primary-btn' : 'mcrrc-btn'" (click)="markAlready(s)"
+                            appTooltip="It's already on the site: mark it done without adding anything">
+                            <i class="fa fa-check"></i> Already entered</button>
+                        <button type="button" class="crq-dismiss-link" (click)="dismissing.set(s._id)">Dismiss</button>
+                    </div>
+                }
+                <!-- Done: how it ended -->
+                @if (tab() === 'done') {
+                    <div class="crq-card-outcome">
+                        <span class="site-tag" [class]="outcomes[s.status].tag">{{ outcomes[s.status].text }}</span>
+                        <div class="crq-card-meta">@if (s.closedBy?.username) {<span>by {{ s.closedBy?.username }}, </span>}{{ s.closedAt | date:'MMM d, y' }}</div>
+                        <div class="rsb-outcome-actions">
+                            @if (s.result) {<a siteLink [href]="'/results/' + s.result">View result</a> }
+                            @if (s.status === 'dismissed' || s.status === 'already') {<button type="button" class="crq-dismiss-link" (click)="reopen(s)">Reopen</button>}
+                        </div>
+                    </div>
+                    <i class="fa crq-card-chevron" [class]="isOpen(s) ? 'fa-chevron-up' : 'fa-chevron-down'" aria-hidden="true"></i>
+                }
+            </div>
+
+            <!-- Done ones show only their heading until opened -->
+            @if (isOpen(s)) {
+                <div class="crq-card-body">
+
+                    <table class="crq-changes rsb-details">
+                        <tbody>
+                            <tr>
+                                <td class="crq-change-label">Distance</td>
+                                <td>{{ rules.distanceLabel(s) }}@if (!s.racetype?._id) {<span class="site-tag site-tag-info rsb-tag">pick the race type</span>}</td>
+                            </tr>
+                            <tr>
+                                <td class="crq-change-label">Time</td>
+                                <td><strong class="rsb-time">{{ rules.formatTime(s.time) }}</strong>@if (s.splits) {<span class="rsb-splits">{{ s.splits }}</span>}</td>
+                            </tr>
+                            @if (placesOf(s); as places) {
+                                <tr>
+                                    <td class="crq-change-label">Places</td>
+                                    <td>
+                                        @for (place of places; track place.label) {<span class="rsb-place">
+                                            {{ place.label }} <strong>{{ place.text }}</strong></span>}
+                                    </td>
+                                </tr>
+                            }
+                            <tr>
+                                <td class="crq-change-label">Results</td>
+                                <td>
+                                    @if (s.resultlink) {<a [href]="s.resultlink" target="_blank" rel="noopener noreferrer" class="rsb-link">{{ s.resultlink }}</a>}
+                                    @else {<span class="text-muted">None online</span>}
+                                </td>
+                            </tr>
+                            @if (s.photoLink) {
+                                <tr>
+                                    <td class="crq-change-label">Photos</td>
+                                    <td><a [href]="s.photoLink" target="_blank" rel="noopener noreferrer" class="rsb-link">{{ s.photoLink }}</a></td>
+                                </tr>
+                            }
+                            @if (s.comments) {
+                                <tr>
+                                    <td class="crq-change-label">Remarks</td>
+                                    <td>{{ s.comments }}</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    @if (s.highlight) {<div class="crq-card-note"><i class="fa fa-star"></i> <strong>Ins &amp; Outs:</strong> {{ s.highlight }}</div>}
+                    @if (s.dismissReason) {<div class="crq-card-note crq-card-reason"><i class="fa fa-reply"></i> {{ s.dismissReason }}</div>}
+
+                    @if (tab() === 'pending') {
+                        <!-- The checks the result form will run -->
+                        @if (s.checks?.length) {
+                            <div class="rsb-checks">
+                                <div class="rsb-checks-title"><i class="fa fa-exclamation-triangle"></i> Check before adding</div>
+                                <ul>
+                                    @for (check of s.checks; track $index) {<li [class.is-danger]="check.level === 'danger'">{{ check.message }}</li>}
+                                </ul>
+                            </div>
+                        }
+
+                        <!-- What the site already has that day -->
+                        @if (s.existingResults?.length) {
+                            <div class="rsb-warning">
+                                <i class="fa fa-exclamation-triangle"></i>
+                                Already on the site for {{ s.member?.firstname }} that day:
+                                @for (r of s.existingResults; track r._id) {<span>
+                                    <a siteLink [href]="'/results/' + r._id">{{ r.racename }}@if (r.distance) {<span>, {{ r.distance }}</span>}</a>
+                                    in {{ rules.formatTime(r.time) }}{{ $last ? '' : ';' }}</span>}
+                            </div>
+                        }
+                        @if (s.sameDayRaces?.length && dismissing() !== s._id) {
+                            <div class="rsb-races">
+                                <div class="rsb-races-title">Races on the site that day: a teammate may already be in it</div>
+                                @for (race of s.sameDayRaces; track race._id) {
+                                    <div class="rsb-race">
+                                        <span class="rsb-race-name">{{ race.racename }}</span>
+                                        <span class="rsb-race-meta">{{ race.distanceName || race.racetype?.name }} · {{ race.location?.state ? race.location?.state + ', ' : '' }}{{ race.location?.country }}</span>
+                                        <button type="button" class="mcrrc-btn rsb-race-btn" (click)="addResult(s, race)">
+                                            <i class="fa fa-plus"></i> Add to this race</button>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+
+                    @if (dismissing() === s._id) {
+                        <form class="crq-dismiss" (submit)="dismiss($event, s, reason.value)">
+                            <input #reason type="text" class="form-control input-sm" placeholder="Reason (optional, for your records)" maxlength="1000">
+                            <button type="submit" class="mcrrc-btn is-danger">Dismiss</button>
+                            <button type="button" class="mcrrc-btn" (click)="dismissing.set(null)">Cancel</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

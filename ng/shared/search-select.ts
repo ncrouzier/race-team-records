@@ -33,6 +33,7 @@ let ids = 0;
         '[class.open]': 'open()',
         '[class.direction-up]': 'open() && upwards()',
         '[class.select2-container-disabled]': 'disabled()',
+        '[class.select2-allowclear]': 'clearable() && value() !== null',
         '(document:click)': 'clickedAnywhere($event)',
         '(keydown)': 'pressed($event)'
     },
@@ -45,6 +46,7 @@ let ids = 0;
                 @else if (chosen(); as template) {<ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: value() }" />}
                 @else {{{ chosenText() }}}
             </span>
+            @if (clearable() && value() !== null) {<abbr class="select2-search-choice-close" title="Clear" (click)="clear($event)"></abbr>}
             <span class="select2-arrow ui-select-toggle"><b></b></span>
         </a>
         <div #drop class="ui-select-dropdown select2-drop select2-with-searchbox select2-drop-active" [class.select2-display-none]="!open()"
@@ -87,6 +89,8 @@ export class SearchSelect<T> implements ControlValueAccessor, OnDestroy {
     readonly keepAll = input(false, { transform: booleanAttribute });
     // At the end of the page while open: a dialog cuts off what sticks out of it
     readonly appendToBody = input(false, { transform: booleanAttribute });
+    // An "x" to choose nothing (allow-clear)
+    readonly clearable = input(false, { transform: booleanAttribute });
     // What is searched for: "" when the list opens, then once typing pauses
     readonly searched = output<string>();
     // Chosen by the visitor (not set by the form)
@@ -175,8 +179,19 @@ export class SearchSelect<T> implements ControlValueAccessor, OnDestroy {
         this.shut(true);
     }
 
+    protected clear(event: Event): void {
+        event.preventDefault();
+        event.stopPropagation(); // (the list stays shut)
+        this.value.set(null);
+        this.changed(null);
+        if (this.open()) this.shut(true);
+    }
+
     protected pressed(event: KeyboardEvent): void {
-        if (!this.open()) return;
+        if (!this.open()) {
+            if (this.clearable() && this.value() !== null && (event.key === 'Delete' || event.key === 'Backspace')) this.clear(event);
+            return;
+        }
         const last = this.shown().length - 1;
         switch (event.key) {
             case 'ArrowDown': this.active.update(i => Math.min(i + 1, last)); break;
@@ -219,6 +234,9 @@ export class SearchSelect<T> implements ControlValueAccessor, OnDestroy {
         Object.assign(element.style, {
             position: 'absolute', left: at.left + window.scrollX + 'px', top: at.top + window.scrollY + 'px', width: at.width + 'px'
         });
+        // Moving it lost the focus: an Escape before the search field has it
+        // would close the dialog around the list
+        element.querySelector<HTMLElement>('.select2-choice')?.focus({ preventScroll: true });
     }
 
     private moveBack(): void {

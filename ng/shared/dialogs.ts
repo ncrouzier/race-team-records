@@ -6,6 +6,9 @@ export interface DialogOptions {
     // The same markup as angular-dialog-service's confirm, which has classes
     // of its own and does not fade
     plain?: boolean;
+    // A click outside does not cancel: forms worth keeping ($uibModal's
+    // backdrop: 'static')
+    keepOpen?: boolean;
 }
 
 // What is inside a dialog: closes itself by calling close(), with a result or
@@ -30,7 +33,7 @@ export class Dialogs {
 
     // The result, or undefined when cancelled
     open<R, C extends DialogContent<R>>(content: Type<C>, inputs: Record<string, unknown> = {}, options: DialogOptions = {}): Promise<R | undefined> {
-        const { size = 'lg', plain = false } = options;
+        const { size = 'lg', plain = false, keepOpen = false } = options;
         const before = document.activeElement as HTMLElement | null;
         const level = this.stack.length;
 
@@ -83,7 +86,7 @@ export class Dialogs {
             ref.instance.close = close;
             this.stack.push(entry);
             document.addEventListener('keydown', onKey);
-            modal.addEventListener('click', event => { if (event.target === modal) close(); });
+            modal.addEventListener('click', event => { if (event.target === modal && !keepOpen) close(); });
             this.app.attachView(ref.hostView);
             ref.changeDetectorRef.detectChanges();
             void modal.offsetWidth; // (drawn once without "in", or it would not fade in)

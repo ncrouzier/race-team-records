@@ -1,0 +1,25 @@
+// Where a pop-up at the end of <body> goes, next to what it belongs to: as UI
+// Bootstrap's $uibPosition works it out.
+
+// Below, from the left edge; above, or from the right edge, when it does not
+// fit there and does fit here
+export function placeBelow(popup: HTMLElement, host: HTMLElement): void {
+    const at = host.getBoundingClientRect();
+    const { clientWidth, clientHeight } = document.documentElement;
+    const { offsetWidth: width, offsetHeight: height } = popup;
+    const above = height > clientHeight - at.bottom && height <= at.top;
+    const fromRight = width - at.width > clientWidth - at.right && width - at.width <= at.left;
+    move(popup, above ? at.top - height : at.bottom, fromRight ? at.right - width : at.left);
+}
+
+// Above, centred
+export function placeAbove(popup: HTMLElement, host: HTMLElement): void {
+    const at = host.getBoundingClientRect();
+    // (rounded first, as Bootstrap's: otherwise it may be a pixel off)
+    move(popup, at.top - popup.offsetHeight, Math.round(at.left) + Math.round(at.width) / 2 - popup.offsetWidth / 2);
+}
+
+function move(popup: HTMLElement, top: number, left: number): void {
+    popup.style.top = Math.round(top + window.scrollY) + 'px';
+    popup.style.left = Math.round(left + window.scrollX) + 'px';
+}

@@ -287,8 +287,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             controller: 'AgeGradingTablesController'
         }).state('/volunteer-jobs', {
             url: "/volunteer-jobs",
-            templateUrl: "views/volunteerJobs.html",
-            controller: 'VolunteerJobsController'
+            template: '<ng-page page="volunteer-jobs"></ng-page>'
         }).state('/stats/requirements', {
             url: "/stats/requirements",
             templateUrl: "views/stats/requirements.html",
@@ -483,8 +482,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
         .state('/volunteer-submissions', {
             url: "/volunteer-submissions?tab",
             params: { tab: { value: 'pending', dynamic: true, squash: true } },
-            templateUrl: "views/volunteerSubmissions.html",
-            controller: 'VolunteerSubmissionsController'
+            template: '<ng-page page="volunteer-submissions"></ng-page>'
         })
         // Admin: the same race across editions (see app/raceSeriesRoutes.js)
         .state('/race-series', {

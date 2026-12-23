@@ -1,0 +1,90 @@
+<div class="jumbotron volunteer-jobs-page">
+    <div class="racetypes-content">
+        <div class="member-card">
+            <div class="member-card-header">
+                <h3><i class="fa fa-list"></i> All Volunteer Jobs</h3>
+                @if (isAdmin()) {
+                    <button type="button" class="member-primary-btn" (click)="add()">
+                        <i class="fa fa-plus-circle"></i> Add Volunteer Job
+                    </button>
+                }
+            </div>
+
+            <div class="site-filters vj-filters">
+                <label>
+                    Year
+                    <select #years class="form-control input-sm" (change)="year.set(years.value)">
+                        @for (option of yearOptions(); track option) {
+                            <option [value]="option" [selected]="option === year()">{{ option }}</option>
+                        }
+                    </select>
+                </label>
+                <label class="site-search">
+                    Search
+                    <span appSearchBox [(value)]="search" placeholder="Filter by member, event, description..."></span>
+                </label>
+                <span class="member-results-count">{{ jobs() && shown().length }} jobs</span>
+            </div>
+
+            <div class="table-responsive pc-wrap">
+                <table class="table member-table vj-table pc-table">
+                    <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>Event Name</th>
+                            <th>Job Date</th>
+                            <th>Description</th>
+                            @if (isAdmin()) {<th></th>}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (jobs() && !shown().length) {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted member-table-empty pc-line">
+                                    <i class="fa fa-info-circle"></i>
+                                    @if (jobs()?.length) {
+                                        <span>No volunteer jobs match the current filters.</span>
+                                    } @else {
+                                        <span>No volunteer jobs recorded yet.
+                                            @if (isAdmin()) {<span>Click "Add Volunteer Job" to create the first one.</span>}
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @for (job of paging.rows(); track job._id) {
+                            <tr>
+                                <td class="nowrap pc-main">
+                                    <a class="vj-member" siteLink [href]="'/members/' + job.member.username">
+                                        {{ job.member.firstname }} {{ job.member.lastname }}
+                                    </a>
+                                    @switch (sexes().get(job.member._id)) {
+                                        @case ('Male') {<i class="fa fa-mars vj-sex" title="Men"></i>}
+                                        @case ('Female') {<i class="fa fa-venus vj-sex" title="Women"></i>}
+                                    }
+                                </td>
+                                <td class="pc-line vj-event">
+                                    @if (job.race?._id) {<a siteLink [href]="'/races/' + job.race!._id" title="Open race">{{ job.eventName }}</a>}
+                                    @else {<span>{{ job.eventName }}</span>}
+                                </td>
+                                <td class="member-table-date pc-side">{{ job.jobDate | date:'yyyy-MM-dd':'UTC' }}</td>
+                                <td class="pc-line">{{ job.description }}</td>
+                                @if (isAdmin()) {
+                                    <td class="text-right nowrap pc-actions">
+                                        <button type="button" class="mcrrc-btn site-icon-btn" (click)="edit(job)"
+                                            title="Edit volunteer job"><i class="fa fa-pencil"></i></button>
+                                        <button type="button" class="mcrrc-btn site-icon-btn" (click)="add(job)"
+                                            title="Duplicate volunteer job"><i class="fa fa-copy"></i></button>
+                                        <button type="button" class="mcrrc-btn site-icon-btn is-danger" (click)="remove(job)"
+                                            title="Remove volunteer job"><i class="fa fa-trash"></i></button>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <app-pages [paging]="paging" />
+        </div>
+    </div>
+</div>

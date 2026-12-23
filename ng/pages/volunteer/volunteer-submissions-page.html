@@ -1,0 +1,96 @@
+<div class="jumbotron corrections-page result-submissions-page">
+    <div class="member-card crq-page-head">
+        <div class="member-card-header">
+            <h3><i class="fa fa-hand-paper-o"></i> Volunteer Submissions</h3>
+        </div>
+        <p class="crq-subtitle">Volunteer jobs members sent from the <a siteLink href="/submit-volunteer">submission page</a>.
+            Create job opens the volunteer job form filled in from the submission; saving it marks the submission added.</p>
+        <div class="crq-tabs" role="tablist">
+            <a role="tab" href="" [class.active]="tab() === 'pending'" [attr.aria-selected]="tab() === 'pending'" (click)="show($event, 'pending')">
+                <i class="fa fa-inbox"></i> To add@if (tab() === 'pending' && submissions()?.length) {<span class="crq-tab-count">{{ submissions()?.length }}</span>}</a>
+            <a role="tab" href="" [class.active]="tab() === 'done'" [attr.aria-selected]="tab() === 'done'" (click)="show($event, 'done')">
+                <i class="fa fa-check"></i> Done</a>
+        </div>
+    </div>
+
+    @if (failed()) {
+        <div class="alert alert-danger">The submissions could not be loaded.</div>
+    } @else if (!submissions()) {
+        <div class="text-muted crq-state"><i class="fa fa-spinner fa-spin"></i> Loading…</div>
+    }
+    @if (submissions()?.length === 0) {
+        <div class="crq-state crq-empty">
+            <i class="fa" [class]="tab() === 'pending' ? 'fa-check-circle' : 'fa-inbox'"></i>
+            {{ tab() === 'pending' ? 'Nothing to add. All caught up.' : 'Nothing here yet.' }}
+        </div>
+    }
+
+    @for (s of submissions(); track s._id) {
+        <div class="member-card crq-card" [class.crq-card-collapsible]="tab() === 'done'" [class.crq-card-collapsed]="!isOpen(s)">
+            <div class="crq-card-head" [attr.aria-expanded]="tab() === 'done' ? isOpen(s) : null" (click)="toggle(s, $event)">
+                <div class="crq-card-title">
+                    @if (s.race?._id) {<a class="crq-card-race" siteLink [href]="'/races/' + s.race!._id">{{ s.eventName }}</a> }
+                    @else {<span class="crq-card-race">{{ s.eventName }}</span> }
+                    <span class="crq-card-date">{{ s.jobDate | date:'EEE, MMM d, y':'UTC' }}</span>
+                    <div class="crq-card-meta">
+                        <span><i class="fa fa-user"></i> {{ volunteerOf(s) }}
+                            @if (!s.member?._id) {<span class="site-tag site-tag-warning rsb-tag" appTooltip="Typed by the volunteer: pick the member in the form">not on the roster</span>}</span>
+                        @if (s.race?._id) {<span><i class="fa fa-flag-checkered"></i> race on the site</span> }
+                        @else {<span><i class="fa fa-calendar-o"></i> other event</span> }
+                        <span><i class="fa fa-clock-o"></i> sent {{ s.createdAt | date:'MMM d' }}</span>
+                    </div>
+                </div>
+                <!-- To add: what to do with it -->
+                @if (tab() === 'pending' && dismissing() !== s._id) {
+                    <div class="crq-card-actions">
+                        <button type="button" [class]="s.existingJobs?.length ? 'mcrrc-btn' : 'member-primary-btn'" [disabled]="!members()" (click)="createJob(s)">
+                            <i class="fa fa-plus"></i> Create job</button>
+                        <!-- Prominent when the site already has something that day -->
+                        <button type="button" [class]="s.existingJobs?.length ? 'member-primary-btn' : 'mcrrc-btn'" (click)="markAlready(s)"
+                            appTooltip="It's already on the site: mark it done without adding anything">
+                            <i class="fa fa-check"></i> Already entered</button>
+                        <button type="button" class="crq-dismiss-link" (click)="startDismiss(s)">Dismiss</button>
+                    </div>
+                }
+                <!-- Done: how it ended -->
+                @if (tab() === 'done') {
+                    <div class="crq-card-outcome">
+                        <span class="site-tag" [class]="outcomes[s.status].tag">{{ outcomes[s.status].text }}</span>
+                        <div class="crq-card-meta">@if (s.closedBy?.username) {<span>by {{ s.closedBy?.username }}, </span>}{{ s.closedAt | date:'MMM d, y' }}</div>
+                        <div class="rsb-outcome-actions">
+                            @if (s.status === 'added') {<a siteLink href="/volunteer-jobs">Volunteer jobs</a>}
+                            @else {<button type="button" class="crq-dismiss-link" (click)="reopen(s)">Reopen</button>}
+                        </div>
+                    </div>
+                    <i class="fa crq-card-chevron" [class]="isOpen(s) ? 'fa-chevron-up' : 'fa-chevron-down'" aria-hidden="true"></i>
+                }
+            </div>
+
+            <!-- Done ones show only their heading until opened -->
+            @if (isOpen(s)) {
+                <div class="crq-card-body">
+
+                    <div class="crq-card-note"><i class="fa fa-quote-left"></i> {{ s.description }}</div>
+                    @if (s.dismissReason) {<div class="crq-card-note crq-card-reason"><i class="fa fa-reply"></i> {{ s.dismissReason }}</div>}
+
+                    <!-- What the site already has that day -->
+                    @if (tab() === 'pending' && s.existingJobs?.length) {
+                        <div class="rsb-warning">
+                            <i class="fa fa-exclamation-triangle"></i>
+                            Already on the site for {{ s.member?.firstname }} that day:
+                            @for (job of s.existingJobs; track $index) {<span>{{ job.eventName }}, {{ job.description }}{{ $last ? '' : ';' }}</span>}
+                        </div>
+                    }
+
+                    @if (dismissing() === s._id) {
+                        <form class="crq-dismiss" (submit)="dismiss($event, s, reason.value)">
+                            <input #reason type="text" class="form-control input-sm" placeholder="Reason (optional, for your records)" maxlength="1000">
+                            <button type="submit" class="mcrrc-btn is-danger">Dismiss</button>
+                            <button type="button" class="mcrrc-btn" (click)="dismissing.set(null)">Cancel</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

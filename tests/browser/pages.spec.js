@@ -240,3 +240,156 @@ for (const [name, states] of Object.entries(STATES)) {
         await states(page, problems);
     });
 }
+
+// Volunteer jobs: the calendar, the member and race lists, the pages of a long
+// list and the tooltips, which other pages use too
+const JOBS = Array.from({ length: 300 }, (_, i) => {
+    const race = i % 4 ? { _id: 'aa000000000000000000' + String(1000 + i), racename: 'Job race ' + i } : undefined;
+    return {
+        _id: 'ab000000000000000000' + String(1000 + i), race, eventName: race ? race.racename : 'Club clinic ' + i,
+        member: { _id: 'ac0000000000000000000001', firstname: 'Robin', lastname: 'Ashdown', username: 'robinashdown' },
+        jobDate: new Date(Date.UTC(2027, 5, 1 - i * 2)).toISOString(), description: i % 3 ? 'Water stop' : 'Finish line'
+    };
+});
+const snap = async (page, name) => {
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(600);
+    await expect(page).toHaveScreenshot('volunteer-' + name + '.png');
+};
+const calendar = page => page.locator('.uib-datepicker-popup:visible');
+const openList = page => page.locator('.ui-select-dropdown:visible');
+
+test('volunteer jobs: a long list', async ({ page, loginAs }) => {
+    await loginAs('captain');
+    await answer(page, '**/api/volunteerjobs?*', 200, JOBS);
+    await open(page, '/volunteer-jobs');
+    await picture(page, 'jobs-year');
+    await page.locator('.vj-filters select').selectOption({ label: 'All' });
+    await picture(page, 'jobs-first');
+    await page.locator('.pagination a', { hasText: /^5$/ }).click();
+    await picture(page, 'jobs-fifth');
+    await page.locator('.pagination a', { hasText: /^12$/ }).click();
+    await picture(page, 'jobs-last');
+    await page.locator('.vj-filters input').fill('clinic 10');
+    await expect(page.locator('.member-results-count')).toHaveText('3 jobs');
+    await picture(page, 'jobs-search');
+    await page.locator('.vj-filters input').fill('nothing like it');
+    await expect(page.locator('.member-results-count')).toHaveText('0 jobs');
+    await picture(page, 'jobs-none');
+});
+
+test('volunteer jobs: dialogs', async ({ page, loginAs }) => {
+    await loginAs('admin');
+    await open(page, '/volunteer-jobs');
+    await page.getByRole('button', { name: 'Add Volunteer Job' }).click();
+    const dialog = page.locator('.modal-dialog');
+    await expect(dialog).toBeVisible();
+    await snap(page, 'add');
+
+    await dialog.locator('.glyphicon-calendar').click();
+    await expect(calendar(page)).toBeVisible();
+    await snap(page, 'calendar');
+    await calendar(page).locator('.uib-right').click();
+    await snap(page, 'calendar-next');
+    await calendar(page).locator('.uib-title').click();
+    await snap(page, 'calendar-months');
+    await calendar(page).locator('.uib-title').click();
+    await snap(page, 'calendar-years');
+    await calendar(page).getByRole('button', { name: 'Close' }).click();
+    await expect(calendar(page)).toHaveCount(0);
+    await snap(page, 'calendar-closed');
+
+    const race = dialog.locator('.vj-event-fields .select2-choice');
+    await race.click();
+    await expect(openList(page).locator('.ui-select-choices-row').first()).toBeVisible();
+    await snap(page, 'races');
+    await openList(page).locator('input').fill('creek');
+    await expect(openList(page).locator('.ui-select-highlight').first()).toBeVisible();
+    await snap(page, 'races-search');
+    await openList(page).locator('.ui-select-choices-row').first().click();
+    await snap(page, 'race-chosen');
+    await dialog.locator('.vj-event-fields input[type=text].form-control').fill('2027-01-01');
+    await snap(page, 'not-race-day');
+
+    const member = dialog.locator('.select2-choice').last();
+    await member.click();
+    await expect(openList(page).locator('.ui-select-choices-row').first()).toBeVisible();
+    await snap(page, 'members');
+    await openList(page).locator('input').fill('ar');
+    await snap(page, 'members-search');
+    await openList(page).locator('.ui-select-choices-row').first().click();
+    await dialog.getByRole('button', { name: 'Add Another Volunteer' }).click();
+    await dialog.getByRole('button', { name: 'Other event' }).click();
+    await snap(page, 'two-rows');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+
+    await page.getByTitle('Edit volunteer job').first().click();
+    await expect(dialog).toBeVisible();
+    await snap(page, 'edit');
+    await dialog.locator('.select2-choice').first().click();
+    await snap(page, 'edit-members');
+    await openList(page).locator('input').press('Escape');
+    await dialog.locator('.glyphicon-calendar').click();
+    await expect(calendar(page)).toBeVisible();
+    await snap(page, 'edit-calendar');
+    await calendar(page).getByRole('button', { name: 'Clear' }).click();
+    await snap(page, 'edit-no-date');
+    await dialog.locator('textarea').fill('');
+    await snap(page, 'edit-invalid');
+});
+
+test('volunteer submissions: states', async ({ page, loginAs, problems, isMobile }) => {
+    const member = { _id: 'ac0000000000000000000001', firstname: 'Robin', lastname: 'Ashdown', username: 'robinashdown' };
+    const submission = { member, eventName: 'Midsummer Mile', jobDate: '2027-06-05T00:00:00.000Z', description: 'Timing', createdAt: '2027-06-10T12:00:00.000Z', existingJobs: [] };
+    const closed = { closedBy: { username: 'adminuser' }, closedAt: '2027-06-11T12:00:00.000Z' };
+    const lists = {
+        pending: [
+            { ...submission, _id: 's1', race: { _id: 'aa0000000000000000000001' } },
+            { ...submission, _id: 's2', member: undefined, runnerName: 'Pat Visitor', eventName: 'Club clinic' },
+            { ...submission, _id: 's3', existingJobs: [{ eventName: 'Midsummer Mile', description: 'Water stop' }, { eventName: 'Midsummer Mile', description: 'Finish line' }] }
+        ],
+        done: [
+            { ...submission, ...closed, _id: 's4', status: 'added' }, { ...submission, ...closed, _id: 's5', status: 'already' },
+            { ...submission, ...closed, _id: 's6', status: 'dismissed', dismissReason: 'Sent twice' }
+        ]
+    };
+    await loginAs('admin');
+    await page.route(/api\/volunteer-submissions\?/, route => route.fulfill({ json: lists[new URL(route.request().url()).searchParams.get('status')] }));
+    await open(page, '/volunteer-submissions');
+    await picture(page, 'submissions-pending');
+    await page.getByRole('button', { name: 'Already entered' }).first().hover();
+    await expect(page.locator('.tooltip')).toBeVisible();
+    await page.waitForTimeout(600);
+    await expect(page).toHaveScreenshot('volunteer-tooltip.png');
+    await page.mouse.move(0, 0);
+    await expect(page.locator('.tooltip')).toHaveCount(0);
+    if (!isMobile) {
+        await page.getByText('not on the roster').hover();
+        await expect(page.locator('.tooltip')).toContainText('Typed by the volunteer');
+        await page.waitForTimeout(600);
+        await expect(page).toHaveScreenshot('volunteer-tooltip-roster.png');
+    }
+    await page.getByRole('button', { name: 'Dismiss' }).last().click();
+    await picture(page, 'submissions-dismiss');
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await page.getByRole('button', { name: 'Create job' }).nth(1).click();
+    await expect(page.locator('.modal-dialog')).toBeVisible();
+    await snap(page, 'submission-job');
+    await page.locator('.modal-dialog').getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.locator('.modal-dialog')).toHaveCount(0);
+
+    await page.getByRole('tab', { name: 'Done' }).click();
+    await expect(page.locator('.crq-card')).toHaveCount(3);
+    await picture(page, 'submissions-done');
+    await page.locator('.crq-card-head').last().click({ position: { x: 5, y: 5 } });
+    await picture(page, 'submissions-opened');
+
+    lists.pending = [];
+    await page.getByRole('tab', { name: 'To add' }).click();
+    await picture(page, 'submissions-none');
+    await answer(page, /api\/volunteer-submissions\?/, 500, {});
+    await page.getByRole('tab', { name: 'Done' }).click();
+    await picture(page, 'submissions-error');
+    expect(problems.splice(0)).toEqual(['500 GET /api/volunteer-submissions']);
+});

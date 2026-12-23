@@ -14,14 +14,22 @@ export interface SiteBridge {
     // Through AngularJS's $http, so that its interceptors (the admin menu's
     // counts, the cached data) and the loading bar see every request
     request(method: string, url: string, options: { params?: object; data?: unknown }): PromiseLike<unknown>;
-    // Calls back with the user now, and again after a log in or out
-    watchUser(callback: (user: User | null) => void): void;
+    // Calls back now, and again after a log in or out. known: false until the
+    // server has said who is signed in, if anyone
+    watchUser(callback: (user: User | null, known: boolean) => void): void;
     // From the page's address: /reset-password/:token, or ?returnTo=
     param(name: string): string | null;
     // The address's returnTo, if it is a path on this site (config/returnPath.js)
     returnTo(): string | null;
     // To another page of the site, without loading it all again
     go(path: string): void;
+    // The same, without leaving this page to come Back to
+    replaceWith(path: string): void;
+    // Changes the page's own address (?tab=done) and nothing else
+    setParams(params: Record<string, string | null>): void;
+    // The lists this browser keeps (DataCacheService.js), as copies: whatever
+    // is done to them stays in the page
+    cached(list: 'members' | 'volunteerJobs'): PromiseLike<unknown>;
     // Who just logged in, and how: reloads the site at that page, or at home
     loggedIn(user: User, method: string, returnTo: string | null): void;
     // Google Analytics (AnalyticsService.js): never names or emails
@@ -32,3 +40,5 @@ export interface SiteBridge {
 
 export const SITE = new InjectionToken<SiteBridge>('SITE');
 export const USER = new InjectionToken<Signal<User | null>>('USER');
+// Whether USER is certain yet: null may also be "not known yet"
+export const USER_KNOWN = new InjectionToken<Signal<boolean>>('USER_KNOWN');

@@ -2,7 +2,7 @@ import { ApplicationRef, ErrorHandler, createComponent, signal } from '@angular/
 import { createApplication } from '@angular/platform-browser';
 import { PAGES } from './pages';
 import { Dialogs } from './shared/dialogs';
-import { SITE, SiteBridge, USER, User } from './site/site';
+import { SITE, SiteBridge, USER, USER_KNOWN, User } from './site/site';
 
 // Loaded by <ng-page> (public/js/directives/ngPageDirective.js) the first time
 // a page moved to Angular is opened: other pages never download Angular.
@@ -12,11 +12,16 @@ let app: Promise<ApplicationRef> | undefined;
 // One Angular application for the whole visit, whatever pages come and go
 function start(site: SiteBridge): Promise<ApplicationRef> {
     const user = signal<User | null>(null);
-    site.watchUser(value => user.set(value));
+    const known = signal(false);
+    site.watchUser((value, isKnown) => {
+        user.set(value);
+        known.set(isKnown);
+    });
     return createApplication({
         providers: [
             { provide: SITE, useValue: site },
             { provide: USER, useValue: user.asReadonly() },
+            { provide: USER_KNOWN, useValue: known.asReadonly() },
             // The console and Google Analytics, like AngularJS's own errors
             { provide: ErrorHandler, useValue: { handleError: (error: unknown) => site.reportError(error) } }
         ]

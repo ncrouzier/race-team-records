@@ -13,5 +13,7 @@ export const PAGES: Record<string, () => Promise<Type<unknown>>> = {
     'reset-password': () => import('./pages/account/reset-password-page').then(m => m.ResetPasswordPage),
     'email-login': () => import('./pages/account/email-login-page').then(m => m.EmailLoginPage),
     'magic-login': () => import('./pages/account/magic-login-page').then(m => m.MagicLoginPage),
-    'profile': () => import('./pages/account/profile-page').then(m => m.ProfilePage)
+    'profile': () => import('./pages/account/profile-page').then(m => m.ProfilePage),
+    'volunteer-jobs': () => import('./pages/volunteer/volunteer-jobs-page').then(m => m.VolunteerJobsPage),
+    'volunteer-submissions': () => import('./pages/volunteer/volunteer-submissions-page').then(m => m.VolunteerSubmissionsPage)
 };

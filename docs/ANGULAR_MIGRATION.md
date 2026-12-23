@@ -5,8 +5,10 @@ a time, with both running side by side, and must **look and work the same**
 throughout. This document says how it works, how to move a page, what is done
 and what is left. Keep it up to date with every page.
 
-**Status (December 23, 2026):** 10 pages moved: the pilot (Race Types) and batch
-1 (Contact, Gallery, the account pages). Next: batch 2, the admin lists.
+**Status (December 23, 2026):** 12 pages moved: the pilot (Race Types), batch 1
+(Contact, Gallery, the account pages), and the first two of batch 2 (Volunteer
+Jobs, Volunteer Submissions), which came with the shared parts its other pages
+need. Next: the rest of batch 2.
 
 ## How the two run together
 
@@ -31,7 +33,8 @@ exactly as before and never downloads Angular.
 | `ng/pages.ts` | The list of moved pages. Each is a file downloaded on its own |
 | `ng/site/api.ts` | Requests to `/api` |
 | `ng/site/site-link.ts` | Links to other pages of the site |
-| `ng/shared/` | What several pages use: dialogs, the searchable list, form fields |
+| `ng/site/only-for.ts` | Pages for some roles only |
+| `ng/shared/` | What several pages use: see "Shared parts" |
 | `ng/pages/<page>/` | One folder per page |
 | `angular.json`, `ng/tsconfig.json` | The build. Output: `public/dist/ng/` (not in git) |
 
@@ -65,6 +68,33 @@ exactly as before and never downloads Angular.
 
 After pulling this for the first time: `npm install`, then restart `npm run dev`.
 
+## Shared parts
+
+In `ng/shared/`. Each file starts with an example.
+
+| Part | File | In AngularJS |
+|---|---|---|
+| Dialogs, confirmations | `dialogs.ts` | `$uibModal`, `dialogs.confirm`. `keepOpen` is `backdrop: 'static'` |
+| Date field and calendar | `date-picker.ts`, `calendar.ts` | `uib-datepicker-popup` |
+| Days | `days.ts` | `new Date()`, `timezone: 'utc'` |
+| Searchable list | `search-select.ts` | `ui-select`, of texts or of anything |
+| Pick a member, pick a race | `member-select.ts`, `race-select.ts` | The same `ui-select`, copied in each view |
+| Members to pick from, name, age | `members.ts` | `MembersService`, `ageFilter` |
+| Pages of a long list | `paging.ts` | `dir-paginate`, `dir-pagination-controls` |
+| Search box with its "x" | `search-box.ts` | `ng-model-options="{debounce: 150}"` |
+| Tooltip | `tooltip.ts` | `uib-tooltip` |
+| Marked search matches | `highlight.ts` | `highlight` |
+| Form fields | `fields.ts` | `required`, `ng-minlength`... |
+
+**Dates.** The database keeps a race day as midnight UTC, which is the evening
+before in Maryland. In Angular a day is a text, `2027-06-15`, never a `Date`:
+`dayOf()` reads it from the server's date, `midnight()` makes it one again, and
+nothing in between depends on a time zone. Do not write `new Date(day)`. Tested
+late in the evening in Maryland, in New Zealand and in Hawaii.
+
+**The AngularJS data caches** (members, volunteer jobs) are reached with
+`site.cached('members')`, which gives a copy.
+
 ## Moving a page
 
 1. **Picture it first, still in AngularJS.** `pages.spec.js` has the page
@@ -92,7 +122,14 @@ To go back, revert that page's commit.
 | `AuthService.isLoggedIn()` | `inject(USER)`, a signal |
 | `NotificationService` | `inject(SITE).notify()` |
 | `$uibModal`, `dialogs.confirm` | `Dialogs` (`ng/shared/dialogs.ts`) |
-| `ui-select` | `<app-search-select>` (plain text lists so far) |
+| `ui-select` | `<app-search-select>`, `<app-member-select>`, `<app-race-select>`. `append-to-body` is `appendToBody` |
+| `uib-datepicker-popup` | `<p appDatePicker>`, with a `Day` as its value |
+| `uib-tooltip` | `appTooltip` |
+| `dir-paginate` | `Paging` and `<app-pages>` |
+| `date:'yyyy-MM-dd':'UTC'` | The same: Angular's `DatePipe` takes the same formats |
+| `$state.go('.', { tab })` | `inject(SITE).setParams({ tab })` |
+| A `$watch` on `authResolved` and the role | `onlyFor(['admin'])` in the constructor |
+| `...WithCacheSupport()` | `inject(SITE).cached('members')` |
 | `ng-model` in a form | Reactive forms, with the fields of `ng/shared/fields.ts` |
 | `ui-sref="/login"` | `<a siteLink href="/login">` |
 | `$stateParams`, `$location.search()` | `inject(SITE).param('token')` |
@@ -103,6 +140,15 @@ To go back, revert that page's commit.
 
 - `[hidden]` does nothing on an element whose class sets `display` (buttons,
   `.help-block`): AngularJS's `ng-hide` was stronger. Use `@if`.
+- Angular drops the space after an `@if` or `@for` block, even with
+  `preserveWhitespaces`, and what follows moves by 3 pixels. Put the space
+  inside the block: `@if (x) {<b>..</b> }`.
+- A list in a dialog is cut off at the dialog's edge unless it has `appendToBody`.
+- `[value]="x()"` on a text field can take away the space someone just typed,
+  when `x` is the trimmed text. See `search-box.ts`.
+- The calendar's few styles of its own (`.uib-datepicker`, `.uib-title`...) are
+  added to the page by the AngularJS library. Copy them to `mcrrc.less` before
+  removing it (batch 8).
 - A plain `<a href>` loads the whole site again. Use `siteLink`.
 - AngularJS trims text fields; Angular does not. `textField()` and
   `emailField()` refuse only-spaces, and `trimmed()` gives what to send.
@@ -145,6 +191,17 @@ What changed for the admins using it:
 | Log in, Sign up, Forgot and Reset password, Email and Magic login | Dec 23, 2026 | A login that fails for want of a connection says so (it said nothing). A link asking to return to another site no longer passes that address on |
 | Profile | Dec 23, 2026 | None |
 
+| Volunteer Jobs | Dec 23, 2026 | Cancelled edits are discarded; refused saves and removals say so. See "Dates" below |
+| Volunteer Submissions | Dec 23, 2026 | None. It shares the add dialog of Volunteer Jobs, so both moved together |
+
+Dates, on both volunteer pages:
+
+- A new job starts on today's date by the visitor's own clock. Before, in the
+  evening (from 8 pm in summer, 7 pm in winter) it started on tomorrow's.
+- "Jan 1st" is January 1 in an empty field too. Before, it gave today or so.
+- Reopened, the calendar starts at the days, not at the months or years it was
+  left on.
+
 Every state of these pages (errors, messages, expired links, the code step,
 editing) is pictured: `STATES` in `pages.spec.js`.
 
@@ -156,9 +213,8 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 
 | Part | Needed by | Effort |
 |---|---|---|
-| Date picker | Admin forms, filters, submissions | High: dates saved a day off are the classic mistake |
-| Searchable list of members and races (photos, filters, several choices) | Most forms and filters | Medium |
-| Tooltips, menus, paging | Most lists | Medium |
+| ~~Date picker, tooltips, paging, lists of members and races~~ (done) | Most forms and lists | |
+| Searchable list: several choices, photos, an "x" to clear | Users (the "x"), Banners, filters | Medium |
 | Filters (`filters.js`, 1,400 lines: times, paces, ages, ranks) | Nearly every page | High: port with unit tests against the current results |
 | Cached data (`DataCacheService`, `staleCache`) and `ResultsService`, `MembersService` | Members, results, stats | High |
 | Charts and maps (`chartDirectives`, `otherDirectives`) | Stats, members | Medium |
@@ -169,7 +225,7 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 | Batch | Pages | Effort |
 |---|---|---|
 | ~~1. Simple~~ (done) | Contact, Gallery, Log in, Sign up, Forgot and Reset password, Email and Magic login, Profile | Medium |
-| 2. Admin lists | ~~Race Types~~ (done), Volunteer Jobs, Users, Activity Log, Email Log, Age-grading Tables, Corrections, Result and Volunteer submissions, Hosted Pages | Medium |
+| 2. Admin lists | ~~Race Types, Volunteer Jobs, Volunteer Submissions~~ (done), Users, Activity Log, Email Log, Age-grading Tables, Hosted Pages, Corrections and Result Submissions (these two open the result and race forms, still AngularJS: they need a way to) | Medium |
 | 3. Larger admin | Race Series, Applications, Comp Race Forms, Banners, Report, Requirements | Medium |
 | 4. Public reading | About age grading, Tools, Records (3), Series, Awards, Not a Cult | Medium |
 | 5. Members | Member list, bio, stats, head to head, year in review, records, volunteer jobs | High |

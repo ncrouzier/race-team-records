@@ -3,7 +3,12 @@
 // Downloads Angular the first time one is opened, has it draw the page in
 // here, and removes it when the visitor leaves. `site` is all that Angular
 // uses of AngularJS: ng/site/site.ts describes it, and the two must agree.
-angular.module('mcrrcApp').directive('ngPage', ['$http', '$rootScope', '$exceptionHandler', '$state', '$location', 'AuthService', 'NotificationService', 'Analytics', function($http, $rootScope, $exceptionHandler, $state, $location, AuthService, NotificationService, Analytics) {
+angular.module('mcrrcApp').directive('ngPage', ['$http', '$rootScope', '$exceptionHandler', '$state', '$location', 'AuthService', 'NotificationService', 'Analytics', 'MembersService', 'VolunteerJobsService', function($http, $rootScope, $exceptionHandler, $state, $location, AuthService, NotificationService, Analytics, MembersService, VolunteerJobsService) {
+    var cachedLists = {
+        members: function() { return MembersService.getMembersWithCacheSupport({}); },
+        volunteerJobs: function() { return VolunteerJobsService.getVolunteerJobsWithCacheSupport(); }
+    };
+
     var site = {
         request: function(method, url, options) {
             return $http(angular.extend({ method: method, url: url }, options)).then(function(response) {
@@ -11,7 +16,9 @@ angular.module('mcrrcApp').directive('ngPage', ['$http', '$rootScope', '$excepti
             });
         },
         watchUser: function(callback) {
-            $rootScope.$watch(AuthService.isLoggedIn, function(user) { callback(user || null); });
+            $rootScope.$watchGroup([AuthService.isLoggedIn, 'authResolved'], function(values) {
+                callback(values[0] || null, !!values[1]);
+            });
         },
         param: function(name) {
             return $state.params[name] || $location.search()[name] || null;
@@ -23,6 +30,15 @@ angular.module('mcrrcApp').directive('ngPage', ['$http', '$rootScope', '$excepti
         // (called outside a digest, like notify)
         go: function(path) {
             $rootScope.$evalAsync(function() { $location.url(path); });
+        },
+        replaceWith: function(path) {
+            $rootScope.$evalAsync(function() { $location.url(path).replace(); });
+        },
+        setParams: function(params) {
+            $rootScope.$evalAsync(function() { $state.go('.', params); });
+        },
+        cached: function(list) {
+            return cachedLists[list]().then(function(rows) { return rows.plain(); });
         },
         loggedIn: function(user, method, returnTo) {
             AuthService.setUser(user);

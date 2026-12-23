@@ -1,0 +1,63 @@
+<div class="modal-header">
+    <h3 class="modal-title">Add Volunteer Jobs</h3>
+</div>
+<div class="modal-body" style="overflow: visible;">
+    <!-- What the member sent, for reference: the form starts with these values, and nothing here changes it afterwards -->
+    @if (submission(); as submission) {
+        <div class="crq-reference rsb-reference">
+            <div class="crq-reference-title">
+                Submitted by {{ volunteerOf(submission) }}@if (!submission.member?._id) {<span class="rsb-not-roster"> (not on the roster: pick the member)</span>},
+                {{ submission.createdAt | date:'MMM d, y' }}
+            </div>
+            <div class="rsb-reference-line">
+                {{ submission.eventName }} · {{ submission.jobDate | date:'MMM d, y':'UTC' }}
+                @if (!submission.race?._id) {<span> · not a race on the site</span>}
+            </div>
+            <div class="crq-reference-note">"{{ submission.description }}"</div>
+        </div>
+    }
+    <form [formGroup]="form">
+        <!-- For all of them: the race (or a typed event) and the date -->
+        <app-event-fields [form]="form.controls.event" />
+
+        <hr>
+
+        <!-- Each volunteer and what they did -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h4 style="margin: 0;">Volunteers ({{ rows.length }})</h4>
+            <button type="button" class="btn btn-sm btn-success" (click)="addRow()">
+                <i class="fa fa-plus"></i> Add Another Volunteer
+            </button>
+        </div>
+
+        @for (row of rows.controls; track row; let i = $index) {
+            <div style="margin-bottom: 10px; padding: 10px; border: 1px solid #eee; border-radius: 4px; background-color: #fafafa;">
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="control-label text-left">Member:</label>
+                            <app-member-select [control]="row.controls.member" [members]="members()" minWidth="200px" appendToBody />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="text-left">Description:</label>
+                            <input type="text" class="form-control" [formControl]="row.controls.description" aria-label="Description" placeholder="Job description">
+                        </div>
+                    </div>
+                    <div class="col-md-1" style="padding-top: 25px;">
+                        <button type="button" class="btn btn-sm btn-danger" [disabled]="rows.length === 1" title="Remove this row" (click)="rows.removeAt(i)">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </form>
+</div>
+<div class="modal-footer">
+    <button type="submit" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        Add Volunteer Jobs
+    </button>
+    <button type="button" class="btn btn-danger" (click)="close()">Cancel</button>
+</div>

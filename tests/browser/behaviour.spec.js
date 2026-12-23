@@ -6,6 +6,7 @@
 // dialog is a test in itself.
 const { test, expect, open } = require('./fixtures');
 const { id, PASSWORD } = require('./seed');
+const { shiftClock } = require('./clock');
 
 test.describe.configure({ mode: 'default' });
 
@@ -375,8 +376,9 @@ test.describe('dialogs that are cancelled', () => {
         'add a user': ['/users', '[ng-click="addUser()"]', 'Cancel'],
         'edit a user': ['/users', '[title="Edit user"]', 'Cancel'],
         'delete a user': ['/users', '[title="Delete user"]', 'No'],
-        'add a volunteer job': ['/volunteer-jobs', '[ng-click="showAddVolunteerJobModal()"]', 'Cancel'],
-        'remove a volunteer job': ['/volunteer-jobs', '[ng-click="removeVolunteerJob(job)"]', 'No'],
+        'add a volunteer job': ['/volunteer-jobs', '.member-primary-btn:has-text("Add Volunteer Job")', 'Cancel'],
+        'edit a volunteer job': ['/volunteer-jobs', '[title="Edit volunteer job"]', 'Cancel'],
+        'remove a volunteer job': ['/volunteer-jobs', '[title="Remove volunteer job"]', 'No'],
         'create a race form': ['/comp-race-forms', '[ng-click="createForm()"]', 'Cancel'],
         'approve an application': ['/applications', '[ng-click="approve(application)"]', 'Cancel'],
         'reject an application': ['/applications', '[ng-click="reject(application)"]', 'Cancel'],
@@ -423,7 +425,7 @@ test.describe('Angular pages', () => {
     test('only a page moved to Angular downloads it, and it can be left and opened again', async ({ page, loginAs }) => {
         const files = angularFiles(page);
         await loginAs('admin');
-        await open(page, '/volunteer-jobs');
+        await open(page, '/users');
         expect(files).toEqual([]);
         for (let visit = 0; visit < 2; visit++) {
             await page.getByRole('link', { name: 'Admin tools' }).click();
@@ -502,7 +504,7 @@ test.describe('Angular pages', () => {
 
     test('a click outside, or the Back button, closes the dialog', async ({ page, loginAs }) => {
         await loginAs('admin');
-        await open(page, '/volunteer-jobs');
+        await open(page, '/users');
         await page.getByRole('link', { name: 'Admin tools' }).click();
         await page.getByRole('link', { name: 'Race Types' }).first().click();
         await page.getByRole('button', { name: 'Add Race Type' }).click();
@@ -575,6 +577,124 @@ test.describe('Angular pages', () => {
         expect(sent).toEqual([{ username: 'Pat Visitor', email: 'pat@example.com', password: ' long enough ' }]);
     });
 
+    test('volunteer pages are for the captains and admins', async ({ page, loginAs }) => {
+        await open(page, '/volunteer-jobs');
+        await expect(page).toHaveURL('/');
+        await loginAs('captain');
+        await open(page, '/volunteer-jobs');
+        await expect(page.locator('.vj-table tbody tr').first()).toBeVisible();
+        await expect(page.getByTitle('Edit volunteer job')).toHaveCount(0);
+        await open(page, '/volunteer-submissions');
+        await expect(page).toHaveURL('/');
+    });
+
+    test('Escape closes the calendar or the list, not the form; a click outside closes neither the form', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/volunteer-jobs');
+        await page.getByRole('button', { name: 'Add Volunteer Job' }).click();
+        const calendar = page.locator('.uib-datepicker-popup');
+        const date = dialog(page).getByLabel('Job date');
+        await date.press('ArrowDown');
+        await expect(calendar).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(calendar).toHaveCount(0);
+        await expect(date).toBeFocused();
+        // The race list is at the end of the page while open, and comes back
+        await dialog(page).locator('.vj-event-fields .select2-choice').click();
+        await expect(page.locator('body > .select2-container')).toHaveCount(1);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('body > .select2-container')).toHaveCount(0);
+        await expect(dialog(page).locator('.vj-event-fields .select2-choice')).toBeFocused();
+        await page.mouse.click(5, 800);
+        await page.waitForTimeout(400);
+        await expect(dialog(page)).toBeVisible();
+        // Leaving with everything open leaves nothing behind
+        await dialog(page).locator('.vj-event-fields .select2-choice').click();
+        await page.goBack();
+        await expect(dialog(page)).toHaveCount(0);
+        await expect(page.locator('body > .select2-container, body > app-calendar, .ui-select-placeholder')).toHaveCount(0);
+    });
+
+    test('a date is typed, or found with the arrow keys', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/volunteer-jobs');
+        await page.getByTitle('Edit volunteer job').first().click();
+        const date = dialog(page).getByLabel('Job date');
+        const save = dialog(page).getByRole('button', { name: 'Save Changes' });
+        await expect(date).toHaveValue('2027-06-05');
+        for (const wrong of ['2027-02-30', '2027-6-1', '06/01/2027', 'soon']) {
+            await date.fill(wrong);
+            await expect(save, wrong).toBeDisabled();
+        }
+        await date.fill('2028-02-29');
+        await expect(save).toBeEnabled();
+        const title = page.locator('.uib-title');
+        const press = async (...keys) => { for (const key of keys) await page.keyboard.press(key); };
+        await press('ArrowDown');
+        await expect(title).toHaveText('February 2028');
+        await press('ArrowRight');                                  // March 1
+        await expect(title).toHaveText('March 2028');
+        await press('End', 'PageUp');                               // March 31, February 29
+        await expect(title).toHaveText('February 2028');
+        await press('Enter');
+        await expect(date).toHaveValue('2028-02-29');
+        await press('ArrowDown', 'Control+ArrowUp');                // the months
+        await expect(title).toHaveText('2028');
+        await press('Control+ArrowUp');                             // the years
+        await expect(title).toHaveText('2021 - 2040');
+        await press('ArrowLeft', 'Enter', 'Home', 'Enter');         // 2027, January
+        await expect(title).toHaveText('January 2027');
+        await press('Home', 'Enter');
+        await expect(date).toHaveValue('2027-01-01');
+        await dialog(page).getByRole('button', { name: 'Open the calendar' }).click();
+        await page.getByRole('button', { name: 'Today' }).click();
+        await expect(date).toHaveValue('2027-06-15');
+        await answer(page, 'Cancel');
+    });
+
+    // The day chosen is the day saved and shown, wherever and whenever
+    for (const [where, timezoneId, now, today] of [
+        ['Maryland, late in the evening', 'America/New_York', '2027-06-16T02:30:00.000Z', '2027-06-15'],
+        ['New Zealand', 'Pacific/Auckland', '2027-06-15T15:00:00.000Z', '2027-06-16'],
+        ['Hawaii', 'Pacific/Honolulu', '2027-06-15T15:00:00.000Z', '2027-06-15']
+    ]) {
+        test.describe('dates in ' + where, () => {
+            test.use({ timezoneId });
+            test('are the ones picked', async ({ page, loginAs }) => {
+                await page.addInitScript('(' + shiftClock + ')(' + JSON.stringify(now) + ')');
+                const sent = [];
+                await page.route('**/api/volunteerjobs/**', route => {
+                    sent.push(route.request().postDataJSON());
+                    return route.fulfill({ json: { jobs: [{ _id: 'new' + sent.length, member: { _id: 'x', firstname: 'Pat', lastname: 'Visitor', username: 'pat' },
+                        eventName: 'Clinic', jobDate: sent[sent.length - 1].jobDate, description: 'Job ' + sent.length }] } });
+                });
+                await loginAs('admin');
+                await open(page, '/volunteer-jobs');
+                const add = async pickDate => {
+                    await page.getByRole('button', { name: 'Add Volunteer Job' }).click();
+                    await dialog(page).getByRole('button', { name: 'Other event' }).click();
+                    await dialog(page).getByLabel('Event name').fill('Clinic');
+                    await dialog(page).locator('.select2-choice').click();
+                    await page.locator('.ui-select-choices-row:visible').first().click();
+                    await dialog(page).getByLabel('Description').fill('Help');
+                    await pickDate(dialog(page).getByLabel('Job date'));
+                    await dialog(page).getByRole('button', { name: 'Add Volunteer Jobs' }).click();
+                    await expect(dialog(page)).toHaveCount(0);
+                };
+                await add(date => expect(date).toHaveValue(today));
+                await add(async date => {
+                    await dialog(page).getByRole('button', { name: 'Open the calendar' }).click();
+                    await page.locator('.uib-day', { hasText: /^\s*10\s*$/ }).first().getByRole('button').click();
+                    await expect(date).toHaveValue('2027-06-10');
+                });
+                await add(date => date.fill('2027-01-01'));
+                expect(sent.map(jobs => jobs.jobDate)).toEqual([today, '2027-06-10', '2027-01-01'].map(day => day + 'T00:00:00.000Z'));
+                await expect(page.locator('tr', { hasText: 'Job 2' })).toContainText('2027-06-10');
+                await expect(page.locator('tr', { hasText: 'Job 3' })).toContainText('2027-01-01');
+            });
+        });
+    }
+
     test('a page that cannot be downloaded says so', async ({ page, problems }) => {
         await page.route('**/dist/ng/**', route => route.abort());
         await open(page, '/racetypes');
@@ -605,6 +725,114 @@ test.describe('changes', () => {
         await page.locator('tr', { hasText: '12k hilly' }).getByTitle('Remove race type').click();
         await answer(page, 'Yes');
         await expect(page.locator('tr', { hasText: '12k' })).toHaveCount(0);
+    });
+
+    test('volunteer jobs are added, repeated, edited and removed', async ({ page, loginAs, problems }) => {
+        await loginAs('admin');
+        await open(page, '/volunteer-jobs');
+        const form = dialog(page);
+        const row = text => page.locator('.vj-table tbody tr', { hasText: text });
+        const pickMember = async (n, name) => {
+            await form.locator('app-member-select .select2-choice').nth(n).click();
+            await page.locator('.select2-input:visible').fill(name);
+            await page.locator('.ui-select-choices-row:visible').first().click();
+        };
+        await page.getByRole('button', { name: 'Add Volunteer Job' }).click();
+        await form.locator('app-race-select .select2-choice').click();
+        await page.locator('.select2-input:visible').fill('cherry pit');
+        await page.locator('.ui-select-choices-row:visible', { hasText: 'Apr 10, 2026' }).click();
+        // Race day, until changed
+        await expect(form.getByLabel('Job date')).toHaveValue('2026-04-10');
+        await form.getByLabel('Job date').fill('2026-04-09');
+        await expect(form.getByText('Not race day (Apr 10, 2026)')).toBeVisible();
+        await pickMember(0, 'ashdown');
+        await form.getByLabel('Description').fill('  Course set-up ');
+        await form.getByRole('button', { name: 'Add Another Volunteer' }).click();
+        const add = form.getByRole('button', { name: 'Add Volunteer Jobs' });
+        await expect(add).toBeDisabled();
+        await pickMember(1, 'bellweather');
+        await form.getByLabel('Description').nth(1).fill('Course set-up');
+        await add.click();
+        await expect(form).toHaveCount(0);
+        await page.locator('.vj-filters select').selectOption('2026');
+        await expect(row('Course set-up')).toHaveCount(2);
+        await expect(row('Course set-up').first()).toContainText('2026-04-09');
+
+        // Kept by the server, exactly
+        const saved = async text => (await (await page.request.get('/api/volunteerjobs')).json()).filter(job => job.description === text);
+        const jobs = await saved('Course set-up');
+        expect(jobs.map(job => [job.eventName, job.race.racename, job.jobDate])).toEqual(
+            Array(2).fill(['Cherry Pit 5K', 'Cherry Pit 5K', '2026-04-09T00:00:00.000Z']));
+
+        // The same event again
+        await row('Course set-up').first().getByTitle('Duplicate volunteer job').click();
+        await expect(form.locator('app-race-select .select2-chosen')).toContainText('Cherry Pit 5K');
+        await expect(form.getByLabel('Job date')).toHaveValue('2026-04-09');
+        await answer(page, 'Cancel');
+
+        // A cancelled edit changes nothing, a saved one shows at once
+        const job = row('Course set-up').filter({ hasText: 'Ashdown' });
+        await job.getByTitle('Edit volunteer job').click();
+        await form.getByLabel('Description').fill('Changed my mind');
+        await answer(page, 'Cancel');
+        await expect(row('Changed my mind')).toHaveCount(0);
+        await job.getByTitle('Edit volunteer job').click();
+        await form.getByRole('button', { name: 'Other event' }).click();
+        await form.getByLabel('Event name').fill('Course measurement');
+        await form.getByLabel('Description').fill('Measured it');
+        await form.getByLabel('Job date').fill('2026-05-01');
+        await form.getByRole('button', { name: 'Save Changes' }).click();
+        await expect(row('Measured it')).toContainText('2026-05-01');
+        const [measured] = await saved('Measured it');
+        expect([measured.eventName, measured.race, measured.jobDate]).toEqual(['Course measurement', undefined, '2026-05-01T00:00:00.000Z']);
+
+        // A refusal is told, and the row stays
+        await page.route('**/api/volunteerjobs/*', route => route.fulfill({ status: 404, json: { error: 'Volunteer job not found' } }));
+        await row('Measured it').getByTitle('Remove volunteer job').click();
+        await answer(page, 'Yes');
+        await expect(page.getByText('Volunteer job not found')).toBeVisible();
+        await expect(row('Measured it')).toHaveCount(1);
+        expect(problems.splice(0)).toHaveLength(1);
+        await page.unroute('**/api/volunteerjobs/*');
+
+        for (const text of ['Measured it', 'Course set-up']) {
+            await row(text).getByTitle('Remove volunteer job').click();
+            await answer(page, 'Yes');
+            await expect(row(text)).toHaveCount(0);
+            expect(await saved(text)).toEqual([]);
+        }
+    });
+
+    test('a volunteer submission is dismissed, reopened, and made into a job', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/volunteer-submissions');
+        const card = page.locator('.crq-card', { hasText: 'Midsummer Mile' });
+        await card.getByRole('button', { name: 'Dismiss' }).click();
+        await card.getByPlaceholder('Reason').fill('Sent twice');
+        await card.getByRole('button', { name: 'Dismiss' }).click();
+        await expect(page.getByText('Nothing to add. All caught up.')).toBeVisible();
+        await page.getByRole('tab', { name: 'Done' }).click();
+        await expect(page).toHaveURL('/volunteer-submissions?tab=done');
+        await open(page, '/volunteer-submissions?tab=done');
+        await expect(card.getByText('Sent twice')).toHaveCount(0);
+        await card.locator('.crq-card-chevron').click();
+        await expect(card.getByText('Sent twice')).toBeVisible();
+        await card.getByRole('button', { name: 'Reopen' }).click();
+        await expect(card).toHaveCount(0);
+
+        await page.getByRole('tab', { name: 'To add' }).click();
+        await expect(page).toHaveURL('/volunteer-submissions');
+        await card.getByRole('button', { name: 'Create job' }).click();
+        const form = dialog(page);
+        await expect(form.getByLabel('Job date')).toHaveValue('2027-06-05');
+        await expect(form.getByLabel('Description')).toHaveValue('Timing');
+        await form.getByRole('button', { name: 'Add Volunteer Jobs' }).click();
+        await expect(page.getByText('Nothing to add. All caught up.')).toBeVisible();
+        await page.getByRole('tab', { name: 'Done' }).click();
+        await expect(card.getByText('Added', { exact: true })).toBeVisible();
+        // There at once, though this browser keeps its own copy of the list
+        await card.getByRole('link', { name: 'Volunteer jobs' }).click();
+        await expect(page.locator('.vj-table tr', { hasText: 'Timing' })).toContainText('2027-06-05');
     });
 
     test('a result is added, edited and deleted', async ({ page, loginAs }) => {

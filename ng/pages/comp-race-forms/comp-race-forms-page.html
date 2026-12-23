@@ -1,0 +1,96 @@
+<div class="jumbotron crf-list-page">
+
+    <div class="feed-card">
+        <div class="feed-card-header">
+            <h4>
+                <i class="fa fa-list-alt"></i> Comp Race Signup Forms
+                <button class="crf-chip crf-chip-primary" (click)="create()" style="margin-left: auto;">
+                    <i class="fa fa-plus" style="color: white;"></i> New Form
+                </button>
+            </h4>
+        </div>
+
+        @if (state() === 'loading') {<div class="feed-card-body" style="text-align: center; padding: 40px;">
+            <i class="fa fa-spinner fa-spin fa-2x" style="color:#006687;"></i>
+            <p style="margin-top: 12px; color: #666;">Loading forms…</p>
+        </div>}
+
+        @if (state() === 'failed') {<div class="feed-card-body">
+            <div class="alert alert-danger">Failed to load forms.</div>
+        </div>}
+
+        @if (state() === 'loaded' && !forms().length) {<div class="feed-card-body"
+            style="text-align:center; padding: 40px; color: #999;">
+            <i class="fa fa-inbox fa-3x" style="margin-bottom: 12px; display:block;"></i>
+            <p>No forms yet. Click <strong>New Form</strong> to get started.</p>
+        </div>}
+
+        @if (forms().length) {<ul class="feed-list">
+            @for (form of forms(); track form._id) {<li class="feed-item crf-form-item">
+                <div class="feed-row">
+
+                    <!-- Main content -->
+                    <div class="feed-body" style="flex:1; min-width:0; cursor:pointer;" (click)="show(form)">
+                        <div class="feed-text">
+                            <strong>{{ form.title }}</strong>
+                            @if (form.race) {<span class="text-muted" style="font-weight:400;">
+                                &nbsp;&mdash; {{ form.race.racename }}
+                                @if (form.race.racedate) {<span class="feed-meta"
+                                    style="display:inline; margin-left:4px;">
+                                    {{ form.race.racedate | date:'mediumDate':'UTC' }}
+                                </span>}
+                            </span>}
+                        </div>
+                        @if (form.description) {<div class="feed-meta" style="margin-top: 2px;">{{ preview(form) }}</div>}
+                        <div class="feed-meta" style="margin-top: 3px;">
+                            Created {{ form.createdAt | date:'mediumDate' }}
+                            @if (form.closesAt) {<span style="margin-left:8px;">
+                                &mdash; <i class="fa fa-clock-o"></i> Closes {{ form.closesAt | date:'MMM d, y, h:mm a' }}
+                            </span>}
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="crf-actions" (click)="$event.stopPropagation()">
+
+                        <span class="crf-chip crf-chip-ghost"
+                            appTooltip="{{ form.responseCount }} response{{ form.responseCount !== 1 ? 's' : '' }}">
+                            <i class="fa fa-users"></i> {{ form.responseCount }}
+                        </span>
+
+                        <span class="crf-chip" [class]="form.isOpen ? 'crf-chip-open' : 'crf-chip-closed'"
+                            (click)="toggleOpen(form)"
+                            appTooltip="{{ form.isOpen ? 'Click to close' : 'Click to reopen' }}">
+                            <i class="fa" [class]="form.isOpen ? 'fa-unlock' : 'fa-lock'"></i>
+                            {{ form.isOpen ? 'Open' : 'Closed' }}
+                        </span>
+
+
+                        <button class="crf-chip crf-chip-ghost" (click)="copy(form)"
+                            appTooltip="Copy signup link">
+                            <i class="fa" [class]="copied() === form._id ? 'fa-check' : 'fa-link'"></i>
+                            <span class="hidden-xs"> {{ copied() === form._id ? 'Copied!' : 'Copy Link' }}</span>
+                        </button>
+
+                        <a class="crf-chip crf-chip-ghost" href="{{ addressOf(form) }}" target="_blank"
+                            appTooltip="Preview form">
+                            <i class="fa fa-external-link"></i>
+                        </a>
+
+                        <button class="crf-chip crf-chip-ghost" (click)="show(form, true)" appTooltip="Edit form">
+                            <i class="fa fa-pencil"></i>
+                            <span class="hidden-xs"> Edit</span>
+                        </button>
+
+                        <button class="crf-chip crf-chip-danger" (click)="remove(form)" appTooltip="Delete form">
+                            <i class="fa fa-trash"></i>
+                        </button>
+
+                    </div>
+
+                </div>
+            </li>}
+        </ul>}
+    </div>
+
+</div>

@@ -1,27 +1,27 @@
 <div class="modal-header">
     <h3 class="modal-title"><i class="fa fa-plus-square"></i> Create Comp Race Signup Form</h3>
 </div>
-<div class="modal-body">
-    <div class="alert alert-danger" ng-if="error">{{ error }}</div>
+<div class="modal-body" [formGroup]="fields">
+    @if (error()) {<div class="alert alert-danger">{{ error() }}</div>}
 
     <div class="row">
         <div class="col-sm-8">
             <div class="form-group">
                 <label>Form Title <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" ng-model="form.title"
-                    placeholder="e.g. Suds & Soles 2054 Comp Request Form" autofocus>
+                <input type="text" class="form-control" formControlName="title"
+                    placeholder="e.g. Suds & Soles 2054 Comp Request Form" autoFocus>
             </div>
         </div>
         <div class="col-sm-4">
             <div class="form-group">
                 <label>Status</label>
                 <div style="display:flex; gap:6px;">
-                    <span class="crf-chip" ng-class="form.isOpen ? 'crf-chip-open' : 'crf-chip-ghost'"
-                        ng-click="form.isOpen = true" style="cursor:pointer;">
+                    <span class="crf-chip" [class]="fields.value.isOpen ? 'crf-chip-open' : 'crf-chip-ghost'"
+                        (click)="fields.controls.isOpen.setValue(true)" style="cursor:pointer;">
                         <i class="fa fa-unlock"></i> Open
                     </span>
-                    <span class="crf-chip" ng-class="!form.isOpen ? 'crf-chip-closed' : 'crf-chip-ghost'"
-                        ng-click="form.isOpen = false" style="cursor:pointer;">
+                    <span class="crf-chip" [class]="!fields.value.isOpen ? 'crf-chip-closed' : 'crf-chip-ghost'"
+                        (click)="fields.controls.isOpen.setValue(false)" style="cursor:pointer;">
                         <i class="fa fa-lock"></i> Closed
                     </span>
                 </div>
@@ -29,49 +29,36 @@
         </div>
     </div>
 
-    <!-- <div class="row">
-        <div class="col-sm-12">
-            <div class="form-group">
-                <label>Existing Race <span class="text-muted">(optional, will auto-fill below)</span></label>
-                <ui-select ng-model="form.linkedRace" theme="select2" on-select="onRaceSelect($item)" style="min-width: 100%;">
-                    <ui-select-match placeholder="Search for a race..." allow-clear="true">{{$select.selected.racename}} <span ng-if="$select.selected.racedate">({{$select.selected.racedate | date:'longDate'}})</span></ui-select-match>
-                    <ui-select-choices repeat="race in filterRaces($select.search)">
-                        <div ng-bind-html="race.racename | highlight: $select.search"></div>
-                        <small>{{race.racedate | date:'longDate'}} <span ng-if="race.count > 0">- {{race.count}} runners</span></small>
-                    </ui-select-choices>
-                </ui-select>
-            </div>
-        </div>
-    </div> -->
+    
 
     <div class="row">
         <div class="col-sm-4">
             <div class="form-group">
                 <label>Race Name <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" ng-model="form.racename" placeholder="e.g. Suds & Soles 5K">
+                <input type="text" class="form-control" formControlName="racename" placeholder="e.g. Suds & Soles 5K">
             </div>
         </div>
         <div class="col-sm-4">
             <div class="form-group">
                 <label>Race Date <span class="text-muted">(optional)</span></label>
-                <input type="date" class="form-control" ng-model="form.racedate">
+                <input type="date" class="form-control" formControlName="racedate">
             </div>
         </div>
         <div class="col-sm-4">
             <div class="form-group">
                 <label>Race Type <span class="text-muted">(optional)</span></label>
-                <span ng-if="loadingRaceTypes" class="text-muted"><i class="fa fa-spinner fa-spin"></i> Loading…</span>
-                <select ng-if="!loadingRaceTypes" class="form-control" ng-model="form.racetype"
-                    ng-options="rt as (rt.name + ' (' + rt.surface + ')') for rt in raceTypes">
+                @if (!raceTypes()) {<span class="text-muted"><i class="fa fa-spinner fa-spin"></i> Loading…</span>}
+                @if (raceTypes()) {<select class="form-control" formControlName="racetypeId">
                     <option value="">— No age grade calculation —</option>
-                </select>
+                    @for (type of raceTypes(); track type._id) {<option [value]="type._id">{{ type.name }} ({{ type.surface }})</option>}
+                </select>}
             </div>
         </div>
     </div>
 
     <div class="form-group">
         <label>Description <span class="text-muted">(optional)</span></label>
-        <textarea class="form-control" ng-model="form.description" rows="3"
+        <textarea class="form-control" formControlName="description" rows="3"
             placeholder="Any notes for members signing up… (HTML allowed)"></textarea>
     </div>
 
@@ -79,24 +66,24 @@
         <label><i class="fa fa-clock-o"></i> Closes at <span class="text-muted">(optional — Eastern Time; form
                 auto-closes at this date &amp; time)</span></label>
         <div style="display:flex; gap:6px; align-items:center;">
-            <input type="datetime-local" class="form-control" ng-model="form.closesAt">
-            <button class="crf-chip crf-chip-ghost" ng-if="form.closesAt" ng-click="form.closesAt = null"
-                uib-tooltip="Clear deadline" type="button">
+            <input type="datetime-local" class="form-control" formControlName="closesAt">
+            @if (fields.value.closesAt) {<button class="crf-chip crf-chip-ghost" (click)="fields.controls.closesAt.setValue('')"
+                appTooltip="Clear deadline" type="button">
                 <i class="fa fa-times"></i>
-            </button>
+            </button>}
         </div>
     </div>
 
     <div class="form-group">
         <label><i class="fa fa-image"></i> Banner Image URL <span class="text-muted">(optional — full-screen background
                 on the signup page)</span></label>
-        <input type="url" class="form-control" ng-model="form.bannerImageUrl" placeholder="https://…">
+        <input type="url" class="form-control" formControlName="bannerImageUrl" placeholder="https://…">
     </div>
 
     <div class="form-group">
         <label><i class="fa fa-history"></i> Look back
             <span class="text-muted">(how far back a member's own results can be pulled from, in months)</span></label>
-        <input type="number" class="form-control" style="max-width: 120px;" ng-model="form.resultsLookbackMonths"
+        <input type="number" class="form-control" style="max-width: 120px;" formControlName="resultsLookbackMonths"
             min="1" placeholder="6">
     </div>
 
@@ -104,7 +91,7 @@
         <label>Form URL ID <span class="text-muted">(optional — auto-generated from race name)</span></label>
         <div class="input-group">
             <span class="input-group-addon" style="font-size:12px; color:#888;">/form/</span>
-            <input type="text" class="form-control" ng-model="form.uniqueId" ng-change="onUniqueIdInput()"
+            <input type="text" class="form-control" formControlName="uniqueId" #uniqueId (input)="typeId(uniqueId.value)"
                 placeholder="e.g. cherry-blossom-10-mile-run" style="font-family: monospace;">
         </div>
         <p class="help-block" style="font-size: 11px; margin-top: 4px;">Only lowercase letters, numbers, and hyphens.
@@ -115,66 +102,66 @@
         <div class="col-sm-6">
             <div class="checkbox" style="margin-bottom: 4px;">
                 <label>
-                    <input type="checkbox" ng-model="form.splitCompsByGender"> Split comps by gender
+                    <input type="checkbox" formControlName="splitCompsByGender"> Split comps by gender
                 </label>
             </div>
-            <div ng-if="!form.splitCompsByGender" class="form-group">
+            @if (!fields.value.splitCompsByGender) {<div class="form-group">
                 <label><i class="fa fa-thumbs-up" style="color:#43ac6a;"></i> Comps offered <span
                         class="text-muted">(optional)</span></label>
-                <input type="number" class="form-control" ng-model="form.numComps" min="0" placeholder="0">
-            </div>
-            <div ng-if="form.splitCompsByGender" class="row">
+                <input type="number" class="form-control" formControlName="numComps" min="0" placeholder="0">
+            </div>}
+            @if (fields.value.splitCompsByGender) {<div class="row">
                 <div class="col-sm-6">
                     <div class="form-group">
                         <label><i class="fa fa-thumbs-up" style="color:#43ac6a;"></i> Comps (M)</label>
-                        <input type="number" class="form-control" ng-model="form.numCompsMale" min="0"
+                        <input type="number" class="form-control" formControlName="numCompsMale" min="0"
                             placeholder="0">
                     </div>
                 </div>
                 <div class="col-sm-6">
                     <div class="form-group">
                         <label><i class="fa fa-thumbs-up" style="color:#43ac6a;"></i> Comps (F)</label>
-                        <input type="number" class="form-control" ng-model="form.numCompsFemale" min="0"
+                        <input type="number" class="form-control" formControlName="numCompsFemale" min="0"
                             placeholder="0">
                     </div>
                 </div>
-            </div>
+            </div>}
         </div>
         <div class="col-sm-6">
             <div class="checkbox" style="margin-bottom: 4px;">
                 <label>
-                    <input type="checkbox" ng-model="form.splitDiscountsByGender"> Split discounts by gender
+                    <input type="checkbox" formControlName="splitDiscountsByGender"> Split discounts by gender
                 </label>
             </div>
-            <div ng-if="!form.splitDiscountsByGender" class="form-group">
+            @if (!fields.value.splitDiscountsByGender) {<div class="form-group">
                 <label><i class="fa fa-tag" style="color:#008cba;"></i> Discount codes <span
                         class="text-muted">(optional)</span></label>
-                <input type="number" class="form-control" ng-model="form.numDiscounts" min="0" placeholder="0">
-            </div>
-            <div ng-if="form.splitDiscountsByGender" class="row">
+                <input type="number" class="form-control" formControlName="numDiscounts" min="0" placeholder="0">
+            </div>}
+            @if (fields.value.splitDiscountsByGender) {<div class="row">
                 <div class="col-sm-6">
                     <div class="form-group">
                         <label><i class="fa fa-tag" style="color:#008cba;"></i> Discounts (M)</label>
-                        <input type="number" class="form-control" ng-model="form.numDiscountsMale" min="0"
+                        <input type="number" class="form-control" formControlName="numDiscountsMale" min="0"
                             placeholder="0">
                     </div>
                 </div>
                 <div class="col-sm-6">
                     <div class="form-group">
                         <label><i class="fa fa-tag" style="color:#008cba;"></i> Discounts (F)</label>
-                        <input type="number" class="form-control" ng-model="form.numDiscountsFemale" min="0"
+                        <input type="number" class="form-control" formControlName="numDiscountsFemale" min="0"
                             placeholder="0">
                     </div>
                 </div>
-            </div>
+            </div>}
         </div>
     </div>
 </div>
 <div class="modal-footer">
-    <button class="btn btn-default" ng-click="cancel()">Cancel</button>
-    <button class="btn btn-primary" ng-click="submit()" ng-disabled="saving">
-        <i class="fa fa-spinner fa-spin" ng-if="saving"></i>
-        <i class="fa fa-check" ng-if="!saving"></i>
+    <button class="btn btn-default" (click)="close()">Cancel</button>
+    <button class="btn btn-primary" (click)="submit()" [disabled]="saving()">
+        @if (saving()) {<i class="fa fa-spinner fa-spin"></i>}
+        @if (!saving()) {<i class="fa fa-check"></i>}
         Create Form
     </button>
 </div>

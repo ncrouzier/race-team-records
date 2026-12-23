@@ -16823,7 +16823,7 @@ h2 .club-mark {
         }
 
         // the table's scroll wrapper: inset like the other framed tables
-        > div[ng-if="responses.length > 0"] {
+        > .crf-responses-frame {
             margin: 16px 20px 20px;
             .site-framed-box();
         }
@@ -16868,11 +16868,15 @@ h2 .club-mark {
         flex: none;
     }
 
-    // the email buttons' container (inline flex in the markup)
-    > div[style*="margin-left:auto"] {
-        margin-left: 0 !important;
-        flex-wrap: nowrap !important;
+    .crf-email-buttons {
+        display: flex;
+        gap: 6px;
         flex: none;
+
+        @media (max-width: 767px) {
+            flex: 0 1 auto;
+            flex-wrap: wrap;
+        }
     }
 
     .crf-chip {

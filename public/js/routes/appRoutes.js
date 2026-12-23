@@ -406,13 +406,11 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
         })
         .state('/comp-race-forms', {
             url: "/comp-race-forms",
-            templateUrl: "views/compRaceForms.html",
-            controller: 'CompRaceFormsController'
+            template: '<ng-page page="comp-race-forms"></ng-page>'
         })
         .state('/comp-race-forms/detail', {
             url: "/comp-race-forms/detail?formId",
-            templateUrl: "views/compRaceFormDetail.html",
-            controller: 'CompRaceFormDetailController'
+            template: '<ng-page page="comp-race-form"></ng-page>'
         })
         .state('/results/result', {
             url: "/results/:resultId",

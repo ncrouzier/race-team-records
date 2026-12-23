@@ -5,9 +5,9 @@ a time, with both running side by side, and must **look and work the same**
 throughout. This document says how it works, how to move a page, what is done
 and what is left. Keep it up to date with every page.
 
-**Status (December 23, 2026):** 23 pages moved: the pilot (Race Types), batch 1
-(Contact, Gallery, the account pages), batch 2 (the admin lists) and the first
-half of batch 3 (Race Series, Report, Requirements). Next: Comp Race Forms,
+**Status (December 23, 2026):** 25 pages moved: the pilot (Race Types), batch 1
+(Contact, Gallery, the account pages), batch 2 (the admin lists) and most of
+batch 3 (Race Series, Report, Requirements, Comp Race Forms). Next:
 Applications and Banners.
 
 ## How the two run together
@@ -193,6 +193,12 @@ To go back, revert that page's commit.
   (no `| filter` in the view). `keepAll` does the same.
 - AngularJS edit dialogs often edit the row itself, so a cancelled edit stayed
   on screen until a reload. Edit a copy.
+- Styles can depend on AngularJS markup: `[ng-if="..."]`, `[ng-model^="..."]` or
+  the exact text of a `style` attribute, which Angular writes with other spaces.
+  Search `mcrrc.less` for `[ng-` and `[style` before moving a page, and give the
+  element a class.
+- `new Date(race.racedate)` in a native date field showed the day before, and
+  saved it. `dayOf()` and `midnight()` do not.
 - Someone with the site open during a deploy may ask for an Angular file that is
   gone. `<ng-page>` then offers to reload.
 
@@ -235,6 +241,7 @@ What changed for the admins using it:
 | Race Series (list, one series) | Dec 23, 2026 | On a phone, the names used are apart (they ran together) and the first tabs start 4 pixels further left. A race on January 1 counts for its own year, not the one before. A tick that could not be saved is taken back. After emptying a series into another, the page goes to that one, as before |
 | Report | Dec 23, 2026 | Results that cannot be loaded say so. Same document, email table and text, word for word: checked on every half-year since 2013 |
 | Requirements | Dec 23, 2026 | Data that cannot be loaded says so (it kept spinning). Same numbers for every year since 2013, on both standards |
+| Comp Race Forms (list, one form) | Dec 23, 2026 | Race dates are the right day in the form and the list of races (they were a day early, and saved so when changed). On a phone, the email buttons wrap instead of running off the screen. Opening, closing or copying that fails says so. "Copied!" shows on the last button used only |
 
 Users, Activity Log, Age-grading Tables, Hosted Pages and Race Series now send anyone who is
 not an admin to the home page, as the others did. Before, they showed an empty
@@ -273,7 +280,7 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 |---|---|---|
 | ~~1. Simple~~ (done) | Contact, Gallery, Log in, Sign up, Forgot and Reset password, Email and Magic login, Profile | Medium |
 | ~~2. Admin lists~~ (done) | Race Types, Volunteer Jobs, Volunteer Submissions, Users, Activity Log, Email Log, Age-grading Tables, Hosted Pages, Corrections, Result Submissions | Medium |
-| 3. Larger admin | ~~Race Series, Report, Requirements~~ (done), Comp Race Forms, Applications, Banners | Medium |
+| 3. Larger admin | ~~Race Series, Report, Requirements, Comp Race Forms~~ (done), Applications, Banners | Medium |
 | 4. Public reading | About age grading, Tools, Records (3), Series, Awards, Not a Cult | Medium |
 | 5. Members | Member list, bio, stats, head to head, year in review, records, volunteer jobs | High |
 | 6. Stats | Team, Volunteering, maps, Participation, Members, Progress map | High |

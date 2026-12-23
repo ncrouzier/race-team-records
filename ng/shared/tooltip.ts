@@ -8,6 +8,8 @@ import { placeAbove } from './place';
 @Directive({ selector: '[appTooltip]', host: { '(mouseenter)': 'show()', '(mouseleave)': 'hide()' } })
 export class Tooltip implements OnDestroy {
     readonly appTooltip = input.required<string | null | undefined>();
+    // A class of its own on it (tooltip-class)
+    readonly tooltipClass = input('');
 
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
     private tip: HTMLElement | null = null;
@@ -18,7 +20,7 @@ export class Tooltip implements OnDestroy {
         const text = this.appTooltip();
         if (!text || this.tip) return;
         const tip = this.tip = document.createElement('div');
-        tip.className = 'tooltip top fade';
+        tip.className = ('tooltip top fade ' + this.tooltipClass()).trim();
         tip.setAttribute('role', 'tooltip');
         tip.append(document.createElement('div'), document.createElement('div'));
         tip.children[0].className = 'tooltip-arrow';

@@ -1,0 +1,480 @@
+<ng-template #axe><svg class="crf-axe-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><path d="M16.2106 12.8805L9 17L3 7L10 3L20.3806 19.5146C20.7306 20.0715 20.5951 20.8037 20.0689 21.1983C19.4884 21.6337 18.6614 21.492 18.2589 20.8883L16 17.5L16.5 16L15 13.5714M9 7L9.00707 7.00707" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></ng-template>
+<div class="jumbotron crf-list-page crf-detail-page">
+
+    <div style="margin-bottom: 16px;">
+        <a siteLink href="/comp-race-forms" class="crf-chip crf-chip-ghost">
+            <i class="fa fa-arrow-left"></i> Back to Forms
+        </a>
+    </div>
+
+    <!-- Loading -->
+    @if (loading()) {<div class="feed-card">
+        <div class="feed-card-body" style="text-align:center; padding: 40px;">
+            <i class="fa fa-spinner fa-spin fa-2x" style="color:#006687;"></i>
+            <p style="margin-top: 12px; color: #666;">Loading responses…</p>
+        </div>
+    </div>}
+
+    @if (error()) {<div class="alert alert-danger">{{ error() }}</div>}
+
+    @if (form(); as formData) {<div>
+
+        <!-- Header card -->
+        <div class="feed-card" style="margin-bottom: 16px; overflow: visible;">
+            <div class="feed-card-header">
+                <h4>
+                    <i class="fa fa-list-alt"></i>
+                    {{ formData.title }}
+                    @if (!fields()) {<span class="crf-chip" style="margin-left:8px;"
+                        [class]="formData.isOpen ? 'crf-chip-open' : 'crf-chip-closed'">
+                        <i class="fa" [class]="formData.isOpen ? 'fa-unlock' : 'fa-lock'"></i>
+                        {{ formData.isOpen ? 'Open' : 'Closed' }}
+                    </span>}
+                    @if (fields()) {<span class="crf-chip crf-chip-editing" style="margin-left:8px;">
+                        <i class="fa fa-pencil"></i> Editing…
+                    </span>}
+                    @if (!fields()) {<button class="crf-chip crf-chip-ghost" style="margin-left:auto;"
+                        (click)="edit()">
+                        <i class="fa fa-pencil"></i> Edit
+                    </button>}
+                </h4>
+            </div>
+            <div class="feed-card-body" style="padding: 12px 18px;">
+
+                <!-- Display mode -->
+                @if (!fields()) {<div>
+                    @if (formData.description) {<div class="text-muted" style="margin-bottom: 4px;"
+                        [innerHTML]="formData.description"></div>}
+                    @if (formData.race) {<div style="font-size: 0.9em; margin-bottom: 8px;">
+                        <i class="fa fa-flag-checkered" style="color:#006687;"></i>
+                        <strong>{{ formData.race.racename }}</strong>
+                        <span class="text-muted"> &mdash; {{ formData.race.racedate | date:'mediumDate':'UTC' }}</span>
+                        @if (formData.race.racetype) {<span class="text-muted">
+                            &middot; {{ formData.race.racetype.name }}
+                        </span>}
+                    </div>}
+                    @if (formData.closesAt) {<div style="font-size:0.85em; color:#666; margin-bottom: 6px;">
+                        <i class="fa fa-clock-o"></i> Closes {{ easternDate(formData.closesAt) }}
+                    </div>}
+                    <div style="font-size:0.82em; color:#aaa; margin-bottom: 12px; font-family: monospace;">
+                        /form/{{ formData.uniqueId }} <a class="crf-chip crf-chip-ghost"
+                            href="/form/{{ formData.uniqueId }}" target="_blank" appTooltip="Preview form">
+                            <i class="fa fa-external-link"></i>
+                        </a>
+                    </div>
+                </div>}
+
+                <!-- Edit mode -->
+                @if (fields(); as fields) {<div class="crf-edit-form" [formGroup]="fields">
+                    <div class="row">
+                        <div class="col-sm-8">
+                            <div class="form-group">
+                                <label class="crf-edit-label">Title <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control input-sm" formControlName="title"
+                                    placeholder="Form title">
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label class="crf-edit-label">Status</label>
+                                <div style="display:flex; gap:6px;">
+                                    <span class="crf-chip"
+                                        [class]="fields.value.isOpen ? 'crf-chip-open' : 'crf-chip-ghost'"
+                                        (click)="fields.controls.isOpen.setValue(true)" style="cursor:pointer;">
+                                        <i class="fa fa-unlock"></i> Open
+                                    </span>
+                                    <span class="crf-chip"
+                                        [class]="!fields.value.isOpen ? 'crf-chip-closed' : 'crf-chip-ghost'"
+                                        (click)="fields.controls.isOpen.setValue(false)" style="cursor:pointer;">
+                                        <i class="fa fa-lock"></i> Closed
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label class="crf-edit-label">Existing Race <span
+                                        class="text-muted">(optional)</span></label>
+                                <app-search-select formControlName="linkedRace" [options]="racesFound()" [text]="raceName" [key]="raceId" keepAll clearable
+                                    label="Existing race" placeholder="Search for a race..." style="min-width: 100%;" (searched)="searchRaces($event)" (picked)="linked($event)">
+                                    <ng-template #chosen let-race>{{ race.racename }} @if (race.racedate) {<span>({{ race.racedate | date:'longDate':'UTC' }})</span>}</ng-template>
+                                    <ng-template #row let-race let-term="term">
+                                        <div><app-highlight [text]="race.racename" [term]="term" /></div>
+                                        <small>{{ race.racedate | date:'longDate':'UTC' }} @if (race.count > 0) {<span>- {{ race.count }} runners</span>}</small>
+                                    </ng-template>
+                                </app-search-select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label class="crf-edit-label">Race name</label>
+                                <input type="text" class="form-control input-sm" formControlName="racename"
+                                    placeholder="e.g. Cherry Blossom 10M">
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label class="crf-edit-label">Race date</label>
+                                <input type="date" class="form-control input-sm" formControlName="racedate">
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="crf-edit-label">Race Type <span class="text-muted"></span></label>
+                            @if (!raceTypes()) {<span class="text-muted"><i class="fa fa-spinner fa-spin"></i>
+                                Loading…</span>}
+                            @if (raceTypes()) {<select class="form-control input-sm"
+                                formControlName="racetypeId">
+                                <option value="">— No age grade calculation —</option>
+                                @for (type of raceTypes(); track type._id) {<option [value]="type._id">{{ type.name }} ({{ type.surface }})</option>}
+                            </select>}
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="crf-edit-label">Description (HTML allowed)</label>
+                        <textarea class="form-control input-sm" formControlName="description" rows="3"
+                            placeholder="Optional notes for members… (HTML allowed)"></textarea>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label class="crf-edit-label"><i class="fa fa-clock-o"></i> Closes at <span
+                                class="text-muted">(optional — Eastern Time)</span></label>
+                        <div style="display:flex; gap:6px; align-items:center;">
+                            <input type="datetime-local" class="form-control input-sm" formControlName="closesAt">
+                            @if (fields.value.closesAt) {<button class="crf-chip crf-chip-ghost"
+                                (click)="fields.controls.closesAt.setValue('')" appTooltip="Clear deadline" type="button">
+                                <i class="fa fa-times"></i>
+                            </button>}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="crf-edit-label">Form URL ID</label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-addon" style="font-size:12px; color:#888;">/form/</span>
+                            <input type="text" class="form-control" formControlName="uniqueId"
+                                #uniqueId (input)="typeId(uniqueId.value)" style="font-family: monospace;">
+                        </div>
+                        <p class="help-block" style="font-size: 11px; margin-top: 4px;">Only lowercase letters, numbers,
+                            and hyphens.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="crf-edit-label"><i class="fa fa-image"></i> Banner Image URL <span
+                                class="text-muted">(optional — full-screen background on the signup page)</span></label>
+                        <input type="url" class="form-control input-sm" formControlName="bannerImageUrl"
+                            placeholder="https://…">
+                    </div>
+                    <div class="form-group">
+                        <label class="crf-edit-label"><i class="fa fa-history"></i> Look back <span
+                                class="text-muted">(how far back a member's own results can be pulled from, in
+                                months)</span></label>
+                        <input type="number" class="form-control input-sm" style="max-width: 120px;"
+                            formControlName="resultsLookbackMonths" min="1" placeholder="6">
+                    </div>
+                    @if (saveError()) {<div class="alert alert-danger" style="margin-bottom: 8px;">{{ saveError() }}</div>}
+                    <div style="display:flex; gap:8px;">
+                        <button class="crf-chip crf-chip-primary" (click)="save()"
+                            [disabled]="saving() || !fields.value.title?.trim()">
+                            @if (saving()) {<i class="fa fa-spinner fa-spin"></i>}
+                            @if (!saving()) {<i class="fa fa-check"></i>}
+                            Save
+                        </button>
+                        <button class="crf-chip crf-chip-ghost" (click)="cancel()">
+                            Cancel
+                        </button>
+                    </div>
+                </div>}
+
+                <!-- Allocation row (always visible) -->
+                <div class="crf-allocation-row" style="margin-top: 12px;">
+                    <!-- Display mode: read-only counts -->
+                    @if (!fields() && !formData.splitCompsByGender) {<div class="crf-allocation-field">
+                        <span class="crf-allocation-label"><i class="fa fa-thumbs-up crf-slot-comp-icon"></i>
+                            Comps</span>
+                        <span class="crf-allocation-value">{{ formData.numComps || 0 }}</span>
+                    </div>}
+                    @if (!fields() && formData.splitCompsByGender) {<div class="crf-allocation-field">
+                        <span class="crf-allocation-label"><i class="fa fa-thumbs-up crf-slot-comp-icon"></i>
+                            Comps (M/F)</span>
+                        <span class="crf-allocation-value">{{ formData.numCompsMale || 0 }} / {{
+                            formData.numCompsFemale || 0 }}</span>
+                    </div>}
+                    @if (!fields() && !formData.splitDiscountsByGender) {<div class="crf-allocation-field">
+                        <span class="crf-allocation-label"><i class="fa fa-tag crf-slot-discount-icon"></i>
+                            Discounts</span>
+                        <span class="crf-allocation-value">{{ formData.numDiscounts || 0 }}</span>
+                    </div>}
+                    @if (!fields() && formData.splitDiscountsByGender) {<div class="crf-allocation-field">
+                        <span class="crf-allocation-label"><i class="fa fa-tag crf-slot-discount-icon"></i>
+                            Discounts (M/F)</span>
+                        <span class="crf-allocation-value">{{ formData.numDiscountsMale || 0 }} / {{
+                            formData.numDiscountsFemale || 0 }}</span>
+                    </div>}
+                    <!-- Edit mode: editable inputs -->
+                    @if (fields()) {<div class="crf-allocation-field" style="flex-basis:100%; display:flex; gap:24px;">
+                        <label style="font-weight:normal;">
+                            <input type="checkbox" [formControl]="fields()!.controls.splitCompsByGender"> Split comps by gender
+                        </label>
+                        <label style="font-weight:normal;">
+                            <input type="checkbox" [formControl]="fields()!.controls.splitDiscountsByGender"> Split discounts by
+                            gender
+                        </label>
+                    </div>}
+                    @if (fields() && !fields()!.value.splitCompsByGender) {<div class="crf-allocation-field">
+                        <label class="crf-allocation-label"><i class="fa fa-thumbs-up crf-slot-comp-icon"></i>
+                            Comps</label>
+                        <input type="number" class="crf-allocation-input" [formControl]="fields()!.controls.numComps" min="0">
+                    </div>}
+                    @if (fields() && fields()!.value.splitCompsByGender) {<div class="crf-allocation-field">
+                        <label class="crf-allocation-label"><i class="fa fa-thumbs-up crf-slot-comp-icon"></i>
+                            Comps (M)</label>
+                        <input type="number" class="crf-allocation-input" [formControl]="fields()!.controls.numCompsMale" min="0">
+                    </div>}
+                    @if (fields() && fields()!.value.splitCompsByGender) {<div class="crf-allocation-field">
+                        <label class="crf-allocation-label"><i class="fa fa-thumbs-up crf-slot-comp-icon"></i>
+                            Comps (F)</label>
+                        <input type="number" class="crf-allocation-input" [formControl]="fields()!.controls.numCompsFemale" min="0">
+                    </div>}
+                    @if (fields() && !fields()!.value.splitDiscountsByGender) {<div class="crf-allocation-field">
+                        <label class="crf-allocation-label"><i class="fa fa-tag crf-slot-discount-icon"></i>
+                            Discounts</label>
+                        <input type="number" class="crf-allocation-input" [formControl]="fields()!.controls.numDiscounts" min="0">
+                    </div>}
+                    @if (fields() && fields()!.value.splitDiscountsByGender) {<div class="crf-allocation-field">
+                        <label class="crf-allocation-label"><i class="fa fa-tag crf-slot-discount-icon"></i>
+                            Discounts (M)</label>
+                        <input type="number" class="crf-allocation-input" [formControl]="fields()!.controls.numDiscountsMale" min="0">
+                    </div>}
+                    @if (fields() && fields()!.value.splitDiscountsByGender) {<div class="crf-allocation-field">
+                        <label class="crf-allocation-label"><i class="fa fa-tag crf-slot-discount-icon"></i>
+                            Discounts (F)</label>
+                        <input type="number" class="crf-allocation-input" [formControl]="fields()!.controls.numDiscountsFemale" min="0">
+                    </div>}
+                    <div class="crf-allocation-legend">
+                        <span class="crf-slot-legend crf-slot-legend-comp"><i class="fa fa-thumbs-up"></i> Comp</span>
+                        <span class="crf-slot-legend crf-slot-legend-discount"><i class="fa fa-tag"></i> Discount</span>
+                        <span class="crf-slot-legend crf-slot-legend-cut"><ng-container [ngTemplateOutlet]="axe" /> Cut</span>
+                    </div>
+                    @if (anyPlaces()) {<div class="crf-email-buttons">
+                        @if (!formData.splitCompsByGender && formData.numComps) {<div class="crf-email-dropdown"
+                            [class.crf-email-dropdown-open]="menuOpen()">
+                            <button class="crf-chip crf-chip-open" (click)="menuOpen.set(!menuOpen())">
+                                <i class="fa fa-copy"></i> Comp emails <i class="fa fa-caret-down"></i>
+                            </button>
+                            <div class="crf-email-dropdown-menu">
+                                @for (item of compGroups; track item.group) {<button class="crf-email-dropdown-item" (click)="copyEmails(item.group)">
+                                    <i class="fa" [class]="copied() === item.group ? 'fa-check' : 'fa-copy'"></i>
+                                    {{ copied() === item.group ? 'Copied!' : item.label }}
+                                </button>}
+                            </div>
+                        </div>}
+                        @if (formData.splitCompsByGender && formData.numCompsMale) {<button class="crf-chip crf-chip-open" (click)="copyEmails('comp-male')"
+                            appTooltip="Copy male comp recipients' emails">
+                            <i class="fa" [class]="copied() === 'comp-male' ? 'fa-check' : 'fa-copy'"></i>
+                            {{ copied() === 'comp-male' ? 'Copied!' : 'Comp emails (M)' }}
+                        </button>}
+                        @if (formData.splitCompsByGender && formData.numCompsFemale) {<button class="crf-chip crf-chip-open" (click)="copyEmails('comp-female')"
+                            appTooltip="Copy female comp recipients' emails">
+                            <i class="fa" [class]="copied() === 'comp-female' ? 'fa-check' : 'fa-copy'"></i>
+                            {{ copied() === 'comp-female' ? 'Copied!' : 'Comp emails (F)' }}
+                        </button>}
+                        @if (!formData.splitDiscountsByGender && formData.numDiscounts) {<button class="crf-chip crf-chip-discount-email" (click)="copyEmails('discount')"
+                            appTooltip="Copy discount recipients' emails">
+                            <i class="fa" [class]="copied() === 'discount' ? 'fa-check' : 'fa-copy'"></i>
+                            {{ copied() === 'discount' ? 'Copied!' : 'Discount emails' }}
+                        </button>}
+                        @if (formData.splitDiscountsByGender && formData.numDiscountsMale) {<button class="crf-chip crf-chip-discount-email" (click)="copyEmails('discount-male')"
+                            appTooltip="Copy male discount recipients' emails">
+                            <i class="fa" [class]="copied() === 'discount-male' ? 'fa-check' : 'fa-copy'"></i>
+                            {{ copied() === 'discount-male' ? 'Copied!' : 'Discount emails (M)' }}
+                        </button>}
+                        @if (formData.splitDiscountsByGender && formData.numDiscountsFemale) {<button class="crf-chip crf-chip-discount-email" (click)="copyEmails('discount-female')"
+                            appTooltip="Copy female discount recipients' emails">
+                            <i class="fa" [class]="copied() === 'discount-female' ? 'fa-check' : 'fa-copy'"></i>
+                            {{ copied() === 'discount-female' ? 'Copied!' : 'Discount emails (F)' }}
+                        </button>}
+                        <button class="crf-chip crf-chip-ghost" (click)="copyEmails('cut')"
+                            appTooltip="Copy emails of everyone who didn't get a comp or discount">
+                            <i class="fa" [class]="copied() === 'cut' ? 'fa-check' : 'fa-copy'"></i>
+                            {{ copied() === 'cut' ? 'Copied!' : 'No comp/discount emails' }}
+                        </button>
+                    </div>}
+                </div>
+            </div>
+        </div>
+
+        <!-- Responses card -->
+        <div class="feed-card">
+            <div class="feed-card-header">
+                <div class="feed-card-header-row">
+                    <span><i class="fa fa-table"></i> Responses ({{ responses().length }})</span>
+                    <div class="crf-responses-toolbar">
+                        <input type="text" class="form-control input-sm crf-toolbar-search"
+                            #query (input)="search.set(query.value)" placeholder="Search by name or race…">
+                        <div class="crf-toolbar-sort">
+                            <label class="crf-sort-label">Sort:</label>
+                            <select class="form-control input-sm crf-sort-select" #sort [value]="method()" (change)="sortBy(sort.value)">
+                                @for (one of methods; track one.id) {<option [value]="one.id" [selected]="one.id === method()">{{ one.label }}</option>}
+                            </select>
+                            @if (method() === 'random') {<button class="crf-chip crf-chip-ghost crf-reroll-btn" (click)="reroll()"
+                                title="Re-randomize order">
+                                <i class="fa fa-random"></i>
+                            </button>}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty state -->
+            @if (!responses().length) {<div class="feed-card-body"
+                style="text-align:center; padding: 40px; color:#999;">
+                <i class="fa fa-inbox fa-3x" style="margin-bottom:12px; display:block;"></i>
+                <p>No responses yet. Share the signup link with team members.</p>
+            </div>}
+
+            <!-- Table -->
+            @if (responses().length) {<div class="crf-responses-frame" style="overflow-x: auto;">
+                <table class="table table-hover crf-detail-table pc-table pc-ranked">
+                    <thead>
+                        <tr>
+                            <th class="crf-td-rownum">#</th>
+                            <th class="pc-sortable crf-th-sortable" (click)="sortByColumn('member')">Member <i class="fa"
+                                    [class]="iconOf('member')"></i></th>
+                            <th class="pc-sortable crf-th-sortable" (click)="sortByColumn('race')">Recent Race <i class="fa"
+                                    [class]="iconOf('race')"></i></th>
+                            <th class="pc-sortable crf-th-sortable text-center" (click)="sortByColumn('recentTime')">Time <i
+                                    class="fa" [class]="iconOf('recentTime')"></i></th>
+                            <th class="pc-sortable crf-th-sortable text-center" (click)="sortByColumn('recentAg')">AG% <i class="fa"
+                                    [class]="iconOf('recentAg')"></i></th>
+                            <th class="pc-sortable crf-th-sortable text-center" (click)="sortByColumn('projTime')">Proj. Time <i
+                                    class="fa" [class]="iconOf('projTime')"></i></th>
+                            <th class="pc-sortable crf-th-sortable text-center" (click)="sortByColumn('projAg')">Proj. AG% <i
+                                    class="fa" [class]="iconOf('projAg')"></i></th>
+                            @if (formData.race?.linkedRace) {<th class="text-center">Actual Time</th>}
+                            @if (formData.race?.linkedRace) {<th class="text-center">Actual AG%</th>}
+                            <th class="text-center"><i class="fa fa-comment" style="color:#aaa;"></i></th>
+                            <th class="pc-sortable crf-th-sortable text-right" (click)="sortByColumn('submitted')">Submitted <i
+                                    class="fa" [class]="iconOf('submitted')"></i></th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (r of shown(); track r._id) {<tr [draggable]="method() === 'custom'"
+                            [class.crf-row-comp]="slots().get(r) === 'comp'" [class.crf-row-discount]="slots().get(r) === 'discount'" [class.crf-row-cut]="slots().get(r) === 'cut'"
+                            [class.crf-row-discountline]="starts('discount', $index)" [class.crf-row-cutline]="starts('cut', $index)"
+                            [class.crf-row-draggable]="method() === 'custom'" [class.crf-row-dragging]="dragged() === $index" [class.crf-row-drag-over]="over() === $index"
+                            (dragstart)="dragStart($event, $index)" (dragover)="dragOver($event, $index)" (dragleave)="over.set(null)" (drop)="drop($event, $index)" (dragend)="dragEnd()">
+                            <td class="crf-td-rownum">
+                                <span class="crf-rownum">{{ $index + 1 }}</span>
+                                @if (method() === 'custom') {<span class="crf-drag-handle"><i
+                                        class="fa fa-bars"></i></span>}
+                                @if (slots().get(r) === 'comp') {<span class="crf-slot-icon crf-slot-comp-icon"
+                                    appTooltip="Comp entry"><i class="fa fa-thumbs-up"></i></span>}
+                                @if (slots().get(r) === 'discount') {<span class="crf-slot-icon crf-slot-discount-icon"
+                                    appTooltip="Discount code"><i class="fa fa-tag"></i></span>}
+                                @if (slots().get(r) === 'cut') {<span class="crf-slot-icon crf-slot-cut-icon"
+                                    appTooltip="Cut"><ng-container [ngTemplateOutlet]="axe" /></span>}
+                            </td>
+                            <td class="crf-td-name pc-main">
+                                @if (r.member) {<a href="/members/{{ r.member.username }}" target="_blank">{{
+                                    r.member.firstname }} {{ r.member.lastname }}</a>}
+                                @if (byGender() && genderOf(r)) { <span
+                                    class="text-muted" style="font-size:11px;">({{ genderOf(r) === 'male' ? 'M' :
+                                    'F' }})</span>}
+                                @if (!r.member && r.user) {<span>{{ r.user.username }}</span>}
+                                @if (!r.member && !r.user) {<span class="text-muted">—</span>}
+                            </td>
+                            <td class="crf-td-race pc-line" data-label="Recent race">
+                                @if (r.recentResult && r.recentResult.race) {<span
+                                    appTooltip="{{ r.recentResult.race.racename }} — {{ r.recentResult.race.racedate | date:'mediumDate':'UTC' }}">
+                                    @if (r.recentResult.race._id) {<a siteLink href="/races/{{ r.recentResult.race._id }}">{{ r.recentResult.race.racename
+                                        }}</a>}
+                                    @if (!r.recentResult.race._id) {<span>{{ r.recentResult.race.racename }}</span>}
+                                </span>}
+                                @if (!r.recentResult) {<span class="text-muted">—</span>}
+                            </td>
+                            <td class="text-center crf-td-num pc-detail" data-label="Time">
+                                @if (r.recentResult) {<span class="time">{{ clockText(r.recentResult.time)
+                                    }}</span>}
+                                @if (!r.recentResult) {<span class="text-muted">—</span>}
+                            </td>
+                            <td class="text-center crf-td-num pc-detail" data-label="AG">
+                                @if (r.recentResult && r.recentResult.agegrade != null) {<span class="crf-ag-value">{{
+                                    percent(r.recentResult.agegrade) }}</span>}
+                                @if (!r.recentResult || r.recentResult.agegrade == null) {<span
+                                    class="text-muted">—</span>}
+                            </td>
+                            <td class="text-center crf-td-num pc-detail" data-label="Projected">
+                                @if (r.projectedTimeCentiseconds) {<strong class="time">{{
+                                    clockText(r.projectedTimeCentiseconds) }}</strong>}
+                                @if (!r.projectedTimeCentiseconds) {<span class="text-muted">—</span>}
+                            </td>
+                            <td class="text-center crf-td-num pc-side crf-td-proj-ag">
+                                @if (r.projectedAgeGrade != null) {<span class="crf-ag-value crf-ag-proj">{{
+                                    percent(r.projectedAgeGrade) }}</span>}<br>
+                                <span class="text-center crf-td-num">
+                                    @let diff = difference(r.recentResult?.agegrade, r.projectedAgeGrade);
+                                    @if (diff != null) {<span
+                                        [class]="diff > 0 ? 'text-success' : (diff < 0 ? 'text-danger' : 'text-success')">
+                                        {{ diff > 0 ? '+' : '' }}{{ diff }}%
+                                    </span>}
+                                    @if (diff == null) {<span class="text-muted">—</span>}
+                                </span>
+                            </td>
+                            @if (formData.race?.linkedRace) {<td class="text-center crf-td-num pc-detail" data-label="Actual">
+                                @if (r.actualResult) {<strong class="time">{{ clockText(r.actualResult.time)
+                                    }}</strong>}<br>
+                                <span class="text-center crf-td-num">
+                                    @let actTimeDiff = difference(r.projectedTimeCentiseconds, r.actualResult?.time);
+                                    @if (actTimeDiff != null) {<span
+                                        [class]="actTimeDiff > 0 ? 'text-success' : (actTimeDiff < 0 ? 'text-danger' : 'text-success')">
+                                        {{ actTimeDiff > 0 ? '+' : actTimeDiff === 0 ? '' : '-'
+                                        }}{{ clockText(actTimeDiff) }}
+                                    </span>}
+                                </span>
+                                @if (!r.actualResult) {<span class="text-muted">—</span>}
+                            </td>}
+                            @if (formData.race?.linkedRace) {<td class="text-center crf-td-num pc-detail" data-label="Actual AG">
+                                @if (r.actualResult && r.actualResult.agegrade != null) {<span class="crf-ag-value">{{
+                                    percent(r.actualResult.agegrade) }}<br>
+                                    <span class="text-center crf-td-num">
+                                        @let actDiff = difference(r.projectedAgeGrade, r.actualResult.agegrade);
+                                        @if (actDiff != null) {<span
+                                            [class]="actDiff > 0 ? 'text-success' : (actDiff < 0 ? 'text-danger' : 'text-muted')">
+                                            {{ actDiff > 0 ? '+' : '' }}{{ actDiff }}%
+                                        </span>}
+                                        @if (actDiff == null) {<span class="text-muted">—</span>}
+                                    </span>
+                                </span>}
+                                @if (!r.actualResult || r.actualResult.agegrade == null) {<span
+                                    class="text-muted">—</span>}
+                            </td>}
+                            <td class="text-center crf-td-comments pc-detail" [class.pc-empty]="!r.comments">
+                                @if (r.comments) {<i class="fa fa-comment crf-comment-icon"
+                                    appTooltip="{{ r.comments }}" tooltipClass="crf-comment-tooltip"></i>}
+                                @if (!r.comments) {<span class="text-muted">—</span>}
+                            </td>
+                            <td class="crf-td-num text-right crf-td-submitted pc-detail" data-label="Sent">
+                                @if (r.submittedAt) {<span>{{ r.submittedAt | date:'M/d/yy' }}<br><span
+                                        class="crf-submitted-time">{{ r.submittedAt | date:'h:mm a' }}</span></span>}
+                                @if (!r.submittedAt) {<span class="text-muted">—</span>}
+                            </td>
+                            <td class="crf-td-action pc-actions">
+                                <button class="crf-chip crf-chip-danger" (click)="remove(r)"
+                                    appTooltip="Delete">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>}
+                    </tbody>
+                </table>
+            </div>}
+        </div>
+
+    </div>}
+</div>

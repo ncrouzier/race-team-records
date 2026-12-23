@@ -379,7 +379,7 @@ test.describe('dialogs that are cancelled', () => {
         'add a volunteer job': ['/volunteer-jobs', '.member-primary-btn:has-text("Add Volunteer Job")', 'Cancel'],
         'edit a volunteer job': ['/volunteer-jobs', '[title="Edit volunteer job"]', 'Cancel'],
         'remove a volunteer job': ['/volunteer-jobs', '[title="Remove volunteer job"]', 'No'],
-        'create a race form': ['/comp-race-forms', '[ng-click="createForm()"]', 'Cancel'],
+        'create a race form': ['/comp-race-forms', 'button:has-text("New Form")', 'Cancel'],
         'approve an application': ['/applications', '[ng-click="approve(application)"]', 'Cancel'],
         'reject an application': ['/applications', '[ng-click="reject(application)"]', 'Cancel'],
         'delete a hosted page': ['/hosted-pages', '[aria-label="Delete"]', 'No'],
@@ -1148,5 +1148,61 @@ test.describe('changes', () => {
         await expect(page.locator('.alert-success')).toBeVisible();
         const emails = await (await request.get('http://127.0.0.1:8100/emails')).text();
         expect(emails).toContain('Hello from the browser tests');
+    });
+
+    test('a comp race form: created, changed, its order dragged, and deleted', async ({ page, loginAs }) => {
+        page.on('dialog', box => box.accept());
+        await loginAs('captain');
+        await open(page, '/comp-race-forms');
+        const forms = page.locator('.crf-form-item'), mine = forms.filter({ hasText: 'Harbor comps' });
+        const before = await forms.count();
+        await page.getByRole('button', { name: 'New Form' }).click();
+        await dialog(page).getByPlaceholder('e.g. Suds & Soles 2054').fill('Harbor comps');
+        await dialog(page).getByPlaceholder('e.g. Suds & Soles 5K').fill('Harbor City Marathon');
+        await dialog(page).locator('input[type=date]').fill('2027-10-17');
+        await dialog(page).locator('input[type=datetime-local]').fill('2027-09-01T20:30');
+        await dialog(page).getByRole('button', { name: 'Create Form' }).click();
+        await expect(dialog(page)).toHaveCount(0);
+        await expect(forms).toHaveCount(before + 1);
+        await expect(mine).toContainText('Oct 17, 2027');
+        await expect(mine).toContainText('Closes Sep 1, 2027, 8:30 PM');
+        await mine.getByText('Open', { exact: true }).click();
+        await expect(mine.getByText('Closed', { exact: true })).toBeVisible();
+
+        // Straight to its fields, with the same days and times
+        await mine.getByRole('button', { name: 'Edit' }).click();
+        const fields = page.locator('.crf-edit-form');
+        await expect(fields.locator('input[type=date]')).toHaveValue('2027-10-17');
+        await expect(fields.locator('input[type=datetime-local]')).toHaveValue('2027-09-01T20:30');
+        await choose(fields, 'tidewater', 'Tidewater 10 Miler');
+        await expect(fields.getByPlaceholder('e.g. Cherry Blossom 10M')).toHaveValue('Tidewater 10 Miler');
+        await expect(fields.locator('select')).not.toHaveValue('');
+        await fields.getByPlaceholder('Form title').fill('Harbor comps 2');
+        await fields.getByRole('button', { name: 'Save' }).click();
+        await expect(fields).toHaveCount(0);
+        await expect(page.locator('.crf-detail-page')).toContainText('Harbor comps 2');
+        await page.reload();
+        await expect(page.locator('.crf-detail-page h4').first()).toContainText('Harbor comps 2');
+        await expect(fields).toHaveCount(0);
+        await page.getByRole('link', { name: 'Back to Forms' }).click();
+        await mine.locator('.crf-chip-danger').click();
+        await expect(forms).toHaveCount(before);
+    });
+
+    test('responses to a comp race form can be dragged into another order', async ({ page, loginAs }) => {
+        const responses = [1, 2, 3, 4].map(n => ({ _id: 'p' + n, user: { username: 'user' + n }, submittedAt: '2027-06-0' + n + 'T10:00:00.000Z' }));
+        await loginAs('captain');
+        await page.route('**/api/comprace-forms/**', route => route.fulfill({ json: { form: { _id: 'f1', title: 'Harbor', numComps: 1 }, responses } }));
+        await open(page, '/comp-race-forms/detail?formId=f1');
+        const names = page.locator('.crf-td-name'), grips = page.locator('.crf-drag-handle');
+        await expect(names).toHaveText(['user1', 'user2', 'user3', 'user4']);
+        await expect(grips).toHaveCount(0);
+        await page.locator('.crf-th-sortable', { hasText: 'Submitted' }).click();
+        await grips.nth(0).dragTo(grips.nth(2));
+        await expect(names).toHaveText(['user2', 'user3', 'user1', 'user4']);
+        await expect(page.locator('.crf-detail-table tbody tr').first()).toHaveClass(/crf-row-comp/);
+        await expect(page.locator('.crf-row-dragging, .crf-row-drag-over')).toHaveCount(0);
+        await page.locator('.crf-sort-select').selectOption({ label: 'Name (alphabetical)' });
+        await expect(names).toHaveText(['user1', 'user2', 'user3', 'user4']);
     });
 });

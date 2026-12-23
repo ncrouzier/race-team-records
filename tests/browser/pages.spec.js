@@ -7,7 +7,7 @@ const { id } = require('./seed');
 const RACE = id('c1', 6), MULTISPORT = id('c1', 51), RESULT = id('d1', 4), SERIES = id('f2', 1), FORM = id('f8', 1);
 
 // Menus whose text Chrome draws a pixel higher or lower, by chance
-const jumpy = page => [page.locator('.rs-details select, .requirements-page select')];
+const jumpy = page => [page.locator('.rs-details select, .requirements-page select, .crf-sort-select')];
 
 const PAGES = {
     visitor: {
@@ -994,4 +994,154 @@ test('requirements: states', async ({ page, loginAs, isMobile }) => {
     await page.locator('.requirements-page select').selectOption({ label: '2013' });
     await expect(page.locator('.empty-container')).toBeVisible();
     await picture(page, 'requirements-none');
+});
+
+test('comp race forms: states', async ({ page, loginAs, problems, isMobile }) => {
+    const race = { racename: 'Lakeside Half Marathon', racedate: '2027-09-19T00:00:00.000Z' };
+    const form = { title: 'Lakeside Half comp entries', race, uniqueId: 'lakeside', isOpen: true, createdAt: '2027-06-01T16:00:00.000Z', responseCount: 4 };
+    const forms = [
+        { ...form, _id: 'f1', description: '<p>Two free entries for <b>members</b>, and a discount for everybody else.</p>', closesAt: '2027-08-01T03:59:00.000Z' },
+        { ...form, _id: 'f2', title: 'Only a title', race: null, isOpen: false, responseCount: 1 }, { ...form, _id: 'f3', description: 'Short', race: { racename: 'No date' }, responseCount: 0 }
+    ];
+    await loginAs('captain');
+    await page.route(/api\/comprace-forms(\?|$)/, route => route.request().method() === 'GET' ? route.fulfill({ json: forms }) : route.fulfill({ status: 400, json: { error: 'That URL ID is taken.' } }));
+    await open(page, '/comp-race-forms');
+    await expect(page.locator('.crf-form-item')).toHaveCount(3);
+    await picture(page, 'forms');
+    await page.getByRole('button', { name: 'New Form' }).click();
+    const dialog = dialogOf(page), field = label => dialog.locator('.form-group', { hasText: label }).locator('input:not([type=checkbox])').first();
+    await expect(dialog.locator('select option')).toHaveCount(13);
+    await shot(page, 'form-new');
+    await dialog.getByRole('button', { name: 'Create Form' }).click();
+    await shot(page, 'form-no-title');
+    await field('Form Title').fill('Harbor comps');
+    await field('Race Name').fill(' Harbor City: Marathon! ');
+    await expect(field('Form URL ID')).toHaveValue('harbor-city-marathon');
+    await field('Form URL ID').fill('Harbor--2027 x');
+    await expect(field('Form URL ID')).toHaveValue('harbor-2027x');
+    await field('Race Date').fill('2027-10-17');
+    await dialog.locator('select').selectOption({ label: 'Marathon (road)' });
+    await field('Closes at').fill('2027-09-01T20:30');
+    await dialog.locator('.crf-chip', { hasText: 'Closed' }).click();
+    await dialog.getByLabel('Split comps by gender').check();
+    await dialog.getByLabel('Split discounts by gender').check();
+    await shot(page, 'form-filled');
+    await dialog.getByRole('button', { name: 'Create Form' }).click();
+    await expect(dialog.locator('.alert-danger')).toBeVisible();
+    await page.locator('.modal').evaluate(box => { box.scrollTop = 0; });
+    await shot(page, 'form-refused');
+    await cancel(page);
+    forms.length = 0;
+    await open(page, '/comp-race-forms');
+    await picture(page, 'forms-none');
+    await answer(page, /api\/comprace-forms(\?|$)/, 500, {});
+    await open(page, '/comp-race-forms');
+    await picture(page, 'forms-error');
+    expect(problems.splice(0).length).toBe(2);
+});
+
+test('a comp race form: states', async ({ page, loginAs, problems, isMobile }) => {
+    const past = { _id: RACE, racename: 'Riverbend 5K', racedate: '2027-05-06T00:00:00.000Z' };
+    const person = (n, firstname, sex, time, agegrade, projectedTimeCentiseconds, projectedAgeGrade, more) => ({
+        _id: 'p' + n, member: { _id: 'm' + n, firstname, lastname: 'Runner', username: 'runner' + n, sex, membershipDates: [{ start: '20' + (10 + n) + '-01-01T00:00:00.000Z' }] },
+        user: { username: 'user' + n, email: firstname.toLowerCase() + '@example.com' }, recentResult: { race: past, time, agegrade }, projectedTimeCentiseconds, projectedAgeGrade,
+        submittedAt: '2027-06-0' + n + 'T1' + n + ':05:00.000Z', ...more
+    });
+    const responses = [
+        person(1, 'Ann', 'Female', 121500, 71.23, 560000, 75.55, { comments: 'Aiming for a PB, as last year, on a flat course' }),
+        person(2, 'Bob', 'Male', 111500, 81.2, 500000, 80.1, { recentResult: { race: { racename: 'Typed in', racedate: past.racedate }, time: 111500, agegrade: 81.2 } }),
+        person(3, 'Cid', 'Male', 131500, 61.2, null, null), person(4, 'Dee', 'Female', 125500, 74.9, 590000, 74.9),
+        person(5, 'Eve', 'Female', 0, 0, 610000, 70, { recentResult: null, member: undefined }), person(6, 'Fay', 'F', 128500, null, 570000, 72.31, { submittedAt: null })
+    ];
+    const form = {
+        _id: FORM, title: 'Lakeside Half comp entries', description: '<p>Two <b>free</b> entries.</p>', uniqueId: 'lakeside', isOpen: true, closesAt: '2027-08-01T03:59:00.000Z',
+        race: { racename: 'Lakeside Half Marathon', racedate: '2027-09-19T00:00:00.000Z', racetype: { _id: id('a1', 4), name: 'Half Marathon', surface: 'road' } },
+        numComps: 2, numDiscounts: 1, resultsLookbackMonths: 24, createdAt: '2027-06-01T16:00:00.000Z'
+    };
+    const reply = { form, responses };
+    await page.addInitScript(() => {
+        window.copied = [];
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.copied.push(text); } } });
+    });
+    await loginAs('captain');
+    await page.route('**/api/comprace-forms/**', route => route.request().method() === 'GET' ? route.fulfill({ json: reply }) : route.fulfill({ status: 400, json: { error: 'That URL ID is taken.' } }));
+    await open(page, '/comp-race-forms/detail?formId=' + FORM);
+    const rows = page.locator('.crf-detail-table tbody tr');
+    await expect(rows).toHaveCount(6);
+    await picture(page, 'form');
+    // Every way to sort, with who gets what
+    const orders = [];
+    const note = async what => orders.push(what + ': ' + (await rows.evaluateAll(all => all.map(row =>
+        row.querySelector('.crf-td-name').innerText.trim().split(' ')[0] + ' ' + row.className.replace(/ng-\S+|crf-row-/g, '').split(/\s+/).filter(Boolean).sort().join('+')))).join(', '));
+    const sorts = page.locator('.crf-sort-select');
+    for (const label of (await sorts.locator('option').allTextContents()).map(text => text.trim())) {
+        if (label === 'Random') continue;
+        await sorts.selectOption({ label });
+        await page.waitForTimeout(100);
+        await note(label);
+    }
+    if (!isMobile) {
+        for (const title of ['Member', 'Member', 'Recent Race', 'AG%', 'Proj. Time', 'Submitted']) {
+            await page.locator('.crf-th-sortable', { hasText: title }).first().click();
+            await page.waitForTimeout(100);
+            await note('Column ' + title);
+        }
+        await picture(page, 'form-column');
+        await tooltip(page, page.locator('.crf-comment-icon'), 'form-comment');
+        await tooltip(page, page.locator('.crf-chip-discount-email'), 'form-emails');
+    }
+    await page.getByPlaceholder('Search by name or race').fill('typed');
+    await expect(rows).toHaveCount(1);
+    await note('Search');
+    await page.getByPlaceholder('Search by name or race').fill('');
+    await sorts.selectOption({ label: 'Name (alphabetical)' });
+    const menu = page.locator('.crf-email-dropdown > button');
+    await menu.click();
+    await shot(page, 'form-menu');
+    await menu.click();
+    for (const name of ['All comp emails', 'First half', 'Second half', 'First third', 'Second third', 'Last third']) {
+        await menu.click();
+        await page.locator('.crf-email-dropdown-item', { hasText: name }).click();
+    }
+    await page.locator('.crf-chip-discount-email').click();
+    await page.getByRole('button', { name: 'No comp/discount emails' }).click();
+    // (two comps make no last third: an alert says so instead)
+    await expect.poll(() => page.evaluate(() => window.copied.length)).toBe(7);
+    expect(orders.concat(await page.evaluate(() => window.copied)).join('\n')).toMatchSnapshot('comp-form.txt');
+    await expect(page.getByText('Copied!')).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Edit', exact: false }).first().click();
+    await expect(page.locator('.crf-edit-form select option')).toHaveCount(13);
+    await picture(page, 'form-edit');
+    await page.locator('.crf-edit-form .select2-choice').click();
+    await expect(openList(page).locator('.ui-select-choices-row').first()).toBeVisible();
+    await openList(page).locator('input').fill('tide');
+    await expect(openList(page).locator('.ui-select-choices-row')).toHaveCount(5);
+    // (on a phone, the tab bar comes and goes while typing)
+    if (!isMobile) await shot(page, 'form-races');
+    await openList(page).locator('.ui-select-choices-row').first().click();
+    await page.getByLabel('Split comps by gender').check();
+    await page.getByLabel(/Split discounts by/).check();
+    await page.locator('.crf-edit-form').getByRole('button', { name: 'Save' }).click();
+    await expect(page.locator('.crf-edit-form .alert-danger')).toBeVisible();
+    await picture(page, 'form-edit-refused');
+    expect(problems.splice(0).length).toBe(1);
+
+    // Split by gender, and linked to the race once run
+    Object.assign(form, { splitCompsByGender: true, splitDiscountsByGender: true, numCompsMale: 1, numCompsFemale: 1, numDiscountsMale: 1, numDiscountsFemale: 1, isOpen: false, closesAt: null, description: '' });
+    form.race.linkedRace = RACE;
+    responses[0].actualResult = { time: 550000, agegrade: 76.5 };
+    responses[1].actualResult = { time: 510000, agegrade: 79 };
+    responses[3].actualResult = { time: 590000, agegrade: 74.9 };
+    await open(page, '/comp-race-forms/detail?formId=' + FORM);
+    await expect(rows).toHaveCount(6);
+    await picture(page, 'form-split');
+    Object.assign(form, { numCompsMale: 0, numCompsFemale: 0, numDiscountsMale: 0, numDiscountsFemale: 0 });
+    responses.length = 0;
+    await open(page, '/comp-race-forms/detail?formId=' + FORM);
+    await picture(page, 'form-no-responses');
+    await answer(page, '**/api/comprace-forms/**', 500, {});
+    await open(page, '/comp-race-forms/detail?formId=' + FORM);
+    await picture(page, 'form-error');
+    expect(problems.splice(0).length).toBe(1);
 });

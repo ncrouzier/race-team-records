@@ -257,8 +257,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             template: '<ng-page page="users"></ng-page>'
         }).state('/banners', {
             url: "/banners",
-            templateUrl: "views/banners.html",
-            controller: 'BannersController'
+            template: '<ng-page page="banners"></ng-page>'
         }).state('/activitylogs', {
             url: "/activitylogs",
             template: '<ng-page page="activity-log"></ng-page>'

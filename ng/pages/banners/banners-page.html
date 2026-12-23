@@ -1,0 +1,176 @@
+<div class="jumbotron banners-page">
+    <div class="racetypes-content">
+        <div class="member-card banner-header-card">
+            <div class="member-card-header">
+                <h3><i class="fa fa-picture-o"></i> Banner Management</h3>
+                <span class="banner-chip-row">
+                    <button class="member-primary-btn" (click)="openEditor()">
+                        <i class="fa fa-plus"></i> New banner
+                    </button>
+                    <button class="mcrrc-btn" (click)="reset()" [disabled]="savingAll() || !dirty()">
+                        <i class="fa fa-undo"></i> Reset
+                    </button>
+                    <button class="mcrrc-btn" (click)="saveAll()" [disabled]="savingAll()">
+                        <i class="fa" [class]="savingAll() ? 'fa-spinner fa-spin' : 'fa-save'"></i>
+                        {{ savingAll() ? 'Saving…' : 'Save all' }}
+                    </button>
+                </span>
+            </div>
+            <p class="banner-subtitle">
+                <span class="member-results-count">{{ cards().length }} banners</span>
+                Click a preview to display it on the homepage.
+            </p>
+
+        <!-- Entries whose image file is gone -->
+        @if (missingFiles(); as files) {<div class="alert alert-warning banner-missing-files">
+            <i class="fa fa-exclamation-triangle"></i>
+            No image file for: <strong>{{ files }}</strong>. Those cards show a broken image;
+            use <em>Replace photo</em> on them, or delete them.
+        </div>}
+
+        <div class="banner-search">
+            <div class="banner-search-field">
+                <i class="fa fa-search"></i>
+                <input #search type="search" class="form-control input-sm" [value]="filter().text" (input)="narrow({ text: search.value })"
+                    placeholder="Search by image name or member"
+                    (keydown.escape)="narrow({ text: '' })">
+                @if (filter().text) {<button type="button" class="banner-search-clear"
+                    (click)="narrow({ text: '' })" title="Clear search" aria-label="Clear search">
+                    <i class="fa fa-times"></i>
+                </button>}
+            </div>
+            @if (formerCount(); as count) {<button type="button" class="crf-chip"
+                [class]="filter().formerOnly ? 'crf-chip-editing banner-chip-on' : 'crf-chip-editing'"
+                (click)="narrow({ formerOnly: !filter().formerOnly })"
+                title="Banners tagging someone who isn't a current team member">
+                <i class="fa fa-user-times"></i> Former members ({{ count }})
+            </button>}
+            @if (missingCreditCount(); as count) {<button type="button" class="crf-chip"
+                [class]="filter().noCreditOnly ? 'crf-chip-editing banner-chip-on' : 'crf-chip-editing'"
+                (click)="narrow({ noCreditOnly: !filter().noCreditOnly })"
+                title="Banners with no photographer named in the credit">
+                <i class="fa fa-camera"></i> No photo credit ({{ count }})
+            </button>}
+            @if (narrowed()) {<span class="banner-search-count">{{ shown().length }} of {{ cards().length }}</span>}
+        </div>
+
+        <!-- Current members the homepage never shows -->
+        @if (everyone().length) {<div class="banner-missing">
+            <button type="button" class="crf-chip crf-chip-ghost" (click)="untaggedOpen.set(!untaggedOpen())">
+                <i class="fa" [class]="untaggedOpen() ? 'fa-caret-down' : 'fa-caret-right'"></i>
+                <i class="fa fa-user-o"></i> Current members without a banner ({{ untagged().length }})
+            </button>
+            @if (untaggedOpen()) {<div class="banner-missing-list">
+                @for (row of untagged(); track row.member._id) {<span class="banner-missing-name"
+                    [class.is-disabled-only]="row.disabledOnly"
+                    [title]="row.disabledOnly ? 'Only tagged in a disabled banner' : 'Not tagged in any banner'">
+                    <a [href]="'/members/' + row.member.username" target="_blank">{{ nameOf(row.member) }}</a>@if (row.disabledOnly) {<span> (disabled banner only)</span>}
+                </span>}
+                @if (!untagged().length) {<div class="text-muted">Every current member has a banner.</div>}
+            </div>}
+        </div>}
+        @if (narrowed() && !shown().length) {<div class="text-muted banner-no-match">
+            No banners match{{ filter().text ? ' "' + filter().text + '"' : '' }}.
+        </div>}
+
+        </div>
+
+        <div class="banner-grid">
+            @for (banner of shown(); track banner._id) {<div class="banner-card"
+                 [class.is-active]="activeId() === banner._id" [class.is-disabled]="banner.disabled"
+                [class.has-former]="formerMembers(banner).length || missingCredit(banner)">
+
+                <!-- Preview -->
+                <div class="banner-preview" (click)="showInHeader(banner)" title="Click to preview on homepage">
+                    <img [src]="banner.url" alt="">
+                    <div class="banner-preview-overlay">
+                        <i class="fa fa-eye"></i>
+                    </div>
+                    @if (!renaming()[banner._id]) {<div class="banner-filename">{{ banner.filename }}</div>}
+                </div>
+
+                <!-- Rename: the file is renamed with it -->
+                @if (!renaming()[banner._id]) {<div class="banner-name-row">
+                    <button type="button" class="crf-chip crf-chip-ghost" (click)="startRename(banner)" title="Rename this banner">
+                        <i class="fa fa-pencil"></i> Rename
+                    </button>
+                    <button type="button" class="crf-chip crf-chip-ghost" (click)="openEditor(banner)"
+                        title="Upload the photo again to change the framing, or use another photo">
+                        <i class="fa fa-picture-o"></i> Replace photo
+                    </button>
+                </div>}
+                @if (renaming()[banner._id]; as rename) {<form class="banner-rename" (submit)="$event.preventDefault(); saveRename(banner, name.value)">
+                    <input #name type="text" class="form-control input-sm" [value]="rename.name" maxlength="80"
+                        (keydown.escape)="setRename(banner, null)" aria-label="Banner name">
+                    <span class="banner-rename-ext">.jpg</span>
+                    <button type="submit" class="crf-chip crf-chip-primary" [disabled]="rename.busy">
+                        <i class="fa" [class]="rename.busy ? 'fa-spinner fa-spin' : 'fa-check'"></i>
+                    </button>
+                    <button type="button" class="crf-chip crf-chip-ghost" (click)="setRename(banner, null)"><i class="fa fa-times"></i></button>
+                    @if (rename.error) {<div class="banner-rename-error">{{ rename.error }}</div>}
+                </form>}
+
+                <!-- Fields -->
+                <div class="banner-card-body">
+
+                    <div class="banner-field-label">Members</div>
+                    <app-multi-select class="banner-members-select" [chosen]="banner.tagged" (chosenChange)="edit(banner, { tagged: $event })"
+                        [options]="everyone()" [text]="nameOf" [key]="idOf" label="Members" placeholder="Tag members..." />
+                    @if (formerMembers(banner).length) {<div class="banner-former-note">
+                        <i class="fa fa-user-times"></i>
+                        Not a current member: <strong>{{ namesOf(formerMembers(banner)) }}</strong>
+                    </div>}
+
+                    <div class="banner-field-label">Title position</div>
+                    <div class="banner-segment" role="group">
+                        @for (p of titlePositions; track p.value) {<button type="button" class="crf-chip"
+                            [class]="banner.titlePosition === p.value ? 'crf-chip-primary' : 'crf-chip-ghost'"
+                            (click)="place(banner, p.value)">
+                            <i class="fa" [class]="p.icon"></i> {{ p.label }}
+                        </button>}
+                    </div>
+
+                    <div class="banner-field-label">Copyright</div>
+                    @if (missingCredit(banner)) {<div class="banner-former-note banner-credit-note">
+                        <i class="fa fa-camera"></i> No photo credit: add the photographer's name (a link is optional)
+                    </div>}
+                    <input type="text" class="form-control input-sm" #credit [value]="banner.copyright.name || ''" (input)="setCredit(banner, { name: credit.value })" placeholder="Name">
+                    <input type="text" class="form-control input-sm" #link [value]="banner.copyright.url || ''" (input)="setCredit(banner, { url: link.value })" placeholder="URL">
+                    <div class="banner-color-row">
+                        <input #picker type="color" aria-label="Color" [value]="banner.copyright.color || ''" (input)="setCredit(banner, { color: picker.value })">
+                        <input type="text" class="form-control input-sm" #color [value]="banner.copyright.color || ''" (input)="setCredit(banner, { color: color.value })" placeholder="Color">
+                    </div>
+
+                </div>
+
+                <!-- Footer -->
+                <div class="banner-card-footer">
+                    <div class="banner-chip-row">
+                        <button type="button" class="crf-chip" (click)="edit(banner, { pinned: !banner.pinned })"
+                            [class]="banner.pinned ? 'crf-chip-primary' : 'crf-chip-ghost'"
+                            title="Shown in preference to unpinned banners">
+                            <i class="fa fa-thumb-tack"></i> {{ banner.pinned ? 'Pinned' : 'Pin' }}
+                        </button>
+                        <button type="button" class="crf-chip" (click)="edit(banner, { disabled: !banner.disabled })"
+                            [class]="banner.disabled ? 'ta-chip-rejected' : 'crf-chip-ghost'"
+                            title="Never shown on the homepage, not even on a birthday">
+                            <i class="fa" [class]="banner.disabled ? 'fa-eye-slash' : 'fa-eye'"></i>
+                            {{ banner.disabled ? 'Disabled' : 'Shown' }}
+                        </button>
+                    </div>
+                    <div class="banner-chip-row">
+                        <button type="button" class="crf-chip crf-chip-danger" (click)="remove(banner)" title="Delete the banner and its image">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                        @let button = saveButton(banner);
+                        <button type="button" class="crf-chip" (click)="save(banner)" [disabled]="button.busy" [class]="button.style">
+                            <i class="fa" [class]="button.icon"></i>
+                            {{ button.text }}
+                        </button>
+                    </div>
+                </div>
+
+            </div>}
+        </div>
+    </div>
+</div>

@@ -5,10 +5,10 @@ a time, with both running side by side, and must **look and work the same**
 throughout. This document says how it works, how to move a page, what is done
 and what is left. Keep it up to date with every page.
 
-**Status (December 23, 2026):** 26 pages moved: the pilot (Race Types), batch 1
+**Status (December 23, 2026):** 27 pages moved: the pilot (Race Types), batch 1
 (Contact, Gallery, the account pages), batch 2 (the admin lists) and most of
-batch 3 (Race Series, Report, Requirements, Comp Race Forms, Applications).
-Next: Banners.
+batch 3 (Race Series, Report, Requirements, Comp Race Forms, Applications,
+Banners). Next: batch 4, the public pages.
 
 ## How the two run together
 
@@ -82,6 +82,7 @@ In `ng/shared/`. Each file starts with an example.
 | Date field and calendar | `date-picker.ts`, `calendar.ts` | `uib-datepicker-popup` |
 | Days | `days.ts` | `new Date()`, `timezone: 'utc'` |
 | Searchable list | `search-select.ts` | `ui-select`, of texts or of anything. `clearable` is `allow-clear`, `limit` is `limitTo` |
+| Searchable list, several choices | `multi-select.ts` | `ui-select multiple`: `[(chosen)]` is the list of those picked |
 | Pick a member, pick a race | `member-select.ts`, `race-select.ts` | The same `ui-select`, copied in each view |
 | Members to pick from, name, age | `members.ts` | `MembersService`, `ageFilter` |
 | Pages of a long list | `paging.ts` | `dir-paginate`, `dir-pagination-controls` |
@@ -147,6 +148,10 @@ To go back, revert that page's commit.
 | A native date field | `<input type="date" [value]="from()" (input)="...">`: its value is already a `Day` |
 | `ng-bind-html` | `[innerHTML]`, which drops anything unsafe too. Never `bypassSecurityTrust...` |
 | `$rootScope.unseenActivityCount` | `inject(SITE).watchUnseen()` and `setUnseen()` |
+| `$transitions.onStart()` to ask about unsaved changes | `inject(SITE).beforeLeaving()`; stop it in `ngOnDestroy` |
+| `$broadcast('banner:preview')` | `inject(SITE).showBanner()` |
+| `$uibModal`'s `keyboard: false` | `noEscape: true` in the dialog's options |
+| `$http` with a file, or for a picture | `Api.upload()`, `Api.picture()` |
 | `$state.go(..., { location: 'replace' })` | `inject(SITE).setParams(params, true)` |
 
 ### Traps
@@ -248,6 +253,7 @@ What changed for the admins using it:
 | Requirements | Dec 23, 2026 | Data that cannot be loaded says so (it kept spinning). Same numbers for every year since 2013, on both standards |
 | Comp Race Forms (list, one form) | Dec 23, 2026 | Race dates are the right day in the form and the list of races (they were a day early, and saved so when changed). On a phone, the email buttons wrap instead of running off the screen. Opening, closing or copying that fails says so. "Copied!" shows on the last button used only |
 | Applications | Dec 23, 2026 | The placeholders of the email templates are there and can be inserted (their box was empty, for an error in the view). Something refused says so in the site's own message, not in a dialog |
+| Banners | Dec 23, 2026 | "Save all" says when a banner was not saved (it always said all were). What is edited while a save is under way is kept. Renaming keeps an unsaved title position. The arrow of "Current members without a banner" turns when opened. Leaving with the Back button deletes the photo being framed from the server |
 
 Users, Activity Log, Age-grading Tables, Hosted Pages and Race Series now send anyone who is
 not an admin to the home page, as the others did. Before, they showed an empty
@@ -273,7 +279,7 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 | Part | Needed by | Effort |
 |---|---|---|
 | ~~Date picker, tooltips, paging, lists of members and races~~ (done) | Most forms and lists | |
-| Searchable list: several choices, photos (the "x" to clear is done) | Banners, filters | Medium |
+| Searchable list: photos in the rows (the "x" to clear and several choices are done) | Filters | Medium |
 | Filters (`filters.js`, 1,400 lines: ages, ranks and more; times, paces and places are done) | Nearly every page | High: port with unit tests against the current results |
 | Cached data (`DataCacheService`, `staleCache`) and `ResultsService`, `MembersService` | Members, results, stats | High |
 | Charts and maps (`chartDirectives`, `otherDirectives`) | Stats, members | Medium |
@@ -286,7 +292,7 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 |---|---|---|
 | ~~1. Simple~~ (done) | Contact, Gallery, Log in, Sign up, Forgot and Reset password, Email and Magic login, Profile | Medium |
 | ~~2. Admin lists~~ (done) | Race Types, Volunteer Jobs, Volunteer Submissions, Users, Activity Log, Email Log, Age-grading Tables, Hosted Pages, Corrections, Result Submissions | Medium |
-| 3. Larger admin | ~~Race Series, Report, Requirements, Comp Race Forms, Applications~~ (done), Banners | Medium |
+| 3. Larger admin | ~~Race Series, Report, Requirements, Comp Race Forms, Applications, Banners~~ (done) | Medium |
 | 4. Public reading | About age grading, Tools, Records (3), Series, Awards, Not a Cult | Medium |
 | 5. Members | Member list, bio, stats, head to head, year in review, records, volunteer jobs | High |
 | 6. Stats | Team, Volunteering, maps, Participation, Members, Progress map | High |

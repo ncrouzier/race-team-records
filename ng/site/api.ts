@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { SITE } from './site';
+import { RequestOptions, SITE } from './site';
 
 // How a request that was refused fails: the status, and what the server said
 export interface Failure {
@@ -37,7 +37,17 @@ export class Api {
         return this.send<T>('DELETE', path, {});
     }
 
-    private async send<T>(method: string, path: string, options: { params?: object; data?: unknown }): Promise<T> {
+    // A file, sent as it is
+    upload<T>(path: string, file: Blob, params: object): Promise<T> {
+        return this.send<T>('POST', path, { params, data: file, headers: { 'Content-Type': file.type || 'image/jpeg' } });
+    }
+
+    // For an answer that is a picture
+    picture(path: string, data: unknown): Promise<Blob> {
+        return this.send<Blob>('POST', path, { data, responseType: 'blob' });
+    }
+
+    private async send<T>(method: string, path: string, options: RequestOptions): Promise<T> {
         return await this.site.request(method, path.startsWith('/') ? path : '/api/' + path, options) as T;
     }
 }

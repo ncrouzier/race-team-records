@@ -29,5 +29,6 @@ export const PAGES: Record<string, () => Promise<Type<unknown>>> = {
     'requirements': () => import('./pages/requirements/requirements-page').then(m => m.RequirementsPage),
     'comp-race-forms': () => import('./pages/comp-race-forms/comp-race-forms-page').then(m => m.CompRaceFormsPage),
     'comp-race-form': () => import('./pages/comp-race-forms/comp-race-form-page').then(m => m.CompRaceFormPage),
-    'applications': () => import('./pages/applications/applications-page').then(m => m.ApplicationsPage)
+    'applications': () => import('./pages/applications/applications-page').then(m => m.ApplicationsPage),
+    'banners': () => import('./pages/banners/banners-page').then(m => m.BannersPage)
 };

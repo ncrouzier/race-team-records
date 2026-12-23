@@ -3,7 +3,7 @@
 // Downloads Angular the first time one is opened, has it draw the page in
 // here, and removes it when the visitor leaves. `site` is all that Angular
 // uses of AngularJS: ng/site/site.ts describes it, and the two must agree.
-angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$exceptionHandler', '$state', '$location', 'AuthService', 'NotificationService', 'Analytics', 'MembersService', 'VolunteerJobsService', 'ResultsService', function($http, $q, $rootScope, $exceptionHandler, $state, $location, AuthService, NotificationService, Analytics, MembersService, VolunteerJobsService, ResultsService) {
+angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$exceptionHandler', '$state', '$location', '$transitions', 'AuthService', 'NotificationService', 'Analytics', 'MembersService', 'VolunteerJobsService', 'ResultsService', function($http, $q, $rootScope, $exceptionHandler, $state, $location, $transitions, AuthService, NotificationService, Analytics, MembersService, VolunteerJobsService, ResultsService) {
     var cachedLists = {
         members: function() { return MembersService.getMembersWithCacheSupport({}); },
         volunteerJobs: function() { return VolunteerJobsService.getVolunteerJobsWithCacheSupport(); },
@@ -61,6 +61,19 @@ angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$e
         },
         addResult: function(submission) {
             return form(function() { return ResultsService.showAddResultFromSubmission(submission); });
+        },
+        showBanner: function(banner) {
+            $rootScope.$evalAsync(function() { $rootScope.$broadcast('banner:preview', banner); });
+        },
+        beforeLeaving: function(ask) {
+            return $transitions.onStart({}, function(transition) {
+                var answer = ask();
+                if (!answer) return;
+                answer.then(function(leave) {
+                    if (leave) $rootScope.$evalAsync(function() { $state.go(transition.to().name, transition.params('to')); });
+                });
+                return false;
+            });
         },
         loggedIn: function(user, method, returnTo) {
             AuthService.setUser(user);

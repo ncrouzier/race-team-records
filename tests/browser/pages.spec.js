@@ -1327,3 +1327,157 @@ test('email templates: states', async ({ page, loginAs, problems }) => {
     expect(problems.splice(0).length).toBe(1);
 });
 
+const PHOTO = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900"><rect width="1200" height="900" fill="#7ab"/><circle cx="350" cy="350" r="150" fill="#fc8"/><rect x="250" y="500" width="200" height="400" fill="#358"/></svg>';
+const svg = (page, url, body = PHOTO) => page.route(url, route => route.fulfill({ contentType: 'image/svg+xml', body }));
+const DRAFT = {
+    draftId: 'd1', suggestedName: 'riverbend-start', width: 1200, height: 900, crop: { x: 60, y: 120, width: 1000 }, autoCrop: { x: 60, y: 120, width: 1000 },
+    limits: { minWidth: 400, maxWidth: 1200, reachShare: 0.6 }, layout: { width: 2280, height: 592, wideVisible: 0.845 }, photoUrl: '/uploads/photo.svg', notice: null
+};
+
+test('banners: states', async ({ page, loginAs, problems, isMobile }) => {
+    const banner = { url: '/uploads/banners/one.jpg', copyright: { name: 'Pat Lens', url: 'https://example.com', color: '#ffffff' }, titlePosition: 'right', pinned: false, disabled: false };
+    const former = { _id: 'gone', firstname: 'Greta', lastname: 'Gone', memberStatus: 'past' };
+    const banners = [
+        { ...banner, _id: 'n1', filename: 'finish.jpg', members: [ROBIN], pinned: true },
+        { ...banner, _id: 'n2', filename: 'group-photo.jpg', members: [ROBIN, former], titlePosition: 'center', copyright: { name: '', url: '', color: '#ff0000' } },
+        { ...banner, _id: 'n3', filename: 'old.jpg', members: [], disabled: true, titlePosition: 'left', fileMissing: true }, { ...banner, _id: 'n4', filename: 'start.jpg', members: [], copyright: undefined, titlePosition: undefined }
+    ];
+    await svg(page, '**/uploads/banners/**');
+    await page.route('**/api/admin/banners', route => route.fulfill({ json: banners }));
+    await page.route('**/api/admin/banners/n*', route => {
+        const id = route.request().url().split('/').pop(), sent = route.request().postDataJSON();
+        if (id === 'name-available') return route.fulfill({ json: { available: true, name: 'x' } });
+        if (id === 'n2' || sent && sent.name) return route.fulfill({ status: 409, json: { error: 'Another banner is already called "start".' } });
+        return route.fulfill({ json: { ...banners.find(one => one._id === id), ...sent, members: [] } });
+    });
+    await loginAs('admin');
+    await open(page, '/banners');
+    const cards = page.locator('.banner-card'), card = name => cards.filter({ hasText: name });
+    await expect(cards).toHaveCount(4);
+    await picture(page, 'banners');
+    await page.getByRole('button', { name: /Current members without a banner/ }).click();
+    await picture(page, 'banners-without');
+    await page.getByRole('button', { name: /Current members without a banner/ }).click();
+    await page.getByRole('button', { name: /Former members/ }).click();
+    await expect(cards).toHaveCount(1);
+    await picture(page, 'banners-former');
+    await page.getByRole('button', { name: /Former members/ }).click();
+    await page.getByPlaceholder('Search by image name').fill('nothing');
+    await expect(cards).toHaveCount(0);
+    await picture(page, 'banners-no-match');
+    await page.getByPlaceholder('Search by image name').press('Escape');
+    await expect(cards).toHaveCount(4);
+
+    // A card changed, shown in the header, refused and renamed
+    await card('start.jpg').locator('.banner-preview').click();
+    await card('start.jpg').getByRole('button', { name: 'Left' }).click();
+    await card('start.jpg').getByPlaceholder('Name').fill('Sam Shutter');
+    await card('start.jpg').getByRole('button', { name: 'Pin' }).click();
+    await card('start.jpg').getByRole('button', { name: 'Shown' }).click();
+    await picture(page, 'banners-changed');
+    await card('start.jpg').getByRole('button', { name: /Save$/ }).click();
+    await expect(card('start.jpg').getByRole('button', { name: /Saved$/ })).toBeVisible();
+    await card('group-photo').getByRole('button', { name: 'Right' }).click();
+    await card('group-photo').getByRole('button', { name: /Save$/ }).click();
+    await expect(card('group-photo').getByRole('button', { name: /Error$/ })).toBeVisible();
+    await card('finish').getByRole('button', { name: 'Rename' }).click();
+    const rename = page.locator('.banner-rename');
+    await rename.locator('input').fill('start');
+    await rename.locator('[type=submit]').click();
+    await expect(rename).toContainText('already called');
+    await picture(page, 'banners-refused');
+
+    // Tagging members
+    const tags = card('group-photo').locator('.banner-members-select');
+    await tags.locator('input').click();
+    await expect(tags.locator('.ui-select-choices-row').first()).toBeVisible();
+    if (!isMobile) await shot(page, 'banner-members');
+    await tags.locator('input').fill('a');
+    await expect(tags.locator('.ui-select-choices-row')).not.toHaveCount(0);
+    if (!isMobile) await shot(page, 'banner-members-search');
+    await tags.locator('input').press('Enter');
+    await expect(tags.locator('.select2-search-choice')).toHaveCount(3);
+    await page.locator('.banner-subtitle').click();
+    await picture(page, 'banners-tagged');
+    await card('old.jpg').locator('.crf-chip-danger').click();
+    await expect(dialogOf(page)).toBeVisible();
+    await shot(page, 'banner-delete');
+    await cancel(page, 'No');
+    expect(problems.splice(0).length).toBe(2);
+});
+
+test('banner editor: states', async ({ page, loginAs, problems, isMobile }) => {
+    await svg(page, '**/uploads/photo.svg');
+    let draft = DRAFT, name = { available: true, name: 'riverbend-start' };
+    await page.route('**/api/admin/banner-drafts?*', route => route.fulfill({ json: draft }));
+    await page.route('**/api/admin/banner-drafts/d1**', route => route.fulfill({ json: {} }));
+    await page.route('**/api/admin/banner-drafts/d1/preview', route => route.fulfill({ contentType: 'image/svg+xml', body: PHOTO }));
+    await page.route('**/api/admin/banner-drafts/d1/save', route => route.fulfill({ status: 500, json: { error: 'The banner could not be saved (EACCES).' } }));
+    await page.route('**/api/admin/banners/name-available?*', route => route.fulfill({ json: name }));
+    await loginAs('admin');
+    await open(page, '/banners');
+    await page.getByRole('button', { name: 'New banner' }).click();
+    const box = dialogOf(page), file = box.locator('input[type=file]'), photo = { name: 'IMG.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('photo') };
+    await expect(file).toBeAttached();
+    await shot(page, 'editor');
+    await file.setInputFiles({ ...photo, name: 'IMG.HEIC', mimeType: 'image/heic' });
+    await expect(box).toContainText('HEIC photos are not accepted. Export');
+    await shot(page, 'editor-heic');
+    await file.setInputFiles(photo);
+    await expect(box).toContainText('Saved as riverbend-start.jpg');
+    await shot(page, 'editor-photo');
+    const at = async () => (await box.locator('.bstage-photo').evaluate(img => [img.style.left, img.style.top, img.style.width].map(value => Math.round(parseFloat(value))))).join(' ');
+    const places = [await at()];
+    const note = async () => { await page.waitForTimeout(150); places.push(await at()); };
+    await page.locator('.modal-title').click();
+    for (const key of ['ArrowLeft', 'Shift+ArrowUp', 'ArrowRight', 'ArrowDown']) await page.keyboard.press(key);
+    await note();
+    await box.locator('.bstage-zoom input').fill('600');
+    await note();
+    if (!isMobile) {
+        const stage = await box.locator('.bstage').boundingBox();
+        await page.mouse.move(stage.x + 300, stage.y + 150);
+        await page.mouse.down();
+        await page.mouse.move(stage.x + 360, stage.y + 130, { steps: 5 });
+        await page.mouse.up();
+        await note();
+        await page.mouse.wheel(0, -200);
+        await note();
+        await page.mouse.wheel(0, 9000);
+        await note();
+    }
+    await box.locator('.bstage-zoom input').fill('300');
+    await note();
+    expect(places.join('\n')).toMatchSnapshot('banner-framing.txt');
+    await box.getByRole('button', { name: 'Wide screen' }).click();
+    await box.getByLabel('Show title').uncheck();
+    await shot(page, 'editor-wide');
+    await box.getByRole('button', { name: 'Narrow screen' }).click();
+    await box.getByRole('button', { name: 'Preview the banner' }).click();
+    await expect(box.getByAltText('Banner preview')).toBeVisible();
+    await box.getByRole('button', { name: 'Automatic framing' }).click();
+    await expect(box).toContainText('framing changed since');
+    await expect(box.getByRole('button', { name: 'Automatic framing' })).toBeDisabled();
+    name = { available: false, reason: 'Another banner is already called "start".' };
+    await box.getByLabel('Banner name').fill('start');
+    await expect(box).toContainText('already called');
+    await expect(box.getByRole('button', { name: 'Save banner' })).toBeDisabled();
+    await page.locator('.modal').evaluate(modal => { modal.scrollTop = 0; });
+    await shot(page, 'editor-name-taken');
+    name = { available: true, name: 'finish' };
+    await box.getByLabel('Banner name').fill('finish');
+    await expect(box).toContainText('Saved as finish.jpg');
+    await box.getByRole('button', { name: 'Save banner' }).click();
+    await expect(box).toContainText('EACCES');
+    await page.locator('.modal').evaluate(modal => { modal.scrollTop = modal.scrollHeight; });
+    await shot(page, 'editor-refused');
+    draft = { ...DRAFT, notice: 'No face was found in this photo: the framing starts from the whole width. Move it so the runner is on the left.' };
+    await box.getByRole('button', { name: 'Another photo' }).click();
+    await file.setInputFiles(photo);
+    await expect(box).toContainText('No face was found');
+    await page.locator('.modal').evaluate(modal => { modal.scrollTop = 0; });
+    await shot(page, 'editor-notice');
+    await cancel(page);
+    expect(problems.splice(0).length).toBe(1);
+});
+

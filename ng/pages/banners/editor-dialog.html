@@ -1,0 +1,93 @@
+<div class="banner-editor-modal">
+    <div class="modal-header">
+        <h3 class="modal-title">{{ replacing() ? 'Replace photo' : 'New banner' }}</h3>
+        @if (replacing(); as banner) {<p class="bio-edit-subtitle">{{ banner.filename }}: its members, credit and settings stay.</p>}
+    </div>
+
+    <!-- ============ 1. The photo ============ -->
+    @if (!draft()) {<div class="modal-body">
+        <div class="bed-drop" [class.is-over]="over()" [class.is-busy]="uploading()"
+            (dragenter)="dragged($event)" (dragleave)="dragged($event)" (dragover)="dragged($event)" (drop)="dragged($event)">
+            <i class="fa" [class]="uploading() ? 'fa-spinner fa-spin' : 'fa-cloud-upload'"></i>
+            @if (!uploading()) {<div class="bed-drop-title">Drop a photo here, or paste one</div>}
+            @if (uploading()) {<div class="bed-drop-title">Uploading and finding the runner…</div>}
+            @if (!uploading()) {<label class="member-primary-btn bed-pick">
+                <i class="fa fa-folder-open"></i> Choose a photo
+                <input #file type="file" accept="image/jpeg,image/png,image/webp" (change)="chosen(file)">
+            </label>}
+        </div>
+        @if (error()) {<div class="photo-error"><i class="fa fa-exclamation-circle"></i> {{ error() }}</div>}
+
+        <div class="photo-tip-card bed-tips">
+            <strong><i class="fa fa-lightbulb-o"></i> Good banner photos</strong>
+            <ul>
+                <li><strong>JPEG, PNG or WebP</strong>, at least 400 px on each side, up to 20 MB.
+                    iPhone HEIC photos are not accepted: export them as JPEG first.</li>
+                <li><strong>Landscape</strong>, with the runner on the <strong>left</strong>: the title covers the
+                    right of the banner.</li>
+                <li>The photo itself is <strong>not kept</strong> once the banner is saved. To change the framing
+                    later, upload it again with <em>Replace photo</em>.</li>
+            </ul>
+        </div>
+    </div>}
+
+    <!-- ============ 2. Framing ============ -->
+    @if (draft(); as draft) {<div class="modal-body">
+        <div class="bed-name-row">
+            <label for="bedName" class="bed-label">Banner name</label>
+            <div class="bed-name-field">
+                <input #name id="bedName" type="text" class="form-control" [value]="this.name()" maxlength="80"
+                    (input)="typeName(name.value)" autocomplete="off">
+                <span class="bed-name-status" [class]="nameState().cls">
+                    <i class="fa" [class]="nameState().icon"></i> {{ nameState().text }}
+                </span>
+            </div>
+        </div>
+
+        @if (draft.notice) {<div class="bed-notice"><i class="fa fa-exclamation-triangle"></i> {{ draft.notice }}</div>}
+        <p class="bed-hint">Drag the photo to move it, scroll or use the slider to zoom, arrow keys to nudge
+            (Shift: further). The bright window is the banner; the dashed line is where it ends on wide screens.</p>
+
+        <app-banner-stage [draft]="draft" [(crop)]="crop" [mode]="mode()" [showTitle]="showTitle()" />
+
+        <div class="bed-controls">
+            <span class="bed-label">Preview</span>
+            <span class="bed-segment">
+                <button type="button" class="mcrrc-btn" [class.is-on]="mode() === 'narrow'"
+                    (click)="setMode('narrow')" title="The narrowest banner (962 px)">Narrow screen</button>
+                <button type="button" class="mcrrc-btn" [class.is-on]="mode() === 'wide'"
+                    (click)="setMode('wide')" title="The widest banner (1140 px): the bottom is cut off">Wide screen</button>
+            </span>
+            <label class="bed-check"><input #title type="checkbox" [checked]="showTitle()" (change)="showTitle.set(title.checked)"> Show title</label>
+            <span class="bed-spacer"></span>
+            <button type="button" class="mcrrc-btn" (click)="crop.set(draft.autoCrop)" [disabled]="isAutomatic()"
+                title="Back to the framing found automatically">
+                <i class="fa fa-magic"></i> Automatic framing
+            </button>
+            <button type="button" class="mcrrc-btn" (click)="renderPreview()" [disabled]="previewing()">
+                <i class="fa" [class]="previewing() ? 'fa-spinner fa-spin' : 'fa-eye'"></i> Preview the banner
+            </button>
+        </div>
+
+        @if (preview(); as preview) {<div class="bed-preview">
+            <div class="bed-label">The banner as it will be saved
+                @if (previewStale()) { <span class="bed-preview-stale">(framing changed since: preview again)</span>}
+            </div>
+            <img [src]="preview.url" alt="Banner preview">
+        </div>}
+
+        @if (error()) {<div class="photo-error"><i class="fa fa-exclamation-circle"></i> {{ error() }}</div>}
+    </div>}
+
+    <div class="modal-footer">
+        <button type="button" class="mcrrc-btn" (click)="close()" [disabled]="saving()">Cancel</button>
+        @if (draft()) {<button type="button" class="mcrrc-btn" (click)="startOver()" [disabled]="saving()">
+            <i class="fa fa-arrow-left"></i> Another photo
+        </button> }
+        @if (draft()) {<button type="button" class="member-primary-btn" (click)="save()"
+            [disabled]="saving() || !nameState().ok">
+            <i class="fa" [class]="saving() ? 'fa-spinner fa-spin' : 'fa-check'"></i>
+            {{ saving() ? 'Saving…' : replacing() ? 'Save new photo' : 'Save banner' }}
+        </button>}
+    </div>
+</div>

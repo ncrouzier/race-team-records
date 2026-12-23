@@ -425,7 +425,7 @@ test.describe('Angular pages', () => {
     test('only a page moved to Angular downloads it, and it can be left and opened again', async ({ page, loginAs }) => {
         const files = angularFiles(page);
         await loginAs('admin');
-        await open(page, '/banners');
+        await open(page, '/members');
         expect(files).toEqual([]);
         for (let visit = 0; visit < 2; visit++) {
             await page.getByRole('link', { name: 'Admin tools' }).click();
@@ -504,7 +504,7 @@ test.describe('Angular pages', () => {
 
     test('a click outside, or the Back button, closes the dialog', async ({ page, loginAs }) => {
         await loginAs('admin');
-        await open(page, '/banners');
+        await open(page, '/members');
         await page.getByRole('link', { name: 'Admin tools' }).click();
         await page.getByRole('link', { name: 'Race Types' }).first().click();
         await page.getByRole('button', { name: 'Add Race Type' }).click();
@@ -1060,10 +1060,13 @@ test.describe('changes', () => {
         const club = rows.filter({ hasText: 'Pikes Creek 10K' }).getByLabel('MCRRC club race');
         await club.click();
         await expect(club).toBeChecked();
+        // (saved a moment after the tick)
+        const clubRaces = async () => (await series(OTHER)).races.map(link => !!link.race.clubRace);
+        await expect.poll(clubRaces).not.toContain(false);
         await expect(club).toBeEnabled();
-        expect((await series(OTHER)).races.every(link => link.race.clubRace)).toBe(true);
         await club.click();
         await expect(club).not.toBeChecked();
+        await expect.poll(clubRaces).not.toContain(true);
         await expect(club).toBeEnabled();
 
         // One edition split off, into a series of its own
@@ -1261,3 +1264,64 @@ test.describe('changes', () => {
         await expect(body).toHaveValue(builtIn);
     });
 });
+
+// app/bannerFiles.js writes in a folder of the tests' own (server.js)
+test('banners: made from a photo, tagged, saved, renamed and deleted', async ({ page, loginAs }) => {
+    const photo = await require('sharp')({ create: { width: 1600, height: 900, channels: 3, background: '#77aabb' } }).jpeg().toBuffer();
+    await loginAs('admin');
+    await open(page, '/banners');
+    await page.getByRole('button', { name: 'New banner' }).click();
+    await page.keyboard.press('Escape');
+    await page.locator('.modal input[type=file]').setInputFiles({ name: 'Finish line.jpg', mimeType: 'image/jpeg', buffer: photo });
+    await expect(page.locator('.bed-name-status')).toContainText('Saved as ', { timeout: 30000 });
+    await page.getByLabel('Banner name').fill('test-finish');
+    await expect(page.locator('.bed-name-status')).toContainText('Saved as test-finish.jpg');
+    await page.getByRole('button', { name: 'Save banner' }).click();
+    const card = page.locator('.banner-card').filter({ hasText: 'test-' });
+    await expect(card).toHaveCount(1, { timeout: 30000 });
+    await expect(card).toHaveClass(/is-active/);
+    await expect(page.locator('.modal')).toHaveCount(0);
+
+    // Tagged, and not left without a word
+    const reset = page.getByRole('button', { name: 'Reset' });
+    await expect(reset).toBeDisabled();
+    const tag = card.locator('.banner-members-select');
+    await tag.locator('input').click();
+    await tag.locator('input').fill('Ashdown');
+    await tag.locator('.ui-select-choices-row').first().click();
+    await expect(tag.locator('.select2-search-choice')).toHaveCount(1);
+    await expect(reset).toBeEnabled();
+    await card.getByPlaceholder('Name').fill(' Pat Lens ');
+    await page.getByRole('link', { name: 'Team Members' }).first().click();
+    await expect(page.locator('.modal')).toContainText('You have unsaved changes');
+    await page.locator('.modal').getByRole('button', { name: 'No' }).click();
+    await expect(page.locator('.modal')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/banners$/);
+    await card.getByRole('button', { name: /Save$/ }).click();
+    await expect(card.getByRole('button', { name: /Saved$/ })).toBeVisible();
+    await expect(reset).toBeDisabled();
+
+    await card.getByRole('button', { name: 'Rename' }).click();
+    await page.locator('.banner-rename input').fill('test-line');
+    await page.locator('.banner-rename [type=submit]').click();
+    await expect(card.locator('.banner-filename')).toHaveText('test-line.jpg');
+    await open(page, '/banners');
+    await expect(card.locator('.banner-filename')).toHaveText('test-line.jpg');
+    await expect(tag).toContainText('Ashdown');
+    await expect(card.getByPlaceholder('Name')).toHaveValue('Pat Lens');
+
+    // Untagged from the keyboard, then left all the same
+    await tag.locator('input').click();
+    await tag.locator('input').press('Backspace');
+    await tag.locator('input').press('Backspace');
+    await expect(tag.locator('.select2-search-choice')).toHaveCount(0);
+    await page.getByRole('link', { name: 'Team Members' }).first().click();
+    await page.locator('.modal').getByRole('button', { name: 'Yes' }).click();
+    await expect(page).toHaveURL(/\/members$/);
+    await page.goBack();
+    await expect(tag).toContainText('Ashdown');
+    await card.locator('.crf-chip-danger').click();
+    await page.locator('.modal').getByRole('button', { name: 'Yes' }).click();
+    await expect(card).toHaveCount(0);
+});
+

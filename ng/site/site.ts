@@ -14,10 +14,24 @@ export interface SavedThing {
     _id: string;
 }
 
+export interface RequestOptions {
+    params?: object;
+    data?: unknown;
+    headers?: Record<string, string>;
+    responseType?: 'blob';
+}
+
+// What the site's header shows (views/index.ejs)
+export interface HeaderBanner {
+    url: string;
+    titlePosition: string;
+    copyright: object | null;
+}
+
 export interface SiteBridge {
     // Through AngularJS's $http, so that its interceptors (the admin menu's
     // counts, the cached data) and the loading bar see every request
-    request(method: string, url: string, options: { params?: object; data?: unknown }): PromiseLike<unknown>;
+    request(method: string, url: string, options: RequestOptions): PromiseLike<unknown>;
     // Calls back now, and again after a log in or out. known: false until the
     // server has said who is signed in, if anyone
     watchUser(callback: (user: User | null, known: boolean) => void): void;
@@ -47,6 +61,11 @@ export interface SiteBridge {
     editResult(id: string, request?: object): PromiseLike<SavedThing | null>;
     editRace(id: string, request?: object): PromiseLike<SavedThing | null>;
     addResult(submission: object): PromiseLike<SavedThing | null>;
+    // Shows this banner at the top of the site, for this visit
+    showBanner(banner: HeaderBanner): void;
+    // Asked before each move to another page of the site: null to let it go, or
+    // a question whose answer decides. Until the function it gives back is called.
+    beforeLeaving(ask: () => Promise<boolean> | null): () => void;
     // Who just logged in, and how: reloads the site at that page, or at home
     loggedIn(user: User, method: string, returnTo: string | null): void;
     // Google Analytics (AnalyticsService.js): never names or emails

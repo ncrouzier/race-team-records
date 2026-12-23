@@ -12,6 +12,8 @@ export interface DialogOptions {
     // A click outside does not cancel: forms worth keeping ($uibModal's
     // backdrop: 'static')
     keepOpen?: boolean;
+    // Nor does Escape (keyboard: false)
+    noEscape?: boolean;
 }
 
 // What is inside a dialog: closes itself by calling close(), with a result or
@@ -36,7 +38,7 @@ export class Dialogs {
 
     // The result, or undefined when cancelled
     open<R, C extends DialogContent<R>>(content: Type<C>, inputs: Record<string, unknown> = {}, options: DialogOptions = {}): Promise<R | undefined> {
-        const { size = 'lg', className = '', plain = false, keepOpen = false } = options;
+        const { size = 'lg', className = '', plain = false, keepOpen = false, noEscape = false } = options;
         const before = document.activeElement as HTMLElement | null;
         const level = this.stack.length;
 
@@ -64,7 +66,7 @@ export class Dialogs {
                 if (this.stack[this.stack.length - 1] !== entry || event.defaultPrevented) return;
                 if (event.key === 'Escape') {
                     event.preventDefault();
-                    close();
+                    if (!noEscape) close();
                 } else if (event.key === 'Tab') {
                     keepInside(modal, event);
                 }

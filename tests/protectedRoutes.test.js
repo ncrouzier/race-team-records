@@ -164,3 +164,33 @@ describe('saving a result always answers', () => {
         expect((await send('PUT', '/api/results/' + id(), body)).status).toBe(404);
     });
 });
+
+describe('POST /api/racetypes', () => {
+    const RaceType = require('../app/models/racetype');
+
+    test('gives back the saved race type, with its id', async () => {
+        user = admin;
+        jest.spyOn(service, 'invalidateSystemInfoCache').mockResolvedValue();
+        const _id = id();
+        jest.spyOn(RaceType, 'create').mockResolvedValue({ _id, name: '12k' });
+        const res = await send('POST', '/api/racetypes', { name: '12k' });
+        expect(res.status).toBe(200);
+        expect(await res.json()).toEqual({ _id: String(_id), name: '12k' });
+    });
+
+    test('answers when it cannot be saved: 500', async () => {
+        user = admin;
+        jest.spyOn(RaceType, 'create').mockRejectedValue(new Error('db'));
+        expect((await send('POST', '/api/racetypes', { name: '12k' })).status).toBe(500);
+    });
+});
+
+describe('isUserLoggedIn', () => {
+    test.each([['user', true], ['captain', true], ['admin', true], ['disabled', false]])('%s: %s', (role, allowed) => {
+        const next = jest.fn();
+        const res = { status: jest.fn().mockReturnThis(), send: jest.fn() };
+        service.isUserLoggedIn({ isAuthenticated: () => true, user: { role } }, res, next);
+        expect(next).toHaveBeenCalledTimes(allowed ? 1 : 0);
+        if (!allowed) expect(res.status).toHaveBeenCalledWith(401);
+    });
+});

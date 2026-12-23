@@ -4044,22 +4044,22 @@ module.exports = async function (app, qs, passport, async) {
 
     });
 
-    // create racetype and send back all racetypes after creation
+    // create racetype and send it back
     app.post('/api/racetypes', service.isAdminLoggedIn, async function (req, res) {
         try {
-            RaceType.create({
+            const racetype = await RaceType.create({
                 name: req.body.name,
                 surface: req.body.surface,
                 meters: req.body.meters,
                 miles: req.body.miles,
                 isVariable: req.body.isVariable,
                 hasAgeGradedInfo: req.body.hasAgeGradedInfo
-            }).then(async racetype => {
-                await service.invalidateSystemInfoCache();
-                res.end('{"success" : "Result created successfully", "status" : 200}');
             });
+            await service.invalidateSystemInfoCache();
+            res.json(racetype);
         } catch (raceTypeErr) {
-            res.send(raceTypeErr);
+            console.error('Error creating race type:', raceTypeErr);
+            res.status(500).json({ error: 'Error while creating race type.' });
         }
     });
 

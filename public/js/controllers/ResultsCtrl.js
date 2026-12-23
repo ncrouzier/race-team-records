@@ -358,11 +358,13 @@ angular.module('mcrrcApp.results').controller('ResultsController', ['$scope', 'A
             $scope.filters.distanceMin = $scope.filters.distanceMax;
         }
         
-        if (!$scope.racesList || $scope.racesList.length === 0) {
-            $scope.filteredRacesList = [];
-            return;
-        }
-        $scope.filteredRacesList = $scope.racesList.filter(function(race) {
+        $scope.filteredRacesList = matchingRaces($scope.racesList || []);
+    }
+
+    // The races that pass the search and filters, some with only the results
+    // that do
+    function matchingRaces(races) {
+        var matching = races.filter(function(race) {
             // Original search query filter (always active)
             if ($scope.searchQuery) {
                 var searchLower = $scope.searchQuery.toLowerCase();
@@ -571,7 +573,7 @@ angular.module('mcrrcApp.results').controller('ResultsController', ['$scope', 'A
         // and drops races left with none. Shallow copies, as there.
         if ($scope.ageGradeFilterOn()) {
             var agMin = $scope.filters.agMin, agMax = $scope.filters.agMax;
-            $scope.filteredRacesList = $scope.filteredRacesList.reduce(function(acc, race) {
+            matching = matching.reduce(function(acc, race) {
                 var kept = (race.results || []).filter(function(result) {
                     var ag = parseFloat(result.agegrade);
                     return ag >= agMin && ag <= agMax;
@@ -586,7 +588,7 @@ angular.module('mcrrcApp.results').controller('ResultsController', ['$scope', 'A
         // Age on race day: the same, by each result's runner's age (a relay,
         // or a runner with no birth date, is out)
         if ($scope.ageFilterOn()) {
-            $scope.filteredRacesList = $scope.filteredRacesList.reduce(function(acc, race) {
+            matching = matching.reduce(function(acc, race) {
                 var kept = (race.results || []).filter(function(result) {
                     return $scope.ageInRange(AdvancedFiltersService.resultAge(result, race.racedate));
                 });
@@ -604,7 +606,7 @@ angular.module('mcrrcApp.results').controller('ResultsController', ['$scope', 'A
         // shallow-copied so the shared cached list is never mutated.
         if ($scope.filters.milestone) {
             var ms = $scope.filters.milestone;
-            $scope.filteredRacesList = $scope.filteredRacesList.reduce(function(acc, race) {
+            matching = matching.reduce(function(acc, race) {
                 if (race.racetype.name !== ms.racetype) return acc;
                 if (ms.surfaces && ms.surfaces.indexOf(race.racetype.surface) === -1) return acc;
 
@@ -622,6 +624,23 @@ angular.module('mcrrcApp.results').controller('ResultsController', ['$scope', 'A
                 }
                 return acc;
             }, []);
+        }
+
+        return matching;
+    }
+
+    // Puts a race of racesList that just changed on screen, if it passes the
+    // filters, and leaves the rest of the list as it is
+    function refreshShownRace(race) {
+        var shown = matchingRaces([race])[0];
+        if (!shown) return;
+        var index = $scope.filteredRacesList.findIndex(function(r) {
+            return r._id === race._id;
+        });
+        if (index === -1) {
+            $scope.filteredRacesList.unshift(shown);
+        } else {
+            $scope.filteredRacesList[index] = shown;
         }
     }
 
@@ -747,13 +766,17 @@ angular.module('mcrrcApp.results').controller('ResultsController', ['$scope', 'A
                     return race._id === result.race._id;
                 });
 
+                var race;
                 if (existingRaceIndex === -1) {
-                    var newRace = JSON.parse(JSON.stringify(result.race));
-                    newRace.results = [result];
-                    $scope.racesList.unshift(newRace);
+                    race = JSON.parse(JSON.stringify(result.race));
+                    race.results = [result];
+                    $scope.racesList.unshift(race);
                 } else {
-                    $scope.racesList[existingRaceIndex].results.unshift(result);
+                    race = $scope.racesList[existingRaceIndex];
+                    race.results.unshift(result);
                 }
+                // In a digest: "save and add another" calls this outside one
+                $scope.$evalAsync(function() { refreshShownRace(race); });
             }
         };
 
@@ -1892,7 +1915,7 @@ angular.module('mcrrcApp.results').controller('RaceEditModalInstanceController',
         if (field) {
             Object.keys($scope.extraction.columnMapping).forEach(function(other) {
                 if (other !== header && $scope.extraction.columnMapping[other] === field) {
-                    $scope.extraction.columnMapping[other] = '';
+                    $scope.extraction.columnMapping[other] = null; // (null: "— ignore —")
                 }
             });
         }

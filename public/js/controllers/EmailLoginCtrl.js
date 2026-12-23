@@ -9,11 +9,13 @@ angular.module('mcrrcApp.authentication').controller('EmailLoginController', ['$
     var returnTo = $location.search().returnTo || null;
 
     $scope.requestLink = function (email) {
-        $http.post('/api/login/magic', { email: email, returnTo: returnTo }).success(function (data) {
+        $http.post('/api/login/magic', { email: email, returnTo: returnTo }).then(function (response) {
+            var data = response.data;
             $scope.message = data.message;
             $scope.success = true;
             $scope.codeError = '';
-        }).error(function (data) {
+        }, function (response) {
+            var data = response.data;
             $scope.message = (data && data.message) || 'An error occurred. Please try again.';
             $scope.success = false;
         });
@@ -24,12 +26,14 @@ angular.module('mcrrcApp.authentication').controller('EmailLoginController', ['$
     $scope.submitCode = function () {
         $scope.codeError = '';
         $scope.checking = true;
-        $http.post('/api/login/magic-code', { email: $scope.login.email, code: $scope.login.code }).success(function (data) {
+        $http.post('/api/login/magic-code', { email: $scope.login.email, code: $scope.login.code }).then(function (response) {
+            var data = response.data;
             AuthService.setUser(data.user);
             Analytics.eventThen('login', { method: 'email_code' }, function () {
                 window.location.href = returnPath.isSafe(returnTo) ? returnTo : '/';
             });
-        }).error(function (data) {
+        }, function (response) {
+            var data = response.data;
             $scope.checking = false;
             $scope.codeError = (data && data.message) || 'This code did not work. Please try again.';
             // Cancelled after too many tries: back to asking for a new email

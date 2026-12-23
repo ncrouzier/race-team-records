@@ -1584,8 +1584,8 @@ module.exports = {
         res.status(401).send("insufficient privileges");
     },
     isUserLoggedIn: function (req, res, next) {
-        // if user is authenticated in the session and has a user or admin role, carry on
-        if (req.isAuthenticated() && (req.user.role === 'user' || req.user.role === 'admin')) {
+        // if user is authenticated in the session as a user, captain or admin, carry on
+        if (req.isAuthenticated() && ['user', 'captain', 'admin'].includes(req.user.role)) {
             return next();
         }
         // if they aren't redirect them to the home page

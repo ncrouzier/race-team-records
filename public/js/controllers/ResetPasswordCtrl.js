@@ -5,9 +5,10 @@ angular.module('mcrrcApp.authentication').controller('ResetPasswordController', 
     var token = $stateParams.token;
 
     // Validate token on page load
-    $http.get('/api/reset/' + token).success(function(data) {
+    $http.get('/api/reset/' + token).then(function() {
         // Token is valid, show the form
-    }).error(function(data) {
+    }, function(response) {
+        var data = response.data;
         $scope.tokenExpired = true;
         $scope.message = (data && data.message) || 'Invalid or expired token.';
         Analytics.event('password_reset', { status: 'link_invalid' });
@@ -19,11 +20,13 @@ angular.module('mcrrcApp.authentication').controller('ResetPasswordController', 
             return;
         }
 
-        $http.post('/api/reset/' + token, { password: $scope.newPassword }).success(function(data) {
+        $http.post('/api/reset/' + token, { password: $scope.newPassword }).then(function(response) {
+            var data = response.data;
             $scope.message = data.message;
             $scope.success = true;
             Analytics.event('password_reset', { status: 'done' });
-        }).error(function(data) {
+        }, function(response) {
+            var data = response.data;
             $scope.message = (data && data.message) || 'An error occurred. Please try again.';
             if (data && data.message && data.message.indexOf('expired') !== -1) {
                 $scope.tokenExpired = true;

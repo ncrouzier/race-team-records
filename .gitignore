@@ -46,3 +46,9 @@ public/dist/ng/
 # Claude Code settings: local-only, not meant to be shared (see .vscode/
 # settings.json below for the one that is).
 .claude/
+
+# Browser tests: what a run leaves behind, and the screenshots, which differ
+# from one computer to the next (tests/browser/README.md)
+tests/browser/output/
+tests/browser/report/
+tests/browser/screenshots/

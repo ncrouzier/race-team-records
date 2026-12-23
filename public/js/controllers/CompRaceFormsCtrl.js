@@ -143,7 +143,7 @@ angular.module('mcrrcApp.results').controller('CompRaceFormsController', ['$scop
 angular.module('mcrrcApp.results').controller('CompRaceFormCreateModalController', ['$scope', '$http', '$uibModalInstance', 'ResultsService', 'DcTime', function ($scope, $http, $uibModalInstance, ResultsService, DcTime) {
 
     $scope.form = {
-        title: '', description: '', racename: '', racedate: null, racetype: '', uniqueId: '',
+        title: '', description: '', racename: '', racedate: null, racetype: null, uniqueId: '',
         numComps: 0, numDiscounts: 0,
         splitCompsByGender: false, splitDiscountsByGender: false,
         numCompsMale: 0, numCompsFemale: 0, numDiscountsMale: 0, numDiscountsFemale: 0,

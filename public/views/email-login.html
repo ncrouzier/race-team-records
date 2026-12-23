@@ -22,7 +22,7 @@
             <div class="form-group">
                 <label for="loginCode">Or type the code from the email</label>
                 <input id="loginCode" type="text" class="form-control auth-code-input" name="code" ng-model="login.code"
-                    inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 -]*" maxlength="8" placeholder="123456" required>
+                    inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 \-]*" maxlength="8" placeholder="123456" required>
             </div>
             <div ng-show="codeError" class="alert alert-danger">{{codeError}}</div>
             <button ng-disabled="!codeForm.$valid || checking" type="submit" class="member-primary-btn auth-submit">

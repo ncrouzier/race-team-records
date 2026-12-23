@@ -9,7 +9,8 @@ angular.module('mcrrcApp.authentication').controller('ProfileController', ['$sco
     $scope.passwordSuccess = false;
 
     // Load profile
-    $http.get('/api/profile').success(function(data) {
+    $http.get('/api/profile').then(function(response) {
+        var data = response.data;
         $scope.user = data.user;
     });
 
@@ -29,12 +30,14 @@ angular.module('mcrrcApp.authentication').controller('ProfileController', ['$sco
     };
 
     $scope.saveProfile = function() {
-        $http.put('/api/profile', $scope.editData).success(function(data) {
+        $http.put('/api/profile', $scope.editData).then(function(response) {
+            var data = response.data;
             $scope.user = data;
             $scope.editingProfile = false;
             $scope.profileMessage = 'Profile updated successfully.';
             $scope.profileSuccess = true;
-        }).error(function(data) {
+        }, function(response) {
+            var data = response.data;
             $scope.profileMessage = (data && data.message) || 'An error occurred.';
             $scope.profileSuccess = false;
         });
@@ -51,11 +54,13 @@ angular.module('mcrrcApp.authentication').controller('ProfileController', ['$sco
         $http.post('/api/profile/change-password', {
             currentPassword: $scope.passwordData.currentPassword,
             newPassword: $scope.passwordData.newPassword
-        }).success(function(data) {
+        }).then(function(response) {
+            var data = response.data;
             $scope.passwordMessage = data.message;
             $scope.passwordSuccess = true;
             $scope.passwordData = {};
-        }).error(function(data) {
+        }, function(response) {
+            var data = response.data;
             $scope.passwordMessage = (data && data.message) || 'An error occurred.';
             $scope.passwordSuccess = false;
         });

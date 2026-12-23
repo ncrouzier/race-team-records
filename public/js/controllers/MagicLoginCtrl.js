@@ -13,7 +13,8 @@ angular.module('mcrrcApp.authentication').controller('MagicLoginController', ['$
 
     $scope.completeLogin = function () {
         $scope.working = true;
-        $http.post('/api/login/magic/' + $scope.token).success(function (data) {
+        $http.post('/api/login/magic/' + $scope.token).then(function (response) {
+            var data = response.data;
             AuthService.setUser(data.user);
             var returnTo = $location.search().returnTo;
             // Only a path on this site: the same rule the server applies when
@@ -21,7 +22,8 @@ angular.module('mcrrcApp.authentication').controller('MagicLoginController', ['$
             Analytics.eventThen('login', { method: 'email_link' }, function () {
                 window.location.href = returnPath.isSafe(returnTo) ? returnTo : '/';
             });
-        }).error(function (data) {
+        }, function (response) {
+            var data = response.data;
             $scope.working = false;
             $scope.failed = true;
             $scope.message = (data && data.message) || 'This login link is invalid or has expired.';

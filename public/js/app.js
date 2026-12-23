@@ -37,6 +37,11 @@ window.addEventListener('unhandledrejection', function(event) {
 // it needs $timeout, which itself needs $exceptionHandler.
 app.factory('$exceptionHandler', ['$log', function($log) {
     return function(exception, cause) {
+        // A promise refused with nobody listening is not an error here: a
+        // dialog cancelled, a request that failed. AngularJS passes those on
+        // as this text; an error thrown in a .then() comes as the error itself
+        // and is logged.
+        if (typeof exception === 'string' && exception.indexOf('Possibly unhandled rejection: ') === 0) return;
         $log.error(exception, cause);
         reportErrorToAnalytics(exception, 'angular');
     };
@@ -165,10 +170,11 @@ app.run(['$http', '$rootScope', '$interval', '$q', 'AuthService', 'Restangular',
     // should wait on authResolved rather than on user alone.
     $rootScope.authResolved = false;
 
-    $http.get("/api/login").success(function(data, status) {
+    $http.get("/api/login").then(function(response) {
+        var data = response.data;
         AuthService.setUser(data.user);
         $rootScope.authResolved = true;
-    }).error(function(data) {
+    }, function() {
         $rootScope.authResolved = true;
     });
 

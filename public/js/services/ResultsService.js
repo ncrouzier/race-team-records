@@ -592,12 +592,17 @@ angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'Sy
         });
     };
 
-    //retrieve a racetype by id
+    //create a racetype: gives the saved one, which can be edited and removed,
+    //or null if it could not be saved
     factory.createRaceType = function (racetype) {
         return racetypes.post(racetype).then(
-            function (racetypes) { },
+            function (created) {
+                return created;
+            },
             function (res) {
+                NotificationService.showNotifiction(false, "Error while creating race type.");
                 console.log('Error: ' + res.status);
+                return null;
             });
     };
 
@@ -630,8 +635,7 @@ angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'Sy
         });
 
         return modalInstance.result.then(function (racetype) {
-            factory.createRaceType(racetype);
-            return racetype;
+            return factory.createRaceType(racetype);
         }, function () {
             return null;
         });

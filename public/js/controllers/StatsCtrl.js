@@ -1,12 +1,22 @@
 angular.module('mcrrcApp.results').controller('StatsController', ['$scope', 'AuthService', 'ResultsService', 'MembersService', 'UtilsService', 'StatsService', 'dialogs', '$filter', '$state', 'MemoryCacheService', 'AdvancedFiltersService', function ($scope, AuthService, ResultsService, MembersService, UtilsService, StatsService, dialogs, $filter, $state, MemoryCacheService, AdvancedFiltersService) {
 
     $scope.authService = AuthService;
+    // Set here, not only by the watch below: until then it would be the parent
+    // page's, which may be there or not yet
+    $scope.user = AuthService.isLoggedIn();
+
+    // Only the Participation page shows these stats
+    function showsParticipation(user) {
+        return !!user && ['user', 'captain', 'admin'].indexOf(user.role) !== -1 &&
+            $state.current.name === '/stats/participation';
+    }
+
     $scope.$watch('authService.isLoggedIn()', function (user) {
         var hadUser = !!$scope.user;
         $scope.user = user;
         defaultMilestoneView(user);
         // When user logs in after initial load, only load participation stats (other stats are user-independent)
-        if ($scope.statsInitialized && !hadUser && user && (user.role === 'user' || user.role === 'admin' || user.role === 'captain')) {
+        if ($scope.statsInitialized && !hadUser && showsParticipation(user)) {
             $scope.getParticipationStats();
         }
     });
@@ -693,8 +703,7 @@ angular.module('mcrrcApp.results').controller('StatsController', ['$scope', 'Aut
             $scope.getAttendanceStats()
         ];
 
-        // Only load participation stats if user is logged in as user or admin
-        if ($scope.user && ($scope.user.role === 'user' || $scope.user.role === 'admin')) {
+        if (showsParticipation($scope.user)) {
             statsPromises.push($scope.getParticipationStats());
         }
 

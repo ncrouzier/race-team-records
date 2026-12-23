@@ -3,7 +3,8 @@ angular.module('mcrrcApp.authentication').controller('LoginController',['$scope'
     $http({
         url: '/api/login',
         method: 'GET',
-    }).success(function(data) {
+    }).then(function(response) {
+        var data = response.data;
         $scope.message = data.message;
     });
 
@@ -16,12 +17,14 @@ angular.module('mcrrcApp.authentication').controller('LoginController',['$scope'
     $scope.emailLoginHref = '/email-login' + (returnTo ? '?returnTo=' + encodeURIComponent(returnTo) : '');
 
     $scope.login = function(user) {
-        $http.post("/api/login", user).success(function(data, status) {
+        $http.post("/api/login", user).then(function(response) {
+            var data = response.data;
             AuthService.setUser(data.user);
             Analytics.eventThen('login', { method: 'password' }, function() {
                 window.location.href = returnTo || '/';
             });
-        }).error(function(data) {
+        }, function(response) {
+            var data = response.data;
             $scope.message = data[0];
             $state.go('/login');
         });

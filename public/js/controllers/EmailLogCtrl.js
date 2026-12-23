@@ -66,8 +66,9 @@ angular.module('mcrrcApp.admin').controller('EmailLogController', ['$scope', '$h
         }
 
         $scope.filters = {
-            kind: $stateParams.kind || '',
-            status: $stateParams.status || '',
+            // (null, not '': what the menus' "All types" and "Any" stand for)
+            kind: $stateParams.kind || null,
+            status: $stateParams.status || null,
             from: fromDay($stateParams.from),
             to: fromDay($stateParams.to),
             // Hide the emails the site sent by itself (notices, confirmations)
@@ -120,7 +121,7 @@ angular.module('mcrrcApp.admin').controller('EmailLogController', ['$scope', '$h
         };
 
         $scope.clearFilters = function () {
-            $scope.filters = { kind: '', status: '', from: null, to: null, manual: false, q: '' };
+            $scope.filters = { kind: null, status: null, from: null, to: null, manual: false, q: '' };
             $scope.filtersChanged();
         };
 

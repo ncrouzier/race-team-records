@@ -243,6 +243,10 @@ To go back, revert that page's commit.
   grade came first in one direction. Say where they go (last, in both).
 - Putting an element back where it already is takes the focus from it. A
   directive that moves an element checks `isConnected` first.
+- A `linkedSignal` starts over whenever a signal it reads changes, even when the
+  part it needs is the same: reloading a member restarted the photo's spinner,
+  and an unchanged `<img>` never says `load` again. Read that part through a
+  `computed()`. The test members have no photo: a test about one must add it.
 - A list that comes from the caches is empty at first: do not say "nothing
   matches" before it has loaded.
 - A browser test that presses Back must wait for the page to have changed, not

@@ -31,7 +31,10 @@ export class MemberBioPage {
     });
     // Theirs to change, or an admin's
     protected readonly mine = computed(() => this.user()?.role === 'admin' || (!!this.member() && isOwn(this.user(), this.member()!)));
-    protected readonly pictureLoading = linkedSignal(() => { this.member()?.pictureLink; return true; });
+    // Again only for another photo: the browser says nothing when a member is
+    // reloaded with the same one
+    private readonly picture = computed(() => this.member()?.pictureLink);
+    protected readonly pictureLoading = linkedSignal(() => { this.picture(); return true; });
 
     constructor() { void this.loadRaces(); }
 

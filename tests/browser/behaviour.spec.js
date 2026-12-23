@@ -472,6 +472,27 @@ test.describe('member pages', () => {
         await expect(page.locator('.members-name', { hasText: 'Wilma' })).toHaveCount(0);
     });
 
+    test('the photo stays after an edit', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        // The test members have no photo: this one gets one on the way here
+        await page.route('**/api/members/*', async route => {
+            if (route.request().method() === 'PUT') return route.fulfill({ json: route.request().postDataJSON() });
+            const response = await route.fetch();
+            return route.fulfill({ response, json: { ...await response.json(), pictureLink: '/images/add.png' } });
+        });
+        await open(page, '/members/ivodrummond/bio');
+        await expect(page.locator('.member-picture')).toBeVisible();
+        const reloaded = page.waitForResponse(r => /\/api\/members\/\w{24}$/.test(r.url()) && r.request().method() === 'PUT')
+            .then(() => page.waitForResponse(r => /\/api\/members\/\w{24}$/.test(r.url()) && r.request().method() === 'GET'));
+        await edit(page).click();
+        await save(page).click();
+        await reloaded;
+        await expect(dialog(page)).toHaveCount(0);
+        await page.waitForTimeout(300);
+        await expect(page.locator('.member-picture')).toBeVisible();
+        await expect(page.locator('.fa-spinner:visible')).toHaveCount(0);
+    });
+
     test('a refused edit says so and changes nothing', async ({ page, loginAs, problems }) => {
         await loginAs('admin');
         await open(page, '/members/ivodrummond/records');

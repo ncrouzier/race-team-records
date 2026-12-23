@@ -97,3 +97,25 @@ describe('requirements', () => {
         expect([names(sorted(list, byJobs)), arrowOf(byJobs, 'volunteerJobCount'), arrowOf(byJobs, 'lastname')]).toEqual([['new', 'old'], 'fa-sort-up', '']);
     });
 });
+
+describe('applications', () => {
+    const { ageOf, clockText, decisionEmail, hasLongRace } = load('pages/applications/application.ts');
+
+    test('an age, on the day before and on the birthday', () => {
+        const born = { dateofbirth: '1991-06-16T00:00:00.000Z' };
+        expect(ageOf(born, new Date('2027-06-15T12:00:00Z'))).toBe(35);
+        expect(ageOf(born, new Date('2027-06-16T12:00:00Z'))).toBe(36);
+        expect(ageOf({}, new Date())).toBe(null);
+    });
+    test('one race of 5k or longer, when the standard asks for it', () => {
+        const mile = { racetype: { meters: 1609 } }, fiveK = { racetype: { meters: 5000 } };
+        expect(hasLongRace({ races: [mile, fiveK] }, { minLong: 1, longMeters: 5000 })).toBe(true);
+        expect(hasLongRace({ races: [mile, {}] }, { minLong: 1, longMeters: 5000 })).toBe(false);
+        expect(hasLongRace({ races: [mile] }, { minLong: 0, longMeters: 5000 })).toBe(true);
+    });
+    test('the letter is the one of the decision', () => {
+        expect(decisionEmail({ status: 'rejected', approvalEmail: 1, rejectionEmail: 2 })).toBe(2);
+        expect(decisionEmail({ status: 'approved', approvalEmail: 1, rejectionEmail: 2 })).toBe(1);
+    });
+    test('times', () => expect([null, 104050, 366100].map(clockText)).toEqual(['—', '17:20', '1:01:01']));
+});

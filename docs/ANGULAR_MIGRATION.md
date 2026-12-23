@@ -5,10 +5,10 @@ a time, with both running side by side, and must **look and work the same**
 throughout. This document says how it works, how to move a page, what is done
 and what is left. Keep it up to date with every page.
 
-**Status (December 23, 2026):** 25 pages moved: the pilot (Race Types), batch 1
+**Status (December 23, 2026):** 26 pages moved: the pilot (Race Types), batch 1
 (Contact, Gallery, the account pages), batch 2 (the admin lists) and most of
-batch 3 (Race Series, Report, Requirements, Comp Race Forms). Next:
-Applications and Banners.
+batch 3 (Race Series, Report, Requirements, Comp Race Forms, Applications).
+Next: Banners.
 
 ## How the two run together
 
@@ -181,8 +181,13 @@ To go back, revert that page's commit.
   not. Race Series does without, as its row wraps; the Tools and Stats pages
   will need it.
 - `[innerHTML]` drops `style` attributes. Report shows an email table that needs
-  them, so it is the one place with `bypassSecurityTrustHtml`: every name in the
+  them, so it uses `bypassSecurityTrustHtml`: every name in the
   table is escaped, and the rest is typed by the admin who sees it.
+- An application's emails are previewed the same way (`email-html.ts`), as the
+  server cleans them. The dialogs use plain text fields: the text editor
+  (TinyMCE) is only for the members' bios.
+- `date:'medium'` has one more comma than in AngularJS. Write the format out:
+  `'MMM d, y h:mm:ss a'`.
 - `track` in `@for` with nothing between the items: write `@for (...) {<li>..</li>}`
   on one line where a space would show.
 - Chrome draws the text of some `<select>` a pixel higher or lower by chance.
@@ -242,6 +247,7 @@ What changed for the admins using it:
 | Report | Dec 23, 2026 | Results that cannot be loaded say so. Same document, email table and text, word for word: checked on every half-year since 2013 |
 | Requirements | Dec 23, 2026 | Data that cannot be loaded says so (it kept spinning). Same numbers for every year since 2013, on both standards |
 | Comp Race Forms (list, one form) | Dec 23, 2026 | Race dates are the right day in the form and the list of races (they were a day early, and saved so when changed). On a phone, the email buttons wrap instead of running off the screen. Opening, closing or copying that fails says so. "Copied!" shows on the last button used only |
+| Applications | Dec 23, 2026 | The placeholders of the email templates are there and can be inserted (their box was empty, for an error in the view). Something refused says so in the site's own message, not in a dialog |
 
 Users, Activity Log, Age-grading Tables, Hosted Pages and Race Series now send anyone who is
 not an admin to the home page, as the others did. Before, they showed an empty
@@ -271,7 +277,7 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 | Filters (`filters.js`, 1,400 lines: ages, ranks and more; times, paces and places are done) | Nearly every page | High: port with unit tests against the current results |
 | Cached data (`DataCacheService`, `staleCache`) and `ResultsService`, `MembersService` | Members, results, stats | High |
 | Charts and maps (`chartDirectives`, `otherDirectives`) | Stats, members | Medium |
-| Text editor | Bios, applications | Medium |
+| Text editor | Bios | Medium |
 | Tab rows that scroll on a phone (`navTabs`) | Tools, Stats | Medium |
 
 ### Pages, in the suggested order
@@ -280,7 +286,7 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 |---|---|---|
 | ~~1. Simple~~ (done) | Contact, Gallery, Log in, Sign up, Forgot and Reset password, Email and Magic login, Profile | Medium |
 | ~~2. Admin lists~~ (done) | Race Types, Volunteer Jobs, Volunteer Submissions, Users, Activity Log, Email Log, Age-grading Tables, Hosted Pages, Corrections, Result Submissions | Medium |
-| 3. Larger admin | ~~Race Series, Report, Requirements, Comp Race Forms~~ (done), Applications, Banners | Medium |
+| 3. Larger admin | ~~Race Series, Report, Requirements, Comp Race Forms, Applications~~ (done), Banners | Medium |
 | 4. Public reading | About age grading, Tools, Records (3), Series, Awards, Not a Cult | Medium |
 | 5. Members | Member list, bio, stats, head to head, year in review, records, volunteer jobs | High |
 | 6. Stats | Team, Volunteering, maps, Participation, Members, Progress map | High |

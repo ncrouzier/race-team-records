@@ -1,0 +1,287 @@
+<div class="jumbotron crf-list-page ta-list-page">
+
+    <div class="feed-card">
+        <div class="feed-card-header">
+            <h4>
+                <i class="fa fa-user-plus"></i> Team Applications
+                <button class="crf-chip crf-chip-ghost ta-header-first" (click)="editTemplates()"
+                    appTooltip="Edit the wording of the approval and rejection emails">
+                    <i class="fa fa-file-code-o"></i>
+                    <span class="hidden-xs"> Email templates</span>
+                </button>
+                <a class="crf-chip crf-chip-ghost" href="/apply" target="_blank"
+                    appTooltip="Open the public application form">
+                    <i class="fa fa-external-link"></i>
+                    <span class="hidden-xs"> View form</span>
+                </a>
+            </h4>
+        </div>
+
+        <div class="ta-tabs" role="tablist">
+            @for (item of tabs; track item.key) {<button type="button" class="ta-tab" (click)="show(item.key)"
+                [class.is-on]="tab() === item.key" role="tab">
+                <i class="fa" [class]="item.icon"></i> {{ item.label }}
+                @if (item.key !== 'all') {<span class="ta-tab-count">{{ counts()[item.key] || 0 }}</span>}
+            </button>}
+        </div>
+
+        @if (state() === 'loading') {<div class="feed-card-body ta-state">
+            <i class="fa fa-spinner fa-spin fa-2x"></i>
+            <p>Loading applications…</p>
+        </div>}
+
+        @if (state() === 'failed') {<div class="feed-card-body">
+            <div class="alert alert-danger">Failed to load applications.</div>
+        </div>}
+
+        @if (state() === 'loaded' && !applications().length) {<div class="feed-card-body ta-state">
+            <i class="fa fa-inbox fa-3x"></i>
+            @if (tab() === 'pending') {<p>No applications waiting for review.</p>}
+            @if (tab() !== 'pending') {<p>Nothing here yet.</p>}
+        </div>}
+
+        @if (state() !== 'loading' && applications().length) {<ul class="feed-list">
+            @for (application of applications(); track application._id) {<li class="feed-item" id="ta-{{ application._id }}">
+                <div class="feed-row">
+
+                    <div class="feed-body ta-row-main" (click)="toggle(application._id)">
+                        <div class="feed-text">
+                            <i class="fa ta-caret" [class]="expanded().has(application._id) ? 'fa-caret-down' : 'fa-caret-right'"></i>
+                            <strong>{{ nameOf(application) }}</strong>
+                            <span class="ta-who">
+                                &nbsp;{{ application.sex }}@if (ageOf(application) !== null) {<span>, {{
+                                    ageOf(application) }}</span>}
+                            </span>
+                            <!-- Status is information, not an action, so it sits with the name -->
+                            <span class="site-tag ta-status-tag" [class.site-tag-warning]="application.status === 'pending'"
+                                [class.site-tag-success]="application.status === 'approved'" [class.site-tag-danger]="application.status === 'rejected'">
+                                {{ application.status }}
+                            </span>
+                        </div>
+                        <div class="feed-meta ta-meta">
+                            Applied {{ application.createdAt | date:'mediumDate' }}
+                            @if (application.reviewedAt) {<span>
+                                &mdash; {{ application.status }} by {{ application.reviewedByUsername || 'admin' }} on
+                                {{ application.reviewedAt | date:'mediumDate' }}
+                            </span>}
+                        </div>
+                    </div>
+
+                    <div class="crf-actions" (click)="$event.stopPropagation()">
+
+                        <!-- Decision letter — sent by hand, after the decision -->
+                        @if ((application.status === 'approved' || application.status === 'rejected')) {<button class="crf-chip"
+                            [class]="emailSent(application) ? 'crf-chip-open' : 'crf-chip-primary'"
+                            (click)="sendEmail(application, application.status === 'rejected' ? 'rejection' : 'approval')"
+                            appTooltip="{{ emailSent(application) ? (application.status === 'rejected' ? 'Rejection' : 'Approval') + ' email sent by ' + (decisionEmail(application)?.sentByUsername || 'a captain') + ' — click to review or resend' : 'Send the ' + (application.status === 'rejected' ? 'rejection' : 'approval') + ' email to the applicant' }}">
+                            <i class="fa"
+                                [class]="emailSent(application) ? 'fa-envelope-o' : 'fa-paper-plane'"
+                                [style.color]="emailSent(application) ? null : 'white'"></i>
+                            <span class="hidden-xs">
+                                {{ emailSent(application) ? 'Email sent' : (application.status === 'rejected' ? 'Send
+                                rejection' : 'Send approval') }}
+                            </span>
+                        </button>}
+
+                        <!-- Follow-up steps — plain on/off records, toggle either way -->
+                        @for (flag of flags; track flag.key) {@if (application.status === 'approved') {<button class="crf-chip"
+                            [class]="application[flag.field] ? 'crf-chip-open' : 'ta-chip-pending'"
+                            (click)="toggleFlag(application, flag)"
+                            [disabled]="busy() === application._id"
+                            appTooltip="{{ application[flag.field] ? 'Done — click to untick' : 'Tick once ' + flag.tip }}">
+                            <i class="fa" [class]="application[flag.field] ? 'fa-check-square-o' : 'fa-square-o'"></i>
+                            <span class="hidden-xs"> {{ flag.label }}</span>
+                        </button>}}
+
+                        <!-- Signal group chat invite — an email, done once sent -->
+                        @if (application.status === 'approved') {<button class="crf-chip"
+                            [class]="application.signalInvited ? 'crf-chip-open' : 'ta-chip-pending'"
+                            (click)="sendEmail(application, 'signal')"
+                            [disabled]="busy() === application._id"
+                            appTooltip="{{ application.signalInvited ? 'Invited to Signal by ' + (application.signalInvitedByUsername || 'a captain') + ' — click to review, resend or untick' : 'Email the Signal group chat invite link to the member' }}">
+                            <i class="fa" [class]="application.signalInvited ? 'fa-check-square-o' : 'fa-square-o'"></i>
+                            <span class="hidden-xs"> Signal</span>
+                        </button>}
+
+                        @if (application.status !== 'approved') {<button class="crf-chip crf-chip-primary" (click)="approve(application)"
+                            [disabled]="busy() === application._id" appTooltip="Approve and create the member">
+                            <i class="fa fa-check" style="color: white;"></i>
+                            <span class="hidden-xs"> Approve</span>
+                        </button>}
+
+                        @if (application.status === 'pending') {<button class="crf-chip crf-chip-ghost"
+                            (click)="reject(application)" [disabled]="busy() === application._id"
+                            appTooltip="Reject this application">
+                            <i class="fa fa-times"></i>
+                            <span class="hidden-xs"> Reject</span>
+                        </button>}
+
+                        @if (isAdmin() && application.status === 'rejected') {<button class="crf-chip crf-chip-ghost"
+                            (click)="reopen(application)" [disabled]="busy() === application._id"
+                            appTooltip="Move back to pending">
+                            <i class="fa fa-undo"></i>
+                        </button>}
+
+                        @if (isAdmin()) {<button class="crf-chip crf-chip-danger" (click)="remove(application)"
+                            appTooltip="Delete application">
+                            <i class="fa fa-trash"></i>
+                        </button>}
+
+                    </div>
+                </div>
+
+                <!-- Detail -->
+                @if (expanded().has(application._id)) {<div class="ta-detail">
+
+                    <!-- The applicant -->
+                    <div class="ta-card">
+                        <div class="ta-card-head">Applicant</div>
+                        <div class="ta-detail-grid">
+                            <div>
+                                <div class="ta-label">Email</div>
+                                <div class="ta-value"><a href="mailto:{{ application.email }}">{{ application.email }}</a></div>
+                            </div>
+                            <div>
+                                <div class="ta-label">Date of birth</div>
+                                <div class="ta-value">{{ application.dateofbirth | date:'mediumDate':'UTC' }}</div>
+                            </div>
+                            <div>
+                                <div class="ta-label">Gender</div>
+                                <div class="ta-value ta-capitalize">{{ application.sex }}</div>
+                            </div>
+                            @if (application.member) {<div>
+                                <div class="ta-label">Member</div>
+                                <div class="ta-value">
+                                    <a siteLink href="/members/{{ application.member.username }}">
+                                        {{ application.member.firstname }} {{ application.member.lastname }}
+                                    </a>
+                                    @if (application.isReturningMember) {<span class="ta-match-badge">returning</span>}
+                                </div>
+                            </div>}
+                        </div>
+                        <!-- The yes/no requirements. Club membership is a prerequisite,
+                             so "No" is flagged the same way a failed requirement is.
+                             Applications submitted before that question existed have
+                             no value and show nothing rather than a misleading "No". -->
+                        <div class="ta-checks">
+                            @if (application.isClubMember !== null && application.isClubMember !== undefined) {<span class="ta-check"
+                                [class]="application.isClubMember ? 'ta-check-ok' : 'ta-check-no'">
+                                <i class="fa" [class]="application.isClubMember ? 'fa-check' : 'fa-times'"></i>
+                                {{ application.isClubMember ? 'MCRRC club member' : 'Not an MCRRC member yet — must join the club' }}
+                            </span>}
+                            <span class="ta-check" [class]="application.committedToRaces ? 'ta-check-ok' : 'ta-check-no'">
+                                <i class="fa" [class]="application.committedToRaces ? 'fa-check' : 'fa-times'"></i>
+                                {{ application.committedToRaces ? 'Commits' : 'Does not commit' }} to {{ raceCommitment() }} races a year
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Their races -->
+                    <div class="ta-card">
+                        <div class="ta-card-head">
+                            Recent races
+                            <span class="ta-card-aside">
+                                {{ standardOf(application).minAgeGrade }}% age grade needed@if (standardOf(application).minLong > 0) {<span>, one race 5k or longer
+                                    <i class="fa" [class]="hasLongRace(application, standardOf(application)) ? 'fa-check text-success' : 'fa-times text-warning'"></i></span>}
+                            </span>
+                        </div>
+                        <table class="table ta-races">
+                            <thead>
+                                <tr>
+                                    <th>Race</th>
+                                    <th>Date</th>
+                                    <th>Distance</th>
+                                    <th class="text-right">Time</th>
+                                    <th class="text-right">Age grade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (race of application.races; track $index) {<tr>
+                                    <td class="ta-race-name">
+                                        {{ race.racename }}
+                                        @if (race.resultlink) {<a href="{{ race.resultlink }}" target="_blank"
+                                            rel="noopener noreferrer" class="ta-result-link"
+                                            appTooltip="{{ race.resultlink }}">
+                                            <i class="fa fa-external-link"></i>
+                                        </a>}
+                                    </td>
+                                    <td>{{ race.racedate | date:'mediumDate':'UTC' }}</td>
+                                    <td>{{ race.racetype?.name }}</td>
+                                    <td class="text-right ta-race-time">{{ clockText(race.timeCentiseconds) }}</td>
+                                    <td class="text-right">
+                                        @if (race.agegrade != null) {<span class="ta-ag"
+                                            [class]="race.agegrade >= standardOf(application).minAgeGrade ? 'ta-ag-good' : 'ta-ag-low'">
+                                            {{ race.agegrade | number:'1.1-1' }}%
+                                        </span>}
+                                        @if (race.agegrade == null) {<span class="text-muted">n/a</span>}
+                                    </td>
+                                </tr>}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- In their own words: shown as a letter -->
+                    @if (application.motivation) {<div class="ta-card ta-letter">
+                        <div class="ta-card-head">Why they want to join</div>
+                        <div class="ta-letter-body">{{ application.motivation }}</div>
+                        <div class="ta-letter-sign">
+                            — {{ application.firstname }} {{ application.lastname }}, {{ application.createdAt | date:'MMM d, y' }}
+                        </div>
+                    </div>}
+
+                    @if (application.reviewNotes) {<div class="ta-review-notes">
+                        <div class="ta-label">Review notes</div>
+                        <div class="ta-review-notes-body">{{ application.reviewNotes }}</div>
+                    </div>}
+
+                    @if (emailSent(application)) {<div>
+                        <div class="ta-label ta-label-spaced">
+                            {{ application.status === 'rejected' ? 'Rejection' : 'Approval' }} email sent
+                        </div>
+                        <!-- Shown as the applicant got it: a message with its header -->
+                        <div class="ta-email-sent">
+                            <div class="ta-email-head">
+                                <div class="ta-email-subject">{{ decisionEmail(application)?.subject }}</div>
+                                <div class="ta-email-meta">
+                                    <span><span class="ta-email-meta-label">To</span> {{ application.firstname }} {{ application.lastname }} &lt;{{ application.email }}&gt;</span>
+                                    <span><span class="ta-email-meta-label">Sent</span> {{ decisionEmail(application)?.sentAt | date:'EEE, MMM d, y, h:mm a' }}
+                                        by {{ decisionEmail(application)?.sentByUsername || 'a captain' }}</span>
+                                </div>
+                            </div>
+                            <div class="ta-email-preview-inline"
+                                [innerHTML]="decisionEmail(application)?.body | emailHtml"></div>
+                        </div>
+                    </div>}
+
+                    @if (application.teamNotified) {<div class="ta-notified-note">
+                        <i class="fa fa-check"></i>
+                        <div>
+                            Announced to the team by {{ application.teamNotifiedByUsername || 'a captain' }} on {{
+                            application.teamNotifiedAt | date:'mediumDate' }}.
+                        </div>
+                    </div>}
+
+                    @if (application.addedToGroupsIo) {<div class="ta-notified-note">
+                        <i class="fa fa-check"></i>
+                        <div>
+                            Added to Groups.io by {{ application.addedToGroupsIoByUsername || 'a captain' }} on {{
+                            application.addedToGroupsIoAt | date:'mediumDate' }}.
+                        </div>
+                    </div>}
+
+                    @if (application.signalInvited) {<div class="ta-notified-note">
+                        <i class="fa fa-check"></i>
+                        <div>
+                            {{ application.signalEmail?.sentAt ? 'Signal group invite emailed' : 'Marked as invited to Signal' }}
+                            by {{ application.signalInvitedByUsername || 'a captain' }} on {{
+                            application.signalInvitedAt | date:'mediumDate' }}{{ application.signalEmail?.sentAt ? '' : ' (no
+                            email sent from here)' }}.
+                        </div>
+                    </div>}
+
+                </div>}
+            </li>}
+        </ul>}
+    </div>
+
+</div>

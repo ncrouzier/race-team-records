@@ -380,8 +380,8 @@ test.describe('dialogs that are cancelled', () => {
         'edit a volunteer job': ['/volunteer-jobs', '[title="Edit volunteer job"]', 'Cancel'],
         'remove a volunteer job': ['/volunteer-jobs', '[title="Remove volunteer job"]', 'No'],
         'create a race form': ['/comp-race-forms', 'button:has-text("New Form")', 'Cancel'],
-        'approve an application': ['/applications', '[ng-click="approve(application)"]', 'Cancel'],
-        'reject an application': ['/applications', '[ng-click="reject(application)"]', 'Cancel'],
+        'approve an application': ['/applications', '.crf-actions button:has-text("Approve")', 'Cancel'],
+        'reject an application': ['/applications', '.crf-actions button:has-text("Reject")', 'Cancel'],
         'delete a hosted page': ['/hosted-pages', '[aria-label="Delete"]', 'No'],
         'delete a log entry': ['/activitylogs', '[title="Delete entry"]', 'No'],
         'add a submitted result': ['/result-submissions', 'button:has-text("Create result")', 'Cancel']
@@ -1204,5 +1204,60 @@ test.describe('changes', () => {
         await expect(page.locator('.crf-row-dragging, .crf-row-drag-over')).toHaveCount(0);
         await page.locator('.crf-sort-select').selectOption({ label: 'Name (alphabetical)' });
         await expect(names).toHaveText(['user1', 'user2', 'user3', 'user4']);
+    });
+
+    test('an application: rejected, moved back, approved, and its steps ticked', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/applications');
+        const row = page.locator('.feed-item', { hasText: 'Hollis Quillfeather' }), tab = name => page.getByRole('tab', { name });
+        await row.getByRole('button', { name: 'Reject' }).click();
+        await dialog(page).getByLabel('Internal note').fill('Ask again in a year.');
+        await dialog(page).getByRole('button', { name: 'Reject Application' }).click();
+        await expect(dialog(page)).toHaveCount(0);
+        await expect(row).toHaveCount(0);
+        await tab('Rejected').click();
+        await row.getByText('Hollis Quillfeather', { exact: true }).first().click();
+        await expect(row).toContainText('Ask again in a year.');
+        await row.locator('.crf-chip', { has: page.locator('.fa-undo') }).click();
+        await answer(page, 'Yes');
+        await expect(row).toHaveCount(0);
+        await tab('Pending').click();
+        await row.getByRole('button', { name: 'Approve' }).click();
+        await expect(dialog(page)).toContainText('No existing member');
+        await dialog(page).getByRole('button', { name: 'Approve & Create Member' }).click();
+        await expect(dialog(page)).toHaveCount(0);
+        await tab('Approved').click();
+        const step = row.getByRole('button', { name: 'Groups.io' });
+        await step.click();
+        await expect(step.locator('.fa-check-square-o')).toBeVisible();
+        await page.reload();
+        await tab('Approved').click();
+        await expect(step.locator('.fa-check-square-o')).toBeVisible();
+        await row.getByRole('button', { name: 'Signal' }).click();
+        await dialog(page).getByRole('button', { name: 'Mark as done without sending' }).click();
+        await expect(dialog(page)).toHaveCount(0);
+        await expect(row.getByRole('button', { name: 'Signal' }).locator('.fa-check-square-o')).toBeVisible();
+    });
+
+    test('an email template: a placeholder goes where the cursor is, saved, then reset', async ({ page, loginAs }) => {
+        page.on('dialog', box => box.accept());
+        await loginAs('captain');
+        await open(page, '/applications');
+        await page.getByRole('button', { name: 'Email templates' }).click();
+        const body = dialog(page).locator('#et-body'), save = dialog(page).getByRole('button', { name: 'Save template' });
+        await expect(save).toBeDisabled();
+        const builtIn = await body.inputValue();
+        await body.fill('<p>Hi , welcome.</p>');
+        await body.evaluate(field => field.setSelectionRange(6, 6));
+        await dialog(page).getByRole('button', { name: '{{firstname}}' }).click();
+        await expect(body).toHaveValue('<p>Hi {{firstname}}, welcome.</p>');
+        expect(await body.evaluate(field => field === document.activeElement && field.selectionStart)).toBe(19);
+        await dialog(page).locator('.ta-email-tabs button', { hasText: 'Preview' }).click();
+        await expect(dialog(page).locator('.ta-email-preview')).toHaveText('Hi Alex, welcome.');
+        await save.click();
+        await expect(dialog(page)).toContainText('Template saved.');
+        await dialog(page).getByRole('button', { name: 'Reset to default' }).click();
+        await expect(dialog(page)).toContainText('Back to the built-in template.');
+        await expect(body).toHaveValue(builtIn);
     });
 });

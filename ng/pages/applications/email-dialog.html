@@ -1,0 +1,92 @@
+<div class="modal-header">
+    <h4 class="modal-title">
+        <i class="fa fa-envelope"></i>
+        {{ type() === 'rejection' ? 'Rejection email' : (type() === 'signal' ? 'Signal invite email' : 'Approval email') }} — {{ application().firstname }} {{
+        application().lastname }}
+    </h4>
+</div>
+
+<div class="modal-body">
+
+    @if (loading()) {<div style="text-align:center; padding: 24px;">
+        <i class="fa fa-spinner fa-spin fa-2x" style="color:#006687;"></i>
+    </div>}
+
+    @if (!loading()) {<div>
+
+        @if (draft()?.previouslySentAt) {<div class="alert alert-warning ta-approve-summary">
+            <i class="fa fa-history"></i>
+            <div>
+                An email was already sent {{ draft()?.previouslySentAt | date:'MMM d, y h:mm:ss a' }}. Sending again will deliver another
+                copy to <strong>{{ application().email }}</strong>.
+            </div>
+        </div>}
+
+        <div class="ta-approve-note">
+            <i class="fa fa-user"></i>
+            <div>
+                To: <strong>{{ application().email }}</strong>
+                @if (draft()?.copy; as copy) {<span>
+                    <br>{{ copy.mode }}: <strong>{{ copy.address }}</strong>
+                    <span class="text-muted">
+                        — keeps the sent message and any reply in the captains' inbox{{ copy.mode === 'Cc' ? ', and the
+                        applicant can see this address' : ' without showing the address to the applicant' }}
+                    </span>
+                </span>}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="email-subject">Subject</label>
+            <input type="text" class="form-control" id="email-subject" #subjectField [value]="subject()" (input)="subject.set(subjectField.value)">
+        </div>
+
+        <div class="form-group">
+            <label>
+                Message
+                <span class="ta-email-tabs">
+                    <button type="button" class="crf-chip" (click)="tab.set('edit')"
+                        [class]="tab() === 'edit' ? 'crf-chip-primary' : 'crf-chip-ghost'">
+                        <i class="fa fa-pencil"></i> Edit
+                    </button>
+                    <button type="button" class="crf-chip" (click)="tab.set('preview')"
+                        [class]="tab() === 'preview' ? 'crf-chip-primary' : 'crf-chip-ghost'">
+                        <i class="fa fa-eye"></i> Preview
+                    </button>
+                </span>
+            </label>
+
+            <textarea [style.display]="tab() === 'edit' ? null : 'none'" class="form-control ta-email-body" id="email-body" rows="16"
+                #bodyField [value]="body()" (input)="body.set(bodyField.value)"></textarea>
+
+            <div [style.display]="tab() === 'preview' ? null : 'none'" class="ta-email-preview" [innerHTML]="body() | emailHtml"></div>
+
+            <p class="help-block">
+                HTML — links are supported, e.g.
+                <code>&lt;a href="https://raceteam.mcrrc.org"&gt;the team site&lt;/a&gt;</code>.
+                Generic template for now; edit it here before sending.
+            </p>
+        </div>
+
+    </div>}
+
+    @if (error()) {<div class="alert alert-danger">{{ error() }}</div>}
+
+</div>
+
+<div class="modal-footer">
+    @if (type() === 'signal' && !application().signalInvited) {<button class="btn btn-default pull-left"
+        (click)="setSignalDone(true)" [disabled]="sending() || loading()">
+        <i class="fa fa-check-square-o"></i> Mark as done without sending
+    </button>}
+    @if (type() === 'signal' && application().signalInvited) {<button class="btn btn-default pull-left"
+        (click)="setSignalDone(false)" [disabled]="sending() || loading()">
+        <i class="fa fa-square-o"></i> Untick
+    </button>}
+    <button class="btn btn-default" (click)="close()">Cancel</button>
+    <button class="btn btn-primary" (click)="send()" [disabled]="sending() || loading()">
+        @if (sending()) {<i class="fa fa-spinner fa-spin"></i>}
+        @if (!sending()) {<i class="fa fa-paper-plane"></i>}
+        {{ draft()?.previouslySentAt ? 'Send Again' : 'Send Email' }}
+    </button>
+</div>

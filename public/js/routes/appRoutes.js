@@ -423,8 +423,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
         .state('/applications', {
             // id: open on that application, expanded (a link from the Email Log)
             url: "/applications?id",
-            templateUrl: "views/teamApplications.html",
-            controller: 'TeamApplicationsController'
+            template: '<ng-page page="applications"></ng-page>'
         })
         // Admin: upload HTML pages served at /pages/<address> (by the server,
         // not this app: see app/routes.js)

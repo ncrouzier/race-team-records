@@ -1145,3 +1145,185 @@ test('a comp race form: states', async ({ page, loginAs, problems, isMobile }) =
     await picture(page, 'form-error');
     expect(problems.splice(0).length).toBe(1);
 });
+
+const APPLICATIONS = () => {
+    const standard = { minAgeGrade: 72, minLong: 1, longMeters: 5000 }, by = 'captainuser', at = '2027-06-10T14:05:00.000Z';
+    const races = [
+        { racename: 'Riverbend 5K', racedate: '2027-04-10T00:00:00.000Z', racetype: { name: '5k', meters: 5000 }, timeCentiseconds: 104000, agegrade: 74.46, resultlink: 'https://example.com/r1' },
+        { racename: 'Harbor Mile', racedate: '2027-04-11T00:00:00.000Z', racetype: { name: '1 mile', meters: 1609 }, timeCentiseconds: 366100, agegrade: 71.4 }
+    ];
+    const one = {
+        sex: 'male', email: 'hollis@example.com', dateofbirth: '1991-06-16T00:00:00.000Z', races, standard, status: 'pending', isClubMember: true, committedToRaces: true,
+        motivation: 'I like running\nwith other people.', createdAt: '2027-06-01T16:00:00.000Z'
+    };
+    const reviewed = { reviewedByUsername: by, reviewedAt: '2027-06-08T16:00:00.000Z' };
+    const email = { subject: 'Welcome to the team', body: '<p>Hi Maren,</p><p style="color: #c00">Welcome! See <a href="https://example.com">the site</a>.</p><ul><li>One</li></ul>', sentAt: at, sentByUsername: by };
+    return [
+        { ...one, _id: 'a1', firstname: 'Hollis', lastname: 'Quillfeather' },
+        { ...one, _id: 'a2', firstname: 'Ida', lastname: 'Late', sex: 'female', isClubMember: false, committedToRaces: false, motivation: '', races: [races[1], { ...races[1], agegrade: null, timeCentiseconds: null }] },
+        { ...one, ...reviewed, _id: 'a3', firstname: 'Maren', lastname: 'Stroud', status: 'approved', isClubMember: undefined, member: { firstname: 'Maren', lastname: 'Stroud', username: 'marenstroud' }, isReturningMember: true,
+            approvalEmail: email, teamNotified: true, teamNotifiedByUsername: by, teamNotifiedAt: at, addedToGroupsIo: true, addedToGroupsIoAt: at, signalInvited: true, signalInvitedAt: at, signalInvitedByUsername: by, signalEmail: { sentAt: at } },
+        { ...one, ...reviewed, _id: 'a4', firstname: 'Ned', lastname: 'New', status: 'approved' },
+        { ...one, ...reviewed, _id: 'a5', firstname: 'Oda', lastname: 'Out', status: 'rejected', reviewNotes: 'Too slow for now.\nAsk again in a year.', standard: undefined },
+        { ...one, ...reviewed, reviewedByUsername: undefined, _id: 'a6', firstname: 'Per', lastname: 'Post', status: 'rejected', rejectionEmail: { ...email, subject: 'Your application' } }
+    ];
+};
+const routeApplications = async (page, state) => {
+    await page.route(/api\/team-applications(\?|$)/, route => {
+        const status = new URL(route.request().url()).searchParams.get('status');
+        return state.failed ? route.fulfill({ status: 500, json: {} }) : route.fulfill({ json: {
+            applications: state.applications.filter(one => !status || one.status === status), statusCounts: { pending: 2, approved: 2, rejected: 2 }, minAgeGrade: 70, raceCommitment: 8
+        } });
+    });
+};
+
+test('applications: states', async ({ page, loginAs, problems, isMobile }) => {
+    const state = { applications: APPLICATIONS() };
+    await routeApplications(page, state);
+    await loginAs('admin');
+    await open(page, '/applications');
+    await expect(page.locator('.feed-item')).toHaveCount(2);
+    await picture(page, 'applications');
+    await page.getByRole('tab', { name: 'All' }).click();
+    await expect(page.locator('.feed-item')).toHaveCount(6);
+    await picture(page, 'applications-all');
+    for (const name of ['Hollis Quillfeather', 'Ida Late', 'Maren Stroud', 'Oda Out', 'Per Post']) await page.getByText(name, { exact: true }).first().click();
+    await expect(page.locator('.ta-detail')).toHaveCount(5);
+    await picture(page, 'applications-opened');
+    if (!isMobile) {
+        await tooltip(page, page.locator('.ta-result-link').first(), 'application-link');
+        await tooltip(page, page.locator('.feed-item').nth(2).getByRole('button', { name: 'Signal' }), 'application-signal');
+        await tooltip(page, page.locator('.feed-item').nth(2).getByRole('button', { name: 'Email sent' }), 'application-sent');
+    }
+    await open(page, '/applications?id=a4');
+    await expect(page.locator('.ta-detail')).toHaveCount(1);
+    await picture(page, 'applications-one');
+    state.applications = [];
+    await page.getByRole('tab', { name: 'Pending' }).click();
+    await expect(page.locator('.feed-item')).toHaveCount(0);
+    await picture(page, 'applications-none');
+    await page.getByRole('tab', { name: 'Rejected' }).click();
+    await picture(page, 'applications-none-rejected');
+    state.failed = true;
+    await page.getByRole('tab', { name: 'Approved' }).click();
+    await picture(page, 'applications-error');
+    expect(problems.splice(0).length).toBe(1);
+});
+
+test('application dialogs: states', async ({ page, loginAs, problems }) => {
+    await routeApplications(page, { applications: APPLICATIONS() });
+    const refused = { status: 400, json: { error: 'The server said no.' } };
+    let matches = [];
+    await page.route('**/member-matches', route => route.fulfill({ json: { matches } }));
+    await page.route(/team-applications\/a\d\/(approve|reject|send-email|flags.*)$/, route => route.fulfill(refused));
+    let sentBefore = null;
+    await page.route('**/email-template?*', route => route.fulfill({ json: {
+        subject: 'Welcome to the team', body: '<p>Hi,</p>\n<p style="color: #c00">Welcome! See <a href="https://example.com">the site</a>.</p>', previouslySentAt: sentBefore,
+        copy: sentBefore ? { mode: 'Cc', address: 'captains@example.com' } : { mode: 'Bcc', address: 'captains@example.com' }
+    } }));
+    await loginAs('admin');
+    await open(page, '/applications');
+    await page.getByRole('tab', { name: 'All' }).click();
+    const row = name => page.locator('.feed-item', { hasText: name });
+    const button = name => dialogOf(page).getByRole('button', { name });
+
+    await row('Hollis').getByRole('button', { name: 'Approve' }).click();
+    await expect(dialogOf(page)).toContainText('No existing member');
+    await shot(page, 'approve-new');
+    await button('Approve & Create Member').click();
+    await expect(dialogOf(page)).toContainText('The server said no.');
+    await cancel(page);
+    matches = [
+        { ...ROBIN, dateofbirth: '1980-02-03T00:00:00.000Z', memberStatus: 'past', membershipDates: [{ start: '2015-01-15T12:00:00.000Z', end: '2017-05-15T12:00:00.000Z' }, { start: '2019-02-15T12:00:00.000Z' }], matchedOn: 'name' },
+        { _id: 'm2', firstname: 'Hollis', lastname: 'Old', memberStatus: 'current', dateofbirth: '1991-06-16T00:00:00.000Z', alternateFullNames: ['Hollis Quillfeather', 'H. Q.'], matchedOn: 'alternate', matchedAlternateName: 'Hollis Quillfeather', membershipDates: [] }
+    ];
+    await row('Hollis').getByRole('button', { name: 'Approve' }).click();
+    await expect(dialogOf(page).getByRole('radio')).toHaveCount(3);
+    await shot(page, 'approve-matches');
+    await button('Approve & Create Member').click();
+    await expect(dialogOf(page)).toContainText('Please choose');
+    await dialogOf(page).getByRole('radio').nth(1).check();
+    await expect(button('Approve as Returning Member')).toBeVisible();
+    await page.locator('.modal').evaluate(box => { box.scrollTop = box.scrollHeight; });
+    await shot(page, 'approve-returning');
+    await cancel(page);
+
+    await row('Ida').getByRole('button', { name: 'Reject' }).click();
+    await shot(page, 'reject');
+    await button('Reject Application').click();
+    await expect(dialogOf(page)).toContainText('The server said no.');
+    await shot(page, 'reject-refused');
+    await cancel(page);
+
+    await row('Ned').getByRole('button', { name: 'Send approval' }).or(row('Ned').locator('.crf-chip-primary')).first().click();
+    await expect(dialogOf(page).locator('.ta-email-preview')).toContainText('Welcome!');
+    await shot(page, 'email');
+    await dialogOf(page).locator('.ta-email-tabs button', { hasText: 'Edit' }).click();
+    await shot(page, 'email-edit');
+    await dialogOf(page).getByLabel('Subject').fill(' ');
+    await button('Send Email').click();
+    await expect(dialogOf(page)).toContainText('needs both');
+    await cancel(page);
+    await row('Ned').locator('.ta-chip-pending').last().click();
+    await expect(button('Mark as done')).toBeVisible();
+    await shot(page, 'email-signal');
+    await cancel(page);
+    sentBefore = '2027-06-10T14:05:00.000Z';
+    await row('Maren').locator('.crf-actions .crf-chip-open').last().click();
+    await expect(button('Send Again')).toBeVisible();
+    await shot(page, 'email-again');
+    await button('Untick').click();
+    await expect(dialogOf(page)).toContainText('The server said no.');
+    await cancel(page);
+
+    // Asked before
+    await row('Per').locator('.fa-undo').click();
+    await expect(dialogOf(page)).toBeVisible();
+    await shot(page, 'application-reopen');
+    await cancel(page, 'No');
+    await row('Maren').locator('.crf-chip-danger').click();
+    await expect(dialogOf(page)).toBeVisible();
+    await shot(page, 'application-delete');
+    await cancel(page, 'No');
+    expect(problems.splice(0).length).toBe(3);
+});
+
+test('email templates: states', async ({ page, loginAs, problems }) => {
+    const template = { subject: 'Welcome, {{firstname}}', body: '<p>Hi {{firstname}},</p>\n<p>Welcome to the team.</p>', isCustom: false };
+    const templates = [
+        { ...template, key: 'k1', type: 'confirmation', label: 'Confirmation' },
+        { ...template, key: 'k2', type: 'approval', label: 'Approval', isCustom: true, updatedByUsername: 'captainuser', updatedAt: '2027-06-10T14:05:00.000Z' },
+        { ...template, key: 'k3', type: 'rejection', label: 'Rejection', isCustom: true }
+    ];
+    await routeApplications(page, { applications: [] });
+    let unknownTokens = [];
+    await page.route('**/api/email-templates', route => route.fulfill({ json: { templates, placeholders: [{ token: 'firstname', description: 'Their first name' }, { token: 'minAgeGrade', description: 'The standard' }] } }));
+    await page.route('**/api/email-templates/*/preview', route => route.fulfill({ json: { subject: 'Welcome, Alex', body: '<p>Hi Alex,</p><p>Welcome to the team.</p>', sampleApplicant: 'Alex Runner', unknownTokens } }));
+    await page.route(/email-templates\/\w+$/, route => route.request().method() === 'PUT' && route.request().postDataJSON().subject
+        ? route.fulfill({ json: { ...templates[1], ...route.request().postDataJSON() } }) : route.fulfill({ status: 400, json: { error: 'The template needs a subject' } }));
+    await loginAs('captain');
+    await open(page, '/applications');
+    await page.getByRole('button', { name: 'Email templates' }).or(page.locator('.ta-header-first')).first().click();
+    const box = dialogOf(page), button = name => box.getByRole('button', { name });
+    await expect(box.getByLabel('Subject')).toHaveValue('Welcome, {{firstname}}');
+    await shot(page, 'templates');
+    await button('Approval').click();
+    await shot(page, 'templates-edited');
+    await box.locator('#et-body').fill('<p>Hi {{frstname}},</p>');
+    await expect(button('Save template')).toBeEnabled();
+    unknownTokens = ['frstname', 'naem'];
+    await box.locator('.ta-email-tabs button', { hasText: 'Preview' }).click();
+    await expect(box).toContainText('Unknown placeholders');
+    await shot(page, 'templates-preview');
+    await button('Save template').click();
+    await expect(box).toContainText('Template saved.');
+    await expect(button('Save template')).toBeDisabled();
+    await page.locator('.modal').evaluate(modal => { modal.scrollTop = modal.scrollHeight; });
+    await shot(page, 'templates-saved');
+    await box.getByLabel('Subject').fill('');
+    await button('Save template').click();
+    await expect(box).toContainText('The template needs a subject');
+    await cancel(page, 'Close');
+    expect(problems.splice(0).length).toBe(1);
+});
+

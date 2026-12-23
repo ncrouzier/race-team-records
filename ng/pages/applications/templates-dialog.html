@@ -1,0 +1,115 @@
+<div class="modal-header">
+    <h4 class="modal-title">
+        <i class="fa fa-file-code-o"></i> Application email templates
+    </h4>
+</div>
+
+<div class="modal-body">
+
+    @if (loading()) {<div style="text-align:center; padding: 24px;">
+        <i class="fa fa-spinner fa-spin fa-2x" style="color:#006687;"></i>
+    </div>}
+
+    @if (!loading() && current(); as current) {<div>
+
+        <!-- Which template -->
+        <div class="et-tabs">
+            @for (tpl of templates(); track tpl.key) {<button type="button" class="crf-chip"
+                (click)="select(tpl)"
+                [class]="current.key === tpl.key ? 'crf-chip-primary' : 'crf-chip-ghost'">
+                <i class="fa" [class]="tpl.type === 'rejection' ? 'fa-times-circle' : 'fa-check-circle'"></i>
+                {{ tpl.label }}
+                @if (tpl.isCustom) {<span class="et-custom-dot" title="Edited by a captain"></span>}
+            </button>}
+        </div>
+
+        <div class="et-origin">
+            @if (current.isCustom) {<span>
+                <i class="fa fa-pencil"></i>
+                Edited@if (current.updatedByUsername) {<span> by {{ current.updatedByUsername }}</span>}@if (current.updatedAt) {<span> on {{ current.updatedAt | date:'MMM d, y h:mm:ss a' }}</span>}.
+            </span>}
+            @if (!current.isCustom) {<span class="text-muted">
+                <i class="fa fa-file-o"></i> Using the built-in default — saving will replace it.
+            </span>}
+        </div>
+
+        <div class="form-group">
+            <label for="et-subject">Subject</label>
+            <input type="text" class="form-control" id="et-subject" #subjectField [value]="subject()"
+                (input)="type('subject', subjectField.value)">
+        </div>
+
+        <div class="form-group">
+            <label>
+                Message
+                <span class="ta-email-tabs">
+                    <button type="button" class="crf-chip" (click)="tab.set('edit')"
+                        [class]="tab() === 'edit' ? 'crf-chip-primary' : 'crf-chip-ghost'">
+                        <i class="fa fa-code"></i> Source
+                    </button>
+                    <button type="button" class="crf-chip" (click)="showPreview()"
+                        [class]="tab() === 'preview' ? 'crf-chip-primary' : 'crf-chip-ghost'">
+                        <i class="fa fa-eye"></i> Preview
+                    </button>
+                </span>
+            </label>
+
+            <textarea [style.display]="tab() === 'edit' ? null : 'none'" class="form-control ta-email-body et-source" id="et-body"
+                rows="18" #source [value]="body()" (input)="type('body', source.value)"></textarea>
+
+            <div [style.display]="tab() === 'preview' ? null : 'none'">
+                <div class="et-preview-meta">
+                    <i class="fa fa-user"></i>
+                    Filled in with a sample applicant@if (preview()?.sampleApplicant) {<span>,
+                        <strong>{{ preview()?.sampleApplicant }}</strong></span>}.
+                    @if (previewLoading()) {<span><i class="fa fa-spinner fa-spin"></i></span>}
+                </div>
+                <div class="et-preview-subject"><strong>Subject:</strong> {{ preview()?.subject }}</div>
+                <div class="ta-email-preview" [innerHTML]="preview()?.body | emailHtml"></div>
+            </div>
+        </div>
+
+        @if (unknown().length > 0) {<div class="alert alert-warning">
+            <i class="fa fa-exclamation-triangle"></i>
+            Unknown placeholder@if (unknown().length > 1) {<span>s</span>}:
+            @for (token of unknown(); track token) {<strong>{{ braces(token) }}@if (!$last) {<span>, </span>}</strong>}.
+            These will be sent to the applicant exactly as written — check the spelling.
+        </div>}
+
+        <!-- Placeholders -->
+        <div class="et-placeholders">
+            <div class="et-placeholders-title">
+                <i class="fa fa-magic"></i> Placeholders — click to insert into the message
+            </div>
+            <div>
+                @for (ph of placeholders(); track ph.token) {<button type="button" class="crf-chip crf-chip-ghost"
+                    (click)="insert(ph.token)" appTooltip="{{ ph.description }}">{{ braces(ph.token) }}</button>}
+            </div>
+        </div>
+
+        <p class="help-block">
+            HTML — links are supported, e.g.
+            <code>&lt;a href="https://raceteam.mcrrc.org"&gt;the team site&lt;/a&gt;</code>.
+            Anything the email client can't be trusted with is stripped when you save.
+        </p>
+
+    </div>}
+
+    @if (error()) {<div class="alert alert-danger">{{ error() }}</div>}
+    @if (saved()) {<div class="alert alert-success"><i class="fa fa-check"></i> {{ saved() }}</div>}
+
+</div>
+
+<div class="modal-footer">
+    <button class="btn btn-danger pull-left" (click)="reset()"
+        [disabled]="saving() || !current()?.isCustom"
+        appTooltip="Delete this edited version and go back to the built-in wording">
+        <i class="fa fa-undo"></i> Reset to default
+    </button>
+    <button class="btn btn-default" (click)="close()">Close</button>
+    <button class="btn btn-primary" (click)="save()" [disabled]="saving() || loading() || !changed()">
+        @if (saving()) {<i class="fa fa-spinner fa-spin"></i>}
+        @if (!saving()) {<i class="fa fa-save"></i>}
+        Save template
+    </button>
+</div>

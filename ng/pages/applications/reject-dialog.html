@@ -1,6 +1,6 @@
 <div class="modal-header">
     <h4 class="modal-title">
-        <i class="fa fa-times-circle"></i> Reject {{ application.firstname }} {{ application.lastname }}
+        <i class="fa fa-times-circle"></i> Reject {{ application().firstname }} {{ application().lastname }}
     </h4>
 </div>
 
@@ -9,17 +9,17 @@
     <div class="ta-reject-summary">
         <div class="ta-reject-applicant">
             <div class="ta-match-name">
-                {{ application.firstname }} {{ application.lastname }}
-                <span class="ta-match-badge">{{ application.sex }}</span>
+                {{ application().firstname }} {{ application().lastname }}
+                <span class="ta-match-badge">{{ application().sex }}</span>
             </div>
-            <div class="ta-match-meta">{{ application.email }}</div>
-            <div class="ta-match-meta" ng-repeat="race in application.races">
-                {{ race.racename }} — {{ race.racetype.name }}
-                <span ng-if="race.agegrade != null" ng-class="race.agegrade >= minAgeGrade ? 'ta-ag-good' : 'ta-ag-low'">
-                    {{ race.agegrade | number:1 }}%
-                </span>
-                <span ng-if="race.agegrade == null" class="text-muted">age grade n/a</span>
-            </div>
+            <div class="ta-match-meta">{{ application().email }}</div>
+            @for (race of application().races; track $index) {<div class="ta-match-meta">
+                {{ race.racename }} — {{ race.racetype?.name }}
+                @if (race.agegrade != null) {<span [class]="race.agegrade >= minAgeGrade() ? 'ta-ag-good' : 'ta-ag-low'">
+                    {{ race.agegrade | number:'1.1-1' }}%
+                </span>}
+                @if (race.agegrade == null) {<span class="text-muted">age grade n/a</span>}
+            </div>}
         </div>
     </div>
 
@@ -27,7 +27,7 @@
         <label for="reject-notes">
             Internal note <span class="text-muted" style="font-weight:400;">(optional)</span>
         </label>
-        <textarea class="form-control" id="reject-notes" rows="4" ng-model="form.notes"
+        <textarea class="form-control" id="reject-notes" rows="4" #notes
             placeholder="Why was this application turned down? Visible to captains and admins only."></textarea>
         <p class="help-block">
             This note stays on the application for the other captains — it is <strong>not</strong> sent to the
@@ -48,15 +48,15 @@
         <div>This can be undone — an admin can move the application back to pending.</div>
     </div>
 
-    <div class="alert alert-danger" ng-if="error">{{ error }}</div>
+    @if (error()) {<div class="alert alert-danger">{{ error() }}</div>}
 
 </div>
 
 <div class="modal-footer">
-    <button class="btn btn-default" ng-click="cancel()">Cancel</button>
-    <button class="btn btn-danger" ng-click="confirm()" ng-disabled="saving">
-        <i class="fa fa-spinner fa-spin" ng-if="saving"></i>
-        <i class="fa fa-times" ng-if="!saving"></i>
+    <button class="btn btn-default" (click)="close()">Cancel</button>
+    <button class="btn btn-danger" (click)="confirm(notes.value)" [disabled]="saving()">
+        @if (saving()) {<i class="fa fa-spinner fa-spin"></i>}
+        @if (!saving()) {<i class="fa fa-times"></i>}
         Reject Application
     </button>
 </div>

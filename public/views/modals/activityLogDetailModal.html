@@ -36,7 +36,7 @@
             <td style="font-weight: 600;">Diff</td>
             <td>
                 <div style="max-height: 260px; overflow-y: auto; border: 1px solid #eee; border-radius: 4px; padding: 8px;">
-                    <span ng-if="bioDiffHtml" ng-bind-html="bioDiffHtml | unsafe"></span>
+                    <span ng-if="bioDiffHtml" ng-bind-html="bioDiffHtml"></span>
                     <span ng-if="!bioDiffHtml" class="text-muted"><em>No text</em></span>
                 </div>
             </td>
@@ -45,7 +45,7 @@
             <td style="font-weight: 600;">Old Value</td>
             <td>
                 <div style="max-height: 200px; overflow-y: auto; border: 1px solid #eee; border-radius: 4px; padding: 8px; background: #fdf2f2;">
-                    <span ng-if="log.metadata.oldValue" ng-bind-html="log.metadata.oldValue | unsafe"></span>
+                    <span ng-if="log.metadata.oldValue" ng-bind-html="log.metadata.oldValue"></span>
                     <span ng-if="!log.metadata.oldValue" class="text-muted"><em>empty</em></span>
                 </div>
             </td>
@@ -54,7 +54,7 @@
             <td style="font-weight: 600;">New Value</td>
             <td>
                 <div style="max-height: 200px; overflow-y: auto; border: 1px solid #eee; border-radius: 4px; padding: 8px; background: #f2fdf3;">
-                    <span ng-if="log.metadata.newValue" ng-bind-html="log.metadata.newValue | unsafe"></span>
+                    <span ng-if="log.metadata.newValue" ng-bind-html="log.metadata.newValue"></span>
                     <span ng-if="!log.metadata.newValue" class="text-muted"><em>empty</em></span>
                 </div>
             </td>

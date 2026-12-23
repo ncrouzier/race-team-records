@@ -75,7 +75,10 @@
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/public/"
-    ]
+    ],
+    "moduleNameMapper": {
+      "^sanitize-html$": "<rootDir>/tests/support/sanitize-html.js"
+    }
   },
   "overrides": {
     "nodemon": {

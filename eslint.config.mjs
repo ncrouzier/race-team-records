@@ -56,6 +56,9 @@ export default [
                 inline_ordinal_suffix_of: 'readonly',
                 isJson: 'readonly',
                 racenameToDistance: 'readonly',
+                escapeHtml: 'readonly',
+                // Shared with the server (scripts/build-js.mjs)
+                returnPath: 'readonly',
             }
         },
         rules: {

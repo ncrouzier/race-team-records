@@ -126,7 +126,7 @@ angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'Sy
                 return r;
             },
             function (res) {
-                NotificationService.showNotifiction(false, "Error while creating result.");
+                NotificationService.showNotifiction(false, (res.data && res.data.error) || "Error while creating result.");
                 console.log('Error: ' + res.status);
             }
         );
@@ -218,7 +218,7 @@ angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'Sy
                 return r;
             },
             function (res) {
-                NotificationService.showNotifiction(false, "Error while editing result.");
+                NotificationService.showNotifiction(false, (res.data && res.data.error) || "Error while editing result.");
                 console.log('Error: ' + res.status);
             }
         );

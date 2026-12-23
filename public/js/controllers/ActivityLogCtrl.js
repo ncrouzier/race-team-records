@@ -239,7 +239,8 @@ angular.module('mcrrcApp.admin').controller('ActivityLogDetailModalInstanceContr
 
     if (log.action === 'bio_edit' && log.metadata) {
         // Keeps bold/links/paragraphs intact rather than diffing stripped
-        // plain text — bound via ng-bind-html + the `unsafe` filter.
+        // plain text — bound via ng-bind-html, which drops anything unsafe:
+        // the log holds what was typed, older entries as it was sent.
         $scope.bioDiffHtml = DiffService.htmlDiff(log.metadata.oldValue, log.metadata.newValue);
     }
 

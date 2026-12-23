@@ -762,11 +762,6 @@ angular.module('mcrrcApp').directive('individualResults', ['ResultsService', 'Me
                 };
             }
 
-            function escapeHtml(text) {
-                return String(text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-            }
-
             function hideTip() {
                 tipEl = null;
                 if (!scope.cellTip.open) return;

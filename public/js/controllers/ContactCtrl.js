@@ -14,7 +14,10 @@ angular.module('mcrrcApp.admin').controller('ContactController', ['$scope', '$ht
             $scope.success = true;
             $scope.user = {};
             $scope.contactForm.$setPristine();
-        }, function () {
+        }, function (res) {
+            // 429: too many messages (the limit is in server.js)
+            $scope.errorText = res.status === 429 && res.data && res.data.error ||
+                'An error occurred while trying to send the message.';
             $scope.error = true;
         }).finally(function () {
             $scope.sending = false;

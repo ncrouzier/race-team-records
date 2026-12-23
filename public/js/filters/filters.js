@@ -1159,6 +1159,13 @@ function inline_ordinal_suffix_of(i, withStyle) {
     }
 }
 
+// Text for a page's HTML built by hand (a race name can come from the public
+// submission form)
+function escapeHtml(text) {
+    return String(text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
 function isJson(variable) {
     try {
         JSON.parse(variable);

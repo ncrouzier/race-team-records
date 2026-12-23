@@ -8,10 +8,10 @@ angular.module('mcrrcApp.authentication').controller('LoginController',['$scope'
     });
 
     // Where to go after logging in, e.g. /login?returnTo=/pages/handbook when a
-    // members-only page sent the visitor here. Only a path on this site (not
-    // "//elsewhere.com"), as with the email login link.
+    // members-only page sent the visitor here. Only a path on this site
+    // (config/returnPath.js), as with the email login link.
     var returnTo = $location.search().returnTo;
-    if (typeof returnTo !== 'string' || !/^\/(?!\/)/.test(returnTo)) returnTo = null;
+    if (!returnPath.isSafe(returnTo)) returnTo = null;
     // The email-link option keeps the same destination
     $scope.emailLoginHref = '/email-login' + (returnTo ? '?returnTo=' + encodeURIComponent(returnTo) : '');
 

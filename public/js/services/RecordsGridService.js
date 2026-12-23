@@ -342,8 +342,8 @@ angular.module('mcrrcApp.results').factory('RecordsGridService', ['$sce', functi
             year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC'
         });
         var html = '<div class="age-record-tooltip">';
-        html += '<div class="tt-name">' + record.member.firstname + ' ' + record.member.lastname + '</div>';
-        html += '<div class="tt-race">' + record.racename + '</div>';
+        html += '<div class="tt-name">' + escapeHtml(record.member.firstname + ' ' + record.member.lastname) + '</div>';
+        html += '<div class="tt-race">' + escapeHtml(record.racename) + '</div>';
         html += '<div class="tt-date">' + dateStr + '</div>';
         html += '<div class="tt-time">' + secondsToTimeString(record.time) + '</div>';
         if (record.agegrade) html += '<div class="tt-ag">AG: ' + record.agegrade + '%</div>';

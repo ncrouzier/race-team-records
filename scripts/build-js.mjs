@@ -30,6 +30,7 @@ const libFiles = [
     pick('public/libs/nouislider/dist/nouislider'),
     'config/teamRequirements.js',
     'config/locations.js',
+    'config/returnPath.js',
     // Shared with the server: pure stats the pages also run on cached data
     'app/raceSeriesStats.js',
     'app/memberRaceCounts.js',

@@ -101,9 +101,10 @@ angular.module('mcrrcApp.members').factory('MembersService', ['Restangular', '$u
         });
 
         return modalInstance.result.then(function (bio) {
-            return factory.editMemberBio(member._id, bio).then(function () {
-                member.bio = bio;
-                return bio;
+            return factory.editMemberBio(member._id, bio).then(function (saved) {
+                // As the server kept it: anything unsafe is taken out (app/bioHtml.js)
+                member.bio = saved.bio;
+                return saved.bio;
             });
         }, function () {
             return null;

@@ -27,18 +27,14 @@ module.exports = function(passport) {
         done(null, user.id);
     });
 
-    // used to deserialize the user
+    // used to deserialize the user, on every request of a logged-in browser.
+    // An account that was disabled (or deleted) since is logged out here:
+    // false drops the login from the session.
     passport.deserializeUser(function(id, done) {
-        try{
-            User.findById(id).populate('member', 'username firstname lastname dateofbirth sex pictureLink').then(user => {
-                // console.log("deserializing user",user);
-                done(null, user);
-            });
-        }catch{
-            console.log("err");
-            done(err);
-        }
-       
+        User.findById(id).populate('member', 'username firstname lastname dateofbirth sex pictureLink').then(
+            user => done(null, user && user.enabled ? user : false),
+            err => done(err)
+        );
     });
 
     // =========================================================================

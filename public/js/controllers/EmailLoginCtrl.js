@@ -8,11 +8,6 @@ angular.module('mcrrcApp.authentication').controller('EmailLoginController', ['$
     // back to where they started instead of the homepage.
     var returnTo = $location.search().returnTo || null;
 
-    // Only a same-site relative path (as in MagicLoginCtrl.js)
-    function isSafeReturnPath(path) {
-        return typeof path === 'string' && /^\/(?!\/)/.test(path);
-    }
-
     $scope.requestLink = function (email) {
         $http.post('/api/login/magic', { email: email, returnTo: returnTo }).success(function (data) {
             $scope.message = data.message;
@@ -32,7 +27,7 @@ angular.module('mcrrcApp.authentication').controller('EmailLoginController', ['$
         $http.post('/api/login/magic-code', { email: $scope.login.email, code: $scope.login.code }).success(function (data) {
             AuthService.setUser(data.user);
             Analytics.eventThen('login', { method: 'email_code' }, function () {
-                window.location.href = isSafeReturnPath(returnTo) ? returnTo : '/';
+                window.location.href = returnPath.isSafe(returnTo) ? returnTo : '/';
             });
         }).error(function (data) {
             $scope.checking = false;

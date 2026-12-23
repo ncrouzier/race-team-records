@@ -14,6 +14,9 @@ var express = require('express');
 const compression = require('compression');
 var app = express();
 
+// Says which software runs the site, to nobody's use but an attacker's
+app.disable('x-powered-by');
+
 // Errors in async route handlers answer that request with a 500 instead of
 // stopping the server (app/asyncErrors.js). Before any route is registered.
 require('./app/asyncErrors')(app);
@@ -50,13 +53,15 @@ const service = require('./app/service.js');
 const schedule = require('node-schedule');
 
 process.env.TZ = 'UTC';
-app.use(favicon(__dirname + '/public/images/favicon.ico'));
-
 // Number of reverse proxies in front of the app. Must be 1 under Dokploy:
 // without it every request appears to originate from Traefik, so the per-IP
 // rate limits further down would pool all users into a single bucket and lock
 // everyone out together. Left at 0 locally, where there is no proxy.
 app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 0));
+
+// Before anything that answers, so every response has them
+app.use(require('./app/securityHeaders').securityHeaders);
+app.use(favicon(__dirname + '/public/images/favicon.ico'));
 
 // DEBUG_TRACE=on in .env: every /api request timed step by step in the log
 // (app/debug.js, app/requestTrace.js). Before the body parser, to time
@@ -155,7 +160,13 @@ app.set('view engine', 'ejs'); // set up ejs for templating
 // required for passport
 app.use(session({
     cookie: {
-        maxAge: 30 * 24 * 60 * 60 * 1000 // thirty day
+        maxAge: 30 * 24 * 60 * 60 * 1000, // thirty day
+        // Sent over HTTPS only, when the login came over HTTPS (in production);
+        // a plain "true" would make logging in impossible locally
+        secure: 'auto',
+        // Not sent with requests other sites make here; links to the site from
+        // an email or another page still arrive logged in
+        sameSite: 'lax'
     },
     secret: process.env.SESSION_SECRET,
     resave: false,
@@ -259,6 +270,17 @@ const resultSubmissionLimiter = rateLimit({
 });
 app.post('/api/result-submissions', resultSubmissionLimiter);
 app.post('/api/volunteer-submissions', resultSubmissionLimiter);
+
+// The contact form is public and each message is an email: a bot could use up
+// the day's sending quota, which login links and resets need too.
+const contactLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000, // 1 hour window
+    max: 5,
+    message: { error: 'Too many messages sent, please try again later.' },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+app.post('/sendEmail', contactLimiter);
 
 // The weather lookup is public and fans out to a third-party API, so cap it
 // per IP. Generous enough for real use (the tool fetches once per click).

@@ -11,20 +11,15 @@ angular.module('mcrrcApp.authentication').controller('MagicLoginController', ['$
     // link doesn't strand the user away from wherever they started.
     $scope.returnTo = $location.search().returnTo || '';
 
-    // Only a same-site relative path is trusted here, same rule the server
-    // applies when it builds the emailed link — a query param is user
-    // input, so re-validate before using it to redirect.
-    function isSafeReturnPath(path) {
-        return typeof path === 'string' && /^\/(?!\/)/.test(path);
-    }
-
     $scope.completeLogin = function () {
         $scope.working = true;
         $http.post('/api/login/magic/' + $scope.token).success(function (data) {
             AuthService.setUser(data.user);
             var returnTo = $location.search().returnTo;
+            // Only a path on this site: the same rule the server applies when
+            // it builds the emailed link, but the address can be edited since
             Analytics.eventThen('login', { method: 'email_link' }, function () {
-                window.location.href = isSafeReturnPath(returnTo) ? returnTo : '/';
+                window.location.href = returnPath.isSafe(returnTo) ? returnTo : '/';
             });
         }).error(function (data) {
             $scope.working = false;

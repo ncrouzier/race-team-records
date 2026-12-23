@@ -2,6 +2,9 @@ const mongoose = require('mongoose');
 const crypto = require('crypto');
 const zlib = require('zlib');
 const raceInfosEncoding = require('./raceInfosEncoding');
+const { createRecentCache } = require('./recentCache');
+const { publicSelect, publicSort } = require('./publicMembers');
+const { FRAMING } = require('./securityHeaders');
 const fs = require('fs');
 const path = require('path');
 const service = require('./service');
@@ -16,6 +19,9 @@ const { resultStanding } = require('./resultStanding');
 const cheerio = require('cheerio');
 const axios = require('axios');
 const sanitizeHtml = require('sanitize-html');
+const { sanitizeBio } = require('./bioHtml');
+const { endSessions } = require('./userSessions');
+const returnPath = require('../config/returnPath');
 const teamRequirements = require('../config/teamRequirements');
 const { CompRaceForm, CompRaceFormResponse } = require('./models/compraceform');
 const profileThumbnails = require('./profileThumbnails');
@@ -226,36 +232,6 @@ async function fetchViaJina(url) {
         }
     }
     return { note: note };
-}
-
-const bioSanitizeOptions = {
-    allowedTags: ['span', 'div', 'b', 'i', 'u', 'em', 'strong', 'a', 'p', 'br', 'ul', 'ol', 'li',
-        'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'strike', 'pre', 'img'],
-    allowedAttributes: {
-        'a': ['href', 'target', 'title'],
-        'img': ['src', 'alt', 'width', 'height'],
-        'span': ['style'],
-        'div': ['style'],
-        'p': ['style'],
-        'h1': ['style'], 'h2': ['style'], 'h3': ['style'],
-        'h4': ['style'], 'h5': ['style'], 'h6': ['style'],
-    },
-    allowedStyles: {
-        '*': {
-            'text-align': [/^left$/, /^right$/, /^center$/, /^justify$/],
-            'font-size': [/^\d+(?:px|em|rem|%)$/],
-            'font-weight': [/^(?:bold|normal|\d{3})$/],
-            'font-style': [/^(?:italic|normal)$/],
-            'text-decoration': [/^(?:underline|line-through|none)$/],
-            'color': [/^#[0-9a-fA-F]{3,6}$/, /^rgb\(\d{1,3},\s*\d{1,3},\s*\d{1,3}\)$/],
-            'background-color': [/^#[0-9a-fA-F]{3,6}$/, /^rgb\(\d{1,3},\s*\d{1,3},\s*\d{1,3}\)$/],
-        }
-    },
-    allowedSchemes: ['http', 'https', 'mailto']
-};
-
-function sanitizeBio(html) {
-    return sanitizeHtml(html || '', bioSanitizeOptions);
 }
 
 module.exports = async function (app, qs, passport, async) {
@@ -482,12 +458,8 @@ module.exports = async function (app, qs, passport, async) {
     // we will want this protected so you have to be logged in to visit
     // we will use route middleware to verify this (the isLoggedIn function)
     app.get('/api/profile', service.isLoggedIn, function (req, res) {
-        var userObj = req.user.toObject();
-        delete userObj.password;
-        delete userObj.resetPasswordToken;
-        delete userObj.resetPasswordExpires;
         res.send({
-            user: userObj
+            user: req.user
         });
     });
 
@@ -513,11 +485,7 @@ module.exports = async function (app, qs, passport, async) {
 
             await user.save();
             await user.populate('member', 'username firstname lastname dateofbirth sex');
-            var result = user.toObject();
-            delete result.password;
-            delete result.resetPasswordToken;
-            delete result.resetPasswordExpires;
-            res.json(result);
+            res.json(user);
         } catch (err) {
             console.error('Error updating profile:', err);
             res.status(500).json({ message: 'An error occurred. Please try again.' });
@@ -549,6 +517,8 @@ module.exports = async function (app, qs, passport, async) {
 
             user.password = await user.generateHash(req.body.newPassword);
             await user.save();
+            // Logged out everywhere but here
+            await endSessions(user._id, req.sessionID);
             res.json({ message: 'Password changed successfully.' });
         } catch (err) {
             console.error('Error changing password:', err);
@@ -562,7 +532,7 @@ module.exports = async function (app, qs, passport, async) {
     app.get('/logout', function (req, res) {
         const returnTo = req.query.returnTo;
         req.session.destroy(function (err) {
-            const dest = (returnTo && returnTo.startsWith('/')) ? returnTo : '/';
+            const dest = returnPath.isSafe(returnTo) ? returnTo : '/';
             res.redirect(dest);
         });
     });
@@ -667,7 +637,10 @@ module.exports = async function (app, qs, passport, async) {
             user.resetPasswordToken = undefined;
             user.resetPasswordExpires = undefined;
 
-            user.save().then(function () {
+            return user.save().then(async function () {
+                // Whoever was logged in with the old password no longer is
+                await endSessions(user._id);
+
                 // Send confirmation email (best-effort)
                 siteEmail.sendEmail({
                     kind: 'account.password_changed',
@@ -689,20 +662,13 @@ module.exports = async function (app, qs, passport, async) {
     // MAGIC LINK LOGIN ====================
     // =====================================
 
-    // Only a same-site relative path is allowed here — anything else (an
-    // absolute URL, or a protocol-relative "//host/…") could be used to
-    // redirect a logged-in session to an attacker-controlled site.
-    function isSafeReturnPath(path) {
-        return typeof path === 'string' && /^\/(?!\/)/.test(path);
-    }
-
     // Request a one-click login link by email
     app.post('/api/login/magic', function (req, res) {
         if (!req.body.email) {
             return res.status(400).json({ message: 'Email address is required.' });
         }
 
-        var returnTo = isSafeReturnPath(req.body.returnTo) ? req.body.returnTo : null;
+        var returnTo = returnPath.isSafe(req.body.returnTo) ? req.body.returnTo : null;
         var token = crypto.randomBytes(20).toString('hex');
         var User = require('./models/user');
 
@@ -931,7 +897,7 @@ module.exports = async function (app, qs, passport, async) {
 
 
         const filters = req.query.filters;
-        const sort = req.query.sort;
+        const sort = req.isAuthenticated() ? req.query.sort : publicSort(req.query.sort);
         const limit = parseInt(req.query.limit);
         const select = req.query.select;
 
@@ -993,7 +959,7 @@ module.exports = async function (app, qs, passport, async) {
         // silently drops a `+field` override (used below for +profileThumb)
         // when it arrives in a *second* .select() call merged onto a query
         // that already excluded other fields.
-        const selectParts = [];
+        let selectParts = [];
         if (select) {
             selectParts.push.apply(selectParts, String(select).split(/\s+/).filter(Boolean));
         } else {
@@ -1012,19 +978,8 @@ module.exports = async function (app, qs, passport, async) {
             // keep personalBests.result.agegrade for the age-grade histogram).
             selectParts.push('-bio', '-personalBests');
         }
-        if (!req.isAuthenticated()) {
-            // No teamRequirementStats when not logged in. An inclusion
-            // projection ("firstname lastname ...") cannot also exclude a field
-            // (MongoDB rejects the mix), so there it is just never included.
-            const isInclusion = selectParts.some(part => part[0] !== '-' && part[0] !== '+');
-            if (isInclusion) {
-                for (let i = selectParts.length - 1; i >= 0; i--) {
-                    if (selectParts[i].replace(/^\+/, '') === 'teamRequirementStats') selectParts.splice(i, 1);
-                }
-            } else {
-                selectParts.push('-teamRequirementStats');
-            }
-        }
+        // No teamRequirementStats when not logged in
+        if (!req.isAuthenticated()) selectParts = publicSelect(selectParts);
         query = query.select(selectParts.join(' '));
         try {
             query.lean().exec().then(members => {
@@ -1140,7 +1095,7 @@ module.exports = async function (app, qs, passport, async) {
                 alternateFullNames: req.body.alternateFullNames,
                 dateofbirth: req.body.dateofbirth,
                 sex: req.body.sex,
-                bio: req.body.bio,
+                bio: sanitizeBio(req.body.bio),
                 // No pictureLink: photos are uploaded (PUT /api/members/:id/photo)
                 memberStatus: req.body.memberStatus,
                 membershipDates: req.body.membershipDates,
@@ -1198,7 +1153,7 @@ module.exports = async function (app, qs, passport, async) {
                 return res.status(404).json({ error: 'Member not found' });
             }
             var oldBio = member.bio || '';
-            member.bio = req.body.bio;
+            member.bio = sanitizeBio(req.body.bio);
             await member.save();
 
             // Log the bio edit
@@ -1210,7 +1165,7 @@ module.exports = async function (app, qs, passport, async) {
                 targetType: 'member',
                 targetId: member._id.toString(),
                 targetName: member.firstname + ' ' + member.lastname,
-                metadata: { targetUsername: member.username, oldValue: oldBio, newValue: req.body.bio || '' },
+                metadata: { targetUsername: member.username, oldValue: oldBio, newValue: member.bio || '' },
                 ipAddress: req.ip
             });
 
@@ -1475,7 +1430,7 @@ module.exports = async function (app, qs, passport, async) {
             member.username = req.body.username || member.username;
             member.dateofbirth = req.body.dateofbirth;
             member.sex = req.body.sex;
-            member.bio = req.body.bio;
+            member.bio = sanitizeBio(req.body.bio);
             // pictureLink is not taken from the form: photos are uploaded
             // (PUT /api/members/:id/photo), the server sets the link
             member.memberStatus = req.body.memberStatus;
@@ -2101,18 +2056,39 @@ module.exports = async function (app, qs, passport, async) {
     });
 
 
-    // create a result
-    app.post('/api/results', service.isAdminLoggedIn, async function (req, res) {
-
-        let members = [];
-        for (const m of req.body.members) {
-            let member = await Member.findById(m._id);
-
+    // The runners of a result being saved, in the order sent. Null when one is
+    // not in the database (or none was sent).
+    async function resultMembers(sent) {
+        if (!Array.isArray(sent) || sent.length === 0) return null;
+        const members = [];
+        for (const m of sent) {
+            const member = m && m._id ? await Member.findById(m._id) : null;
+            if (!member) return null;
             members.push(member);
         }
+        return members;
+    }
 
+    // Saving a result failed: always an answer, or the form waits forever.
+    // Past the save itself, only what is worked out from it is missing: say
+    // the result is there, so it is not entered a second time.
+    function resultSaveFailed(res, err, saved) {
+        console.error('Error saving a result' + (saved ? ' (saved, but not the updates after it)' : '') + ':', err);
+        res.status(500).json({
+            saved: saved,
+            error: saved ?
+                'The result was saved, but records and stats could not be updated. Reload the page before trying again.' :
+                'The result could not be saved.'
+        });
+    }
 
+    // create a result
+    app.post('/api/results', service.isAdminLoggedIn, async function (req, res) {
+        let saved = false;
         try {
+            const members = await resultMembers(req.body.members);
+            if (!members) return res.status(400).json({ error: 'Pick a team member for every runner.' });
+
             const ag = await service.getAgeGrading(members[0].sex.toLowerCase(),
                 service.calculateAge(req.body.race.racedate, members[0].dateofbirth),
                 req.body.race.racetype.surface,
@@ -2124,109 +2100,59 @@ module.exports = async function (app, qs, passport, async) {
                     agegrade = (ag[req.body.race.racetype.name.toLowerCase()] / (req.body.time / 100) * 100).toFixed(2);
                 }
             }
+
             //does the race exists?
-            try {
-                Race.findOne(raceMatchFilter(req.body.race)).then(race => {
-                    if (!race) { //if race does not exists
-                        try {
-                            Race.create({
-                                racename: req.body.race.racename,
-                                isMultisport: req.body.race.isMultisport,
-                                distanceName: req.body.race.distanceName,
-                                racedate: req.body.race.racedate,
-                                order: req.body.race.order,
-                                location: {
-                                    country: req.body.race.location.country,
-                                    state: req.body.race.location.state
-                                },
-                                racetype: req.body.race.racetype,
-                                // Ticked on the form, which offers it only for a new race
-                                clubRace: !!req.body.race.clubRace
-                            }).then(async r => {
-                                // The series the admin picked for this race on the form, if any
-                                raceSeriesSync.raceAssigned(r._id, req.body.seriesChoice, req.user.username);
-                                try {
-
-                                    Result.create({
-                                        race: r,
-                                        members: members,
-                                        time: req.body.time,
-                                        legs: req.body.legs,
-                                        ranking: req.body.ranking,
-                                        comments: req.body.comments,
-                                        resultlink: req.body.resultlink,
-                                        agegrade: agegrade,
-                                        is_accepted: false,
-                                        isRecordEligible: req.body.isRecordEligible,
-                                        customOptions: req.body.customOptions,
-                                        achievements: [],
-                                        done: false
-                                    }).then(async result => {
-                                        // PBs and stats of every runner at once, then this
-                                        // location and this race type's records
-                                        await service.updateMemberStatsBulk(result.members.map(m => m._id));
-                                        await service.updateAllLocationAchievements(r.location.country, r.location.state);
-                                        await service.updateAllTeamRecordAchievements([r.racetype._id]);
-
-                                        resultWithPBsAndAchievements = await Result.findById(result._id);
-                                        // The stamp last, after every change above: a browser that sees it
-                                        // has everything this save did
-                                        await service.updateSystemInfoAndInvalidateSystemInfoCache('resultUpdate');
-                                        res.json(resultWithPBsAndAchievements);
-                                    });
-                                } catch (resultCreateErr) {
-                                    res.send(resultCreateErr);
-                                }
-                            });
-                        } catch (raceCreateErr) {
-                            res.send(raceCreateErr);
-                        }
-
-                    } else { // race exists
-                        raceSeriesSync.raceAssigned(race._id, req.body.seriesChoice, req.user.username);
-                        try {
-
-                            Result.create({
-                                race: race,
-                                members: members,
-                                time: req.body.time,
-                                legs: req.body.legs,
-                                ranking: req.body.ranking,
-                                comments: req.body.comments,
-                                resultlink: req.body.resultlink,
-                                agegrade: agegrade,
-                                is_accepted: false,
-                                isRecordEligible: req.body.isRecordEligible,
-                                customOptions: req.body.customOptions,
-                                achievements: [],
-                                done: false
-                            }).then(async result => {
-                                // PBs and stats of every runner at once, then this
-                                // location and this race type's records
-                                await service.updateMemberStatsBulk(result.members.map(m => m._id));
-                                await service.updateAllLocationAchievements(race.location.country, race.location.state);
-                                await service.updateAllTeamRecordAchievements([race.racetype._id]);
-
-                                resultWithPBsAndAchievements = await Result.findById(result._id);
-                                // The stamp last, after every change above: a browser that sees it
-                                // has everything this save did
-                                await service.updateSystemInfoAndInvalidateSystemInfoCache('resultUpdate');
-                                res.json(resultWithPBsAndAchievements);
-                            });
-                        } catch (resultCreateErr) {
-                            res.send(resultCreateErr);
-                        }
-                    }
+            let race = await Race.findOne(raceMatchFilter(req.body.race));
+            if (!race) {
+                race = await Race.create({
+                    racename: req.body.race.racename,
+                    isMultisport: req.body.race.isMultisport,
+                    distanceName: req.body.race.distanceName,
+                    racedate: req.body.race.racedate,
+                    order: req.body.race.order,
+                    location: {
+                        country: req.body.race.location.country,
+                        state: req.body.race.location.state
+                    },
+                    racetype: req.body.race.racetype,
+                    // Ticked on the form, which offers it only for a new race
+                    clubRace: !!req.body.race.clubRace
                 });
-            } catch (raceFindOneErr) {
-                res.send(raceFindOneErr);
             }
-        } catch (ageGradingfindOneErr) {
+            // The series the admin picked for this race on the form, if any
+            raceSeriesSync.raceAssigned(race._id, req.body.seriesChoice, req.user.username);
 
-            console.log(ageGradingfindOneErr, "error fetching agegrading")
+            const result = await Result.create({
+                race: race,
+                members: members,
+                time: req.body.time,
+                legs: req.body.legs,
+                ranking: req.body.ranking,
+                comments: req.body.comments,
+                resultlink: req.body.resultlink,
+                agegrade: agegrade,
+                is_accepted: false,
+                isRecordEligible: req.body.isRecordEligible,
+                customOptions: req.body.customOptions,
+                achievements: [],
+                done: false
+            });
+            saved = true;
+
+            // PBs and stats of every runner at once, then this
+            // location and this race type's records
+            await service.updateMemberStatsBulk(result.members.map(m => m._id));
+            await service.updateAllLocationAchievements(race.location.country, race.location.state);
+            await service.updateAllTeamRecordAchievements([race.racetype._id]);
+
+            const resultWithPBsAndAchievements = await Result.findById(result._id);
+            // The stamp last, after every change above: a browser that sees it
+            // has everything this save did
+            await service.updateSystemInfoAndInvalidateSystemInfoCache('resultUpdate');
+            res.json(resultWithPBsAndAchievements);
+        } catch (err) {
+            resultSaveFailed(res, err, saved);
         }
-
-
     });
 
     // Bulk update existing results
@@ -2331,13 +2257,11 @@ module.exports = async function (app, qs, passport, async) {
 
     //update a result
     app.put('/api/results/:result_id', service.isAdminLoggedIn, async function (req, res) {
-        let members = [];
-        for (const m of req.body.members) {
-            let member = await Member.findById(m._id);
-            members.push(member);
-        }
-
+        let saved = false;
         try {
+            const members = await resultMembers(req.body.members);
+            if (!members) return res.status(400).json({ error: 'Pick a team member for every runner.' });
+
             const ag = await service.getAgeGrading(members[0].sex.toLowerCase(),
                 service.calculateAge(req.body.race.racedate, members[0].dateofbirth),
                 req.body.race.racetype.surface,
@@ -2350,6 +2274,7 @@ module.exports = async function (app, qs, passport, async) {
                 }
             }
             let result = await Result.findById(req.params.result_id);
+            if (!result) return res.status(404).json({ error: 'Result not found' });
             const oldraceid = result.race._id;
             // What the edit may move away from: its runners, race type and
             // location are recalculated too
@@ -2405,6 +2330,7 @@ module.exports = async function (app, qs, passport, async) {
                 result.achievements = [];   //reset achievements
                 //not dealing with achievements because not editable by user (yet?)                    
                 await result.save();
+                saved = true;
                 // check if previous race entry is not a zombie now.
                 let cleanQuery = Result.find().where('race._id').equals(oldraceid);
                 const cleanResults = await cleanQuery.exec();
@@ -2421,7 +2347,7 @@ module.exports = async function (app, qs, passport, async) {
                 }
                 await afterSave(r);
 
-                resultWithPBsAndAchievements = await Result.findById(result._id);
+                const resultWithPBsAndAchievements = await Result.findById(result._id);
                 // The stamp last, after every change above: a browser that sees it
                 // has everything this save did
                 await service.updateSystemInfoAndInvalidateSystemInfoCache('resultUpdate');
@@ -2444,9 +2370,10 @@ module.exports = async function (app, qs, passport, async) {
                 result.achievements = [];   //reset achievements
                 //not dealing with achievements because not editable by user (yet?)                
                 await result.save();
+                saved = true;
                 // check if previous race entry is not a zombie now.
                 let cleanQuery = Result.find().where('race._id').equals(oldraceid);
-                cleanResults = await cleanQuery.exec();
+                const cleanResults = await cleanQuery.exec();
                 if (cleanResults) {
                     if (cleanResults.length === 0) {
                         // The edit moved the last result onto `race`: its series link moves too
@@ -2459,7 +2386,7 @@ module.exports = async function (app, qs, passport, async) {
                     }
                 }
                 await afterSave(race);
-                resultWithPBsAndAchievements = await Result.findById(result._id);
+                const resultWithPBsAndAchievements = await Result.findById(result._id);
                 // The stamp last, after every change above: a browser that sees it
                 // has everything this save did
                 await service.updateSystemInfoAndInvalidateSystemInfoCache('resultUpdate');
@@ -2467,10 +2394,8 @@ module.exports = async function (app, qs, passport, async) {
             }
 
         } catch (err) {
-            console.log("error updating result", err)
+            resultSaveFailed(res, err, saved);
         }
-
-
     });
 
     // create bulk results
@@ -2764,7 +2689,7 @@ module.exports = async function (app, qs, passport, async) {
     });
 
     // update a race
-    app.put('/api/races/:race_id', service.isLoggedIn, async function (req, res) {
+    app.put('/api/races/:race_id', service.isAdminLoggedIn, async function (req, res) {
 
 
         try {
@@ -3028,11 +2953,8 @@ module.exports = async function (app, qs, passport, async) {
                 await race.deleteOne();
             }
 
-            // The series picked in the edit dialog, applied after any merge above.
-            // Only admins can change a race's series.
-            if (req.user.role === 'admin') {
-                raceSeriesSync.raceAssigned(raceToUse._id, req.body.seriesChoice, req.user.username, { override: true });
-            }
+            // The series picked in the edit dialog, applied after any merge above
+            raceSeriesSync.raceAssigned(raceToUse._id, req.body.seriesChoice, req.user.username, { override: true });
 
             res.json(raceWithResults);
         } catch (err) {
@@ -3057,17 +2979,23 @@ module.exports = async function (app, qs, passport, async) {
     // Brotli for browsers (about half gzip's size), gzip for the rest: see
     // app/raceInfosEncoding.js, which also builds the smallest Brotli copy in
     // the background.
-    var raceInfosCache = {};
+    // The full list, as the site asks for it (ResultsService)
+    const FULL_LIST = { sort: '-racedate -order racename' };
+    const FULL_LIST_KEY = raceInfosKey(FULL_LIST.sort, NaN, undefined, undefined);
+    // An entry can be 1.5 MB, and there is one per URL: only so many are kept
+    const raceInfosCache = createRecentCache({ max: 20, keep: [FULL_LIST_KEY] });
     var raceInfosBrotli = raceInfosEncoding.createUpgrader({ minBytes: 256 * 1024 });
 
-    // Caches an entry for a key and starts its smallest Brotli copy, kept
-    // only while the entry is still the one served for that key
+    // Caches an entry for a key and, for the full list, starts its smallest
+    // Brotli copy, kept only while the entry is still the one served. Only
+    // there: it takes seconds of CPU, which any made-up URL could ask for.
     function cacheRaceInfos(key, entry) {
         var json = entry.json;
         delete entry.json;
-        raceInfosCache[key] = entry;
+        raceInfosCache.set(key, entry);
+        if (key !== FULL_LIST_KEY) return;
         raceInfosBrotli.start(key, entry, json, function () {
-            return raceInfosCache[key] === entry;
+            return raceInfosCache.holds(key, entry);
         });
     }
 
@@ -3200,21 +3128,20 @@ module.exports = async function (app, qs, passport, async) {
         return JSON.stringify({ sort: sort, limit: limit, raceId: raceId, filters: filters });
     }
 
-    // The full list, as the site asks for it (ResultsService), is rebuilt in
-    // the background a moment after data changes: the next page to load it
-    // (an editor's, after a run of saves) gets it from the cache instead of
-    // waiting for the rebuild. Once per run of changes, not once per save.
-    const FULL_LIST = { sort: '-racedate -order racename' };
+    // The full list is rebuilt in the background a moment after data changes:
+    // the next page to load it (an editor's, after a run of saves) gets it
+    // from the cache instead of waiting for the rebuild. Once per run of
+    // changes, not once per save.
     let warmTimer = null;
     service.onDataChange(function () {
         // Smallest Brotli copies still being made are of the old data
         raceInfosBrotli.cancelAll();
         clearTimeout(warmTimer);
         warmTimer = setTimeout(function () {
-            const key = raceInfosKey(FULL_LIST.sort, NaN, undefined, undefined);
             buildRaceInfos({ sort: FULL_LIST.sort, limit: NaN }).then(function (entry) {
-                if (entry.gzip && (!raceInfosCache[key] || raceInfosCache[key].timestamp < entry.timestamp)) {
-                    cacheRaceInfos(key, entry);
+                const held = raceInfosCache.get(FULL_LIST_KEY);
+                if (entry.gzip && (!held || held.timestamp < entry.timestamp)) {
+                    cacheRaceInfos(FULL_LIST_KEY, entry);
                 }
             }).catch(function (err) {
                 console.error('Could not rebuild the race list in the background:', err.message);
@@ -3256,7 +3183,7 @@ module.exports = async function (app, qs, passport, async) {
                     systemInfo.resultUpdate ? new Date(systemInfo.resultUpdate).getTime() : 0,
                     systemInfo.raceUpdate ? new Date(systemInfo.raceUpdate).getTime() : 0
                 );
-                const cached = raceInfosCache[cacheKey];
+                const cached = raceInfosCache.get(cacheKey);
                 if (cached && cached.timestamp >= latestUpdate) {
                     return sendRaceInfos(req, res, cached);
                 }
@@ -4605,7 +4532,7 @@ module.exports = async function (app, qs, passport, async) {
     // Get all users
     app.get('/api/users', service.isAdminLoggedIn, function (req, res) {
         try {
-            User.find({}, '-password -magicLoginTokenHash -magicLoginCodeHash').populate('member', 'firstname lastname username sex memberStatus').sort('username').lean().then(function (users) {
+            User.find({}, User.WITHOUT_SECRETS).populate('member', 'firstname lastname username sex memberStatus').sort('username').lean().then(function (users) {
                 users.forEach(function (user) {
                     var cached = lastActiveCache[user._id.toString()];
                     if (cached) {
@@ -4661,9 +4588,7 @@ module.exports = async function (app, qs, passport, async) {
 
             // Populate member before returning
             await newUser.populate('member', 'firstname lastname username sex memberStatus');
-            var result = newUser.toObject();
-            delete result.password;
-            res.json(result);
+            res.json(newUser);
         } catch (err) {
             res.status(500).send(err);
         }
@@ -4706,9 +4631,7 @@ module.exports = async function (app, qs, passport, async) {
             }
 
             await user.populate('member', 'firstname lastname username sex memberStatus');
-            var result = user.toObject();
-            delete result.password;
-            res.json(result);
+            res.json(user);
         } catch (err) {
             res.status(500).send(err);
         }
@@ -6801,7 +6724,9 @@ module.exports = async function (app, qs, passport, async) {
             res.set('X-Content-Type-Options', 'nosniff');
             // Anything behind a login must not be cached by a shared cache
             res.set('Cache-Control', page.access === 'public' && page.published ? 'no-cache' : 'private, no-store');
-            if (!page.trusted) res.set('Content-Security-Policy', HOSTED_PAGE_SANDBOX);
+            // In place of the site's own policy (app/securityHeaders.js): a hosted
+            // page may send its form elsewhere, or use an embedded viewer
+            res.set('Content-Security-Policy', page.trusted ? FRAMING : HOSTED_PAGE_SANDBOX + '; ' + FRAMING);
             let html = withSiteBar(page, withSocialTags(page, page.html));
             // Visits to drafts are an admin checking their work
             if (page.published) {

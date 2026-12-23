@@ -79,9 +79,8 @@ angular.module('mcrrcApp.admin').factory('DiffService', function () {
     // paragraphs, etc.) intact. Tags are diffed as atomic tokens so they're
     // never split, and unchanged tags simply pass through around whichever
     // text moved. Returns a single HTML string — added text wrapped in
-    // .diff-add, removed text in .diff-remove — meant to be rendered with
-    // the `unsafe` filter (it's the same trust level as the bio HTML it's
-    // built from, which is already rendered elsewhere via ng-bind-html).
+    // .diff-add, removed text in .diff-remove — for a plain ng-bind-html,
+    // like the bio itself: never through the `unsafe` filter.
     factory.htmlDiff = function (oldHtml, newHtml) {
         return diffTokens(tokenizeHtml(oldHtml), tokenizeHtml(newHtml)).map(function (seg) {
             var html = seg.tokens.join('');

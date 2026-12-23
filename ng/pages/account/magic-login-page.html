@@ -1,0 +1,29 @@
+<div class="jumbotron auth-page">
+    <div class="member-card auth-card">
+        <h2 class="auth-title">Log in</h2>
+
+        @if (error()) {
+        <div class="alert alert-danger">
+            {{ error() }}
+            <div class="auth-alert-link">
+                <a siteLink [href]="newLinkHref">Request a new link</a>
+            </div>
+        </div>
+
+        } @else {
+        <div>
+            <p class="auth-subtitle">Click below to finish logging in.</p>
+            <button class="member-primary-btn auth-submit" type="button" (click)="logIn()" [disabled]="working()">
+                @if (working()) {
+                    <span><i class="fa fa-spinner fa-spin"></i> Logging in…</span>
+                } @else {
+                    <span>Log in</span>
+                }
+            </button>
+            <p class="auth-code-hint">Using the site saved to your phone's home screen? It keeps its own login: type the code from the same email there instead.</p>
+        </div>
+        }
+
+        <p class="auth-footer"><a siteLink href="/login"><i class="fa fa-arrow-left"></i> Back to log in</a></p>
+    </div>
+</div>

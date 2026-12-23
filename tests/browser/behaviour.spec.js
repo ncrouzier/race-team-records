@@ -533,6 +533,48 @@ test.describe('Angular pages', () => {
         expect(problems.splice(0).map(p => p.slice(0, 7))).toEqual(['500 PUT', '500 DEL']);
     });
 
+    test('links between Angular pages do not load the site again', async ({ page }) => {
+        await open(page, '/login?returnTo=/records/age');
+        await page.evaluate(() => { window.sameVisit = true; });
+        await page.getByRole('link', { name: 'Email me a login link instead' }).click();
+        await expect(page).toHaveURL('/email-login?returnTo=%2Frecords%2Fage');
+        await page.getByRole('link', { name: 'Back to log in' }).click();
+        await expect(page).toHaveURL('/login');
+        await page.getByRole('link', { name: 'Forgot password?' }).click();
+        await expect(page.locator('#forgotEmail')).toBeFocused();
+        await expect(page).toHaveTitle(/^Forgot Password/);
+        await page.goBack();
+        await expect(page.locator('#loginEmail')).toBeVisible();
+        expect(await page.evaluate(() => window.sameVisit)).toBe(true);
+    });
+
+    test('the emailed login goes back to the page that asked for it, and only on this site', async ({ page }) => {
+        const user = JSON.stringify({ user: { username: 'Pat', role: 'user' } });
+        await page.route('**/api/login/magic/0000', route => route.fulfill({ contentType: 'application/json', body: user }));
+        for (const [returnTo, landing] of [['/records/age', '/records/age'], ['/\\example.com', '/'], ['//example.com', '/']]) {
+            await open(page, '/magic-login/0000?returnTo=' + encodeURIComponent(returnTo));
+            await page.getByRole('button', { name: 'Log in' }).click();
+            await page.waitForURL(landing);
+        }
+    });
+
+    test('spaces around a name or email are not sent, those in a password are', async ({ page }) => {
+        const sent = [];
+        await page.route('**/api/signup', route => {
+            sent.push(route.request().postDataJSON());
+            return route.fulfill({ contentType: 'application/json', body: '{"message":"Done"}' });
+        });
+        await open(page, '/signup');
+        await page.fill('#signupEmail', 'pat@example.com');
+        await page.fill('#signupPassword', ' long enough ');
+        await page.fill('#signupName', '   ');
+        await expect(page.getByRole('button', { name: 'Create account' })).toBeDisabled();
+        await page.fill('#signupName', '  Pat Visitor ');
+        await page.getByRole('button', { name: 'Create account' }).click();
+        await expect(page.locator('.alert-success')).toContainText('Done');
+        expect(sent).toEqual([{ username: 'Pat Visitor', email: 'pat@example.com', password: ' long enough ' }]);
+    });
+
     test('a page that cannot be downloaded says so', async ({ page, problems }) => {
         await page.route('**/dist/ng/**', route => route.abort());
         await open(page, '/racetypes');

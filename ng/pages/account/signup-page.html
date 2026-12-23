@@ -1,0 +1,41 @@
+<div class="jumbotron auth-page">
+    <div class="member-card auth-card">
+        <h2 class="auth-title">Create an account</h2>
+        <p class="auth-subtitle">An admin approves new accounts before you can log in.</p>
+
+        <!-- show any messages that come back with authentication -->
+        @if (error()) {<div class="alert alert-danger">{{ error() }}</div>}
+
+        <!-- Success message after registration -->
+        @if (done()) {
+        <div class="alert alert-success">
+            <i class="fa fa-check-circle"></i> {{ done() }}
+        </div>
+        } @else {
+        <form [formGroup]="form" (ngSubmit)="signUp()">
+            <div class="form-group">
+                <label for="signupName">Name</label>
+                <input id="signupName" type="text" class="form-control" name="username" formControlName="username" autocomplete="name" required autoFocus>
+            </div>
+            <div class="form-group">
+                <label for="signupEmail">Email</label>
+                <input id="signupEmail" type="email" class="form-control" name="email" formControlName="email" autocomplete="email" required>
+            </div>
+            <div class="form-group" [class.has-error]="wrong(form.controls.password)">
+                <label for="signupPassword">Password</label>
+                <input id="signupPassword" type="password" class="form-control" name="password" formControlName="password" required
+                    maxlength="64" autocomplete="new-password">
+                @if (tooShort(form.controls.password)) {
+                <p class="help-block">
+                    Password must be at least 8 characters.
+                </p>
+                }
+            </div>
+
+            <button [disabled]="form.invalid" type="submit" class="member-primary-btn auth-submit">Create account</button>
+        </form>
+        }
+
+        <p class="auth-footer">Already have an account? <a siteLink href="/login">Log in</a></p>
+    </div>
+</div>

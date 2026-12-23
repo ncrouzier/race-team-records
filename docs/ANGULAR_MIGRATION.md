@@ -5,9 +5,8 @@ a time, with both running side by side, and must **look and work the same**
 throughout. This document says how it works, how to move a page, what is done
 and what is left. Keep it up to date with every page.
 
-**Status (December 23, 2026):** pilot done. 1 page moved (Race Types), on the
-branch `feature/angular-pilot`. Next: decide whether to go on (see
-[Pilot results](#pilot-results)).
+**Status (December 23, 2026):** 10 pages moved: the pilot (Race Types) and batch
+1 (Contact, Gallery, the account pages). Next: batch 2, the admin lists.
 
 ## How the two run together
 
@@ -31,7 +30,8 @@ exactly as before and never downloads Angular.
 | `ng/main.ts` | Starts Angular once per visit, and draws and removes pages |
 | `ng/pages.ts` | The list of moved pages. Each is a file downloaded on its own |
 | `ng/site/api.ts` | Requests to `/api` |
-| `ng/shared/` | What several pages use: dialogs, the searchable list |
+| `ng/site/site-link.ts` | Links to other pages of the site |
+| `ng/shared/` | What several pages use: dialogs, the searchable list, form fields |
 | `ng/pages/<page>/` | One folder per page |
 | `angular.json`, `ng/tsconfig.json` | The build. Output: `public/dist/ng/` (not in git) |
 
@@ -86,17 +86,28 @@ To go back, revert that page's commit.
 | AngularJS | Angular here |
 |---|---|
 | `ng-if`, `ng-repeat`, `ng-switch` | `@if`, `@for`, `@switch` |
-| `ng-show` / `ng-hide` | `[hidden]` |
+| `ng-show` / `ng-hide` | `@if`; `[hidden]` only on an element without a `display` style (see Traps) |
 | `$scope.x` | `signal()`, or `computed()` for what follows from others |
 | `Restangular`, `$http` | `Api` (`ng/site/api.ts`) |
 | `AuthService.isLoggedIn()` | `inject(USER)`, a signal |
 | `NotificationService` | `inject(SITE).notify()` |
 | `$uibModal`, `dialogs.confirm` | `Dialogs` (`ng/shared/dialogs.ts`) |
 | `ui-select` | `<app-search-select>` (plain text lists so far) |
-| `ng-model` in a form | Reactive forms |
+| `ng-model` in a form | Reactive forms, with the fields of `ng/shared/fields.ts` |
+| `ui-sref="/login"` | `<a siteLink href="/login">` |
+| `$stateParams`, `$location.search()` | `inject(SITE).param('token')` |
+| `Analytics.event` | `inject(SITE).track()` |
+| `auto-focus` | `autoFocus` |
 
 ### Traps
 
+- `[hidden]` does nothing on an element whose class sets `display` (buttons,
+  `.help-block`): AngularJS's `ng-hide` was stronger. Use `@if`.
+- A plain `<a href>` loads the whole site again. Use `siteLink`.
+- AngularJS trims text fields; Angular does not. `textField()` and
+  `emailField()` refuse only-spaces, and `trimmed()` gives what to send.
+- In AngularJS an invalid field has no value, so messages comparing two fields
+  wait until both are valid (`mismatch()`).
 - `.gitignore` ignores every folder named `results`, except under `ng/`.
 - Some `ui-select` lists only highlight what is typed and do not filter
   (no `| filter` in the view). `keepAll` does the same.
@@ -125,6 +136,18 @@ What changed for the admins using it:
 - The list and the dialog can be used from the keyboard, and Back closes an open
   dialog.
 
+## Pages moved
+
+| Page | Date | Differences |
+|---|---|---|
+| Race Types | Dec 23, 2026 | See the pilot results |
+| Contact, Gallery | Dec 23, 2026 | The "x" on a message closes it (it did nothing) |
+| Log in, Sign up, Forgot and Reset password, Email and Magic login | Dec 23, 2026 | A login that fails for want of a connection says so (it said nothing). A link asking to return to another site no longer passes that address on |
+| Profile | Dec 23, 2026 | None |
+
+Every state of these pages (errors, messages, expired links, the code step,
+editing) is pictured: `STATES` in `pages.spec.js`.
+
 ## What is left
 
 "Effort" is the Claude Code effort level suggested for the work (`/effort`).
@@ -145,7 +168,7 @@ What changed for the admins using it:
 
 | Batch | Pages | Effort |
 |---|---|---|
-| 1. Simple | Contact, Gallery, Log in, Sign up, Forgot and Reset password, Email and Magic login, Profile | Medium |
+| ~~1. Simple~~ (done) | Contact, Gallery, Log in, Sign up, Forgot and Reset password, Email and Magic login, Profile | Medium |
 | 2. Admin lists | ~~Race Types~~ (done), Volunteer Jobs, Users, Activity Log, Email Log, Age-grading Tables, Corrections, Result and Volunteer submissions, Hosted Pages | Medium |
 | 3. Larger admin | Race Series, Applications, Comp Race Forms, Banners, Report, Requirements | Medium |
 | 4. Public reading | About age grading, Tools, Records (3), Series, Awards, Not a Cult | Medium |

@@ -229,32 +229,25 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
         })
         .state('/login', {
             url: "/login",
-            templateUrl: "views/login.html",
-            controller: 'LoginController'
+            template: '<ng-page page="login"></ng-page>'
         }).state('/forgot-password', {
             url: "/forgot-password",
-            templateUrl: "views/forgot-password.html",
-            controller: 'ForgotPasswordController'
+            template: '<ng-page page="forgot-password"></ng-page>'
         }).state('/reset-password', {
             url: "/reset-password/:token",
-            templateUrl: "views/reset-password.html",
-            controller: 'ResetPasswordController'
+            template: '<ng-page page="reset-password"></ng-page>'
         }).state('/email-login', {
             url: "/email-login",
-            templateUrl: "views/email-login.html",
-            controller: 'EmailLoginController'
+            template: '<ng-page page="email-login"></ng-page>'
         }).state('/magic-login', {
             url: "/magic-login/:token",
-            templateUrl: "views/magic-login.html",
-            controller: 'MagicLoginController'
+            template: '<ng-page page="magic-login"></ng-page>'
         }).state('/signup', {
             url: "/signup",
-            templateUrl: "views/signup.html",
-            controller: 'SignUpController'
+            template: '<ng-page page="signup"></ng-page>'
         }).state('/profile', {
             url: "/profile",
-            templateUrl: "views/profile.html",
-            controller: 'ProfileController'
+            template: '<ng-page page="profile"></ng-page>'
         }).state('/racetypes', {
             url: "/racetypes",
             template: '<ng-page page="race-types"></ng-page>'
@@ -401,12 +394,10 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             controller: 'ReportController'
         }).state('/gallery', {
             url: "/gallery",
-            templateUrl: "views/gallery.html",
-            controller: 'GalleryController'
+            template: '<ng-page page="gallery"></ng-page>'
         }).state('/contact', {
             url: "/contact",
-            templateUrl: "views/contact.html",
-            controller: 'ContactController'
+            template: '<ng-page page="contact"></ng-page>'
         }).state('/mcrrcreport', {
             url: "/mcrrcreport?from&to",
             templateUrl: "views/mcrrcreport.html",

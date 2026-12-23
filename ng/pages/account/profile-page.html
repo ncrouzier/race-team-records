@@ -1,0 +1,130 @@
+<div class="jumbotron account-page">
+    <div class="racetypes-content">
+
+        <div class="member-card acc-intro">
+            <div>
+                <h2 class="acc-title">My Account</h2>
+                <p class="acc-subtitle">Your login details for the site.</p>
+            </div>
+            <a href="/logout" class="mcrrc-btn"><i class="fa fa-sign-out"></i> Log out</a>
+        </div>
+
+        <div class="row">
+
+            <!-- PROFILE INFORMATION -->
+            <div class="col-sm-6">
+                <div class="member-card">
+                    <div class="member-card-header">
+                        <h3><i class="fa fa-user"></i> Profile</h3>
+                        @if (!editing()) {
+                        <button type="button" class="mcrrc-btn" (click)="edit()">
+                            <i class="fa fa-pencil"></i> Edit
+                        </button>
+                        }
+                    </div>
+
+                    <!-- Display mode -->
+                    @if (!editing()) {
+                    <dl class="acc-details">
+                        <div>
+                            <dt>Name</dt>
+                            <dd>{{ user()?.username }}</dd>
+                        </div>
+                        <div>
+                            <dt>Email</dt>
+                            <dd>{{ user()?.email }}</dd>
+                        </div>
+                        @if (user()?.role) {
+                        <div>
+                            <dt>Role</dt>
+                            <dd><span class="site-tag site-tag-info">{{ user()?.role }}</span></dd>
+                        </div>
+                        }
+                    </dl>
+                    } @else {
+
+                    <!-- Edit mode -->
+                    <div class="acc-form">
+                        @if (profileError()) {
+                        <div class="alert alert-danger">
+                            {{ profileError() }}
+                        </div>
+                        }
+                        <form [formGroup]="profile" (ngSubmit)="save()">
+                            <div class="form-group"
+                                [class.has-error]="wrong(profile.controls.username)">
+                                <label for="profileName">Name</label>
+                                <input type="text" id="profileName" class="form-control" name="username"
+                                    formControlName="username" required>
+                            </div>
+                            <div class="form-group"
+                                [class.has-error]="wrong(profile.controls.email)">
+                                <label for="profileEmail">Email</label>
+                                <input type="email" id="profileEmail" class="form-control" name="email"
+                                    formControlName="email" required>
+                            </div>
+                            <div class="acc-actions">
+                                <button type="submit" class="member-primary-btn" [disabled]="profile.invalid">
+                                    <i class="fa fa-check"></i> Save
+                                </button>
+                                <button type="button" class="mcrrc-btn" (click)="editing.set(false)">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <!-- CHANGE PASSWORD -->
+            <div class="col-sm-6">
+                <div class="member-card">
+                    <div class="member-card-header">
+                        <h3><i class="fa fa-lock"></i> Change Password</h3>
+                    </div>
+                    <div class="acc-form">
+                        @if (passwordMessage(); as message) {
+                        <div class="alert" [class]="message.good ? 'alert-success' : 'alert-danger'">
+                            {{ message.text }}
+                        </div>
+                        }
+                        <form [formGroup]="password" (ngSubmit)="changePassword()">
+                            <div class="form-group">
+                                <label for="profileCurrent">Current password</label>
+                                <input type="password" class="form-control" id="profileCurrent" name="currentPassword"
+                                    formControlName="current" required>
+                            </div>
+                            <div class="form-group" [class.has-error]="wrong(password.controls.next)">
+                                <label for="profileNew">New password</label>
+                                <input type="password" class="form-control" id="profileNew" name="newPassword"
+                                    formControlName="next" required
+                                    maxlength="64">
+                                @if (tooShort(password.controls.next)) {
+                                <p class="help-block">
+                                    Password must be at least 8 characters.
+                                </p>
+                                }
+                            </div>
+                            <div class="form-group">
+                                <label for="profileAgain">Confirm new password</label>
+                                <input type="password" class="form-control" id="profileAgain" name="confirmPassword"
+                                    formControlName="again" required>
+                            </div>
+                            @if (mismatch(password.controls.next, password.controls.again)) {
+                            <div class="alert alert-danger">
+                                Passwords do not match.
+                            </div>
+                            }
+                            <div class="acc-actions">
+                                <button type="submit" class="member-primary-btn"
+                                    [disabled]="password.invalid || password.value.next !== password.value.again">
+                                    <i class="fa fa-key"></i> Change Password
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

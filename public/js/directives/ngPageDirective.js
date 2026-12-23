@@ -3,7 +3,7 @@
 // Downloads Angular the first time one is opened, has it draw the page in
 // here, and removes it when the visitor leaves. `site` is all that Angular
 // uses of AngularJS: ng/site/site.ts describes it, and the two must agree.
-angular.module('mcrrcApp').directive('ngPage', ['$http', '$rootScope', '$exceptionHandler', 'AuthService', 'NotificationService', function($http, $rootScope, $exceptionHandler, AuthService, NotificationService) {
+angular.module('mcrrcApp').directive('ngPage', ['$http', '$rootScope', '$exceptionHandler', '$state', '$location', 'AuthService', 'NotificationService', 'Analytics', function($http, $rootScope, $exceptionHandler, $state, $location, AuthService, NotificationService, Analytics) {
     var site = {
         request: function(method, url, options) {
             return $http(angular.extend({ method: method, url: url }, options)).then(function(response) {
@@ -13,7 +13,24 @@ angular.module('mcrrcApp').directive('ngPage', ['$http', '$rootScope', '$excepti
         watchUser: function(callback) {
             $rootScope.$watch(AuthService.isLoggedIn, function(user) { callback(user || null); });
         },
-        // (called outside a digest)
+        param: function(name) {
+            return $state.params[name] || $location.search()[name] || null;
+        },
+        returnTo: function() {
+            var path = $location.search().returnTo;
+            return returnPath.isSafe(path) ? path : null;
+        },
+        // (called outside a digest, like notify)
+        go: function(path) {
+            $rootScope.$evalAsync(function() { $location.url(path); });
+        },
+        loggedIn: function(user, method, returnTo) {
+            AuthService.setUser(user);
+            Analytics.eventThen('login', { method: method }, function() {
+                window.location.href = returnTo || '/';
+            });
+        },
+        track: function(event, params) { Analytics.event(event, params); },
         notify: function(successful, text) {
             $rootScope.$evalAsync(function() { NotificationService.showNotifiction(successful, text); });
         },

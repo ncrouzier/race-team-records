@@ -1,0 +1,39 @@
+<div class="jumbotron auth-page">
+    <div class="member-card auth-card">
+        <h2 class="auth-title">Email me a login link</h2>
+        <p class="auth-subtitle">No password needed: we'll email you a link that logs you in, and a code you can type instead.</p>
+
+        @if (message()) {
+            <div class="alert" [class]="sent() ? 'alert-success' : 'alert-danger'">
+                {{ message() }}
+            </div>
+        }
+        @if (!sent() && codeError()) {<div class="alert alert-danger">{{ codeError() }}</div>}
+        <!-- (hidden, not gone: coming back to it does not move the focus) -->
+        <form [formGroup]="form" (ngSubmit)="send()" [hidden]="sent()">
+            <div class="form-group">
+                <label for="linkEmail">Email address</label>
+                <input id="linkEmail" type="email" class="form-control" name="email" formControlName="email" autocomplete="email" required autoFocus>
+            </div>
+            <button [disabled]="form.invalid" type="submit" class="member-primary-btn auth-submit">Send login link</button>
+        </form>
+        @if (sent()) {
+        <!-- The code from the same email: typed here when the link would open
+             somewhere else (the site saved to a phone's home screen) -->
+        <form class="auth-code-form" [formGroup]="codeForm" (ngSubmit)="submitCode()">
+            <div class="form-group">
+                <label for="loginCode">Or type the code from the email</label>
+                <input id="loginCode" type="text" class="form-control auth-code-input" name="code" formControlName="code"
+                    inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 \-]*" maxlength="8" placeholder="123456" required>
+            </div>
+            @if (codeError()) {<div class="alert alert-danger">{{ codeError() }}</div>}
+            <button [disabled]="codeForm.invalid || checking()" type="submit" class="member-primary-btn auth-submit">
+                <i class="fa" [class]="checking() ? 'fa-spinner fa-spin' : 'fa-sign-in'"></i> Log in with the code
+            </button>
+            <p class="auth-code-resend"><a href="" (click)="$event.preventDefault(); sendAgain()">Send a new email</a></p>
+        </form>
+        }
+
+        <p class="auth-footer"><a siteLink href="/login"><i class="fa fa-arrow-left"></i> Back to log in</a></p>
+    </div>
+</div>

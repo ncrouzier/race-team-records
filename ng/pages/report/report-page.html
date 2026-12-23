@@ -1,0 +1,94 @@
+<div class="jumbotron report-tool">
+    <div class="racetypes-content">
+
+        <!-- Period -->
+        <div class="member-card report-card">
+            <div class="member-card-header">
+                <h3><i class="fa fa-file-text-o"></i> Create Report</h3>
+                @if (races(); as found) {
+                    <span class="member-results-count">
+                        {{ resultCount() }} results in {{ found.length }} races
+                    </span>
+                }
+            </div>
+            <p class="report-subtitle">
+                Pick a period to export the team's results: for an LLM to write the highlights,
+                as an email table, or as plain text.
+            </p>
+
+            <form class="report-period" [formGroup]="period" (ngSubmit)="generate()">
+                <div class="report-field">
+                    <label>From</label>
+                    <div class="report-date" appDatePicker formControlName="from" label="From"></div>
+                </div>
+                <div class="report-field">
+                    <label>To</label>
+                    <div class="report-date" appDatePicker formControlName="to" label="To"></div>
+                </div>
+                <div class="report-field">
+                    <label>&nbsp;</label>
+                    <button type="submit" class="member-primary-btn" [disabled]="!ready() || loading()">
+                        <i class="fa" [class]="loading() ? 'fa-spinner fa-spin' : 'fa-cogs'"></i> Generate Reports
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        @if (races()?.length === 0) {
+            <div class="report-empty">
+                No team results between {{ from() | date:'MMM d, y':'UTC' }} and {{ to() | date:'MMM d, y':'UTC' }}.
+            </div>
+        }
+
+        @if (races()?.length) {
+            <div>
+
+                <!-- For an LLM -->
+                <div class="member-card report-card">
+                    <div class="member-card-header">
+                        <h3><i class="fa fa-magic"></i> For Claude (team highlights)</h3>
+                        <app-copy-button [text]="llm()" />
+                    </div>
+                    <p class="report-subtitle">
+                        Every result with its placings, age grade, pace and achievements, plus the
+                        period's highlights already picked out (podiums, PRs, team records, milestones).
+                        Paste it to Claude with the highlights skill.
+                    </p>
+                    <textarea #document class="form-control report-code" rows="16" readonly aria-label="For Claude" [value]="llm()" (click)="document.select()"></textarea>
+                </div>
+
+                <!-- For email -->
+                <div class="member-card report-card">
+                    <div class="member-card-header">
+                        <h3><i class="fa fa-envelope-o"></i> Email table</h3>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 report-field">
+                            <div class="report-field-head">
+                                <label>HTML</label>
+                                <app-copy-button [text]="html()" />
+                            </div>
+                            <textarea #code class="form-control report-code report-box" aria-label="HTML" [value]="html()" (input)="html.set(code.value)"></textarea>
+                        </div>
+                        <div class="col-md-6 report-field">
+                            <div class="report-field-head">
+                                <label>Rendered</label>
+                                <app-copy-button [copy]="copyRendered(table)" />
+                            </div>
+                            <div #table class="report-rendered report-box" [innerHTML]="rendered()"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plain text -->
+                <div class="member-card report-card">
+                    <div class="member-card-header">
+                        <h3><i class="fa fa-align-left"></i> Plain text</h3>
+                        <app-copy-button [text]="text()" />
+                    </div>
+                    <textarea #plain class="form-control report-code" rows="16" aria-label="Plain text" [value]="text()" (input)="text.set(plain.value)"></textarea>
+                </div>
+            </div>
+        }
+    </div>
+</div>

@@ -6,7 +6,9 @@
 angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$exceptionHandler', '$state', '$location', 'AuthService', 'NotificationService', 'Analytics', 'MembersService', 'VolunteerJobsService', 'ResultsService', function($http, $q, $rootScope, $exceptionHandler, $state, $location, AuthService, NotificationService, Analytics, MembersService, VolunteerJobsService, ResultsService) {
     var cachedLists = {
         members: function() { return MembersService.getMembersWithCacheSupport({}); },
-        volunteerJobs: function() { return VolunteerJobsService.getVolunteerJobsWithCacheSupport(); }
+        volunteerJobs: function() { return VolunteerJobsService.getVolunteerJobsWithCacheSupport(); },
+        // (not copied below: the full list, shared by every page)
+        races: function() { return ResultsService.getRaceResultsWithCacheSupport({}); }
     };
 
     // A form of AngularJS's, opened from outside it: what was saved, or null
@@ -43,7 +45,7 @@ angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$e
             $rootScope.$evalAsync(function() { $state.go('.', params, replace ? { location: 'replace' } : {}); });
         },
         cached: function(list) {
-            return cachedLists[list]().then(function(rows) { return rows.plain(); });
+            return cachedLists[list]().then(function(rows) { return list === 'races' ? rows : rows.plain(); });
         },
         watchUnseen: function(callback) {
             return $rootScope.$watch('unseenActivityCount', function(count) { callback(count || 0); });

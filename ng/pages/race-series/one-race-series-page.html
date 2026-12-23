@@ -1,0 +1,179 @@
+<div class="jumbotron crf-list-page race-series-page">
+
+    <div class="feed-card race-series">
+        <div class="feed-card-header">
+            <h4>
+                <a siteLink href="/race-series" class="rs-back" aria-label="All series" appTooltip="All series"><i class="fa fa-arrow-left"></i></a>
+                <i class="fa fa-calendar-check-o"></i> {{ series()?.name || 'Race series' }}
+                @if (series(); as one) {<small>{{ one.races.length }} editions · {{ results() }} results</small>}
+            </h4>
+        </div>
+
+        @if (loadError()) {
+            <div class="feed-card-body">
+                <p class="text-muted">{{ loadError() }} <a siteLink href="/race-series">Back to the series</a></p>
+            </div>
+        }
+
+        @if (series(); as one) {
+            <!-- Name, distance -->
+            <div class="feed-card-body rs-details">
+                <form class="row" [formGroup]="details" ngNativeValidate (ngSubmit)="saveDetails()">
+                    <div class="col-sm-8 form-group rs-field">
+                        <label for="seriesName">Name</label>
+                        <input id="seriesName" class="form-control" formControlName="name" maxlength="200" required>
+                    </div>
+                    <div class="col-sm-3 form-group rs-field">
+                        <label for="seriesDistance">Usual distance</label>
+                        <select id="seriesDistance" class="form-control" formControlName="racetypeId">
+                            @for (type of raceTypes(); track type._id) {<option [value]="type._id">{{ type.name }} ({{ type.surface }})</option>}
+                        </select>
+                    </div>
+                    <div class="col-sm-1 form-group rs-field">
+                        <label>&nbsp;</label>
+                        <button type="submit" class="member-primary-btn rs-save-btn" aria-label="Save" appTooltip="Save">
+                            <i class="fa" [class]="saved() ? 'fa-check' : 'fa-save'"></i>
+                        </button>
+                    </div>
+                </form>
+                <p class="help-block">Editions at another distance are marked off-distance and left out of time comparisons.</p>
+            </div>
+
+            <div class="feed-card-body">
+                @if (error()) {<div class="alert alert-danger">{{ error() }}</div>}
+
+                <!-- Selection toolbar -->
+                <div class="rs-toolbar">
+                    <span class="text-muted">Select:</span>
+                    <a href="" (click)="select($event, 'all')">all</a> ·
+                    <a href="" (click)="select($event, 'suggested')">to review ({{ pending() }})</a> ·
+                    <a href="" (click)="select($event, 'none')">none</a>
+                    <span class="rs-club-actions">
+                        @if (allClub()) {
+                            <img class="club-mark" src="/images/mcrrc_logo_256.png" alt="MCRRC club race" appTooltip="MCRRC club race">
+                            <a href="" (click)="setAllClub($event, false)">Unmark all</a>
+                        } @else {
+                            <a href="" (click)="setAllClub($event, true)">Mark every edition as a club race</a>
+                        }
+                    </span>
+                    @if (pending()) {
+                        <button class="member-primary-btn rs-toolbar-end" (click)="confirmPending()">
+                            <i class="fa fa-check"></i> Confirm all {{ pending() }}
+                        </button>
+                    }
+                </div>
+
+                @if (selected().size) {
+                    <div class="rs-selection">
+                        <strong>{{ selected().size }} selected</strong>
+                        <div class="rs-selection-row">
+                            <button class="member-primary-btn" (click)="confirm(selected())"><i class="fa fa-check"></i> Confirm</button>
+                            <button class="mcrrc-btn" (click)="reject(selected())"
+                                appTooltip="Not this race: out of the series, and never suggested for it again">
+                                <i class="fa fa-times"></i> Remove from series</button>
+                        </div>
+                        <div class="rs-selection-row">
+                            <app-series-select [control]="target" [series]="others()" placeholder="Move to another series…" />
+                            <button class="mcrrc-btn" (click)="move({ targetId: target.value!._id })" [disabled]="!targetChosen()">Move</button>
+                        </div>
+                        <div class="rs-selection-row">
+                            <input #split class="form-control input-sm" [value]="newName()" (input)="newName.set(split.value)" placeholder="…or split into a new series named">
+                            <button class="mcrrc-btn" (click)="move({ name: newName().trim() })" [disabled]="!newName().trim()">Split off</button>
+                        </div>
+                    </div>
+                }
+
+                <!-- Editions -->
+                <div class="table-responsive pc-wrap">
+                    <table class="table member-table rs-table pc-table pc-ranked">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Date</th>
+                                <th>Race</th>
+                                <th>Distance</th>
+                                <th>Where</th>
+                                <th>Results</th>
+                                <th class="text-center" appTooltip="MCRRC club race">Club</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (link of one.races; track link.race._id) {
+                                <tr [class.info]="selected().has(link.race._id)" [class.rs-pending]="link.status === 'suggested'">
+                                    <td class="rs-check"><input type="checkbox" [attr.aria-label]="link.race.racename" [checked]="selected().has(link.race._id)"
+                                        (change)="selected.set(toggled(selected(), link.race._id))"></td>
+                                    <td class="rs-date pc-side">{{ link.race.racedate | date:'MMM d, y':'UTC' }}</td>
+                                    <td class="pc-main"><a [href]="'/races/' + link.race._id" target="_blank">{{ link.race.racename }}</a></td>
+                                    <td class="pc-detail">
+                                        {{ link.race.racetype?.name }}
+                                        <button type="button" class="site-tag site-tag-toggle rs-offdistance" (click)="toggleOffDistance(link)"
+                                            [class]="link.offDistance ? 'site-tag-warning' : 'site-tag-muted'"
+                                            [appTooltip]="link.offDistance ? 'Left out of time comparisons. Click to count it.' : 'Click to mark as run at another distance'">
+                                            {{ link.offDistance ? 'off-distance' : 'same distance' }}</button>
+                                    </td>
+                                    <td class="pc-detail">{{ link.race.location }}</td>
+                                    <td class="pc-detail" data-label="Results">{{ link.results }}</td>
+                                    <td class="text-center pc-detail" data-label="Club">
+                                        <input #club type="checkbox" [checked]="link.race.clubRace" (click)="setOneClub(link, club)" aria-label="MCRRC club race">
+                                    </td>
+                                    <td class="pc-line">
+                                        <span class="site-tag" [class]="link.status === 'confirmed' ? 'site-tag-success' : 'site-tag-warning'">
+                                            {{ link.status === 'confirmed' ? 'Confirmed' : 'To review' }}</span>
+                                        @if (link.status === 'suggested') {<div class="text-muted rs-meta">{{ link.reason }}</div>}
+                                        @if (link.status === 'confirmed' && link.confirmedBy) {<div class="text-muted rs-meta">by {{ link.confirmedBy }}</div>}
+                                    </td>
+                                    <td class="text-right rs-actions pc-actions">
+                                        @if (link.status === 'suggested') {<button class="mcrrc-btn site-icon-btn" aria-label="Confirm"
+                                            (click)="confirm([link.race._id])" appTooltip="Confirm"><i class="fa fa-check"></i></button> }
+                                        <button class="mcrrc-btn site-icon-btn is-danger" aria-label="Remove from series" (click)="reject([link.race._id])"
+                                            appTooltip="Remove from series"><i class="fa fa-times"></i></button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Add races -->
+            <div class="feed-card-body rs-section">
+                <h4 class="rs-section-title">Add races</h4>
+                <input #races class="form-control input-sm rs-search" [value]="search()" (input)="searchFor(races.value)" placeholder="Search races that are in no series">
+                @if (racesFound().length) {
+                    <table class="table table-condensed rs-table pc-table pc-ranked">
+                        <tbody>
+                            @for (race of racesFound(); track race._id) {
+                                <tr>
+                                    <td class="rs-check"><input type="checkbox" [attr.aria-label]="race.racename" [checked]="toAdd().has(race._id)"
+                                        (change)="toAdd.set(toggled(toAdd(), race._id))"></td>
+                                    <td class="rs-date pc-side">{{ race.racedate | date:'MMM d, y':'UTC' }}</td>
+                                    <td class="pc-main">{{ race.racename }}</td>
+                                    <td class="text-muted pc-detail">{{ race.racetype?.name }}</td>
+                                    <td class="text-muted pc-detail">{{ race.location }}</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <button class="member-primary-btn" (click)="addSelected()">Add selected</button>
+                } @else if (found()) {
+                    <p class="text-muted">No ungrouped race matches.</p>
+                }
+            </div>
+
+            <!-- Merge, delete -->
+            <div class="feed-card-body rs-section">
+                <h4 class="rs-section-title">Merge another series into this one</h4>
+                <div class="rs-selection-row">
+                    <app-series-select [control]="source" [series]="others()" placeholder="Pick a series" />
+                    <button class="mcrrc-btn" (click)="mergeIn()" [disabled]="!sourceChosen()">Merge</button>
+                </div>
+
+                <button class="mcrrc-btn is-danger rs-delete" (click)="remove()">
+                    <i class="fa fa-trash"></i> Delete series
+                </button>
+            </div>
+        }
+    </div>
+</div>

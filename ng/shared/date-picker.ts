@@ -10,7 +10,7 @@ import { placeBelow } from './place';
 // opens. Its value is a Day (days.ts) or null, never a Date.
 //   <p appDatePicker formControlName="jobDate" label="Job date"></p>
 @Component({
-    selector: 'p[appDatePicker]',
+    selector: 'p[appDatePicker], div[appDatePicker]',
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
         { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => DatePicker), multi: true },

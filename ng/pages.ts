@@ -22,5 +22,9 @@ export const PAGES: Record<string, () => Promise<Type<unknown>>> = {
     'age-grading-tables': () => import('./pages/age-grading-tables/age-grading-tables-page').then(m => m.AgeGradingTablesPage),
     'hosted-pages': () => import('./pages/hosted-pages/hosted-pages-page').then(m => m.HostedPagesPage),
     'corrections': () => import('./pages/corrections/corrections-page').then(m => m.CorrectionsPage),
-    'result-submissions': () => import('./pages/result-submissions/result-submissions-page').then(m => m.ResultSubmissionsPage)
+    'result-submissions': () => import('./pages/result-submissions/result-submissions-page').then(m => m.ResultSubmissionsPage),
+    'race-series': () => import('./pages/race-series/race-series-page').then(m => m.RaceSeriesPage),
+    'one-race-series': () => import('./pages/race-series/one-race-series-page').then(m => m.OneRaceSeriesPage),
+    'report': () => import('./pages/report/report-page').then(m => m.ReportPage),
+    'requirements': () => import('./pages/requirements/requirements-page').then(m => m.RequirementsPage)
 };

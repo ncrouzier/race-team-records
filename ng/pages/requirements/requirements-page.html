@@ -1,0 +1,158 @@
+<div class="jumbotron racing-stats-page requirements-page">
+
+
+    <!-- Header -->
+    <div class="requirements-header">
+        <div class="row">
+            <div class="col-md-8">
+                <h2><i class="fa fa-trophy"></i> Team Requirements Dashboard</h2>
+            </div>
+            <div class="col-md-4 text-right">
+                <div class="form-group">
+                    <label for="requirementsYear">Select Year:</label>
+                    <select #select id="requirementsYear" class="form-control" (change)="year.set(+select.value)">
+                        @for (option of years; track option) {<option [value]="option" [selected]="option === year()">{{ option }}</option>}
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Stats -->
+    @if (summary(); as totals) {
+        <div class="requirements-summary">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="stat-box">
+                        <h3>{{ totals.complete }}/{{ totals.total }}</h3>
+                        <p>Members Complete ({{ totals.percentage }}%)</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-box">
+                        <h3>{{ totals.avgRaces }}</h3>
+                        <p>Average Races</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-box">
+                        <h3>{{ totals.avgVolunteer }}</h3>
+                        <p>Average Volunteer Jobs</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-box">
+                        <h4>Requirements</h4>
+                        <p class="requirements-text">
+                            <i class="fa fa-check-circle text-success"></i> {{ minRaceCount }}+ races<br>
+                            @for (one of standards(); track one.standard.key) {
+                                <span>
+                                    <i class="fa fa-check-circle text-success"></i>
+                                    @if (one.who) {<span class="requirements-who">{{ one.who }}:</span> }
+                                    {{ describe(one.standard) }}<br>
+                                </span>
+                            }
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Requirements Table -->
+    <div class="requirements-content">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h4><i class="fa fa-list"></i> Member Requirements Status - {{ year() }}</h4>
+            </div>
+            <div class="panel-body no-padding">
+                @if (loading()) {
+                    <div class="text-center loading-container">
+                        <i class="fa fa-spinner fa-spin fa-3x"></i>
+                        <p>Loading requirements data...</p>
+                    </div>
+                }
+
+                @if (requirements()?.length === 0) {
+                    <div class="text-center text-muted empty-container">
+                        <i class="fa fa-info-circle"></i> No active members found for {{ year() }}.
+                    </div>
+                }
+
+                @if (rows().length) {
+                    <table class="table member-table pc-table pc-ranked">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px; text-align: center;">#</th>
+                                @for (column of columns; track column.by) {
+                                    <th (click)="sortOn(column.by)" class="sortable pc-sortable">
+                                        {{ column.title }}
+                                        <i class="fa" [class]="arrow(column.by)"></i>
+                                    </th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (req of rows(); track req.member._id) {
+                                <tr [class]="statuses[req.statusValue].name">
+                                    <td style="text-align: center; color: #888; font-weight: 600;">{{ $index + 1 }}</td>
+                                    <td class="pc-main">
+                                        <a siteLink [href]="'/members/' + req.member.username">{{ req.member.firstname }}
+                                            {{ req.member.lastname }}</a>
+                                        @if (req.joinedDuringYear) { <i class="fa fa-sign-in text-success status-icon" title="Joined during {{ year() }}"></i>}
+                                        @if (req.leftDuringYear) { <i class="fa fa-sign-out text-warning status-icon" title="Left during {{ year() }}"></i>}
+                                        @if (req.inTransition) { <span class="site-tag site-tag-info req-transition-tag" [appTooltip]="transitionText(req)">Transition</span>}
+                                    </td>
+                                    <td class="pc-detail" data-label="Races">
+                                        <span (click)="showResults(req)" class="hoverhand" [class]="req.meetsRaces ? 'text-success' : 'text-danger'">
+                                            <i class="fa" [class]="req.meetsRaces ? 'fa-check-circle' : 'fa-times-circle'"></i>
+                                            {{ req.raceCount }}
+                                        </span>
+                                    </td>
+                                    <td class="pc-detail" data-label="Qualifying">
+                                        <span class="hoverhand" (click)="showQualifying(req, req.standardRules)"
+                                            [class]="req.meetsAgeGrade ? 'text-success' : 'text-danger'" [appTooltip]="'Needs ' + describe(req.standardRules)">
+                                            <i class="fa" [class]="req.meetsAgeGrade ? 'fa-check-circle' : 'fa-times-circle'"></i>
+                                            {{ req.qualifyingCount }}/{{ req.standardRules.minQualifying }}
+                                            @if (req.standardRules.minLong > 0) {<span class="req-long">&middot; 5k+
+                                                <i class="fa" [class]="req.meetsLong ? 'fa-check' : 'fa-times'"></i></span>}
+                                        </span>
+                                        <!-- Transition year: how they do on the standard they face next year -->
+                                        @if (req.next; as next) {
+                                            <div class="req-next hoverhand" (click)="showQualifying(req, next.standardRules, true)" [class.req-next-met]="next.meetsAgeGrade"
+                                                [appTooltip]="'From ' + next.firstYear + ': ' + describe(next.standardRules)">
+                                                {{ next.firstYear }}: {{ next.qualifyingCount }}/{{ next.standardRules.minQualifying }}
+                                                at {{ next.standardRules.minAgeGrade }}%@if (next.standardRules.minLong > 0) {<span>
+                                                    &middot; 5k+ <i class="fa" [class]="next.meetsLong ? 'fa-check' : 'fa-times'"></i></span>}
+                                            </div>
+                                        }
+                                    </td>
+                                    <td class="pc-detail" data-label="Best AG">
+                                        @if (req.maxAgeGrade > 0) {<span>{{ req.maxAgeGrade | number:'1.2-2' }}%</span>}
+                                        @else {<span class="text-muted">&ndash;</span>}
+                                    </td>
+                                    <td class="pc-detail" data-label="Volunteer jobs">
+                                        @if (req.volunteerJobCount) {
+                                            <span (click)="showJobs(req)" class="hoverhand text-primary">
+                                                {{ req.volunteerJobCount }}
+                                            </span>
+                                        } @else {
+                                            <span>
+                                                0
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="pc-side">
+                                        <span class="status-badge" [class]="statuses[req.statusValue].name">
+                                            {{ statuses[req.statusValue].text }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>

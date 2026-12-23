@@ -286,8 +286,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             template: '<ng-page page="volunteer-jobs"></ng-page>'
         }).state('/stats/requirements', {
             url: "/stats/requirements",
-            templateUrl: "views/stats/requirements.html",
-            controller: 'RequirementsController'
+            template: '<ng-page page="requirements"></ng-page>'
         }).state('/records', {
             url: "/records",
             templateUrl: "views/records.html",
@@ -385,8 +384,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             redirectTo: '/tools/paceAdjustment'
         }).state('/report', {
             url: "/report",
-            templateUrl: "views/report.html",
-            controller: 'ReportController'
+            template: '<ng-page page="report"></ng-page>'
         }).state('/gallery', {
             url: "/gallery",
             template: '<ng-page page="gallery"></ng-page>'
@@ -481,13 +479,11 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
         .state('/race-series', {
             url: "/race-series?tab",
             params: { tab: { value: 'review', dynamic: true, squash: true } },
-            templateUrl: "views/raceSeries.html",
-            controller: 'RaceSeriesController'
+            template: '<ng-page page="race-series"></ng-page>'
         })
         .state('/race-series-detail', {
             url: "/race-series/:seriesId",
-            templateUrl: "views/raceSeriesDetail.html",
-            controller: 'RaceSeriesDetailController'
+            template: '<ng-page page="one-race-series"></ng-page>'
         });
 
 });

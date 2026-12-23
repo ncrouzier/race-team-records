@@ -33,8 +33,9 @@ export interface SiteBridge {
     // does not return to the address before
     setParams(params: Record<string, string | null>, replace?: boolean): void;
     // The lists this browser keeps (DataCacheService.js), as copies: whatever
-    // is done to them stays in the page
-    cached(list: 'members' | 'volunteerJobs'): PromiseLike<unknown>;
+    // is done to them stays in the page. Except the races, every one with its
+    // results: too many to copy, so never change anything in them.
+    cached(list: 'members' | 'volunteerJobs' | 'races'): PromiseLike<unknown>;
     // The admin's count of activity log entries not seen yet, which the menus
     // show too. Calls back now and at each change, until the function it gives
     // back is called.

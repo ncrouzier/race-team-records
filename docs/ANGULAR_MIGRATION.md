@@ -5,9 +5,10 @@ a time, with both running side by side, and must **look and work the same**
 throughout. This document says how it works, how to move a page, what is done
 and what is left. Keep it up to date with every page.
 
-**Status (December 23, 2026):** 19 pages moved: the pilot (Race Types), batch 1
-(Contact, Gallery, the account pages) and batch 2 (the admin lists). Next:
-batch 3.
+**Status (December 23, 2026):** 23 pages moved: the pilot (Race Types), batch 1
+(Contact, Gallery, the account pages), batch 2 (the admin lists) and the first
+half of batch 3 (Race Series, Report, Requirements). Next: Comp Race Forms,
+Applications and Banners.
 
 ## How the two run together
 
@@ -80,7 +81,7 @@ In `ng/shared/`. Each file starts with an example.
 | Dialogs, confirmations | `dialogs.ts` | `$uibModal`, `dialogs.confirm`. `keepOpen` is `backdrop: 'static'`, `className` is `windowClass`. A confirmation can have its middle part in bold |
 | Date field and calendar | `date-picker.ts`, `calendar.ts` | `uib-datepicker-popup` |
 | Days | `days.ts` | `new Date()`, `timezone: 'utc'` |
-| Searchable list | `search-select.ts` | `ui-select`, of texts or of anything. `clearable` is `allow-clear` |
+| Searchable list | `search-select.ts` | `ui-select`, of texts or of anything. `clearable` is `allow-clear`, `limit` is `limitTo` |
 | Pick a member, pick a race | `member-select.ts`, `race-select.ts` | The same `ui-select`, copied in each view |
 | Members to pick from, name, age | `members.ts` | `MembersService`, `ageFilter` |
 | Pages of a long list | `paging.ts` | `dir-paginate`, `dir-pagination-controls` |
@@ -88,6 +89,8 @@ In `ng/shared/`. Each file starts with an example.
 | Search box with its "x" | `search-box.ts` | `ng-model-options="{debounce: 150}"` |
 | Tooltip | `tooltip.ts` | `uib-tooltip` |
 | Marked search matches | `highlight.ts` | `highlight` |
+| Times, paces, places in words | `format.ts` | `secondsToTimeString`, `resultToPace`, `rankTooltipOneLine` |
+| Copy to the clipboard | `clipboard.ts` | Copied in each page |
 | Form fields | `fields.ts` | `required`, `ng-minlength`... |
 
 **Dates.** The database keeps a race day as midnight UTC, which is the evening
@@ -97,7 +100,8 @@ nothing in between depends on a time zone. Do not write `new Date(day)`. Tested
 late in the evening in Maryland, in New Zealand and in Hawaii.
 
 **The AngularJS data caches** (members, volunteer jobs) are reached with
-`site.cached('members')`, which gives a copy.
+`site.cached('members')`, which gives a copy. `site.cached('races')`, every race
+with its results, is too large to copy: never change anything in it.
 
 ## Moving a page
 
@@ -172,6 +176,19 @@ To go back, revert that page's commit.
 - The rules shared with the server (`window.CorrectionRequests`,
   `window.ResultSubmissions`...) come with `app.min.js`. Describe them in
   TypeScript next to the page (`correction.ts`); import them for real in batch 8.
+- A row of tabs with the class `nav-tabs` gets arrows from an AngularJS directive
+  (`navTabs` in `otherDirectives.js`) to scroll it on a phone. Angular rows do
+  not. Race Series does without, as its row wraps; the Tools and Stats pages
+  will need it.
+- `[innerHTML]` drops `style` attributes. Report shows an email table that needs
+  them, so it is the one place with `bypassSecurityTrustHtml`: every name in the
+  table is escaped, and the rest is typed by the admin who sees it.
+- `track` in `@for` with nothing between the items: write `@for (...) {<li>..</li>}`
+  on one line where a space would show.
+- Chrome draws the text of some `<select>` a pixel higher or lower by chance.
+  Those are masked in the pictures (`jumpy` in `pages.spec.js`).
+- Moving calculations: keep them in a file without Angular, and run it against
+  the old code from git on real data before deleting the old one.
 - Some `ui-select` lists only highlight what is typed and do not filter
   (no `| filter` in the view). `keepAll` does the same.
 - AngularJS edit dialogs often edit the row itself, so a cancelled edit stayed
@@ -215,8 +232,11 @@ What changed for the admins using it:
 | Age-grading Tables | Dec 23, 2026 | None |
 | Hosted Pages | Dec 23, 2026 | An old error message goes away on the next change. The icon buttons have names for screen readers |
 | Corrections, Result Submissions | Dec 23, 2026 | None. The forms they open are still AngularJS |
+| Race Series (list, one series) | Dec 23, 2026 | On a phone, the names used are apart (they ran together) and the first tabs start 4 pixels further left. A race on January 1 counts for its own year, not the one before. A tick that could not be saved is taken back. After emptying a series into another, the page goes to that one, as before |
+| Report | Dec 23, 2026 | Results that cannot be loaded say so. Same document, email table and text, word for word: checked on every half-year since 2013 |
+| Requirements | Dec 23, 2026 | Data that cannot be loaded says so (it kept spinning). Same numbers for every year since 2013, on both standards |
 
-Users, Activity Log, Age-grading Tables and Hosted Pages now send anyone who is
+Users, Activity Log, Age-grading Tables, Hosted Pages and Race Series now send anyone who is
 not an admin to the home page, as the others did. Before, they showed an empty
 page (the server gave them nothing).
 
@@ -241,10 +261,11 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 |---|---|---|
 | ~~Date picker, tooltips, paging, lists of members and races~~ (done) | Most forms and lists | |
 | Searchable list: several choices, photos (the "x" to clear is done) | Banners, filters | Medium |
-| Filters (`filters.js`, 1,400 lines: times, paces, ages, ranks) | Nearly every page | High: port with unit tests against the current results |
+| Filters (`filters.js`, 1,400 lines: ages, ranks and more; times, paces and places are done) | Nearly every page | High: port with unit tests against the current results |
 | Cached data (`DataCacheService`, `staleCache`) and `ResultsService`, `MembersService` | Members, results, stats | High |
 | Charts and maps (`chartDirectives`, `otherDirectives`) | Stats, members | Medium |
-| Text editor | Bios, hosted pages, applications | Medium |
+| Text editor | Bios, applications | Medium |
+| Tab rows that scroll on a phone (`navTabs`) | Tools, Stats | Medium |
 
 ### Pages, in the suggested order
 
@@ -252,7 +273,7 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 |---|---|---|
 | ~~1. Simple~~ (done) | Contact, Gallery, Log in, Sign up, Forgot and Reset password, Email and Magic login, Profile | Medium |
 | ~~2. Admin lists~~ (done) | Race Types, Volunteer Jobs, Volunteer Submissions, Users, Activity Log, Email Log, Age-grading Tables, Hosted Pages, Corrections, Result Submissions | Medium |
-| 3. Larger admin | Race Series, Applications, Comp Race Forms, Banners, Report, Requirements | Medium |
+| 3. Larger admin | ~~Race Series, Report, Requirements~~ (done), Comp Race Forms, Applications, Banners | Medium |
 | 4. Public reading | About age grading, Tools, Records (3), Series, Awards, Not a Cult | Medium |
 | 5. Members | Member list, bio, stats, head to head, year in review, records, volunteer jobs | High |
 | 6. Stats | Team, Volunteering, maps, Participation, Members, Progress map | High |

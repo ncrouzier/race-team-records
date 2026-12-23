@@ -1044,6 +1044,100 @@ test.describe('changes', () => {
         await expect(page.getByText('Age grading cache refreshed.')).toBeVisible();
     });
 
+    test('race series are confirmed, grouped, split, merged and deleted', async ({ page, loginAs }) => {
+        const SERIES = id('f2', 1), OTHER = id('f2', 2);
+        const rows = page.locator('.rs-table tbody tr'), tab = name => page.locator('.rs-tabs').getByText(name).click();
+        await loginAs('admin');
+        const series = async one => (await page.request.get('/api/race-series/' + one)).json();
+        await open(page, '/race-series');
+        await expect(rows).toHaveCount(2);
+        await rows.filter({ hasText: 'Pikes Creek 10K' }).getByRole('button', { name: /Confirm all/ }).click();
+        await expect(rows).toHaveCount(1);
+        expect((await series(OTHER)).races.every(link => link.status === 'confirmed')).toBe(true);
+
+        // Every edition a club race, or none
+        await tab('All series');
+        const club = rows.filter({ hasText: 'Pikes Creek 10K' }).getByLabel('MCRRC club race');
+        await club.click();
+        await expect(club).toBeChecked();
+        await expect(club).toBeEnabled();
+        expect((await series(OTHER)).races.every(link => link.race.clubRace)).toBe(true);
+        await club.click();
+        await expect(club).not.toBeChecked();
+        await expect(club).toBeEnabled();
+
+        // One edition split off, into a series of its own
+        await page.getByRole('link', { name: 'Cherry Pit 5K' }).click();
+        await expect(page).toHaveURL('/race-series/' + SERIES);
+        await expect(rows).toHaveCount(6);
+        await page.getByRole('button', { name: /Confirm all 1/ }).click();
+        await expect(page.getByText('To review', { exact: true })).toHaveCount(0);
+        await rows.last().locator('.rs-check input').check();
+        await page.getByPlaceholder(/split into a new series/).fill('Old Cherry Pit');
+        await page.getByRole('button', { name: 'Split off' }).click();
+        await expect(rows).toHaveCount(5);
+        await rows.first().getByRole('button', { name: 'same distance' }).click();
+        await expect(rows.first().getByRole('button', { name: 'off-distance' })).toBeVisible();
+        await page.locator('#seriesName').fill('Cherry Pit');
+        await page.getByRole('button', { name: 'Save' }).click();
+        await expect(page.locator('.feed-card-header')).toContainText('Cherry Pit');
+        await expect(page.locator('.rs-save-btn .fa-check')).toBeVisible();
+        expect((await series(SERIES)).name).toBe('Cherry Pit');
+
+        // Merged back
+        await open(page, '/race-series/' + SERIES);
+        await choose(page.locator('.rs-section .select2-container'), 'Old Cherry');
+        await page.getByRole('button', { name: 'Merge', exact: true }).click();
+        await answer(page, 'Yes');
+        await expect(rows).toHaveCount(6);
+
+        // Out of the series, found among the races in none, and grouped again
+        await rows.last().getByRole('button', { name: 'Remove from series' }).click();
+        await expect(rows).toHaveCount(5);
+        await page.locator('.rs-back').click();
+        await tab('Ungrouped races');
+        // (the tests before may have left another race there)
+        const loose = rows.filter({ hasText: 'Cherry Pit 5K' });
+        await loose.locator('.rs-check input').check();
+        await page.getByRole('button', { name: 'Create series' }).click();
+        await expect(page.locator('.rs-selection')).toHaveCount(0);
+        await expect(loose).toHaveCount(0);
+        await tab('All series');
+        await page.getByPlaceholder('Filter by name').fill('cherry');
+        await expect(rows).toHaveCount(2);
+        await page.getByRole('link', { name: 'Cherry Pit 5K' }).click();
+        await page.getByRole('button', { name: 'Delete series' }).click();
+        await answer(page, 'Yes');
+        await expect(page).toHaveURL('/race-series?tab=all');
+        await expect(page.getByRole('link', { name: 'Cherry Pit', exact: true })).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Cherry Pit 5K' })).toHaveCount(0);
+        // Added from the series' own page
+        await page.getByRole('link', { name: 'Cherry Pit', exact: true }).click();
+        await page.getByPlaceholder(/Search races that are/).fill('cherry');
+        await page.locator('.rs-section .rs-check input').check();
+        await page.getByRole('button', { name: 'Add selected' }).click();
+        await expect(page.locator('.feed-card-header')).toContainText('6 editions');
+    });
+
+    test('the requirements lead to the results behind them', async ({ page, loginAs }) => {
+        await loginAs('captain');
+        await open(page, '/stats/requirements');
+        const row = page.locator('.requirements-page tbody tr').first();
+        const name = (await row.locator('.pc-main a').innerText()).trim();
+        const races = (await row.locator('[data-label="Races"]').innerText()).trim();
+        await row.locator('[data-label="Races"] .hoverhand').click();
+        await expect(page).toHaveURL(/\/results\?.*from=2027-01-01/);
+        await expect(page.locator('body')).toContainText(races + ' ');
+        await page.goBack();
+        await row.locator('[data-label="Qualifying"] .hoverhand').first().click();
+        await expect(page).toHaveURL(/\/individualresults\?.*year=2027/);
+        expect(new URL(page.url()).searchParams.get('agmin')).toBeTruthy();
+        await page.goBack();
+        await row.locator('.pc-main a').click();
+        await expect(page).toHaveURL(/\/members\//);
+        await expect(page.locator('body')).toContainText(name);
+    });
+
     test('a visitor sends a message, and it arrives', async ({ page, request }) => {
         await open(page, '/contact');
         await expect(page.getByRole('button', { name: 'Send' })).toBeDisabled();

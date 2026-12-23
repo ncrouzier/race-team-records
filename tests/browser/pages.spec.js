@@ -6,6 +6,9 @@ const { id } = require('./seed');
 
 const RACE = id('c1', 6), MULTISPORT = id('c1', 51), RESULT = id('d1', 4), SERIES = id('f2', 1), FORM = id('f8', 1);
 
+// Menus whose text Chrome draws a pixel higher or lower, by chance
+const jumpy = page => [page.locator('.rs-details select, .requirements-page select')];
+
 const PAGES = {
     visitor: {
         'home': '/', 'members': '/members', 'member-bio': '/members/robinashdown/bio', 'member-stats': '/members/robinashdown/stats',
@@ -53,7 +56,7 @@ for (const [role, pages] of Object.entries(PAGES)) {
             if (url !== '/') expect(new URL(page.url()).pathname).toBe(url.split('?')[0]);
             await still(page);
             // Who logged in when: these tests themselves, just now
-            const mask = [page.locator('.u-login, .u-active')];
+            const mask = [page.locator('.u-login, .u-active'), ...jumpy(page)];
             await expect(page).toHaveScreenshot(role + '-' + name + '.png', { fullPage: true, mask });
         });
     }
@@ -105,7 +108,7 @@ const answer = (page, url, status, body) =>
 const picture = async (page, name) => {
     await page.mouse.move(0, 0);
     await still(page);
-    await expect(page).toHaveScreenshot('state-' + name + '.png', { fullPage: true });
+    await expect(page).toHaveScreenshot('state-' + name + '.png', { fullPage: true, mask: jumpy(page) });
 };
 const STATES = {
     'contact': async (page, problems) => {
@@ -399,13 +402,13 @@ test('volunteer submissions: states', async ({ page, loginAs, problems, isMobile
 const shot = async (page, name) => {
     await page.mouse.move(0, 0);
     await page.waitForTimeout(600);
-    await expect(page).toHaveScreenshot('admin-' + name + '.png');
+    await expect(page).toHaveScreenshot('admin-' + name + '.png', { mask: jumpy(page) });
 };
 const tooltip = async (page, target, name) => {
     await target.hover();
     await expect(page.locator('.tooltip')).toBeVisible();
     await page.waitForTimeout(600);
-    await expect(page).toHaveScreenshot('admin-' + name + '.png');
+    await expect(page).toHaveScreenshot('admin-' + name + '.png', { mask: jumpy(page) });
     await page.mouse.move(0, 0);
     await expect(page.locator('.tooltip')).toHaveCount(0);
 };
@@ -767,4 +770,228 @@ test('result submissions: states', async ({ page, loginAs, problems, isMobile })
     await page.getByRole('tab', { name: 'Done' }).click();
     await picture(page, 'results-error');
     expect(problems.splice(0).length).toBe(1);
+});
+
+// Batch 3 of the migration: the larger admin pages
+test('race series: states', async ({ page, loginAs, problems, isMobile }) => {
+    const series = {
+        name: 'Cherry Pit 5K', names: ['Cherry Pit 5K'], racetype: { _id: 't1', name: '5k', surface: 'road' }, location: 'MD', clubRace: false, clubRaces: 0,
+        firstDate: '2022-04-10T00:00:00.000Z', lastDate: '2027-04-10T00:00:00.000Z', total: 6, pending: 0, flagged: 0, offDistance: 0
+    };
+    const all = [
+        { ...series, _id: 'g1', pending: 2, clubRace: true, clubRaces: 6 },
+        { ...series, _id: 'g2', name: 'Riverbend', names: ['Riverbend', 'Riverbend 5K', 'Riverbend Run', 'The Riverbend', 'Riverbend Classic', 'Riverbend XL'], pending: 6, flagged: 2, location: '' },
+        { ...series, _id: 'g3', name: 'Lakeside Half', offDistance: 2, clubRaces: 3, lastDate: '2022-09-10T00:00:00.000Z' },
+        ...Array.from({ length: 55 }, (_, i) => ({ ...series, _id: 'h' + i, name: 'Series ' + (i + 1), names: ['Series ' + (i + 1)], pending: i < 27 ? 1 : 0 }))
+    ];
+    const race = { _id: RACE, racename: 'Riverbend 5K #12 2027', racedate: '2027-06-06T00:00:00.000Z', racetype: { name: '5k' }, location: 'MD' };
+    const loose = [race, { ...race, _id: 'x2', racename: 'Moonlight Dash', location: 'PA' }];
+    const pairs = [
+        { first: { _id: 'g1', name: 'Cherry Pit 5K', count: 6 }, second: { type: 'series', _id: 'g2', name: 'Riverbend', count: 6 }, distance: '5k', why: 'similar names' },
+        { first: { _id: 'g1', name: 'Cherry Pit 5K', count: 6 }, second: { type: 'race', _id: RACE, race }, distance: '5k', why: 'same words' }
+    ];
+    await loginAs('admin');
+    await page.route(/api\/race-series(\/[a-z0-9-]+)*(\?|$)/, route => {
+        const { pathname, searchParams } = new URL(route.request().url());
+        if (route.request().method() !== 'GET') return route.fulfill({ status: 400, json: { error: 'Someone else changed it.' } });
+        if (pathname.endsWith('/pending-count')) return route.fulfill({ json: { series: 29 } });
+        if (pathname.endsWith('/ungrouped')) return route.fulfill({ json: searchParams.get('q') === 'none' ? { total: 0, races: [] } : { total: 240, races: loose } });
+        if (pathname.endsWith('/possible-merges')) return route.fulfill({ json: pairs });
+        return route.fulfill({ json: all });
+    });
+    await open(page, '/race-series');
+    const rows = page.locator('.rs-table tbody tr'), search = page.locator('.rs-search');
+    await expect(rows).toHaveCount(25);
+    await picture(page, 'series-review');
+    if (!isMobile) {
+        await tooltip(page, page.getByText('2 flagged'), 'series-flagged');
+        await tooltip(page, page.getByRole('button', { name: /Confirm all$/ }).first(), 'series-confirm');
+    }
+    await page.getByRole('button', { name: /Confirm all 28 unflagged/ }).click();
+    await expect(dialogOf(page)).toBeVisible();
+    await shot(page, 'series-bulk');
+    await cancel(page, 'No');
+    await page.getByLabel(/Only series with flagged/).check();
+    await expect(rows).toHaveCount(1);
+    await search.fill('nothing');
+    await picture(page, 'series-review-none');
+    await search.fill('');
+    await page.getByRole('button', { name: /Confirm all$/ }).click();
+    await expect(page.locator('.alert-danger')).toBeVisible();
+    await picture(page, 'series-refused');
+
+    await page.getByText('All series', { exact: true }).click();
+    await expect(page).toHaveURL('/race-series?tab=all');
+    await expect(rows).toHaveCount(50);
+    await picture(page, 'series-all');
+    await page.getByLabel(/club races only/).check();
+    await expect(rows).toHaveCount(1);
+    await page.getByLabel(/club races only/).uncheck();
+    await search.fill('classic');
+    await expect(rows).toHaveCount(1);
+    await picture(page, 'series-all-search');
+
+    await page.getByText('Ungrouped races', { exact: true }).click();
+    await expect(rows).toHaveCount(2);
+    await picture(page, 'series-ungrouped');
+    await rows.first().locator('input').check();
+    await expect(page.locator('.rs-selection input').first()).toHaveValue('Riverbend 5K');
+    await picture(page, 'series-ungrouped-one');
+    await page.locator('.rs-selection .select2-choice').click();
+    await expect(openList(page).locator('.ui-select-choices-row').first()).toBeVisible();
+    await openList(page).locator('input').fill('river');
+    await shot(page, 'series-ungrouped-list');
+    await openList(page).locator('.ui-select-choices-row').first().click();
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(page.locator('.rs-selection .alert-danger')).toBeVisible();
+    await picture(page, 'series-ungrouped-refused');
+    await page.locator('.rs-toolbar .rs-search').fill('none');
+    await expect(rows).toHaveCount(0);
+    await picture(page, 'series-ungrouped-none');
+
+    await page.getByText('Possible merges', { exact: true }).click();
+    await expect(rows).toHaveCount(2);
+    await picture(page, 'series-merges');
+    await page.getByRole('button', { name: 'Different races' }).last().click();
+    await expect(rows.locator('.text-danger')).toBeVisible();
+    await picture(page, 'series-merges-refused');
+    pairs.length = 0;
+    await open(page, '/race-series?tab=merges');
+    await picture(page, 'series-merges-none');
+    expect(problems.splice(0).length).toBe(3);
+    await answer(page, '**/api/race-series', 500, {});
+    await open(page, '/race-series');
+    await picture(page, 'series-error');
+    expect(problems.splice(0).length).toBe(1);
+});
+
+test('a race series: states', async ({ page, loginAs, problems, isMobile }) => {
+    const type = { _id: 'a1', name: '5k', surface: 'road' };
+    const race = { _id: RACE, racename: 'Riverbend 5K', racedate: '2027-06-06T00:00:00.000Z', racetype: type, location: 'MD', clubRace: false };
+    const link = { race, status: 'confirmed', confirmedBy: 'adminuser', results: 12, offDistance: false };
+    const series = {
+        _id: SERIES, name: 'Riverbend', racetype: type, races: [
+            { ...link, status: 'suggested', reason: 'Same name and distance', confirmedBy: undefined },
+            { ...link, race: { ...race, _id: 'x2', clubRace: true, racedate: '2026-06-07T00:00:00.000Z' } },
+            { ...link, race: { ...race, _id: 'x3', racetype: { name: '6k' }, racedate: '2025-06-01T00:00:00.000Z' }, offDistance: true, confirmedBy: undefined }
+        ]
+    };
+    await loginAs('admin');
+    await page.route(/api\/race-series(\/[a-z0-9-]+)*(\?|$)/, route => {
+        const { pathname, searchParams } = new URL(route.request().url());
+        if (route.request().method() !== 'GET') return route.fulfill({ status: 400, json: { error: 'Someone else changed it.' } });
+        if (pathname.endsWith('/pending-count')) return route.fulfill({ json: { series: 1 } });
+        if (pathname.endsWith('/ungrouped')) return route.fulfill({ json: { total: 1, races: searchParams.get('q') === 'none' ? [] : [{ ...race, _id: 'x9' }] } });
+        if (pathname.endsWith('/race-series')) return route.fulfill({ json: [{ ...series, total: 3 }, { _id: 'g2', name: 'Cherry Pit 5K', racetype: type, total: 6 }] });
+        return route.fulfill({ json: series });
+    });
+    await answer(page, /api\/racetypes/, 200, [type, { _id: 'a2', name: '10k', surface: 'trail' }]);
+    await open(page, '/race-series/' + SERIES);
+    const rows = page.locator('.rs-table tbody tr');
+    await expect(rows).toHaveCount(3);
+    await picture(page, 'one-series');
+    if (!isMobile) {
+        await tooltip(page, rows.first().getByText('same distance'), 'one-series-distance');
+        await tooltip(page, page.locator('.rs-back'), 'one-series-back');
+    }
+    await page.getByText(/^to review \(1\)$/).click();
+    await expect(rows.first().locator('.rs-check input')).toBeChecked();
+    await picture(page, 'one-series-selected');
+    await page.locator('.rs-selection .select2-choice').click();
+    await shot(page, 'one-series-move');
+    await openList(page).locator('.ui-select-choices-row').first().click();
+    await page.getByRole('button', { name: 'Move', exact: true }).click();
+    await expect(page.locator('.alert-danger')).toBeVisible();
+    await picture(page, 'one-series-refused');
+    await page.getByText('none', { exact: true }).click();
+    await page.getByPlaceholder(/Search races that are/).fill('river');
+    await expect(rows).toHaveCount(4);
+    await picture(page, 'one-series-add');
+    await page.getByPlaceholder(/Search races that are/).fill('none');
+    await expect(page.getByText('No ungrouped race matches.')).toBeVisible();
+    await page.locator('.rs-section .select2-choice').click();
+    await openList(page).locator('.ui-select-choices-row').first().click();
+    await page.getByRole('button', { name: 'Merge', exact: true }).click();
+    await expect(dialogOf(page)).toBeVisible();
+    await shot(page, 'one-series-merge');
+    await cancel(page, 'No');
+    await page.getByRole('button', { name: 'Delete series' }).click();
+    await expect(dialogOf(page)).toBeVisible();
+    await shot(page, 'one-series-delete');
+    await cancel(page, 'No');
+    series.races.forEach(l => { l.race = { ...l.race, clubRace: true }; l.status = 'confirmed'; });
+    await open(page, '/race-series/' + SERIES);
+    await picture(page, 'one-series-club');
+    expect(problems.splice(0).length).toBe(1);
+    await answer(page, '**/api/race-series/' + SERIES, 404, {});
+    await open(page, '/race-series/' + SERIES);
+    await picture(page, 'one-series-gone');
+    expect(problems.splice(0).length).toBe(1);
+});
+
+test('report: states', async ({ page, loginAs }) => {
+    await page.addInitScript(() => {
+        // Kept, not put on this computer's clipboard
+        window.copied = [];
+        Object.defineProperty(navigator, 'clipboard', { value: {
+            writeText: async text => { window.copied.push(text); },
+            write: async items => { for (const type of items[0].types) window.copied.push(await (await items[0].getType(type)).text()); }
+        } });
+    });
+    await loginAs('admin');
+    await answer(page, /api\/result-submissions\/highlights/, 200, [
+        { note: 'Won the raffle', memberId: id('b1', 1), racedate: '2027-05-30', runner: 'Robin Ashdown', racename: 'Berlin Lights 10K' },
+        { note: 'Ran abroad', runner: 'Pat Visitor', racedate: '2027-06-01', racename: 'Elsewhere' }
+    ]);
+    await open(page, '/report');
+    await page.getByRole('button', { name: 'Generate Reports' }).click();
+    await expect(page.locator('.report-empty')).toBeVisible();
+    await picture(page, 'report-empty');
+    const from = page.locator('.report-date input').first();
+    await from.fill('2027-05');
+    await expect(page.getByRole('button', { name: 'Generate Reports' })).toBeDisabled();
+    await from.fill('2027-05-01');
+    await page.getByRole('button', { name: 'Generate Reports' }).click();
+    await expect(page.locator('.report-rendered table')).toBeVisible();
+    // (the time it was made, in the first one)
+    await page.locator('textarea').first().evaluate(box => { box.value = box.value.replace(/"generatedAt": "[^"]+"/, '"generatedAt": ""'); });
+    await picture(page, 'report');
+    await page.getByRole('button', { name: 'Copy' }).first().click();
+    await expect(page.getByRole('button', { name: 'Copied' })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Copied' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Copy' }).nth(1).click();
+    await page.getByRole('button', { name: /Copy|Copied/ }).nth(2).click();
+    await page.getByRole('button', { name: /Copy|Copied/ }).nth(3).click();
+    await expect.poll(() => page.evaluate(() => window.copied.length)).toBe(5);
+    // Word for word what AngularJS wrote
+    expect((await page.evaluate(() => window.copied)).join('\n=====\n').replace(/"generatedAt": "[^"]+"/, '')).toMatchSnapshot('report.txt');
+});
+
+test('requirements: states', async ({ page, loginAs, isMobile }) => {
+    await loginAs('admin');
+    await open(page, '/stats/requirements');
+    const rows = page.locator('.requirements-page .member-table tbody tr');
+    await expect(rows.first()).toBeVisible();
+    if (!isMobile) {
+        await tooltip(page, page.getByText('Transition', { exact: true }).first(), 'requirements-transition');
+        await tooltip(page, rows.first().locator('[data-label="Qualifying"] .hoverhand').first(), 'requirements-needs');
+        const orders = [];
+        for (const title of ['Member', 'Member', 'Races', 'Races', 'Qualifying', 'Best Age Grade', 'Best Age Grade', 'Volunteer Jobs', 'Volunteer Jobs', 'Status', 'Status', 'Status']) {
+            await page.locator('.requirements-page th', { hasText: title }).click();
+            await page.waitForTimeout(100);
+            const arrows = await page.locator('.requirements-page th i').evaluateAll(all => all.map(i => i.className.replace('fa', '').trim()).join('|'));
+            orders.push(title + ' ' + arrows + ': ' + (await rows.locator('.pc-main a').allTextContents()).map(name => name.replace(/\s+/g, ' ').trim()).join(', '));
+        }
+        expect(orders.join('\n')).toMatchSnapshot('requirements-orders.txt');
+    }
+    await rows.locator('[data-label="Volunteer jobs"] .hoverhand').first().click();
+    await expect(dialogOf(page)).toBeVisible();
+    await shot(page, 'requirements-jobs');
+    await cancel(page, 'Close');
+    await page.locator('.requirements-page select').selectOption({ label: '2026' });
+    await expect(page.locator('.panel-heading')).toContainText('2026');
+    await picture(page, 'requirements-2026');
+    await page.locator('.requirements-page select').selectOption({ label: '2013' });
+    await expect(page.locator('.empty-container')).toBeVisible();
+    await picture(page, 'requirements-none');
 });

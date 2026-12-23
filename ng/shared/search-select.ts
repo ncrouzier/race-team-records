@@ -87,6 +87,8 @@ export class SearchSelect<T> implements ControlValueAccessor, OnDestroy {
     // Typing marks the matches but keeps the whole list, as some of the
     // AngularJS lists do (those with no "| filter")
     readonly keepAll = input(false, { transform: booleanAttribute });
+    // At most this many, of a long list: typing finds the others (limitTo)
+    readonly limit = input(Infinity);
     // At the end of the page while open: a dialog cuts off what sticks out of it
     readonly appendToBody = input(false, { transform: booleanAttribute });
     // An "x" to choose nothing (allow-clear)
@@ -115,7 +117,8 @@ export class SearchSelect<T> implements ControlValueAccessor, OnDestroy {
     protected readonly upwards = signal(0);
     protected readonly shown = computed(() => {
         const term = this.term().toLowerCase();
-        return this.keepAll() || !term ? this.options() : this.options().filter(option => this.text()(option).toLowerCase().includes(term));
+        const found = this.keepAll() || !term ? this.options() : this.options().filter(option => this.text()(option).toLowerCase().includes(term));
+        return found.length > this.limit() ? found.slice(0, this.limit()) : found;
     });
 
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -157,9 +160,7 @@ export class SearchSelect<T> implements ControlValueAccessor, OnDestroy {
         // Once it is on screen: a hidden field takes no focus
         afterNextRender(() => {
             this.scrollToActive();
-            const { bottom } = this.element.nativeElement.getBoundingClientRect();
-            const { height } = this.drop().nativeElement.getBoundingClientRect();
-            if (bottom + height > document.documentElement.clientHeight) this.upwards.set(height);
+            this.chooseSide();
             this.search().nativeElement.focus();
         }, { injector: this.injector });
     }
@@ -167,6 +168,8 @@ export class SearchSelect<T> implements ControlValueAccessor, OnDestroy {
     protected type(text: string): void {
         this.term.set(text.trim());
         this.active.set(0);
+        // A shorter list may fit below, or must stay next to the field
+        afterNextRender(() => this.chooseSide(), { injector: this.injector });
         clearTimeout(this.searching);
         this.searching = setTimeout(() => this.searched.emit(this.term()), SEARCH_DELAY_MS);
     }
@@ -209,6 +212,14 @@ export class SearchSelect<T> implements ControlValueAccessor, OnDestroy {
 
     protected clickedAnywhere(event: Event): void {
         if (this.open() && !this.element.nativeElement.contains(event.target as Node)) this.shut(false);
+    }
+
+    // Below, or above for want of room
+    private chooseSide(): void {
+        if (!this.open()) return;
+        const { bottom } = this.element.nativeElement.getBoundingClientRect();
+        const { height } = this.drop().nativeElement.getBoundingClientRect();
+        this.upwards.set(bottom + height > document.documentElement.clientHeight ? height : 0);
     }
 
     // Inside the list only: scrollIntoView() would move the page too

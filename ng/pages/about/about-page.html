@@ -41,7 +41,7 @@
                 </div>
             </div>
             <p class="about-ag-calc-link">
-                <a ui-sref="/tools/agegrade"><i class="fa fa-calculator"></i> Work out your own age grade in the calculator</a>
+                <a siteLink href="/tools/agegrade"><i class="fa fa-calculator"></i> Work out your own age grade in the calculator</a>
             </p>
 
             <!-- 2. The standards: a curve through the records -->
@@ -60,41 +60,41 @@
                 <figcaption>Age factor by age, 5K (2025 road tables) <span class="agx-hint">hover or touch to read a value</span></figcaption>
                 <div class="about-ag-chart-scroll">
                     <div class="agx-plot">
-                        <svg viewBox="0 0 640 286" agx-pointer="lifetimeAt($point)" role="img"
+                        <svg viewBox="0 0 640 286" (appPointerX)="life.set($event === null ? null : lifetimeAt($event))" role="img"
                             aria-label="Age factor by age for the 5K: 1.0 from the late teens to about 30, rising steeply through childhood and falling slowly, then faster, with age">
-                            <rect class="agx-zone-prime" ng-attr-x="{{lifetime.prime.x}}" ng-attr-y="{{lifetime.top}}"
-                                ng-attr-width="{{lifetime.prime.width}}" ng-attr-height="{{lifetime.bottom - lifetime.top}}" />
-                            <rect class="agx-zone-edge" ng-attr-x="{{lifetime.edge.x}}" ng-attr-y="{{lifetime.top}}"
-                                ng-attr-width="{{lifetime.edge.width}}" ng-attr-height="{{lifetime.bottom - lifetime.top}}" />
-                            <g ng-repeat="t in lifetime.yTicks">
-                                <line class="agx-grid" ng-attr-x1="{{lifetime.left}}" ng-attr-x2="{{lifetime.right}}" ng-attr-y1="{{t.y}}" ng-attr-y2="{{t.y}}" />
-                                <text class="agx-tick" ng-attr-x="{{lifetime.left - 8}}" ng-attr-y="{{t.y + 4}}" text-anchor="end">{{t.label}}</text>
-                            </g>
-                            <text class="agx-tick" ng-repeat="t in lifetime.xTicks" ng-attr-x="{{t.x}}" ng-attr-y="{{lifetime.bottom + 18}}" text-anchor="middle">{{t.label}}</text>
-                            <text class="agx-axis" ng-attr-x="{{(lifetime.left + lifetime.right) / 2}}" ng-attr-y="{{lifetime.height - 2}}" text-anchor="middle">Age</text>
-                            <text class="agx-zone-label" ng-attr-x="{{lifetime.prime.x + lifetime.prime.width / 2}}" ng-attr-y="{{lifetime.top + 14}}" text-anchor="middle">prime years</text>
-                            <text class="agx-zone-label agx-zone-label-edge" ng-attr-x="{{lifetime.edge.x + lifetime.edge.width / 2}}" ng-attr-y="{{lifetime.top + 14}}" text-anchor="middle">few records</text>
-                            <path class="agx-line agx-women" ng-attr-d="{{lifetime.women}}" />
-                            <path class="agx-line agx-men" ng-attr-d="{{lifetime.men}}" />
-                            <g ng-if="!lifetime.hover">
-                                <circle class="agx-example" ng-attr-cx="{{lifetime.example.x}}" ng-attr-cy="{{lifetime.example.y}}" r="5" />
-                                <text class="agx-example-label" ng-attr-x="{{lifetime.example.x + 9}}" ng-attr-y="{{lifetime.example.y - 9}}">Man, 60: 0.81</text>
-                            </g>
-                            <g ng-if="lifetime.hover" class="agx-cursor">
-                                <line ng-attr-x1="{{lifetime.hover.x}}" ng-attr-x2="{{lifetime.hover.x}}" ng-attr-y1="{{lifetime.top}}" ng-attr-y2="{{lifetime.bottom}}" />
-                                <circle class="agx-cursor-women" ng-attr-cx="{{lifetime.hover.x}}" ng-attr-cy="{{lifetime.hover.womenY}}" r="5" />
-                                <circle class="agx-cursor-men" ng-attr-cx="{{lifetime.hover.x}}" ng-attr-cy="{{lifetime.hover.menY}}" r="5" />
-                            </g>
+                            <rect class="agx-zone-prime" [attr.x]="lifetime.prime.x" [attr.y]="lifetime.top"
+                                [attr.width]="lifetime.prime.width" [attr.height]="lifetime.bottom - lifetime.top" />
+                            <rect class="agx-zone-edge" [attr.x]="lifetime.edge.x" [attr.y]="lifetime.top"
+                                [attr.width]="lifetime.edge.width" [attr.height]="lifetime.bottom - lifetime.top" />
+                            @for (t of lifetime.yTicks; track t.label) {<g>
+                                <line class="agx-grid" [attr.x1]="lifetime.left" [attr.x2]="lifetime.right" [attr.y1]="t.y" [attr.y2]="t.y" />
+                                <text class="agx-tick" [attr.x]="lifetime.left - 8" [attr.y]="t.y + 4" text-anchor="end">{{t.label}}</text>
+                            </g>}
+                            @for (t of lifetime.xTicks; track t.label) {<text class="agx-tick" [attr.x]="t.x" [attr.y]="lifetime.bottom + 18" text-anchor="middle">{{t.label}}</text>}
+                            <text class="agx-axis" [attr.x]="(lifetime.left + lifetime.right) / 2" [attr.y]="lifetime.height - 2" text-anchor="middle">Age</text>
+                            <text class="agx-zone-label" [attr.x]="lifetime.prime.x + lifetime.prime.width / 2" [attr.y]="lifetime.top + 14" text-anchor="middle">prime years</text>
+                            <text class="agx-zone-label agx-zone-label-edge" [attr.x]="lifetime.edge.x + lifetime.edge.width / 2" [attr.y]="lifetime.top + 14" text-anchor="middle">few records</text>
+                            <path class="agx-line agx-women" [attr.d]="lifetime.women" />
+                            <path class="agx-line agx-men" [attr.d]="lifetime.men" />
+                            @if (!life()) {<g>
+                                <circle class="agx-example" [attr.cx]="lifetime.example.x" [attr.cy]="lifetime.example.y" r="5" />
+                                <text class="agx-example-label" [attr.x]="lifetime.example.x + 9" [attr.y]="lifetime.example.y - 9">Man, 60: 0.81</text>
+                            </g>}
+                            @if (life(); as at) {<g class="agx-cursor">
+                                <line [attr.x1]="at.x" [attr.x2]="at.x" [attr.y1]="lifetime.top" [attr.y2]="lifetime.bottom" />
+                                <circle class="agx-cursor-women" [attr.cx]="at.x" [attr.cy]="at.women.y" r="5" />
+                                <circle class="agx-cursor-men" [attr.cx]="at.x" [attr.cy]="at.men.y" r="5" />
+                            </g>}
                             <!-- catches the pointer over the whole plot, gaps between lines included -->
-                            <rect class="agx-hit" ng-attr-x="{{lifetime.left}}" ng-attr-y="{{lifetime.top}}"
-                                ng-attr-width="{{lifetime.right - lifetime.left}}" ng-attr-height="{{lifetime.bottom - lifetime.top}}" />
+                            <rect class="agx-hit" [attr.x]="lifetime.left" [attr.y]="lifetime.top"
+                                [attr.width]="lifetime.right - lifetime.left" [attr.height]="lifetime.bottom - lifetime.top" />
                         </svg>
-                        <div class="agx-readout" ng-if="lifetime.hover" ng-class="{'is-flipped': lifetime.hover.flip}"
-                            ng-style="{left: (lifetime.hover.x / lifetime.width * 100) + '%', top: (lifetime.top / lifetime.height * 100) + '%'}">
-                            <div class="agx-readout-title">Age {{lifetime.hover.age}}</div>
-                            <div><i class="agx-key agx-key-men"></i> Men <strong>{{lifetime.hover.men}}</strong> <span>{{lifetime.hover.menTime}}</span></div>
-                            <div><i class="agx-key agx-key-women"></i> Women <strong>{{lifetime.hover.women}}</strong> <span>{{lifetime.hover.womenTime}}</span></div>
-                        </div>
+                        @if (life(); as at) {<div class="agx-readout" [class.is-flipped]="at.flip"
+                            [style.left.%]="at.x / lifetime.width * 100" [style.top.%]="lifetime.top / lifetime.height * 100">
+                            <div class="agx-readout-title">Age {{at.age}}</div>
+                            <div><i class="agx-key agx-key-men"></i> Men <strong>{{ at.men.factor }}</strong> <span>{{ at.men.time }}</span></div>
+                            <div><i class="agx-key agx-key-women"></i> Women <strong>{{ at.women.factor }}</strong> <span>{{ at.women.time }}</span></div>
+                        </div>}
                     </div>
                 </div>
                 <div class="about-ag-legend">
@@ -130,90 +130,91 @@
                         <div class="about-ag-control">
                             <label>Gender</label>
                             <div class="about-ag-btn-row">
-                                <button type="button" class="mcrrc-btn" ng-class="{'is-on': explore.sex === 'male'}" ng-click="setExplore('sex', 'male')">Men</button>
-                                <button type="button" class="mcrrc-btn" ng-class="{'is-on': explore.sex === 'female'}" ng-click="setExplore('sex', 'female')">Women</button>
+                                <button type="button" class="mcrrc-btn" [class.is-on]="sex() === 'male'" (click)="sex.set('male')">Men</button>
+                                <button type="button" class="mcrrc-btn" [class.is-on]="sex() === 'female'" (click)="sex.set('female')">Women</button>
                             </div>
                         </div>
                         <div class="about-ag-control about-ag-control-age">
-                            <label for="agxAge">Age <strong>{{tryIt.age}}</strong></label>
-                            <input id="agxAge" type="range" ng-model="explore.age" min="{{EXPLORE_MIN_AGE}}" max="{{EXPLORE_MAX_AGE}}" step="1">
+                            <label for="agxAge">Age <strong>{{tryIt().age}}</strong></label>
+                            <input #slider id="agxAge" type="range" [min]="MIN_AGE" [max]="MAX_AGE" step="1" [value]="age()" (input)="age.set(slider.valueAsNumber)">
                         </div>
                         <div class="about-ag-control">
                             <label for="agxDistance">Distance</label>
-                            <select id="agxDistance" class="form-control input-sm" ng-model="explore.distance"
-                                ng-options="d.key as d.label for d in betweenDistances"></select>
+                            <select #list id="agxDistance" class="form-control input-sm" (change)="distance.set(list.value)">
+                                @for (d of between; track d.key) {<option [value]="d.key" [selected]="d.key === distance()">{{ d.label }}</option>}
+                            </select>
                         </div>
                     </div>
                 </div>
 
                 <figure class="about-ag-chart about-ag-chart-flat">
-                    <figcaption>Where {{tryIt.distance.label}} sits between {{tryIt.lo.label}} and {{tryIt.hi.label}}: its u <span class="agx-hint">click a distance to pick it</span></figcaption>
+                    <figcaption>Where {{tryIt().distance.label}} sits between {{tryIt().low.label}} and {{tryIt().high.label}}: its u <span class="agx-hint">click a distance to pick it</span></figcaption>
                     <div class="about-ag-chart-scroll">
                         <div class="agx-plot">
                             <svg viewBox="0 0 640 84" role="img"
-                                aria-label="A scale from {{tryIt.lo.label}} (u = 0) to {{tryIt.hi.label}} (u = 1); {{tryIt.distance.label}} sits at u = {{tryIt.u}}">
-                                <line class="agx-ruler" ng-attr-x1="{{ruler.left}}" ng-attr-x2="{{ruler.right}}" y1="48" y2="48" />
-                                <g ng-repeat="m in ruler.marks track by m.key" class="agx-ruler-mark"
-                                    ng-class="{'is-fitted': m.fitted, 'is-selected': m.selected, 'is-pickable': !m.fitted}"
-                                    ng-click="pickDistance(m.key)">
-                                    <rect class="agx-hit" ng-attr-x="{{m.x - 16}}" y="8" width="32" height="72" />
-                                    <line class="agx-ruler-tick" ng-attr-x1="{{m.x}}" ng-attr-x2="{{m.x}}" ng-attr-y1="{{m.fitted || m.selected ? 36 : 41}}" ng-attr-y2="{{m.fitted || m.selected ? 60 : 55}}" />
-                                    <text class="agx-ruler-label" ng-attr-x="{{m.labelX}}" y="28" ng-attr-text-anchor="{{m.anchor}}">{{m.label}}</text>
-                                    <text class="agx-ruler-u" ng-attr-x="{{m.labelX}}" y="78" ng-attr-text-anchor="{{m.anchor}}">{{m.u}}</text>
-                                </g>
+                                attr.aria-label="A scale from {{tryIt().low.label}} (u = 0) to {{tryIt().high.label}} (u = 1); {{tryIt().distance.label}} sits at u = {{tryIt().u}}">
+                                <line class="agx-ruler" [attr.x1]="RULER.left" [attr.x2]="RULER.right" y1="48" y2="48" />
+                                @for (m of tryIt().marks; track m.key) {<g class="agx-ruler-mark"
+                                    [class.is-fitted]="m.fitted" [class.is-selected]="m.selected" [class.is-pickable]="!m.fitted"
+                                    (click)="pick(m)">
+                                    <rect class="agx-hit" [attr.x]="m.x - 16" y="8" width="32" height="72" />
+                                    <line class="agx-ruler-tick" [attr.x1]="m.x" [attr.x2]="m.x" [attr.y1]="m.fitted || m.selected ? 36 : 41" [attr.y2]="m.fitted || m.selected ? 60 : 55" />
+                                    <text class="agx-ruler-label" [attr.x]="m.labelX" y="28" [attr.text-anchor]="m.anchor">{{m.label}}</text>
+                                    <text class="agx-ruler-u" [attr.x]="m.labelX" y="78" [attr.text-anchor]="m.anchor">{{m.u}}</text>
+                                </g>}
                             </svg>
                         </div>
                     </div>
                 </figure>
 
                 <ol class="about-ag-steps">
-                    <li>{{tryIt.article}} {{tryIt.age}}-year-old {{tryIt.who}}'s {{tryIt.lo.label}} factor is <strong>{{tryIt.fLo}}</strong>
-                        and {{tryIt.hi.label}} factor is <strong>{{tryIt.fHi}}</strong>.</li>
-                    <li>{{tryIt.distance.label}} sits at <strong>u = {{tryIt.u}}</strong> between them.</li>
-                    <li>Blend: {{tryIt.fLo}} &times; {{tryIt.oneMinusU}} + {{tryIt.fHi}} &times; {{tryIt.u}} = <strong>{{tryIt.blend}}</strong></li>
-                    <li>Open {{tryIt.distance.label}} standard &divide; factor: {{tryIt.openClock}} ({{tryIt.open}} s) &divide; {{tryIt.blend}}
-                        = <strong>{{tryIt.predicted}} s, or {{tryIt.predictedClock}}</strong>.</li>
+                    <li>{{tryIt().article}} {{tryIt().age}}-year-old {{tryIt().who}}'s {{tryIt().low.label}} factor is <strong>{{tryIt().fLow}}</strong>
+                        and {{tryIt().high.label}} factor is <strong>{{tryIt().fHigh}}</strong>.</li>
+                    <li>{{tryIt().distance.label}} sits at <strong>u = {{tryIt().u}}</strong> between them.</li>
+                    <li>Blend: {{tryIt().fLow}} &times; {{tryIt().rest}} + {{tryIt().fHigh}} &times; {{tryIt().u}} = <strong>{{tryIt().blend}}</strong></li>
+                    <li>Open {{tryIt().distance.label}} standard &divide; factor: {{tryIt().openClock}} ({{tryIt().open}} s) &divide; {{tryIt().blend}}
+                        = <strong>{{tryIt().predicted}} s, or {{tryIt().predictedClock}}</strong>.</li>
                 </ol>
-                <div class="about-ag-check is-off" ng-if="tryIt.diff > 2">
+                @if (tryIt().difference > 2) {<div class="about-ag-check is-off">
                     <i class="fa fa-info-circle"></i>
-                    <span>The published table says <strong>{{tryIt.publishedClock}}</strong> ({{tryIt.published}} s),
-                        {{tryIt.diff}} s from the blend: the published table differs here.</span>
-                </div>
+                    <span>The published table says <strong>{{tryIt().publishedClock}}</strong> ({{tryIt().published}} s),
+                        {{tryIt().difference}} s from the blend: the published table differs here.</span>
+                </div>}
 
                 <figure class="about-ag-chart about-ag-chart-flat">
-                    <figcaption>Age factor by distance, {{tryIt.who === 'man' ? 'men' : 'women'}} aged {{tryIt.age}} (2025 road tables) <span class="agx-hint">hover a point to read it</span></figcaption>
+                    <figcaption>Age factor by distance, {{tryIt().who === 'man' ? 'men' : 'women'}} aged {{tryIt().age}} (2025 road tables) <span class="agx-hint">hover a point to read it</span></figcaption>
                     <div class="about-ag-chart-scroll">
                         <div class="agx-plot">
-                            <svg viewBox="0 0 640 236" agx-pointer="distanceAt($point)" role="img"
-                                aria-label="Age factor from 5K to the marathon for a {{tryIt.age}}-year-old {{tryIt.who}}: the in-between distances lie on straight segments between the four key distances">
-                                <g ng-repeat="t in distanceChart.yTicks">
-                                    <line class="agx-grid" ng-attr-x1="{{distanceChart.left}}" ng-attr-x2="{{distanceChart.right}}" ng-attr-y1="{{t.y}}" ng-attr-y2="{{t.y}}" />
-                                    <text class="agx-tick" ng-attr-x="{{distanceChart.left - 8}}" ng-attr-y="{{t.y + 4}}" text-anchor="end">{{t.label}}</text>
+                            <svg viewBox="0 0 640 236" (appPointerX)="hovered.set($event === null ? null : nearest(across().points, $event).key)" role="img"
+                                attr.aria-label="Age factor from 5K to the marathon for a {{tryIt().age}}-year-old {{tryIt().who}}: the in-between distances lie on straight segments between the four key distances">
+                                @for (t of across().yTicks; track t.label) {<g>
+                                    <line class="agx-grid" [attr.x1]="across().left" [attr.x2]="across().right" [attr.y1]="t.y" [attr.y2]="t.y" />
+                                    <text class="agx-tick" [attr.x]="across().left - 8" [attr.y]="t.y + 4" text-anchor="end">{{t.label}}</text>
+                                </g>}
+                                @for (t of across().xTicks; track t.label) {<g>
+                                    <line class="agx-grid agx-grid-key" [attr.x1]="t.x" [attr.x2]="t.x" [attr.y1]="across().top" [attr.y2]="across().bottom" />
+                                    <text class="agx-tick" [attr.x]="t.x" [attr.y]="across().bottom + 18"
+                                        [attr.text-anchor]="$first ? 'start' : ($last ? 'end' : 'middle')">{{t.label}}</text>
+                                </g>}
+                                @if (hover(); as at) {<line class="agx-cursor-line" [attr.x1]="at.x" [attr.x2]="at.x"
+                                    [attr.y1]="across().top" [attr.y2]="across().bottom" />}
+                                <g [class.agx-series-men]="sex() === 'male'" [class.agx-series-women]="sex() !== 'male'">
+                                    <path class="agx-line" [attr.d]="across().path" />
+                                    @for (p of across().points; track p.key) {<circle [attr.cx]="p.x" [attr.cy]="p.y"
+                                        [attr.r]="p.selected ? 7 : (p.fitted ? 5 : 3.5)"
+                                        [class.agx-dot-key]="p.fitted" [class.agx-dot-between]="!p.fitted" [class.is-selected]="p.selected" [class.is-hover]="hovered() === p.key" />}
                                 </g>
-                                <g ng-repeat="t in distanceChart.xTicks">
-                                    <line class="agx-grid agx-grid-key" ng-attr-x1="{{t.x}}" ng-attr-x2="{{t.x}}" ng-attr-y1="{{distanceChart.top}}" ng-attr-y2="{{distanceChart.bottom}}" />
-                                    <text class="agx-tick" ng-attr-x="{{t.x}}" ng-attr-y="{{distanceChart.bottom + 18}}"
-                                        ng-attr-text-anchor="{{$first ? 'start' : ($last ? 'end' : 'middle')}}">{{t.label}}</text>
-                                </g>
-                                <line ng-if="distanceChart.hover" class="agx-cursor-line" ng-attr-x1="{{distanceChart.hover.x}}" ng-attr-x2="{{distanceChart.hover.x}}"
-                                    ng-attr-y1="{{distanceChart.top}}" ng-attr-y2="{{distanceChart.bottom}}" />
-                                <g ng-class="explore.sex === 'male' ? 'agx-series-men' : 'agx-series-women'">
-                                    <path class="agx-line" ng-attr-d="{{distanceChart.path}}" />
-                                    <circle ng-repeat="p in distanceChart.points track by p.key" ng-attr-cx="{{p.x}}" ng-attr-cy="{{p.y}}"
-                                        ng-attr-r="{{p.selected ? 7 : (p.fitted ? 5 : 3.5)}}"
-                                        ng-class="[p.fitted ? 'agx-dot-key' : 'agx-dot-between', p.selected ? 'is-selected' : '', distanceChart.hover.key === p.key ? 'is-hover' : '']" />
-                                </g>
-                                <rect class="agx-hit" ng-attr-x="{{distanceChart.left}}" ng-attr-y="{{distanceChart.top}}"
-                                    ng-attr-width="{{distanceChart.right - distanceChart.left}}" ng-attr-height="{{distanceChart.bottom - distanceChart.top}}"
-                                    ng-click="distanceChart.hover && pickDistance(distanceChart.hover.key)" />
+                                <rect class="agx-hit" [attr.x]="across().left" [attr.y]="across().top"
+                                    [attr.width]="across().right - across().left" [attr.height]="across().bottom - across().top"
+                                    (click)="pickHovered()" />
                             </svg>
-                            <div class="agx-readout" ng-if="distanceChart.hover" ng-class="{'is-flipped': distanceChart.hover.x > distanceChart.width * 0.6}"
-                                ng-style="{left: (distanceChart.hover.x / distanceChart.width * 100) + '%', top: (distanceChart.top / distanceChart.height * 100) + '%'}">
-                                <div class="agx-readout-title">{{distanceChart.hover.label}}</div>
-                                <div>Factor <strong>{{distanceChart.hover.factor}}</strong></div>
-                                <div>Standard <strong>{{distanceChart.hover.time}}</strong></div>
-                                <div class="agx-readout-note">{{distanceChart.hover.fitted ? 'Key distance: fitted to the records' : 'Interpolated: click to try it'}}</div>
-                            </div>
+                            @if (hover(); as at) {<div class="agx-readout" [class.is-flipped]="at.x > across().width * 0.6"
+                                [style.left.%]="at.x / across().width * 100" [style.top.%]="across().top / across().height * 100">
+                                <div class="agx-readout-title">{{at.label}}</div>
+                                <div>Factor <strong>{{at.factor}}</strong></div>
+                                <div>Standard <strong>{{at.time}}</strong></div>
+                                <div class="agx-readout-note">{{at.fitted ? 'Key distance: fitted to the records' : 'Interpolated: click to try it'}}</div>
+                            </div>}
                         </div>
                     </div>
                     <div class="about-ag-legend">

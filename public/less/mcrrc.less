@@ -14303,7 +14303,7 @@ advanced-filter-panel {
 }
 
 // =====================================
-// PUBLIC: RACE SERIES (series.html, seriesDetail.html)
+// PUBLIC: RACE SERIES (ng/pages/series)
 // =====================================
 .individual-results.series-list {
     // # | series | distance | years | editions | results; the count of series is
@@ -22284,7 +22284,7 @@ app-banner-stage {
     }
 }
 
-// ---------- Pace adjustment tool (tempAdjustment.html) ----------
+// ---------- Pace adjustment tool (ng/pages/tools) ----------
 @media @{phone} {
     .temp-adjustment-tool.jumbotron {
         // Temperature, dew point and pace side by side, labels above
@@ -22865,7 +22865,7 @@ app-banner-stage {
         grid-template-columns: 1fr auto;
         row-gap: 6px;
 
-        > dir-pagination-controls {
+        > dir-pagination-controls, > app-pages {
             order: -1;
             grid-column: 1 / -1;
             text-align: center;
@@ -22904,7 +22904,7 @@ app-banner-stage {
     }
 }
 
-// ---------- Race and series pages: the header (raceDetail.html, seriesDetail.html) ----------
+// ---------- Race and series pages: the header (raceDetail.html, ng/pages/series) ----------
 @media @{phone} {
     .race-detail-page {
         .rd-racemeta .rd-meta-item {
@@ -23262,7 +23262,7 @@ app-banner-stage {
     }
 }
 
-// ---------- Ranked lists: one line per entry (stats/team.html, notacult.html) ----------
+// ---------- Ranked lists: one line per entry (stats/team.html, ng/pages/not-a-cult) ----------
 // Name (and its small detail) on the left, the figure on the right, rather
 // than the figure alone on a second line: the top-10 lists half as tall
 @media @{phone} {
@@ -23334,7 +23334,8 @@ app-banner-stage {
         margin-right: 20px;
     }
 
-    > .stats-view > [ui-view] > .jumbotron {
+    > .stats-view > [ui-view] > .jumbotron,
+    > .stats-view > [ui-view] > ng-page .jumbotron {
         padding-top: 0;
         min-height: 654px; // the box's 730px, less the 76px of the frame above it
     }
@@ -23353,7 +23354,8 @@ app-banner-stage {
         overflow-x: hidden;
         overflow-x: clip;
 
-        > .stats-view > [ui-view] > .jumbotron {
+        > .stats-view > [ui-view] > .jumbotron,
+        > .stats-view > [ui-view] > ng-page .jumbotron {
             min-height: 0;
         }
     }
@@ -24965,7 +24967,7 @@ app-banner-stage {
 // (resultDetail.html .rd-equiv) A tile per road distance, like the "In X's
 // racing" counts: the distance, the equivalent time, their best ever there
 // and how it compares. One row on desktop; two per row on phones. The age
-// grade calculator's equivalents (agegrade.html .ag-equiv) use the same tiles.
+// grade calculator's equivalents (ng/pages/tools, .ag-equiv) use the same tiles.
 .rd-equiv {
     .panel-heading small {
         margin-left: 6px;

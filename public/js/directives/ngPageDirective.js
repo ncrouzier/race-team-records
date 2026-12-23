@@ -3,9 +3,10 @@
 // Downloads Angular the first time one is opened, has it draw the page in
 // here, and removes it when the visitor leaves. `site` is all that Angular
 // uses of AngularJS: ng/site/site.ts describes it, and the two must agree.
-angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$exceptionHandler', '$state', '$location', '$transitions', 'AuthService', 'NotificationService', 'Analytics', 'MembersService', 'VolunteerJobsService', 'ResultsService', function($http, $q, $rootScope, $exceptionHandler, $state, $location, $transitions, AuthService, NotificationService, Analytics, MembersService, VolunteerJobsService, ResultsService) {
+angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$exceptionHandler', '$state', '$location', '$transitions', 'AuthService', 'NotificationService', 'Analytics', 'MembersService', 'VolunteerJobsService', 'ResultsService', 'SeriesService', 'MemberThumbsService', 'PageTitleService', '$compile', function($http, $q, $rootScope, $exceptionHandler, $state, $location, $transitions, AuthService, NotificationService, Analytics, MembersService, VolunteerJobsService, ResultsService, SeriesService, MemberThumbsService, PageTitleService, $compile) {
     var cachedLists = {
         members: function() { return MembersService.getMembersWithCacheSupport({}); },
+        membersWithAwards: function() { return MembersService.getMembersWithCacheSupport({ select: 'firstname lastname username achievements sex pictureLink' }); },
         volunteerJobs: function() { return VolunteerJobsService.getVolunteerJobsWithCacheSupport(); },
         // (not copied below: the full list, shared by every page)
         races: function() { return ResultsService.getRaceResultsWithCacheSupport({}); }
@@ -15,6 +16,19 @@ angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$e
     function form(open) {
         return $q.when().then(open).then(function(saved) { return saved && saved._id ? { _id: saved._id } : null; }, function() { return null; });
     }
+
+    // A directive drawn in an element of Angular's
+    function part(html, element, values) {
+        var scope = angular.extend($rootScope.$new(true), values);
+        angular.element(element).append($compile(html)(scope));
+        return {
+            show: function(changes) { scope.$evalAsync(function() { angular.extend(scope, changes); }); },
+            remove: function() { scope.$destroy(); }
+        };
+    }
+
+    // What sets the title gives it back when this is destroyed: with the page
+    var titleScope = null;
 
     var site = {
         request: function(method, url, options) {
@@ -62,6 +76,20 @@ angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$e
         addResult: function(submission) {
             return form(function() { return ResultsService.showAddResultFromSubmission(submission); });
         },
+        series: function() { return SeriesService.getList(); },
+        oneSeries: function(id) { return SeriesService.getSeries(id); },
+        photoOf: function(memberId) { return MemberThumbsService.get(memberId); },
+        setTitle: function(title) {
+            if (titleScope) PageTitleService.set(titleScope, title);
+        },
+        podium: function(element) {
+            var podium = part('<age-podium percent="percent" sex="sex"></age-podium>', element, { percent: null, sex: null });
+            return { show: function(percent, sex) { podium.show({ percent: percent, sex: sex }); }, remove: podium.remove };
+        },
+        weatherMap: function(element, picked) {
+            var map = part('<weather-map weather="weather" on-pick="picked(lat, lon)"></weather-map>', element, { weather: null, picked: picked });
+            return { show: function(weather) { map.show({ weather: weather }); }, remove: map.remove };
+        },
         showBanner: function(banner) {
             $rootScope.$evalAsync(function() { $rootScope.$broadcast('banner:preview', banner); });
         },
@@ -92,6 +120,7 @@ angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$e
         restrict: 'E',
         link: function(scope, element, attrs) {
             var remove = null, gone = false;
+            titleScope = scope;
             // The browser tests wait for this class to go (tests/browser/fixtures.js)
             element.css('display', 'block').addClass('ng-page-loading');
 
@@ -111,6 +140,7 @@ angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$e
 
             scope.$on('$destroy', function() {
                 gone = true;
+                if (titleScope === scope) titleScope = null;
                 if (remove) remove();
             });
         }

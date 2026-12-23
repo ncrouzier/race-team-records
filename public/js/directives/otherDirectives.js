@@ -306,7 +306,7 @@ angular.module('mcrrcApp').directive('navTabs', ['$timeout', '$window', '$transi
         // glides there at once, before the page has loaded
         var offStart = $transitions.onStart({}, function (trans) {
           var from = trans.from().name;
-          var leaving = slot && slot.querySelector('[ui-view] > .jumbotron');
+          var leaving = slot && slot.querySelector('[ui-view] > .jumbotron, [ui-view] > ng-page .jumbotron');
           if (leaving && tabFor(from)) statsCopies.take(from, leaving);
           var target = tabFor(trans.to().name);
           if (target) {
@@ -419,7 +419,7 @@ angular.module('mcrrcApp').directive('navTabs', ['$timeout', '$window', '$transi
       }
 
       // The new page is in: back in place under the panel, which goes once
-      // the page has loaded (no spinner showing), at most 1.5s later
+      // the page has loaded (no spinner showing, or Angular page on its way), at most 1.5s later
       function uncover() {
         if (!cover) return;
         var panel = cover;
@@ -429,7 +429,7 @@ angular.module('mcrrcApp').directive('navTabs', ['$timeout', '$window', '$transi
       }
 
       function busy() {
-        return Array.prototype.some.call(slot.querySelectorAll('.fa-spin'), function (el) {
+        return Array.prototype.some.call(slot.querySelectorAll('.fa-spin, .ng-page-loading'), function (el) {
           return el.offsetParent !== null;
         });
       }

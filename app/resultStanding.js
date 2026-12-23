@@ -13,7 +13,7 @@
 }(this, function () {
     'use strict';
 
-    // Same convention as the age records grid (RecordsGridService)
+    // Same convention as the age records grid (ng/pages/records/record-grid.ts)
     function ageAtDate(birthday, date) {
         const bd = new Date(birthday);
         const d = new Date(date);

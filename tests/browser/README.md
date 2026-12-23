@@ -19,6 +19,16 @@ You need MongoDB running on this machine, Google Chrome, and a built site
 | `npm run test:browser:update` | Takes the screenshots again: the new "how it should look" |
 | `npm run test:browser:behaviour` | The behaviour tests only |
 
+Two runs can go at the same time when one has another port: it then has its own
+database and report too. The whole suite in about half the time:
+
+```
+npx playwright test -c tests/browser --project=desktop --project=phone
+BROWSER_TESTS_ONLY_BEHAVIOUR=1 BROWSER_TESTS_PORT=8199 npx playwright test -c tests/browser --project=behaviour
+```
+
+Do not build or change the site's files meanwhile.
+
 The screenshots are not in git, because they depend on the computer (its fonts
 and its Chrome). **Before a change** you want to check, run
 `npm run test:browser:update` on the code as it was, then make the change and

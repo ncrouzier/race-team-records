@@ -216,8 +216,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             }
         }).state('/about-agegrading', {
             url: '/about-agegrading',
-            templateUrl: 'views/about.html',
-            controller: 'AboutAgeGradingController'
+            template: '<ng-page page="about-agegrading"></ng-page>'
         })
         .state('/races', {
             url: '/races/:raceId',
@@ -292,12 +291,10 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             controller: 'RecordsController'
         }).state('/records/age', {
             url: "/records/age",
-            templateUrl: "views/ageRecords.html",
-            controller: 'AgeRecordsController'
+            template: '<ng-page page="age-records"></ng-page>'
         }).state('/records/year', {
             url: "/records/year",
-            templateUrl: "views/yearRecords.html",
-            controller: 'YearRecordsController'
+            template: '<ng-page page="year-records"></ng-page>'
         }).state('/stats', {
             // The Stats pages' shared frame: their tab row stays while the
             // pages under it change (views/stats/shell.html)
@@ -356,19 +353,16 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
         }).state('/stats/awards', {
             parent: '/stats',
             url: "/awards",
-            templateUrl: "views/stats/awards.html",
-            controller: 'StatsController'
+            template: '<ng-page page="awards"></ng-page>'
         }).state('/tools', {
             url: "/tools",
             redirectTo: '/tools/agegrade'
         }).state('/tools/agegrade', {
             url: "/tools/agegrade",
-            templateUrl: "views/agegrade.html",
-            controller: 'AgeGradeController'
+            template: '<ng-page page="age-grade"></ng-page>'
         }).state('/tools/paceAdjustment', {
             url: "/tools/paceAdjustment",
-            templateUrl: "views/tempAdjustment.html",
-            controller: 'TempAdjustmentController'
+            template: '<ng-page page="pace-adjustment"></ng-page>'
         }).state('/tools/resultExtractor', {
             url: "/tools/result-extractor",
             templateUrl: "views/resultExtractor.html",
@@ -400,8 +394,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
         })
         .state('/notacult', {
             url: "/notacult",
-            templateUrl: "views/notacult.html",
-            controller: 'ParkrunStatsController'
+            template: '<ng-page page="not-a-cult"></ng-page>'
         })
         .state('/comp-race-forms', {
             url: "/comp-race-forms",
@@ -433,13 +426,11 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
         // Public: the same race across editions, confirmed links only
         .state('/series', {
             url: "/series",
-            templateUrl: "views/series.html",
-            controller: 'SeriesListController'
+            template: '<ng-page page="series-list"></ng-page>'
         })
         .state('/series-detail', {
             url: "/series/:seriesId",
-            templateUrl: "views/seriesDetail.html",
-            controller: 'SeriesDetailController'
+            template: '<ng-page page="series"></ng-page>'
         })
         // Admin: members' correction requests (app/correctionRoutes.js)
         .state('/corrections', {

@@ -1,0 +1,266 @@
+<div class="jumbotron race-detail-page series-page">
+
+    @if (!series() && !problem()) {<div class="rd-loading"><i class="fa fa-spinner fa-spin"></i> Loading series...</div>}
+
+    @if (problem()) {<div class="rd-empty">
+        <h3>{{ problem() === 'missing' ? 'Series not found' : 'The series could not be loaded' }}</h3>
+        <p><a siteLink href="/series">See all race series</a></p>
+    </div>}
+
+    @if (series(); as series) {@let stats = series.stats;<div>
+
+        <!-- Name, meta and the series' figures -->
+        <div class="rd-hero rd-hero-race">
+            <div class="rd-hero-head">
+                <div class="rd-title-row">
+                    <h2 class="rd-racename" [class.rd-title-long]="series.name.length > 40">{{ series.name }}
+                        @if (series.clubRace) {<img class="club-mark" src="/images/mcrrc_logo_256.png" alt="MCRRC club race" appTooltip="MCRRC club race"> }
+                    </h2>
+                    @if (user()?.role === 'admin') {<div class="rd-hero-actions">
+                        <a class="btn btn-xs btn-default rd-edit-btn"
+                            siteLink [href]="'/race-series/' + series._id" appTooltip="Edit this series"
+                            track="admin_action" [trackParams]="{action: 'series_edit_open', source: 'series_page'}">
+                            <i class="fa fa-pencil"></i>
+                        </a>
+                    </div>}
+                </div>
+                <div class="rd-racemeta">
+                    <span class="rd-meta-item"><a siteLink href="/series"><i class="fa fa-calendar-check-o"></i> Race series</a></span>
+                    <span class="rd-meta-item"><i class="fa fa-calendar"></i> {{ yearsText(stats.summary) }}</span>
+                    @if (series.location) {<span class="rd-meta-item">
+                        <i class="fa fa-map-marker"></i> {{ series.location }}
+                        @if (stateFlag(series.location); as flag) {<img #image [src]="flag" [alt]="series.location" class="location-flag" (error)="image.style.display = 'none'"> }
+                    </span> }
+                    @if (series.racetype) {<span class="rd-meta-item">
+                        <i class="fa fa-road"></i> {{ series.racetype.name }}
+                        @if (series.racetype.surface) {<span>({{ series.racetype.surface }})</span> }
+                    </span> }
+                </div>
+            </div>
+
+            <div class="rd-hero-figures">
+                <div class="rd-figure">
+                    <div class="rd-figure-value">{{ stats.summary.editions }}</div>
+                    <div class="rd-figure-label">{{ stats.summary.editions === 1 ? 'edition' : 'editions' }}</div>
+                </div>
+                <div class="rd-figure">
+                    <div class="rd-figure-value">{{ stats.summary.results }}</div>
+                    <div class="rd-figure-label">team results</div>
+                    <div class="rd-figure-detail">by {{ stats.summary.runners }} runners</div>
+                </div>
+                @if (stats.bests.men.length) {<div class="rd-figure">
+                    <div class="rd-figure-value">{{ timeText(stats.bests.men[0].time) }}</div>
+                    <div class="rd-figure-label">fastest man</div>
+                    <div class="rd-figure-detail"><span [class.sd-me]="isMe(stats.bests.men[0].member)">{{ stats.bests.men[0].member.firstname }} {{ stats.bests.men[0].member.lastname }}</span>, {{ stats.bests.men[0].date | date:'y':'UTC' }}</div>
+                </div>}
+                @if (stats.bests.women.length) {<div class="rd-figure">
+                    <div class="rd-figure-value">{{ timeText(stats.bests.women[0].time) }}</div>
+                    <div class="rd-figure-label">fastest woman</div>
+                    <div class="rd-figure-detail"><span [class.sd-me]="isMe(stats.bests.women[0].member)">{{ stats.bests.women[0].member.firstname }} {{ stats.bests.women[0].member.lastname }}</span>, {{ stats.bests.women[0].date | date:'y':'UTC' }}</div>
+                </div>}
+                @if (stats.bests.teams.length && !stats.bests.men.length && !stats.bests.women.length) {<div class="rd-figure"
+                    [appTooltip]="namesOf(stats.bests.teams[0].members)">
+                    <div class="rd-figure-value">{{ timeText(stats.bests.teams[0].time) }}</div>
+                    <div class="rd-figure-label">fastest team</div>
+                    <div class="rd-figure-detail" [class.sd-me]="includesMe(stats.bests.teams[0].members)">{{ stats.bests.teams[0].date | date:'y':'UTC' }}, {{ stats.bests.teams[0].members.length <= 2 ? namesOf(stats.bests.teams[0].members) : stats.bests.teams[0].members.length + ' runners' }}</div>
+                </div>}
+                @if (stats.summary.genderPodiums) {<div class="rd-figure">
+                    <div class="rd-figure-value">{{ stats.summary.genderPodiums }}</div>
+                    <div class="rd-figure-label">gender podiums</div>
+                </div>}
+                <!-- How the course rates: members' age grade here against their usual,
+                     at the same distance and surface first, then on the same surface -->
+                @if (stats.course; as course) {<div class="rd-figure" [appTooltip]="courseText(series)" tooltipClass="tooltip-wrap">
+                    <div class="rd-figure-value">{{ signed((course.sameDistance || course.sameSurface)!.diff) }}</div>
+                    <div class="rd-figure-label">age grade vs usual <i class="fa fa-question-circle"></i></div>
+                    @if (course.sameDistance) {<div class="rd-figure-detail">
+                        at {{ series.racetype?.name }}@if (course.sameSurface) {<span>;
+                            {{ signed(course.sameSurface.diff) }} vs any {{ series.racetype?.surface }} race</span> }
+                    </div>}
+                    @if (!course.sameDistance) {<div class="rd-figure-detail">vs any {{ series.racetype?.surface }} race</div>}
+                </div>}
+            </div>
+        </div>
+
+        <!-- Editions -->
+        <div class="panel panel-default rd-panel">
+            <div class="panel-heading">Editions</div>
+            <div class="panel-body rd-table-body">
+                <div class="table-responsive pc-wrap">
+                    <table class="table rd-results-table pc-table">
+                        <thead>
+                            <tr>
+                                <th>DATE</th>
+                                <th>RACE</th>
+                                <th class="text-center">TEAM RESULTS</th>
+                                @if (stats.summary.teamSeries) {<th>FASTEST</th>}
+                                @if (!stats.summary.teamSeries) {<th>FASTEST MEN</th>}
+                                @if (!stats.summary.teamSeries) {<th>FASTEST WOMEN</th>}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (e of editions.rows(); track e.race._id) {<tr>
+                                <td class="pc-detail pc-order-2">{{ e.race.racedate | date:'MMM d, y':'UTC' }}</td>
+                                <td class="pc-main">
+                                    <a siteLink [href]="'/races/' + e.race._id" track="select_content" [trackParams]="{content_type: 'race', item_id: e.race._id, source: 'series_editions'}">{{ e.race.racename }}</a>
+                                    @if (e.race.clubRace && !series.clubRace) {<img class="club-mark" src="/images/mcrrc_logo_256.png" alt="MCRRC club race" appTooltip="MCRRC club race"> }
+                                    @if (e.offDistance) {<span class="sd-aside"
+                                        appTooltip="Run at another distance: not counted for times">({{ e.race.racetype?.isVariable && e.race.distanceName ? e.race.distanceName : e.race.racetype?.name }})</span> }
+                                </td>
+                                <td class="text-center pc-side">{{ e.results }}<span class="pc-phone-inline"> {{ e.results === 1 ? 'result' : 'results' }}</span></td>
+                                @if (stats.summary.teamSeries) {<td class="pc-line" data-label="Fastest" [class.pc-empty]="!e.fastest">
+                                    @if (e.fastest) {<span>{{ timeText(e.fastest.time) }}
+                                        @if (!e.fastest.team) {<span class="text-muted" [class.sd-me]="isMe(e.fastest.members[0])">{{ e.fastest.members[0].firstname }} {{ e.fastest.members[0].lastname }}</span> }
+                                        @if (e.fastest.team) {<span class="text-muted" [class.sd-me]="includesMe(e.fastest.members)">{{ namesOf(e.fastest.members) }}</span>}</span> }
+                                </td>}
+                                @if (!stats.summary.teamSeries) {<td class="pc-line" data-label="Men" [class.pc-empty]="!e.fastestMan">
+                                    @if (e.fastestMan) {<span>{{ timeText(e.fastestMan.time) }}
+                                        <span class="text-muted" [class.sd-me]="isMe(e.fastestMan.member)">{{ e.fastestMan.member.firstname }} {{ e.fastestMan.member.lastname }}</span></span> }
+                                </td>}
+                                @if (!stats.summary.teamSeries) {<td class="pc-line" data-label="Women" [class.pc-empty]="!e.fastestWoman">
+                                    @if (e.fastestWoman) {<span>{{ timeText(e.fastestWoman.time) }}
+                                        <span class="text-muted" [class.sd-me]="isMe(e.fastestWoman.member)">{{ e.fastestWoman.member.firstname }} {{ e.fastestWoman.member.lastname }}</span></span> }
+                                </td>}
+                            </tr>}
+                        </tbody>
+                    </table>
+                </div>
+                <app-pages [paging]="editions" />
+            </div>
+        </div>
+
+        <!-- Best performances -->
+        <div class="row">
+            @for (list of bestLists(); track list.title) {<div [class]="bestColumn()">
+                <div class="panel panel-default rd-panel">
+                    <div class="panel-heading">{{ list.title }}</div>
+                    <div class="panel-body rd-table-body">
+                        @if (!list.solo.length && !list.teams) {<p class="rd-nodata">No results yet.</p>}
+                        @else {<table class="table sd-best-table">
+                            <tbody>
+                                @for (b of list.teams ?? list.solo; track b.resultId) {
+                                    @let people = 'members' in b ? b.members : [b.member];
+                                    <tr [class.sd-mine]="includesMe(people)">
+                                        <td class="sd-rank">{{ $index + 1 }}</td>
+                                        <td [class.sd-team-names]="list.teams">
+                                            @for (person of people; track person._id) {<span><a siteLink [href]="'/members/' + person.username">{{ person.firstname }} {{ person.lastname }}</a>{{ $last ? '' : ', ' }}</span> }
+                                        </td>
+                                        <td class="text-right sd-value">
+                                            <a siteLink [href]="'/results/' + b.resultId" title="Open this result"
+                                                track="select_content" [trackParams]="{content_type: 'result', item_id: b.resultId, source: 'series_bests'}">
+                                                {{ list.ageGrade && 'agegrade' in b ? (b.agegrade | number:'1.2-2') + '%' : timeText(b.time) }}
+                                            </a>
+                                        </td>
+                                        <td class="text-muted text-right">{{ b.date | date:'y':'UTC' }}</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>}
+                    </div>
+                </div>
+            </div>}
+        </div>
+        @if (offDistance()) {<p class="text-muted sd-note">
+            Editions run at another distance count for turnout@if (stats.summary.hasAgeGrades) {<span> and age grade</span>}, not for times.
+        </p>}
+
+        <!-- Members -->
+        <div class="panel panel-default rd-panel">
+            <div class="panel-heading rd-chart-heading">
+                <span>Members <small>— {{ stats.members.length }} who ran it</small>
+                    @if (myRow() !== -1) { <a class="sd-show-me" href="" (click)="showMe($event)">Show me</a> }</span>
+                <input class="form-control input-sm sd-member-search" #find (input)="search(find.value)" placeholder="Find a member">
+            </div>
+            <div class="panel-body rd-table-body">
+                <div class="table-responsive pc-wrap">
+                    <table class="table rd-results-table sd-members-table pc-table">
+                        <thead>
+                            <tr>
+                                <!-- Click a heading to sort; again to reverse -->
+                                <th class="hoverhand sd-sortable pc-sortable" (click)="sortOn('name')">MEMBER <i class="fa" [class]="icon('name')"></i></th>
+                                <th class="hoverhand sd-sortable text-center pc-sortable" (click)="sortOn('count')">EDITIONS <i class="fa" [class]="icon('count')"></i></th>
+                                <th class="hoverhand sd-sortable text-center pc-sortable" (click)="sortOn('years')">YEARS <i class="fa" [class]="icon('years')"></i></th>
+                                <th class="hoverhand sd-sortable text-center pc-sortable" (click)="sortOn('best')">BEST TIME <i class="fa" [class]="icon('best')"></i></th>
+                                @if (stats.summary.hasAgeGrades) {<th class="hoverhand sd-sortable text-center pc-sortable" (click)="sortOn('ageGrade')">BEST AGE GRADE <i class="fa" [class]="icon('ageGrade')"></i></th>}
+                            </tr>
+                        </thead>
+                        @for (m of paging.rows(); track m.member._id) {<tbody>
+                            <tr class="hoverhand" (click)="toggle(m)" [class.sd-mine]="isMe(m.member)">
+                                <td class="pc-main">
+                                    <i class="fa fa-fw text-muted" [class.fa-caret-down]="open().has(m.member._id)" [class.fa-caret-right]="!open().has(m.member._id)"></i>
+                                    <a siteLink [href]="'/members/' + m.member.username" (click)="$event.stopPropagation()">{{ m.member.firstname }} {{ m.member.lastname }}</a>
+                                </td>
+                                <td class="text-center pc-detail pc-order-2" data-label="Editions">{{ m.count }}</td>
+                                <td class="text-center pc-detail pc-order-2">{{ yearsText(m) }}</td>
+                                <td class="text-center pc-side">{{ m.best ? timeText(m.best.time) : '—' }}@if (m.best?.team && !stats.summary.teamSeries) {<span class="sd-aside"
+                                        appTooltip="With a team, such as a relay">(team)</span>}</td>
+                                @if (stats.summary.hasAgeGrades) {<td class="text-center pc-detail pc-order-2" data-label="Best AG">{{ m.bestAgeGrade ? (m.bestAgeGrade | number:'1.2-2') + '%' : '—' }}</td>}
+                            </tr>
+                            <!-- Every time this member ran it, newest first -->
+                            @if (open().has(m.member._id)) {<tr class="sd-history pc-block">
+                                <td [attr.colspan]="stats.summary.hasAgeGrades ? 5 : 4">
+                                    <table class="table table-condensed sd-history-table pc-table">
+                                        <thead>
+                                            <tr>
+                                                <th>DATE</th>
+                                                <th>EDITION</th>
+                                                <th class="text-right">TIME</th>
+                                                <th class="text-right" title="Behind this member's best time here">VS BEST</th>
+                                                <th class="text-right">PACE</th>
+                                                @if (stats.summary.hasAgeGrades) {<th class="text-right" title="Age grade">AG</th>}
+                                                <th class="text-right" title="Overall place">PLACE</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @for (h of m.history; track h.resultId) {<tr>
+                                                <td class="sd-nowrap pc-detail pc-order-2">{{ h.date | date:'MMM d, y':'UTC' }}</td>
+                                                <td class="pc-main">
+                                                    <a siteLink [href]="'/results/' + h.resultId" title="Open this result"
+                                                        track="select_content" [trackParams]="{content_type: 'result', item_id: h.resultId, source: 'series_member_history'}">{{ h.racename }}</a>
+                                                    <!-- In a team series every row is a team's: say who with.
+                                                         Elsewhere, flag the odd relay. -->
+                                                    @if (h.team && stats.summary.teamSeries && h.teammates.length) {<span class="sd-aside"
+                                                        appTooltip="Club members on the same team">(with {{ namesOf(h.teammates) }})</span> }
+                                                    @if (h.team && !stats.summary.teamSeries) {<span class="sd-aside"
+                                                        [appTooltip]="'A team result, such as a relay' + (h.teammates.length ? ', with ' + namesOf(h.teammates) : '')">(team)</span> }
+                                                    @if (h.runs) {<span class="sd-aside"
+                                                        [appTooltip]="otherRuns(h)">({{ h.runs }} runs)</span> }
+                                                    @if (h.offDistance) {<span class="sd-aside"
+                                                        appTooltip="Run at another distance: not compared on time">({{ h.distance }})</span> }
+                                                </td>
+                                                <!-- Every value sits in the same box, so shading the best moves nothing -->
+                                                <td class="text-right sd-num sd-time pc-side">
+                                                    @if (h.time > 0) {<span class="sd-val" [class.sd-val-best]="h.bestTime"
+                                                        [appTooltip]="h.bestTime ? 'Best time here' : null">{{ timeText(h.time) }}</span> }
+                                                </td>
+                                                <td class="text-right sd-num text-muted pc-detail pc-order-2">
+                                                    @if (h.behindBest > 0) {<span>+{{ timeText(h.behindBest) }}</span> }
+                                                    @if (h.bestTime) {<span>best</span> }
+                                                </td>
+                                                <td class="text-right sd-num pc-detail pc-order-2">{{ perMile(h.pace) }}</td>
+                                                @if (stats.summary.hasAgeGrades) {<td class="text-right sd-num pc-detail pc-order-2">
+                                                    @if (h.agegrade) {<span class="sd-val" [class.sd-val-best]="h.bestAgeGrade"
+                                                        [appTooltip]="h.bestAgeGrade ? 'Best age grade here' : null">{{ h.agegrade | number:'1.2-2' }}%</span> }
+                                                </td>}
+                                                <td class="text-right sd-num pc-detail pc-order-2" data-label="Place">
+                                                    @if (h.place; as place) {<span [appTooltip]="placeText(place)">
+                                                        @if (place.overallrank) {<span>{{ place.overallrank }}@if (place.overalltotal) {<small>/{{ place.overalltotal }}</small>}</span> }
+                                                        @if (!place.overallrank && place.genderrank) {<span>{{ place.genderrank }}@if (place.gendertotal) {<small>/{{ place.gendertotal }}</small> } <small>(gender)</small></span> }
+                                                    </span> }
+                                                </td>
+                                            </tr>}
+                                        </tbody>
+                                    </table>
+                                    <div class="sd-history-key">
+                                        <span class="sd-val sd-val-best">&nbsp;&nbsp;&nbsp;</span> best time@if (stats.summary.hasAgeGrades) {<span> and best age grade</span> } here
+                                    </div>
+                                </td>
+                            </tr>}
+                        </tbody>}
+                    </table>
+                </div>
+                <app-pages [paging]="paging" />
+            </div>
+        </div>
+    </div>}
+</div>

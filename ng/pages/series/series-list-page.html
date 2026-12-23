@@ -1,0 +1,82 @@
+<div class="jumbotron race-results-page">
+    <!-- Laid out like Individual Results (directives/individualResults.html) -->
+    <div class="individual-results series-list">
+
+        <div class="results-filter-bar">
+            <div class="results-search">
+                <i class="fa fa-search"></i>
+                <input #field type="text" class="form-control input-sm" (input)="type(field.value)" placeholder="Race series..." autofocus>
+                <span class="searchclear fa fa-times-circle" [class.ng-hide]="!text()" (click)="field.value = ''; search('')"></span>
+            </div>
+            <button type="button" class="mcrrc-btn" [class.is-on]="clubOnly()" (click)="toggleClub()" [attr.aria-pressed]="clubOnly()">
+                <i class="fa" [class.fa-check-square-o]="clubOnly()" [class.fa-square-o]="!clubOnly()"></i>
+                <img class="club-mark" src="/images/mcrrc_logo_256.png" alt=""> MCRRC club races only
+            </button>
+            <!-- The same switch as the two results views -->
+            <div class="results-view-toggle results-filter-bar-end" role="tablist">
+                <a role="tab" aria-selected="false" siteLink href="/results"
+                    track="view_switch" [trackParams]="{from: 'race_series', to: 'race_results', via: 'switch'}"><i class="fa fa-flag-checkered"></i> Race Results</a>
+                <a role="tab" aria-selected="false" siteLink href="/individualresults"
+                    track="view_switch" [trackParams]="{from: 'race_series', to: 'individual_results', via: 'switch'}"><i class="fa fa-user"></i> Individual Results</a>
+                <a class="active" role="tab" aria-selected="true" siteLink href="/series"><i class="fa fa-calendar-check-o"></i> Race Series</a>
+            </div>
+        </div>
+
+        <div class="member-card race-results-card">
+        @if (loading()) {
+            <div class="text-center ir-message">
+                <i class="fa fa-spinner fa-spin fa-2x"></i>
+                <p>Loading race series...</p>
+            </div>
+        } @else if (failed()) {
+            <div class="text-center ir-message">
+                <i class="fa fa-exclamation-triangle fa-2x"></i>
+                <p>Could not load the race series.</p>
+            </div>
+        } @else {
+            <ul class="results-list list-group ir-list sl-list">
+                <!-- Click a heading to sort; again to reverse -->
+                <li class="list-group-item resultlistheader ir-row sl-row ir-head">
+                    <span class="ir-num" title="Position in this list, of {{ rows().length | number }} series">#</span>
+                    <span class="hoverhand" (click)="sortOn('name')">SERIES <i class="fa" [class]="icon('name')"></i></span>
+                    <span class="hoverhand" (click)="sortOn('distance')">DISTANCE <i class="fa" [class]="icon('distance')"></i></span>
+                    <span class="hoverhand" (click)="sortOn('years')" title="First and latest edition">YEARS <i class="fa" [class]="icon('years')"></i></span>
+                    <span class="ir-num hoverhand" (click)="sortOn('editions')">EDITIONS <i class="fa" [class]="icon('editions')"></i></span>
+                    <span class="ir-num hoverhand" (click)="sortOn('results')" title="Team results across every edition">RESULTS <i class="fa" [class]="icon('results')"></i></span>
+                </li>
+
+                @if (!rows().length) {
+                    <li class="list-group-item ir-message-row">
+                        No race series match.
+                    </li>
+                }
+
+                @for (s of paging.rows(); track s._id) {
+                    <li class="list-group-item resultlistrow ir-row sl-row" (click)="open(s)" title="Open this series">
+                        <span class="ir-num ir-position">{{ first() + $index }}</span>
+                        <span class="sl-name">
+                            <a siteLink [href]="'/series/' + s._id" (click)="$event.stopPropagation()"
+                                track="select_content" [trackParams]="{content_type: 'series', item_id: s._id, source: 'series_list_name'}">{{ s.name }}</a>
+                            @if (s.clubRace) { <img class="club-mark" src="/images/mcrrc_logo_256.png" alt="MCRRC club race" appTooltip="MCRRC club race" tap="club_race"> }
+                        </span>
+                        <span class="ir-distance">{{ s.racetype }}</span>
+                        <span class="ir-date">{{ yearsText(s) }}</span>
+                        <span class="ir-num ir-time sl-editions">{{ s.editions }}</span>
+                        <span class="ir-num sl-results">{{ s.results | number }}</span>
+                    </li>
+                }
+            </ul>
+        }
+
+        <!-- The count, with the pages when there is more than one -->
+        @if (rows().length) {
+            <div class="records-pager">
+                <span class="records-pager-count">
+                    @if (rows().length > ROWS_PER_PAGE) { {{ first() | number }}–{{ last() | number }} of } {{ rows().length | number }} series
+                </span>
+                <app-pages [paging]="paging" />
+            </div>
+        }
+        </div>
+    </div>
+</div>

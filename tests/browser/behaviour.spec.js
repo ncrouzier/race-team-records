@@ -13,9 +13,11 @@ test.describe.configure({ mode: 'default' });
 const RACE = id('c1', 6), RESULT = id('d1', 4);
 const NEWCOMER = 'newcomer@example.com';
 
+const EMAILS_SENT = 'http://127.0.0.1:' + (Number(process.env.BROWSER_TESTS_PORT || 8099) + 1) + '/emails';
+
 // The last email the site "sent" to someone (server.js keeps them)
 async function emailTo(request, address) {
-    const emails = await (await request.get('http://127.0.0.1:8100/emails')).json();
+    const emails = await (await request.get(EMAILS_SENT)).json();
     return emails.filter(email => JSON.stringify(email.to).includes(address)).pop();
 }
 
@@ -1149,7 +1151,7 @@ test.describe('changes', () => {
         await page.locator('textarea[name=message]').fill('Hello from the browser tests');
         await page.getByRole('button', { name: 'Send' }).click();
         await expect(page.locator('.alert-success')).toBeVisible();
-        const emails = await (await request.get('http://127.0.0.1:8100/emails')).text();
+        const emails = await (await request.get(EMAILS_SENT)).text();
         expect(emails).toContain('Hello from the browser tests');
     });
 
@@ -1325,3 +1327,88 @@ test('banners: made from a photo, tagged, saved, renamed and deleted', async ({ 
     await expect(card).toHaveCount(0);
 });
 
+
+test.describe('the public pages', () => {
+    test('a record in the grid opens its race, and a parkrun the results there', async ({ page }) => {
+        // (first, before this browser keeps the races)
+        await page.route('**/api/raceinfos?*', async route => {
+            const response = await route.fetch(), races = await response.json();
+            const real = races.find(race => (race.results || []).length > 2);
+            await route.fulfill({ response, json: races.concat({ ...real, _id: 'p1', racename: 'Oak Park parkrun #7' }) });
+        });
+        await open(page, '/notacult');
+        await page.getByText('Oak Park parkrun', { exact: true }).first().click();
+        await expect(page).toHaveURL(/\/results\?.*q=Oak(\+|%20)Park(\+|%20)parkrun/);
+
+        await open(page, '/records/age');
+        await page.locator('td.record-cell.has-record').first().click();
+        await expect(page).toHaveURL(/\/races\/\w+/);
+        await page.goBack();
+        await expect(page.locator('td.record-cell.has-record').first()).toBeVisible();
+    });
+
+    test('from the race series to one edition, with the names in the tab', async ({ page }) => {
+        // ("Cherry Pit 5K", which an earlier test renames)
+        await open(page, '/series');
+        await expect(page).toHaveTitle(/Race Series/);
+        await page.getByPlaceholder('Race series...').fill('cherry');
+        await expect(page.locator('.sl-row.resultlistrow')).toHaveCount(1);
+        await page.locator('.sl-row.resultlistrow').first().click();
+        await expect(page).toHaveURL(/\/series\/\w+/);
+        await expect(page).toHaveTitle(/Cherry Pit/);
+        await page.locator('.rd-table-body a').first().click();
+        await expect(page).toHaveURL(/\/races\/\w+/);
+        await expect(page).not.toHaveTitle(/^Race Series/);
+        await page.goBack();
+        await expect(page).toHaveTitle(/Cherry Pit/);
+    });
+
+    test('the Stats tabs lead to the awards and away again', async ({ page }) => {
+        await open(page, '/stats/awards');
+        await expect(page.locator('.awards-title')).toBeVisible();
+        await page.locator('.stats-shell .nav-tabs').getByText('Volunteering Stats').click();
+        await expect(page).toHaveURL(/\/stats\/volunteer/);
+        await expect(page.locator('.awards-title')).toHaveCount(0);
+        await page.locator('.stats-shell .nav-tabs').getByText('Awards').click();
+        await expect(page.locator('.awards-title')).toBeVisible();
+    });
+
+    test('the calculator: remembered, the arrow keys, and the runner dressed', async ({ page }) => {
+        await open(page, '/tools/agegrade');
+        await page.locator('#age').fill('130');
+        await expect(page.locator('#age')).toHaveValue('110');
+        await page.locator('#age').fill('40');
+        await page.getByRole('button', { name: 'Women', exact: true }).click();
+        await page.locator('#agTime').pressSequentially('2030');
+        await expect(page.locator('.ag-result-detail')).toContainText('5K in 20:30');
+        await page.locator('#agTime').press('ArrowUp');
+        await expect(page.locator('#agTime')).toHaveValue('20:31');
+        await page.locator('.ag-podium-shuffle').click();
+        await expect(dialog(page)).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(dialog(page)).toHaveCount(0);
+        await open(page, '/tools/agegrade');
+        await expect(page.locator('#age')).toHaveValue('40');
+        await expect(page.locator('#agDistance')).toBeVisible();
+    });
+
+    test('the pace: kept, taken from the table, and no weather', async ({ page, problems }) => {
+        await open(page, '/tools/paceAdjustment');
+        await page.locator('#paceInput').fill('7:30');
+        await page.locator('#paceInput').press('ArrowDown');
+        await expect(page.locator('#paceInput')).toHaveValue('7:29');
+        await page.locator('tbody tr').first().locator('td').nth(6).click();
+        await expect(page.locator('#tempInput')).toHaveValue('80');
+        await expect(page.locator('#dewInput')).toHaveValue('50');
+        await page.locator('#tempInput').fill('');
+        await expect(page.locator('#dewInput')).toHaveValue('');
+        await page.context().grantPermissions(['geolocation']);
+        await page.context().setGeolocation({ latitude: 39.08, longitude: -77.15 });
+        await page.route('**/api/weather/current?*', route => route.fulfill({ status: 502, json: { error: 'No weather today' } }));
+        await page.getByRole('button', { name: /current conditions/ }).click();
+        await expect(page.getByText('No weather today')).toBeVisible();
+        expect(problems.splice(0).length).toBe(1);
+        await open(page, '/tools/paceAdjustment');
+        await expect(page.locator('#paceInput')).toHaveValue('7:29');
+    });
+});

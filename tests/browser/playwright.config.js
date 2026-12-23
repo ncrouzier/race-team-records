@@ -2,18 +2,20 @@
 const path = require('path');
 const { defineConfig } = require('@playwright/test');
 
-const PORT = 8099;
+// Another port is another run beside this one, with a database and files of its own
+const PORT = Number(process.env.BROWSER_TESTS_PORT || 8099);
+const own = PORT === 8099 ? '' : '-' + PORT;
 // Shows different pages than the ones in this folder, kept elsewhere
 const shots = process.env.BROWSER_TESTS_SCREENSHOTS || path.join(__dirname, 'screenshots');
 
 module.exports = defineConfig({
     testDir: __dirname,
-    outputDir: path.join(__dirname, 'output'),
+    outputDir: path.join(__dirname, 'output' + own),
     snapshotPathTemplate: shots + '/{projectName}/{arg}{ext}',
     timeout: 60000,
     fullyParallel: true,
     workers: 4,
-    reporter: [['list'], ['html', { open: 'never', outputFolder: path.join(__dirname, 'report') }]],
+    reporter: [['list'], ['html', { open: 'never', outputFolder: path.join(__dirname, 'report' + own) }]],
     expect: {
         timeout: 15000,
         toHaveScreenshot: { animations: 'disabled', caret: 'hide', maxDiffPixels: 20 }

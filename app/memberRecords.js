@@ -15,7 +15,7 @@
 //                 under its first runner's sex). On the goals table, after
 //                 the surfaces.
 //   age records   the fastest time at each single age on race day, per
-//                 surface, sex and distance name (RecordsGridService, the
+//                 surface, sex and distance name (ng/pages/records/record-grid.ts, the
 //                 Records by Age page).
 //
 // buildIndex(results) does the team-wide part once (the route keeps it until

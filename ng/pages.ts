@@ -30,5 +30,14 @@ export const PAGES: Record<string, () => Promise<Type<unknown>>> = {
     'comp-race-forms': () => import('./pages/comp-race-forms/comp-race-forms-page').then(m => m.CompRaceFormsPage),
     'comp-race-form': () => import('./pages/comp-race-forms/comp-race-form-page').then(m => m.CompRaceFormPage),
     'applications': () => import('./pages/applications/applications-page').then(m => m.ApplicationsPage),
-    'banners': () => import('./pages/banners/banners-page').then(m => m.BannersPage)
+    'banners': () => import('./pages/banners/banners-page').then(m => m.BannersPage),
+    'about-agegrading': () => import('./pages/about/about-page').then(m => m.AboutPage),
+    'age-grade': () => import('./pages/tools/age-grade-page').then(m => m.AgeGradePage),
+    'pace-adjustment': () => import('./pages/tools/pace-adjustment-page').then(m => m.PaceAdjustmentPage),
+    'age-records': () => import('./pages/records/record-grid-page').then(m => m.AgeRecordsPage),
+    'year-records': () => import('./pages/records/record-grid-page').then(m => m.YearRecordsPage),
+    'series-list': () => import('./pages/series/series-list-page').then(m => m.SeriesListPage),
+    'series': () => import('./pages/series/series-page').then(m => m.SeriesPage),
+    'awards': () => import('./pages/awards/awards-page').then(m => m.AwardsPage),
+    'not-a-cult': () => import('./pages/not-a-cult/not-a-cult-page').then(m => m.NotACultPage)
 };

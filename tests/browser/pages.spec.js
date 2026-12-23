@@ -1481,3 +1481,264 @@ test('banner editor: states', async ({ page, loginAs, problems, isMobile }) => {
     expect(problems.splice(0).length).toBe(1);
 });
 
+
+// The public pages, first pictured in AngularJS
+const window1 = async (page, name) => {
+    await page.waitForTimeout(600);
+    await expect(page).toHaveScreenshot('public-' + name + '.png', { mask: jumpy(page) });
+};
+// What the server gives, changed on its way: change(data) => data
+const changed = (page, url, change) => page.route(url, async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: change(await response.json()) });
+});
+
+for (const [name, url] of [['age', '/records/age'], ['year', '/records/year']]) {
+    test('record grids: ' + name, async ({ page, loginAs, isMobile }) => {
+        // (the colours are dealt by chance)
+        await page.addInitScript(() => { Math.random = () => 0; });
+        await loginAs('member');
+        await open(page, url);
+        const button = text => page.locator('.age-records-filters label').getByText(text, { exact: true });
+        await picture(page, 'grid-' + name);
+        const cell = page.locator('td.record-cell.has-record').nth(3);
+        if (!isMobile) {
+            await cell.hover();
+            await expect(page.locator('.tooltip')).toBeVisible();
+            await expect(page).toHaveScreenshot('public-grid-' + name + '-tooltip.png');
+        }
+        await page.locator('.member-grid .member-badge').first().click();
+        await picture(page, 'grid-' + name + '-member');
+        await button('Age Grade').click();
+        await button('Women').click();
+        await picture(page, 'grid-' + name + '-women-agegrade');
+        await button('Custom').click();
+        await picture(page, 'grid-' + name + '-custom');
+        await page.locator('.custom-distance-header-actions').getByText('None').click();
+        await picture(page, 'grid-' + name + '-none');
+        await page.locator('.custom-distance-group').first().getByText('All', { exact: true }).click();
+        await expect(page.locator('.custom-distance-option input').first()).toBeChecked();
+        await page.locator('.custom-distance-option input').first().uncheck();
+        await page.locator('.custom-filter-toggle').click();
+        await picture(page, 'grid-' + name + '-folded');
+        // All of it is remembered
+        await open(page, url);
+        await picture(page, 'grid-' + name + '-again');
+        await button('Track').click();
+        await button('Time').click();
+        await picture(page, 'grid-' + name + '-track');
+    });
+}
+
+test('awards: states', async ({ page }) => {
+    const roy = (name, text, img) => ({ name, text, value: img ? { img } : undefined });
+    await svg(page, '**/uploads/roy.svg');
+    await changed(page, '**/api/members?*', members => members.map((member, i) => ({
+        ...member,
+        achievements: [
+            [roy('ROY', 'Runner of the Year Open Female 2025', '/uploads/roy.svg'), roy('MUTROY', 'Mountain/Ultra/Trail Runner of the Year Female 2025')],
+            [roy('ROY', 'Runner of the Year Open Male 2025', '/uploads/roy.svg')], [roy('ROY', 'Runner of the Year Master Female 2024')], [roy('ROY', 'Runner of the Year')]
+        ][i] || []
+    })));
+    await open(page, '/stats/awards');
+    await expect(page.locator('.award-tile')).toHaveCount(5);
+    await picture(page, 'awards');
+});
+
+// The other Stats pages are still AngularJS: from one to the other and back
+test('awards: swiped to and from', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'on a phone only');
+    const swipe = by => page.locator('.stats-view').evaluate(async (slot, distance) => {
+        const at = x => [new Touch({ identifier: 1, target: slot, clientX: x, clientY: 500 })];
+        const send = (type, touches) => slot.dispatchEvent(new TouchEvent(type, { touches, changedTouches: touches, bubbles: true, cancelable: true }));
+        const from = distance > 0 ? 60 : 330;
+        send('touchstart', at(from));
+        for (let i = 1; i <= 8; i++) {
+            send('touchmove', at(from + distance * i / 8));
+            await new Promise(done => setTimeout(done, 16));
+        }
+        send('touchend', []);
+    }, by);
+    await open(page, '/stats/awards');
+    await expect(page.locator('.awards-title')).toBeVisible();
+    await swipe(260);
+    await expect(page).toHaveURL(/year-in-review/);
+    await expect(page.locator('.stats-swipe-panel')).toHaveCount(0);
+    await expect(page.locator('.awards-title')).toHaveCount(0);
+    await swipe(-260);
+    await expect(page).toHaveURL(/awards/);
+    await expect(page.locator('.stats-swipe-panel')).toHaveCount(0);
+    await expect(page.locator('.awards-title')).toBeVisible();
+});
+
+test('about age grading: states', async ({ page, isMobile }) => {
+    await open(page, '/about-agegrading');
+    const graph = page.locator('.agx-plot svg');
+    if (!isMobile) {
+        for (const [i, x, name] of [[0, 0.3, 'young'], [0, 0.9, 'old'], [2, 0.55, 'distance']]) {
+            await graph.nth(i).scrollIntoViewIfNeeded();
+            const box = await graph.nth(i).boundingBox();
+            await page.mouse.move(box.x + box.width * x, box.y + box.height * 0.5);
+            await expect(page.locator('.agx-readout')).toBeVisible();
+            await window1(page, 'about-' + name);
+        }
+        await page.mouse.down();
+        await page.mouse.up();
+    }
+    await page.locator('.about-ag-tryit').getByRole('button', { name: 'Women' }).click();
+    await page.locator('#agxAge').fill('81');
+    await page.locator('#agxDistance').selectOption({ label: '30K' });
+    await expect(page.locator('.about-ag-steps')).toContainText('An 81-year-old woman');
+    await picture(page, 'about-women');
+    await page.locator('#agxDistance').selectOption({ label: '5 mi' });
+    await page.locator('.agx-ruler-mark').filter({ hasText: '4 mi' }).locator('.agx-hit').click({ force: true });
+    await expect(page.locator('#agxDistance')).toHaveValue(/4 miles/);
+    await picture(page, 'about-picked');
+});
+
+test('not a cult: states', async ({ page, isMobile }) => {
+    const places = Array.from({ length: 12 }, (_, i) => ['Oak Park', 'Mill Pond', 'Bay View', 'Cedar Hill', 'North Fork', 'Elm Bridge'][i % 6] + (i > 5 ? ' West' : ''));
+    await changed(page, '**/api/raceinfos?*', races => {
+        const real = races.find(race => (race.results || []).length > 5);
+        return races.concat(places.flatMap((place, i) => Array.from({ length: i % 3 + 1 }, (_, n) => ({
+            ...real, _id: 'p' + i + '-' + n, racename: place + ' parkrun #' + (n + 7), racedate: (2023 + (i + n) % 4) + '-05-0' + (n + 1) + 'T00:00:00.000Z',
+            location: [{ country: 'USA', state: 'MD' }, { country: 'GBR', state: null }, { country: 'USA', state: 'VA' }][i % 3],
+            results: real.results.slice(0, (i * 2 + n) % 6).map((result, k) => ({
+                ...result, _id: 'r' + i + n + k, time: 110000 + ((i * 7 + k * 13 + n) % 29) * 1000, ranking: k === i % 4 ? { overallrank: 1 } : { genderrank: 3 }
+            }))
+        }))));
+    });
+    await open(page, '/notacult');
+    await picture(page, 'notacult');
+    await page.locator('.fa-chevron-right').last().click();
+    await page.getByRole('button', { name: 'Women' }).click();
+    if (!isMobile) await page.locator('.parkrun-list-item').first().hover();
+    await still(page);
+    await expect(page).toHaveScreenshot('state-notacult-more.png', { fullPage: true });
+});
+
+test('series: states', async ({ page, loginAs, isMobile }) => {
+    await loginAs('member');
+    await open(page, '/series');
+    await page.getByPlaceholder('Race series...').fill('cherry');
+    await expect(page.locator('.sl-row.resultlistrow')).toHaveCount(1);
+    await picture(page, 'series-search');
+    await page.locator('.searchclear').click();
+    await page.getByRole('button', { name: /club races only/ }).click();
+    if (!isMobile) await page.locator('.ir-head').getByText('SERIES').click();
+    await picture(page, 'series-club');
+    await page.getByPlaceholder('Race series...').fill('nothing');
+    await expect(page.getByText('No race series match.')).toBeVisible();
+    await picture(page, 'series-none');
+
+    await open(page, '/series/' + SERIES);
+    await picture(page, 'series-member');
+    await page.getByText('Show me').click();
+    await page.waitForTimeout(1000);
+    await picture(page, 'series-history');
+    if (!isMobile) {
+        await tooltip(page, page.locator('.rd-figure').filter({ hasText: 'vs usual' }), 'series-course');
+        await page.locator('.sd-members-table th').getByText('BEST TIME').click();
+    }
+    await page.getByPlaceholder('Find a member').fill('gran');
+    await picture(page, 'series-found');
+});
+
+// A relay, run over another distance once, with places
+test('series: a relay', async ({ page, loginAs, isMobile }) => {
+    const [ann, bo, cy] = ['Ann', 'Bo', 'Cy'].map((firstname, i) => ({ _id: 'm' + i, firstname, lastname: 'Runner', username: firstname.toLowerCase() }));
+    const race = (n, more) => ({ _id: 'e' + n, racename: 'Relay ' + n, racedate: '202' + n + '-06-01T00:00:00.000Z', clubRace: n === 5, racetype: { name: 'Marathon', isVariable: n === 4 }, distanceName: '40K', ...more });
+    const run = (n, more) => ({ date: race(n).racedate, racename: 'Relay ' + n, resultId: 'x' + n, team: true, teammates: [bo, cy], offDistance: false, distance: '40K', time: 1000000 + n * 5000, pace: 6.5, place: null, ...more });
+    const relay = {
+        _id: 'relay', name: 'The Long and Winding Relay Along the River', clubRace: false, location: 'MD', racetype: { name: 'Marathon', surface: 'road' },
+        stats: {
+            summary: { editions: 2, results: 3, runners: 3, genderPodiums: 0, teamSeries: true, hasAgeGrades: false, firstYear: 2024, lastYear: 2025 },
+            bests: { men: [], women: [], ageGrade: [], teams: [{ members: [ann, bo, cy], time: 1002000, date: race(5).racedate, resultId: 'x5' }] },
+            course: null,
+            editions: [
+                { race: race(5), offDistance: false, results: 1, fastest: { time: 1002000, team: true, members: [ann, bo, cy] }, fastestMan: null, fastestWoman: null },
+                { race: race(4), offDistance: true, results: 0, fastest: null, fastestMan: null, fastestWoman: null }
+            ],
+            members: [{
+                member: ann, count: 2, firstYear: 2024, lastYear: 2025, best: { time: 1002000, team: true }, bestAgeGrade: null,
+                history: [
+                    run(5, { bestTime: true, behindBest: 0, runs: 2, otherTimes: [1100000], place: { overallrank: 4, overalltotal: 90, genderrank: 2 } }),
+                    run(4, { offDistance: true, teammates: [], behindBest: 65000, place: { genderrank: 3, gendertotal: 12 } })
+                ]
+            }, { member: bo, count: 1, firstYear: 2025, lastYear: 2025, best: null, bestAgeGrade: null, history: [] }]
+        }
+    };
+    await page.route('**/api/series/relay', route => route.fulfill({ json: relay }));
+    await loginAs('admin');
+    await open(page, '/series/relay');
+    await page.locator('.sd-members-table tbody tr').first().click();
+    await picture(page, 'series-relay');
+    if (!isMobile) await tooltip(page, page.locator('.sd-history').getByText('(2 runs)'), 'series-runs');
+});
+
+test('series: not there', async ({ page, problems }) => {
+    await open(page, '/series/' + id('f2', 99));
+    await picture(page, 'series-not-found');
+    await page.route('**/api/series*', route => route.fulfill({ status: 500, json: {} }));
+    await open(page, '/series');
+    await picture(page, 'series-failed');
+    problems.length = 0;
+});
+
+test('tools: age grade', async ({ page, loginAs, isMobile }) => {
+    await loginAs('member');
+    await open(page, '/tools/agegrade');
+    await page.locator('#age').fill('3');
+    await picture(page, 'agegrade-too-young');
+    await page.getByRole('button', { name: 'Use my info' }).click();
+    await expect(page.locator('.ag-targets')).toBeVisible();
+    await picture(page, 'agegrade-no-time');
+    await page.locator('#agTime').pressSequentially('2030');
+    await expect(page.locator('#agTime')).toHaveValue('20:30');
+    await page.getByRole('button', { name: /Equivalent times/ }).click();
+    await picture(page, 'agegrade-result');
+    await page.locator('.ag-equiv-all input').check();
+    await page.locator('#agDistance').selectOption({ label: '10K' });
+    await picture(page, 'agegrade-10k');
+    await page.locator('#agTime').fill('193');
+    await expect(page.locator('.ag-error')).toBeVisible();
+    await picture(page, 'agegrade-wrong');
+    await page.locator('.ag-time-clear').click();
+    await page.getByRole('button', { name: /Track/ }).click();
+    await page.locator('#agTime').pressSequentially('1530');
+    await picture(page, 'agegrade-track');
+    await page.getByText('All standards').click();
+    await page.locator('.ag-row-time').nth(3).pressSequentially('230');
+    await page.locator('.ag-row-time').nth(5).pressSequentially('99');
+    await picture(page, 'agegrade-table');
+});
+
+test('tools: pace adjustment', async ({ page, isMobile }) => {
+    await open(page, '/tools/paceAdjustment');
+    await page.locator('#paceInput').fill('7:30');
+    await page.locator('#tempInput').fill('72');
+    await page.locator('#dewInput').fill('63');
+    await picture(page, 'pace-custom');
+    if (!isMobile) {
+        await page.locator('td').filter({ hasText: '–' }).nth(20).hover();
+        await expect(page.locator('.tooltip')).toBeVisible();
+        await window1(page, 'pace-hover');
+    }
+    await page.locator('#dewInput').fill('80');
+    await picture(page, 'pace-wrong');
+    await page.locator('#tempInput').fill('100');
+    await page.locator('#dewInput').fill('90');
+    await picture(page, 'pace-not-recommended');
+    await page.locator('#paceInput').fill('');
+    await page.locator('td').filter({ hasText: '2–3%' }).first().click();
+    await picture(page, 'pace-percent');
+    // Conditions where they are, then a failure
+    await page.context().grantPermissions(['geolocation']);
+    await page.context().setGeolocation({ latitude: 39.08, longitude: -77.15, accuracy: 40 });
+    await page.route('**/api/weather/current?*', route => route.fulfill({ json: {
+        temperature: 71.6, dewPoint: 60.2, humidity: 67, weatherCode: 2, observedAt: '2027-06-15T11:15', timezone: 'America/New_York', latitude: 39.1, longitude: -77.17
+    } }));
+    await page.getByRole('button', { name: /current conditions/ }).click();
+    await expect(page.locator('.leaflet-marker-icon')).toHaveCount(2);
+    await picture(page, 'pace-weather');
+});

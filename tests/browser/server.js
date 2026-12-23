@@ -15,7 +15,8 @@ const { execFileSync } = require('child_process');
 const { NOW, shiftClock } = require('./clock');
 
 const ROOT = path.join(__dirname, '..', '..');
-const DB = 'mcrrc_browser_tests';
+const PORT = process.env.PORT || '8099';
+const DB = 'mcrrc_browser_tests' + (PORT === '8099' ? '' : '_' + PORT);
 const MONGO = process.env.BROWSER_TESTS_MONGO || 'mongodb://127.0.0.1:27017';
 const REAL_DATA = !!process.env.BROWSER_TESTS_REAL_DATA;
 
@@ -34,12 +35,12 @@ if (REAL_DATA) {
 // Set before server.js reads .env, which does not replace what is there
 Object.assign(process.env, {
     MONGODB_URI: MONGO + '/' + DB,
-    PORT: process.env.PORT || '8099',
+    PORT,
     NODE_ENV: process.env.NODE_ENV || 'development',
     SESSION_SECRET: 'browser-tests',
     PHOTO_DIR: path.join(uploads, 'photos'),
     BANNER_DIR: path.join(uploads, 'banners'),
-    SITE_URL: 'http://127.0.0.1:8099',
+    SITE_URL: 'http://127.0.0.1:' + PORT,
     MCRRC_FROM_EMAIL: 'team@example.com',
     CAPTAINS_EMAIL: 'captains@example.com',
     CAPTAINS_EMAIL_COPY: '',

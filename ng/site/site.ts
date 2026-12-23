@@ -8,6 +8,8 @@ export interface User {
     username: string;
     email?: string;
     role: 'user' | 'captain' | 'admin';
+    // Their member page's, or only its id
+    member?: string | { _id: string; dateofbirth?: string; sex?: string };
 }
 
 export interface SavedThing {
@@ -49,7 +51,7 @@ export interface SiteBridge {
     // The lists this browser keeps (DataCacheService.js), as copies: whatever
     // is done to them stays in the page. Except the races, every one with its
     // results: too many to copy, so never change anything in them.
-    cached(list: 'members' | 'volunteerJobs' | 'races'): PromiseLike<unknown>;
+    cached(list: 'members' | 'membersWithAwards' | 'volunteerJobs' | 'races'): PromiseLike<unknown>;
     // The admin's count of activity log entries not seen yet, which the menus
     // show too. Calls back now and at each change, until the function it gives
     // back is called.
@@ -61,6 +63,18 @@ export interface SiteBridge {
     editResult(id: string, request?: object): PromiseLike<SavedThing | null>;
     editRace(id: string, request?: object): PromiseLike<SavedThing | null>;
     addResult(submission: object): PromiseLike<SavedThing | null>;
+    // The race series that visitors see (SeriesService.js); one that is not
+    // there fails with status 404
+    series(): PromiseLike<unknown>;
+    oneSeries(id: string): PromiseLike<unknown>;
+    // The small photo of a member, or null
+    photoOf(memberId: string): PromiseLike<string | null>;
+    // The browser tab's title, until the page is left, where its address does
+    // not say enough (PageTitleService.js)
+    setTitle(title: string): void;
+    // Two parts still AngularJS, drawn in an element of the page's
+    podium(element: HTMLElement): { show(percent: number | null, sex: string | null): void; remove(): void };
+    weatherMap(element: HTMLElement, picked: (lat: number, lon: number) => void): { show(weather: object): void; remove(): void };
     // Shows this banner at the top of the site, for this visit
     showBanner(banner: HeaderBanner): void;
     // Asked before each move to another page of the site: null to let it go, or
@@ -69,7 +83,7 @@ export interface SiteBridge {
     // Who just logged in, and how: reloads the site at that page, or at home
     loggedIn(user: User, method: string, returnTo: string | null): void;
     // Google Analytics (AnalyticsService.js): never names or emails
-    track(event: string, params?: Record<string, string | boolean>): void;
+    track(event: string, params?: Record<string, string | number | boolean>): void;
     notify(successful: boolean, text: string): void;
     reportError(error: unknown): void;
 }

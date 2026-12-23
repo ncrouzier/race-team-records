@@ -1,0 +1,176 @@
+<div class="jumbotron records-page">
+    <div class="records-toolbar-card">
+        <div class="records-toolbar-top">
+            <div class="age-records-header">
+                @if (by() === 'age') {
+                    <h3>Age Records</h3>
+                    <p>Best performance per distance per age on the team</p>
+                } @else {
+                    <h3>Year Records</h3>
+                    <p>Fastest team performance per distance per year</p>
+                }
+            </div>
+            <div class="records-subnav">
+                <a class="records-subnav-link" [class.active]="by() === 'age'" siteLink href="/records/age">By Age</a>
+                <a class="records-subnav-link" [class.active]="by() === 'year'" siteLink href="/records/year">By Year</a>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="age-records-filters">
+            <div class="filter-group">
+                <span class="filter-label">Gender</span>
+                <div class="btn-group">
+                    @for (choice of allSexes; track choice) {<label class="btn-record btn btn-primary" [class.active]="sexes() === choice"
+                        (click)="chooseSexes(choice)">{{ choice }}</label> }
+                </div>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">Surface</span>
+                <div class="btn-group">
+                    @for (choice of surfaces; track choice) {<label class="btn-record btn btn-primary" [class.active]="surface() === choice"
+                        (click)="chooseSurface(choice)">{{ choice }}</label> }
+                </div>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">BEST</span>
+                <div class="btn-group">
+                    @for (choice of allBests; track choice.value) {<label class="btn-record btn btn-primary" [class.active]="best() === choice.value"
+                        (click)="chooseBest(choice.value)">{{ choice.text }}</label> }
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Distance Selector -->
+        @if (groups().length) {
+            <div class="custom-distance-selector">
+                <div class="custom-distance-header hoverhand" (click)="fold()">
+                    <span class="filter-label">Distances</span>
+                    @if (folded()) {
+                        <span class="custom-distance-summary">
+                            {{ distances().length }} / {{ grid()?.distances?.length }} selected
+                        </span>
+                    } @else {
+                        <div class="custom-distance-header-actions">
+                            <button class="btn btn-xs btn-link" (click)="$event.stopPropagation(); pickAll()">All</button>
+                            <button class="btn btn-xs btn-link" (click)="$event.stopPropagation(); pickNone()">None</button>
+                        </div>
+                    }
+                    <button class="btn btn-xs btn-link custom-filter-toggle">
+                        <i class="fa" [class.fa-chevron-down]="folded()" [class.fa-chevron-up]="!folded()"></i>
+                    </button>
+                </div>
+                <div [hidden]="folded()">
+                    @for (group of groups(); track group.label) {
+                        <div class="custom-distance-group">
+                            <div class="custom-distance-group-label">
+                                {{ group.label }}
+                                <button class="btn btn-xs btn-link" (click)="pick(keysOf(group), true)">All</button>
+                                <button class="btn btn-xs btn-link" (click)="pick(keysOf(group), false)">None</button>
+                            </div>
+                            <div class="custom-distance-options">
+                                @for (distance of group.distances; track distance.key) {<label class="custom-distance-option">
+                                    <input #box type="checkbox" [checked]="isPicked(distance.key)" (change)="pick([distance.key], box.checked)">
+                                    <span>{{ distance.name }}</span>
+                                </label> }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div><!-- /.records-toolbar-card -->
+
+    <div class="records-grid-card">
+
+        <!-- Loading Spinner -->
+        @if (loading()) {
+            <div class="text-center" style="padding: 60px;">
+                <i class="fa fa-spinner fa-spin fa-2x"></i>
+                <p style="margin-top: 12px; color: #6b7280;">Loading {{ by() }} records...</p>
+            </div>
+        } @else {
+            <!-- No distances selected (custom mode) -->
+            @if (surface() === 'Custom' && !distances().length) {
+                <div class="text-center" style="padding: 60px;">
+                    <i class="fa fa-sliders fa-2x" style="color: #d1d5db;"></i>
+                    <p style="margin-top: 12px; color: #6b7280;">Select at least one distance above to show records.</p>
+                </div>
+            }
+
+            <!-- Grid Table -->
+            @if (distances().length) {
+                <div class="age-records-container">
+                    <div class="age-records-scroll">
+                        <table class="age-records-table" [class.year-records-table]="by() === 'year'">
+                            <thead>
+                                <tr>
+                                    <th class="age-col-header" [class.year-col-header]="by() === 'year'">{{ by() === 'age' ? 'Age' : 'Year' }}</th>
+                                    @for (distance of distances(); track distance.key) {
+                                        <th class="distance-col-header">
+                                            {{ distance.name }}
+                                            @if (surface() === 'Custom') { <span class="dist-surface-tag">{{ distance.surface }}</span> }
+                                        </th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (row of rows(); track row.label) {
+                                    <tr [class.all-time-row]="row.allTime">
+                                        <td class="age-col" [class.all-time-label]="row.allTime">{{ row.label }}</td>
+                                        @for (column of row.cells; track column.key) {
+                                            @if (column.cell; as cell) {
+                                                <td class="record-cell has-record" [class.all-time-cell]="row.allTime"
+                                                    [class.cell-current-user]="cell.holding.member._id === me()"
+                                                    [class.cell-highlighted]="selected() === cell.holding.holder"
+                                                    [class.cell-faded]="selected() !== null && selected() !== cell.holding.holder"
+                                                    [appTooltip]="cell.tip" linesClass="age-record-tooltip">
+                                                    <div class="record-cell-content" (click)="open(cell.holding)" [style.box-shadow]="ring(cell.holding.holder)">
+                                                        <span class="record-badge" [style.background-color]="cell.color">{{ cell.initials }}</span>
+                                                        <span class="record-time">{{ cell.value }}</span>
+                                                    </div>
+                                                </td>
+                                            } @else {
+                                                <td class="record-cell" [class.all-time-cell]="row.allTime"></td>
+                                            }
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+
+            <!-- No data message -->
+            @if (!grid()?.rows?.length) {
+                <div class="text-center" style="padding: 60px;">
+                    <p style="color: #6b7280;">No records found for this filter combination.</p>
+                </div>
+            }
+
+            <!-- Member List -->
+            @if (holders().length) {
+                <div class="age-records-members">
+                    <h4>Record Holders</h4>
+                    <div class="member-grid">
+                        @for (holder of holders(); track holder.key) {
+                            <div class="member-card" [class.selected]="selected() === holder.key" [class.member-card-current-user]="holder.memberId === me()"
+                                [style.box-shadow]="ring(holder.key)" (click)="toggle(holder.key)">
+                                <span class="member-badge" [style.background-color]="colorOf(holder.key)">{{ holder.initials }}</span>
+                                <div class="member-info">
+                                    @if (by() === 'year') { {{ holder.name }} }
+                                    @else if (holder.username) {
+                                        <a class="member-name" siteLink [href]="'/members/' + holder.username + '/bio'" (click)="$event.stopPropagation()">{{ holder.name }}</a>
+                                    } @else { <span class="member-name">{{ holder.name }}</span> }
+                                    <span class="member-count">{{ holder.count }} {{ holder.count === 1 ? 'record' : 'records' }}</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        }
+
+    </div><!-- /.records-grid-card -->
+</div>

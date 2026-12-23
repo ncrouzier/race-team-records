@@ -15,13 +15,6 @@ angular.module('mcrrcApp').factory('UtilsService', ['Restangular', 'MemoryCacheS
     };
 
 
-    factory.getAgeGrade = function (params) {
-        return Restangular.one('agegrade').get(params).then(function (agegrade) {
-            return agegrade;
-        });
-
-    };
-
     factory.getLocationInfo = function (params) {
         var key = JSON.stringify(params);
         var cachedData = MemoryCacheService.get(CACHE_NAME, key);

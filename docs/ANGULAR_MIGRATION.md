@@ -5,10 +5,10 @@ a time, with both running side by side, and must **look and work the same**
 throughout. This document says how it works, how to move a page, what is done
 and what is left. Keep it up to date with every page.
 
-**Status (December 23, 2026):** 27 pages moved: the pilot (Race Types), batch 1
-(Contact, Gallery, the account pages), batch 2 (the admin lists) and most of
-batch 3 (Race Series, Report, Requirements, Comp Race Forms, Applications,
-Banners). Next: batch 4, the public pages.
+**Status (December 23, 2026):** 36 pages moved: the pilot (Race Types), batch 1
+(Contact, Gallery, the account pages), batch 2 (the admin lists), batch 3 (the
+larger admin pages) and batch 4 (the public pages, except the Records list).
+Next: batch 5, the member pages, at high effort.
 
 ## How the two run together
 
@@ -44,8 +44,15 @@ exactly as before and never downloads Angular.
   `@uirouter/angular-hybrid`, which does support Angular 22) starts both
   frameworks on every page and changes how AngularJS itself starts. Here
   AngularJS is untouched and pages that have not moved stay as fast. The price:
-  an Angular page cannot contain an AngularJS directive, or the reverse. A page
-  moves whole, after the shared parts it needs.
+  an Angular page cannot simply contain an AngularJS directive, or the reverse. A
+  page moves whole, after the shared parts it needs.
+- **Two exceptions, through the bridge:** the runner on the podium
+  (`site.podium()`) and the weather map (`site.weatherMap()`) are still AngularJS,
+  drawn in an element of the Tools pages. Each can be given new values and
+  removed. For large parts that other AngularJS pages use too; not a habit.
+- **The Records list (`/records`) waits for batch 7.** Its rows are made of the
+  same parts as the result pages (member names, result icons, paces, comments),
+  which are to be moved once, with those.
 - **Requests go through AngularJS's `$http`.** Its interceptors keep the admin
   menu's counts and the cached race and member data right, and the loading bar
   sees every request. At the end only `ng/site/api.ts` changes.
@@ -92,6 +99,12 @@ In `ng/shared/`. Each file starts with an example.
 | Marked search matches | `highlight.ts` | `highlight` |
 | Times, paces, places in words | `format.ts` | `secondsToTimeString`, `resultToPace`, `rankTooltipOneLine` |
 | Copy to the clipboard | `clipboard.ts` | Copied in each page |
+| Member's photo or initials | `member-avatar.ts` | `member-avatar` |
+| Flags | `flags.ts` | `UtilsService.getStateFlag`, `getCountryFlag` |
+| Clicks counted for Analytics | `track.ts` | `track-event`, `Analytics.eventSoon` |
+| Time typed as on a stopwatch | `stopwatch.ts`, `clock-text.ts` | `stopwatch-time` |
+| What this browser remembers | `kept.ts` | `localStorageService` (same names, so nothing was lost) |
+| Tab row that scrolls on a phone | `tab-row.ts` | `navTabs`, without the Stats pages' swipe |
 | Form fields | `fields.ts` | `required`, `ng-minlength`... |
 
 **Dates.** The database keeps a race day as midnight UTC, which is the evening
@@ -133,7 +146,8 @@ To go back, revert that page's commit.
 | `$uibModal`, `dialogs.confirm` | `Dialogs` (`ng/shared/dialogs.ts`) |
 | `ui-select` | `<app-search-select>`, `<app-member-select>`, `<app-race-select>`. `append-to-body` is `appendToBody` |
 | `uib-datepicker-popup` | `<p appDatePicker>`, with a `Day` as its value |
-| `uib-tooltip` | `appTooltip` |
+| `uib-tooltip` | `appTooltip`. `side="right"` is `tooltip-placement`, `tap` is `tapTooltipTrigger`. Lines instead of a text for `uib-tooltip-html` |
+| `PageTitleService.set()` | `inject(SITE).setTitle()` |
 | `dir-paginate` | `Paging` and `<app-pages>` |
 | `date:'yyyy-MM-dd':'UTC'` | The same: Angular's `DatePipe` takes the same formats |
 | `$state.go('.', { tab })` | `inject(SITE).setParams({ tab })` |
@@ -182,9 +196,17 @@ To go back, revert that page's commit.
   `window.ResultSubmissions`...) come with `app.min.js`. Describe them in
   TypeScript next to the page (`correction.ts`); import them for real in batch 8.
 - A row of tabs with the class `nav-tabs` gets arrows from an AngularJS directive
-  (`navTabs` in `otherDirectives.js`) to scroll it on a phone. Angular rows do
-  not. Race Series does without, as its row wraps; the Tools and Stats pages
-  will need it.
+  (`navTabs` in `otherDirectives.js`) to scroll it on a phone. An Angular row
+  needs `appTabRow`. Race Series does without, as its row wraps.
+- The Stats pages sit in an AngularJS frame (`views/stats/shell.html`). Its styles
+  and its swipe look for the page inside it: `ng-page` is allowed for in both.
+- A browser adds the `<tbody>` missing from a table in a template; Angular does
+  not, and the styles for `tbody` are lost. Write it.
+- Styles for an AngularJS element by its name (`> dir-pagination-controls`) need
+  the Angular name too.
+- `site.cached('members')` has no achievements: `site.cached('membersWithAwards')`.
+- In a browser test, wait for what the last click changed before the next one:
+  Angular redraws a moment later, not within the click.
 - `[innerHTML]` drops `style` attributes. Report shows an email table that needs
   them, so it uses `bypassSecurityTrustHtml`: every name in the
   table is escaped, and the rest is typed by the admin who sees it.
@@ -254,6 +276,13 @@ What changed for the admins using it:
 | Comp Race Forms (list, one form) | Dec 23, 2026 | Race dates are the right day in the form and the list of races (they were a day early, and saved so when changed). On a phone, the email buttons wrap instead of running off the screen. Opening, closing or copying that fails says so. "Copied!" shows on the last button used only |
 | Applications | Dec 23, 2026 | The placeholders of the email templates are there and can be inserted (their box was empty, for an error in the view). Something refused says so in the site's own message, not in a dialog |
 | Banners | Dec 23, 2026 | "Save all" says when a banner was not saved (it always said all were). What is edited while a save is under way is kept. Renaming keeps an unsaved title position. The arrow of "Current members without a banner" turns when opened. Leaving with the Back button deletes the photo being framed from the server |
+| Age and Year records | Dec 23, 2026 | The tooltip on Year records says "Year 2024", not "Age 2024". Same records on the real data, for every choice |
+| Awards | Dec 23, 2026 | None. Under the Stats tabs, which are still AngularJS |
+| About age grading | Dec 23, 2026 | None |
+| Age grade calculator | Dec 23, 2026 | None. Same numbers as before, tried at every distance |
+| Pace adjustment | Dec 23, 2026 | None |
+| Series (list, one series) | Dec 23, 2026 | None |
+| Not a Cult | Dec 23, 2026 | With no parkrun at all, it says so (it stayed empty) |
 
 Users, Activity Log, Age-grading Tables, Hosted Pages and Race Series now send anyone who is
 not an admin to the home page, as the others did. Before, they showed an empty
@@ -284,7 +313,7 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 | Cached data (`DataCacheService`, `staleCache`) and `ResultsService`, `MembersService` | Members, results, stats | High |
 | Charts and maps (`chartDirectives`, `otherDirectives`) | Stats, members | Medium |
 | Text editor | Bios | Medium |
-| Tab rows that scroll on a phone (`navTabs`) | Tools, Stats | Medium |
+| The Stats frame: its tabs, their underline and the swipe (`navTabs`) | Stats | Medium |
 
 ### Pages, in the suggested order
 
@@ -293,8 +322,8 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 | ~~1. Simple~~ (done) | Contact, Gallery, Log in, Sign up, Forgot and Reset password, Email and Magic login, Profile | Medium |
 | ~~2. Admin lists~~ (done) | Race Types, Volunteer Jobs, Volunteer Submissions, Users, Activity Log, Email Log, Age-grading Tables, Hosted Pages, Corrections, Result Submissions | Medium |
 | 3. Larger admin | ~~Race Series, Report, Requirements, Comp Race Forms, Applications, Banners~~ (done) | Medium |
-| 4. Public reading | About age grading, Tools, Records (3), Series, Awards, Not a Cult | Medium |
+| ~~4. Public reading~~ (done) | About age grading, Tools (2), Age and Year records, Series, Awards, Not a Cult | Medium |
 | 5. Members | Member list, bio, stats, head to head, year in review, records, volunteer jobs | High |
 | 6. Stats | Team, Volunteering, maps, Participation, Members, Progress map | High |
-| 7. Results | By race, by result, race and result pages, the result form, Submit, Result extractor | High: the largest and most used, last |
+| 7. Results | The Records list, by race, by result, race and result pages, the result form, Submit, Result extractor | High: the largest and most used, last |
 | 8. The end | Home, menus, routes to Angular's router; remove AngularJS, bower and their libraries | High |

@@ -41,9 +41,16 @@ var teamRequirements = {
     legacyLastYearForExisting: 2027
 };
 
-// When the 2027 standard starts, as a UTC timestamp
+// When the 2027 standard starts, as a UTC timestamp. For membership dates,
+// which are stored as calendar days (midnight UTC).
 teamRequirements.newStandardStart = function () {
     return Date.UTC(teamRequirements.newStandardFirstYear, 0, 1);
+};
+
+// When applications switch to the 2027 standard: midnight Eastern on Jan 1.
+// January is always standard time (UTC-5), so that is 5:00 UTC.
+teamRequirements.applicationCutoff = function () {
+    return Date.UTC(teamRequirements.newStandardFirstYear, 0, 1, 5);
 };
 
 function trTime(value) {
@@ -89,7 +96,7 @@ teamRequirements.standardFor = function (year, member) {
 teamRequirements.standardForApplication = function (date) {
     var t = trTime(date);
     if (t === null) t = Date.now();
-    return t >= teamRequirements.newStandardStart()
+    return t >= teamRequirements.applicationCutoff()
         ? teamRequirements.standards['2027']
         : teamRequirements.standards.legacy;
 };

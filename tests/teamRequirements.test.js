@@ -122,9 +122,12 @@ describe('check: stored stats', () => {
 });
 
 describe('standardForApplication', () => {
-    test('70% until Dec 31 2026, the 2027 standard from Jan 1 2027', () => {
+    test('70% until Dec 31 2026, the 2027 standard from midnight Eastern on Jan 1 2027', () => {
         expect(tr.standardForApplication('2026-12-31T23:59:59Z').minAgeGrade).toBe(70);
-        expect(tr.standardForApplication('2027-01-01T00:00:00Z')).toMatchObject({ minAgeGrade: 72, minLong: 1 });
+        // 11:59:59 pm Eastern on Dec 31
+        expect(tr.standardForApplication('2027-01-01T04:59:59Z').minAgeGrade).toBe(70);
+        // Midnight Eastern on Jan 1
+        expect(tr.standardForApplication('2027-01-01T05:00:00Z')).toMatchObject({ minAgeGrade: 72, minLong: 1 });
     });
 });
 

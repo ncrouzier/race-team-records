@@ -36,9 +36,6 @@ export default [
                 moment: 'readonly',
                 L: 'readonly',
                 Chart: 'readonly',
-                Datamap: 'readonly',
-                d3: 'readonly',
-                topojson: 'readonly',
                 noUiSlider: 'readonly',
                 gtag: 'readonly',
                 // App globals (defined in app.js / filters.js)

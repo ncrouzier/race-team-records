@@ -18,17 +18,19 @@ import { placeBelow } from './place';
     ],
     host: { 'class': 'input-group' },
     template: `
-        <input #field type="text" class="form-control" autocomplete="off" [attr.aria-label]="label()" [disabled]="disabled()"
+        <input #field type="text" class="form-control" autocomplete="off" [placeholder]="placeholder()" [attr.aria-label]="label()" [disabled]="disabled()"
             (input)="typed(field.value)" (blur)="touched()" (keydown)="key($event)">
         <span class="input-group-btn">
             <button type="button" class="btn btn-default" aria-label="Open the calendar" [disabled]="disabled()" (click)="open()">
-                <i class="glyphicon glyphicon-calendar"></i>
+                <i [class]="icon()"></i>
             </button>
         </span>
     `
 })
 export class DatePicker implements ControlValueAccessor, Validator, OnDestroy {
     readonly label = input('Date');
+    readonly placeholder = input('');
+    readonly icon = input('glyphicon glyphicon-calendar');
 
     protected readonly disabled = signal(false);
     protected touched: () => void = () => {};
@@ -90,6 +92,7 @@ export class DatePicker implements ControlValueAccessor, Validator, OnDestroy {
         });
         this.app.attachView(calendar.hostView);
         // At the end of the page: inside a dialog it would be cut off
+        calendar.location.nativeElement.style.color = getComputedStyle(this.host.nativeElement).color;
         document.body.append(calendar.location.nativeElement);
         calendar.changeDetectorRef.detectChanges();
         this.place();

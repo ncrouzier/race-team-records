@@ -8,7 +8,7 @@ const { id } = require('./seed');
 const RACE = id('c1', 6), MULTISPORT = id('c1', 51), RESULT = id('d1', 4), SERIES = id('f2', 1), FORM = id('f8', 1);
 
 // Menus whose text Chrome draws a pixel higher or lower, by chance
-const jumpy = page => [page.locator('.rs-details select, .requirements-page select, .crf-sort-select, .member-volunteer-filters select, .yir-page select')];
+const jumpy = page => [page.locator('.rs-details select, .requirements-page select, .crf-sort-select, .member-volunteer-filters select, .yir-page select, .most-races-heading select, .age-bucket-selector select')];
 
 const PAGES = {
     visitor: {
@@ -1546,30 +1546,99 @@ test('awards: states', async ({ page }) => {
     await picture(page, 'awards');
 });
 
-// The other Stats pages are still AngularJS: from one to the other and back
-test('awards: swiped to and from', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'on a phone only');
-    const swipe = by => page.locator('.stats-view').evaluate(async (slot, distance) => {
-        const at = x => [new Touch({ identifier: 1, target: slot, clientX: x, clientY: 500 })];
-        const send = (type, touches) => slot.dispatchEvent(new TouchEvent(type, { touches, changedTouches: touches, bubbles: true, cancelable: true }));
-        const from = distance > 0 ? 60 : 330;
-        send('touchstart', at(from));
+// The Stats pages on a phone, with real touches: whatever the pace, the page
+// swiped to is on the screen in the end, with nothing left over it
+const fingers = async page => {
+    const cdp = await page.context().newCDPSession(page);
+    const send = (type, ...points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+    // 1: to the next tab, -1: to the previous one
+    const swipe = async (way, y = 700) => {
+        const from = way > 0 ? 340 : 50;
+        await send('touchStart', [from, y]);
         for (let i = 1; i <= 8; i++) {
-            send('touchmove', at(from + distance * i / 8));
-            await new Promise(done => setTimeout(done, 16));
+            await send('touchMove', [from - way * 260 * i / 8, y + i]);
+            await page.waitForTimeout(12);
         }
-        send('touchend', []);
-    }, by);
+        await send('touchEnd');
+    };
+    return { send, swipe };
+};
+const settledOn = async (page, tab) => {
+    await expect(page).toHaveURL(new RegExp('/stats/' + tab + '$'));
+    await expect(page.locator('.stats-swipe-panel')).toHaveCount(0, { timeout: 10000 });
+    await expect(page.locator('.stats-shell .nav-tabs li.active')).toHaveCount(1);
+    await expect.poll(() => page.locator('.stats-view .jumbotron').first().evaluate(el => Math.round(el.getBoundingClientRect().left))).toBe(0);
+};
+test('stats: swiped at any pace', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'on a phone only');
+    test.setTimeout(60000);
+    const { swipe } = await fingers(page);
+    await open(page, '/stats/team');
+    for (const pause of [500, 3300, 3500, 3700]) {
+        await swipe(1);
+        await page.waitForTimeout(pause);
+        await swipe(1);
+        await settledOn(page, 'us-map');
+        await swipe(-1);
+        await page.waitForTimeout(pause);
+        await swipe(-1);
+        await settledOn(page, 'team');
+    }
+});
+test('stats: swiped before the page is there, on a slow connection', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'on a phone only');
+    const { swipe } = await fingers(page);
     await open(page, '/stats/awards');
-    await expect(page.locator('.awards-title')).toBeVisible();
-    await swipe(260);
-    await expect(page).toHaveURL(/year-in-review/);
-    await expect(page.locator('.stats-swipe-panel')).toHaveCount(0);
-    await expect(page.locator('.awards-title')).toHaveCount(0);
-    await swipe(-260);
-    await expect(page).toHaveURL(/awards/);
-    await expect(page.locator('.stats-swipe-panel')).toHaveCount(0);
-    await expect(page.locator('.awards-title')).toBeVisible();
+    await page.route('**/dist/ng/**', async route => { await new Promise(done => setTimeout(done, 2000)); await route.continue(); });
+    await swipe(-1, 400);
+    await expect(page).toHaveURL(/year-in-review$/);
+    // The cover stays while there is nothing under it
+    await page.waitForTimeout(1000);
+    if (!await page.locator('.stats-view .jumbotron').count()) await expect(page.locator('.stats-swipe-panel')).toHaveCount(1);
+    await settledOn(page, 'year-in-review');
+});
+test('stats: swiped on a chart, but not on a map', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'on a phone only');
+    const { swipe } = await fingers(page);
+    const middle = async what => {
+        await page.locator(what).first().evaluate(el => el.scrollIntoView({ block: 'center' }));
+        const { y, height } = await page.locator(what).first().boundingBox();
+        return y + height / 2;
+    };
+    await open(page, '/stats/team');
+    await swipe(1, await middle('.d3-pie-svg'));
+    await settledOn(page, 'volunteering');
+    await swipe(1, await middle('.vs-chart canvas'));
+    await settledOn(page, 'us-map');
+    await swipe(1, await middle('.race-map svg'));
+    await page.waitForTimeout(500);
+    await settledOn(page, 'us-map');
+});
+test('stats: a swipe given up, by a second finger or a page drawn again', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'on a phone only');
+    const { send, swipe } = await fingers(page);
+    await open(page, '/stats/team');
+    await send('touchStart', [300, 700]);
+    await send('touchMove', [260, 700]);
+    await send('touchMove', [150, 700]);
+    await expect(page.locator('.stats-swipe-panel')).toHaveCount(1);
+    await send('touchStart', [150, 700], [200, 500]);
+    await send('touchEnd');
+    await settledOn(page, 'team');
+    await swipe(1);
+    await settledOn(page, 'volunteering');
+    // What the finger is on goes, in the middle of the swipe
+    await send('touchStart', [340, 700]);
+    await send('touchMove', [300, 700]);
+    await page.evaluate(() => document.elementFromPoint(300, 700).remove());
+    for (const x of [250, 200, 120, 80]) await send('touchMove', [x, 700]);
+    await send('touchEnd');
+    await settledOn(page, 'us-map');
+    // A short one goes back
+    await send('touchStart', [300, 700]);
+    for (const x of [280, 270, 260]) { await send('touchMove', [x, 700]); await page.waitForTimeout(120); }
+    await send('touchEnd');
+    await settledOn(page, 'us-map');
 });
 
 test('about age grading: states', async ({ page, isMobile }) => {
@@ -2197,4 +2266,188 @@ test('member form: another photo', async ({ page, loginAs, isMobile }) => {
     await page.getByRole('button', { name: 'Back' }).click();
     await page.getByRole('button', { name: 'Remove photo' }).click();
     await formPicture(page, 'member-form-photo-remove');
+});
+
+// The Stats pages
+const statsPanel = (page, title) => page.locator('.panel').filter({ has: page.locator('h4', { hasText: title }) }).first();
+const panelShot = async (page, what, name) => {
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(400);
+    await expect(what).toHaveScreenshot('state-' + name + '.png', { mask: jumpy(page) });
+};
+const pickFrom = async (list, text) => {
+    await list.locator('.select2-choice').click();
+    await list.locator('.ui-select-choices-row').filter({ hasText: text }).first().click();
+};
+test('team stats: a year, and what each panel can show', async ({ page, isMobile }) => {
+    await open(page, '/stats/team');
+    const races = statsPanel(page, 'Most Races Completed');
+    await races.locator('select').selectOption({ label: '5k' });
+    await panelShot(page, races, 'team-5k');
+    await statsPanel(page, 'Milestone').getByRole('button', { name: 'Women' }).click();
+    await panelShot(page, statsPanel(page, 'Milestone'), 'team-milestones-women');
+    await statsPanel(page, 'Milestone').getByRole('button', { name: 'Age grade' }).click();
+    await panelShot(page, statsPanel(page, 'Milestone'), 'team-milestones-age-grade');
+    await statsPanel(page, 'Toughest').getByRole('button', { name: 'Toughest' }).click();
+    await panelShot(page, statsPanel(page, 'Toughest'), 'team-toughest');
+    const best = statsPanel(page, 'Team Best Times');
+    await best.getByRole('button', { name: 'Women' }).click();
+    await best.locator('.list-group-item').first().locator('.text-right').first().click();
+    await panelShot(page, best, 'team-best-times-open');
+    await best.locator('input[type=checkbox]').click();
+    await panelShot(page, best, 'team-best-times-no-parkrun');
+    if (!isMobile) {
+        await tooltip(page, races.locator('a.hoverhandandunderline').first(), 'team-races');
+        await tooltip(page, statsPanel(page, 'Loyal').locator('.series-stats-info'), 'team-loyal');
+        await tooltip(page, statsPanel(page, 'Milestone').locator('.ms-tier').nth(3), 'team-milestone');
+        await tooltip(page, page.locator('.cal-clickable:visible').nth(3), 'team-day');
+        await tooltip(page, statsPanel(page, 'Club Race').locator('.list-group a.hoverhandandunderline').first(), 'team-club');
+        await page.locator('.d3-pie-svg path').first().hover();
+        await page.waitForTimeout(800);
+        await expect(statsPanel(page, 'General Stats')).toHaveScreenshot('state-team-pie-hover.png');
+    }
+    const years = page.locator('.stats-year-select');
+    await years.locator('.select2-choice').click();
+    await page.waitForTimeout(400);
+    await expect(page).toHaveScreenshot('state-team-years.png', { mask: jumpy(page) });
+    await page.keyboard.press('Escape');
+    await pickFrom(years, '2026');
+    await picture(page, 'team-2026');
+    await pickFrom(years, '2014');
+    await picture(page, 'team-2014');
+});
+test('team stats: one\'s own rows', async ({ page, loginAs }) => {
+    await loginAs('member');
+    await open(page, '/stats/team');
+    await picture(page, 'team-own');
+});
+test('team stats: the series refused', async ({ page, problems }) => {
+    await page.route('**/api/series/**', route => route.fulfill({ status: 500, json: {} }));
+    await page.route('**/api/series?*', route => route.fulfill({ status: 500, json: {} }));
+    await open(page, '/stats/team');
+    await picture(page, 'team-series-refused');
+    problems.length = 0;
+});
+test('volunteering stats: every state', async ({ page, isMobile, problems }) => {
+    const year = await (await page.request.get('/api/stats/volunteering?year=2027')).json();
+    await open(page, '/stats/volunteering');
+    const list = page.locator('.stats-year-select');
+    if (await page.locator('.vs-row').count()) {
+        await page.locator('.vs-row').first().click();
+        await picture(page, 'volunteering-stats-jobs');
+    }
+    if (!isMobile) await tooltip(page, page.locator('.vs-figure').last(), 'volunteering-share');
+    await pickFrom(list, 'All Time');
+    await picture(page, 'volunteering-stats-all');
+    await page.route('**/api/stats/volunteering?*', route => route.fulfill({ json: {
+        ...year, events: Array.from({ length: 13 }, (_, i) => ({ name: 'Event ' + (i + 1), raceId: i % 3 ? null : RACE, jobs: 14 - i, volunteers: 1 + i % 4 }))
+    } }));
+    await pickFrom(list, '2027');
+    await picture(page, 'volunteering-stats-events');
+    await page.locator('.vs-more').click();
+    await picture(page, 'volunteering-stats-more-events');
+    await page.route('**/api/stats/volunteering?*', route => route.fulfill({ json: {
+        ...year, totals: { jobs: 0, volunteers: 0, events: 0, currentVolunteers: 0, currentMembers: 10 }, volunteers: [], events: [], timeline: []
+    } }));
+    await pickFrom(list, 'All Time');
+    await picture(page, 'volunteering-stats-none');
+    await page.route('**/api/stats/volunteering?*', route => route.fulfill({ status: 500, json: {} }));
+    await pickFrom(list, '2027');
+    await picture(page, 'volunteering-stats-refused');
+    problems.length = 0;
+});
+for (const map of ['us', 'world']) {
+    test('the ' + map + ' map: the team\'s and one member\'s', async ({ page, isMobile }) => {
+        await open(page, '/stats/' + map + '-map');
+        const list = page.locator('.map-member-select');
+        await list.locator('.select2-choice').click();
+        await page.waitForTimeout(500);
+        await expect(page).toHaveScreenshot('state-' + map + '-map-members.png');
+        await list.locator('input.select2-input').fill('ro');
+        await page.waitForTimeout(400);
+        await expect(page).toHaveScreenshot('state-' + map + '-map-search.png');
+        await list.locator('.ui-select-choices-row').first().click();
+        await page.waitForTimeout(500);
+        await picture(page, map + '-map-member');
+        await page.locator('.map-picker-reset').click();
+        await page.waitForTimeout(500);
+        await expect(page.locator('.map-picker-reset')).toHaveCount(0);
+        if (isMobile) return;
+        await tooltip(page, page.locator('table a.hoverhandandunderline').first(), map + '-map-count');
+        await page.locator(map === 'us' ? '.datamaps-subunit.MD' : '.datamaps-subunit.CAN').hover({ force: true });
+        await page.waitForTimeout(400);
+        await expect(page).toHaveScreenshot('state-' + map + '-map-hover.png');
+    });
+}
+test('captain: the participation, sorted and between dates', async ({ page, loginAs, isMobile }) => {
+    await loginAs('captain');
+    await open(page, '/stats/participation');
+    for (const [column, name] of isMobile ? [] : [['Age', 'age'], ['Races', 'races'], ['Best AG%', 'age-grade'], ['Member', 'member']]) {
+        await page.locator('th a.sortable-header', { hasText: column }).click();
+        await panelShot(page, statsPanel(page, 'Rankings'), 'participation-by-' + name);
+    }
+    await page.locator('.date-range-panel button').first().click();
+    await page.waitForTimeout(400);
+    await expect(page).toHaveScreenshot('state-participation-calendar.png');
+    await page.keyboard.press('Escape');
+    const from = page.locator('.date-range-panel input').first();
+    await from.fill('2025-03-01');
+    await from.press('Tab');
+    await page.locator('h2').first().click();
+    await picture(page, 'participation-from-2025');
+});
+test('captain: the team members\' ages', async ({ page, loginAs, isMobile }) => {
+    await loginAs('captain');
+    await open(page, '/stats/members');
+    const ages = statsPanel(page, 'Age Distribution'), grades = statsPanel(page, 'AG by Age');
+    await ages.locator('select').selectOption({ label: '5' });
+    await panelShot(page, ages, 'ages-by-5');
+    await grades.locator('select').selectOption({ label: 'Members\' Average AG' });
+    await panelShot(page, grades, 'ages-average');
+    await grades.getByRole('button', { name: 'Zoom' }).click();
+    await panelShot(page, grades, 'ages-zoomed');
+    for (const [column, name] of isMobile ? [] : [['Age', 'age'], ['Date of Birth', 'birth'], ['Days on Team', 'days'], ['Member', 'member']]) {
+        await page.locator('th a.sortable-header', { hasText: column }).click();
+        await panelShot(page, statsPanel(page, 'Team Members').last(), 'ages-by-' + name);
+    }
+    await page.locator('.status-toggle-option', { hasText: 'Past' }).click();
+    await picture(page, 'ages-past');
+    await page.locator('.status-toggle-option', { hasText: 'All' }).click();
+    await picture(page, 'ages-all');
+});
+test('the progress map: every view', async ({ page, isMobile }) => {
+    await open(page, '/stats/progress-map');
+    await page.waitForTimeout(600);
+    await page.getByRole('button', { name: 'Waypoints' }).click();
+    await picture(page, 'progress-waypoints');
+    if (!isMobile && await page.locator('td .hoverhand').count()) await tooltip(page, page.locator('td .hoverhand').first(), 'progress-reached');
+    await page.getByRole('button', { name: 'Member Segments' }).first().click();
+    await picture(page, 'progress-members');
+    await page.getByRole('button', { name: 'Waypoints' }).click();
+    await picture(page, 'progress-waypoints-members');
+    await page.getByRole('button', { name: 'Show on map' }).click();
+    await page.waitForTimeout(800);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    await expect(page).toHaveScreenshot('state-progress-next.png');
+    await page.getByRole('button', { name: 'Reset Map' }).click();
+    await page.waitForTimeout(800);
+    const lists = page.locator('.stats-year-select');
+    await pickFrom(lists.last(), 'Perimeter');
+    await page.waitForTimeout(800);
+    await picture(page, 'progress-perimeter');
+    await pickFrom(lists.first(), '2014');
+    await page.waitForTimeout(800);
+    await picture(page, 'progress-2014');
+});
+test('the progress map: all the way', async ({ page }) => {
+    await page.route('**/data/routes/crossCountry2.json', async route => {
+        const response = await route.fetch(), all = await response.json();
+        const [first, second] = all.orderedStops, at = all.geometry.coordinates.findIndex(([lng]) => lng < second.lng);
+        const near = all.geometry.coordinates.slice(0, Math.floor(at / 10));
+        await route.fulfill({ response, json: { ...all, geometry: { coordinates: near }, orderedStops: [first, { ...second, name: 'Frederick, MD', lat: near[near.length - 1][1], lng: near[near.length - 1][0], mileMarker: 9 }] } });
+    });
+    await open(page, '/stats/progress-map');
+    await page.waitForTimeout(600);
+    await picture(page, 'progress-done');
 });

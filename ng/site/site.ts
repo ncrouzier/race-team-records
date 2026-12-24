@@ -69,6 +69,10 @@ export interface SiteBridge {
     // there fails with status 404
     series(): PromiseLike<unknown>;
     oneSeries(id: string): PromiseLike<unknown>;
+    // The team's most loyal racers, best times and so on over every series, with
+    // or without parkruns; and who ran the most club races, in a year or ever
+    teamSeriesStats(noParkruns: boolean): PromiseLike<unknown>;
+    clubRaces(year: number | null): PromiseLike<unknown>;
     // The small photo of a member, or null
     photoOf(memberId: string): PromiseLike<string | null>;
     // The browser tab's title, until the page is left, where its address does

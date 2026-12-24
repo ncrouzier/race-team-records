@@ -297,40 +297,33 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
         }).state('/stats/team', {
             parent: '/stats',
             url: "/team",
-            templateUrl: "views/stats/team.html",
-            controller: 'StatsController'
+            template: '<ng-page page="team-stats"></ng-page>'
         }).state('/stats/volunteering', {
             parent: '/stats',
             url: "/volunteering",
-            templateUrl: "views/stats/volunteering.html",
-            controller: 'VolunteerStatsController'
+            template: '<ng-page page="volunteering-stats"></ng-page>'
         }).state('/stats/us-map', {
             parent: '/stats',
             url: "/us-map",
-            templateUrl: "views/stats/us-map.html",
-            controller: 'StatsController'
+            template: '<ng-page page="us-map"></ng-page>'
         }).state('/stats/world-map', {
             parent: '/stats',
             url: "/world-map",
-            templateUrl: "views/stats/world-map.html",
-            controller: 'StatsController'
+            template: '<ng-page page="world-map"></ng-page>'
         }).state('/stats/participation', {
             parent: '/stats',
             data: { roles: ['admin', 'captain'] },
             url: "/participation",
-            templateUrl: "views/stats/participation.html",
-            controller: 'StatsController'
+            template: '<ng-page page="participation"></ng-page>'
         }).state('/stats/members', {
             parent: '/stats',
             data: { roles: ['admin', 'captain'] },
             url: "/members",
-            templateUrl: "views/stats/members.html",
-            controller: 'StatsController'
+            template: '<ng-page page="team-ages"></ng-page>'
         }).state('/stats/progress-map', {
             parent: '/stats',
             url: "/progress-map",
-            templateUrl: "views/stats/progress-map.html",
-            controller: 'ProgressMapController'
+            template: '<ng-page page="progress-map"></ng-page>'
         }).state('/stats/year-in-review', {
             // The team's year in review, a Stats tab (ng/pages/year-in-review)
             parent: '/stats',

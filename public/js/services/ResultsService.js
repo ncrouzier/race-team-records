@@ -462,12 +462,6 @@ angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'Sy
         return raceList('current').get();
     };
 
-    // The full list with the stamp it belongs to: what was computed from it
-    // (StatsService) can be kept against that stamp
-    factory.getRaceListEntry = function () {
-        return raceList('current').entry();
-    };
-
     // Race details used to open in a modal; they are a page of their own now,
     // at /races/:raceId. These three keep their old names because a dozen
     // controllers call them — they just navigate instead of opening a modal.

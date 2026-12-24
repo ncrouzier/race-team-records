@@ -22,7 +22,6 @@ function piece(from: number, to: number): string {
 }
 
 // The distances raced, as a pie with its legend; a click on either picks one.
-// (d3PieChart in otherDirectives.js, without d3)
 @Component({
     selector: 'app-distance-pie',
     changeDetection: ChangeDetectionStrategy.OnPush,

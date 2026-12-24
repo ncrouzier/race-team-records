@@ -45,6 +45,13 @@ export const PAGES: Record<string, () => Promise<Type<unknown>>> = {
     'member-stats': () => import('./pages/members/member-stats-page').then(m => m.MemberStatsPage),
     'head-to-head': () => import('./pages/members/head-to-head-page').then(m => m.HeadToHeadPage),
     'year-in-review': () => import('./pages/year-in-review/year-page').then(m => m.YearPage),
+    'team-stats': () => import('./pages/stats/team-page').then(m => m.TeamPage),
+    'volunteering-stats': () => import('./pages/stats/volunteering-page').then(m => m.VolunteeringPage),
+    'us-map': () => import('./pages/stats/place-map-page').then(m => m.UsMapPage),
+    'world-map': () => import('./pages/stats/place-map-page').then(m => m.WorldMapPage),
+    'progress-map': () => import('./pages/stats/progress-page').then(m => m.ProgressPage),
+    'participation': () => import('./pages/stats/participation-page').then(m => m.ParticipationPage),
+    'team-ages': () => import('./pages/stats/ages-page').then(m => m.AgesPage),
     'member-records': () => import('./pages/members/member-records-page').then(m => m.MemberRecordsPage),
     'member-volunteer-jobs': () => import('./pages/members/member-volunteer-page').then(m => m.MemberVolunteerPage)
 };

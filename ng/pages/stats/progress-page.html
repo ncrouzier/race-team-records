@@ -1,0 +1,276 @@
+<div class="jumbotron racing-stats-page progress-stats-page">
+
+    <div class="row text-left" style="margin-top: 15px;">
+        <div class="col-sm-6">
+            <h2><img src="/images/route.svg" alt="" style="width: 1em; height: 1em; vertical-align: top;"> Team Progress Map
+            </h2>
+            <div class="text-muted">{{ choice().description }}</div>
+        </div>
+        <div class="col-sm-6 text-right" style="margin-top: 20px;">
+            <div style="display: inline-block; vertical-align: top; margin-left: 10px;">
+                <app-search-select class="stats-year-select" [formControl]="yearPicked" [options]="years" keepAll label="Year" placeholder="Select a year" (picked)="year.set($event)" />
+            </div>
+            <div style="display: inline-block; vertical-align: top;">
+                <app-search-select class="stats-year-select stats-route-select" [formControl]="routePicked" [options]="choices" [text]="routeName" keepAll label="Route" placeholder="Select a route" (picked)="pickRoute($event)" />
+            </div>
+        </div>
+    </div>
+
+    @if (loading()) {
+        <div class="text-center" style="padding: 50px;">
+            <i class="fa fa-spinner fa-spin fa-3x"></i>
+            <p style="margin-top: 15px;">Loading progress map...</p>
+        </div>
+    } @else if (progress(); as progress) {
+        <div>
+            <div class="row" style="margin-bottom: 15px;">
+                <div class="col-sm-3 col-xs-6">
+                    <div class="panel panel-default text-center progress-figure">
+                        <div class="panel-body">
+                            <h3 style="margin: 5px 0;">{{ progress.miles | number:'1.0-0' }}</h3>
+                            <p class="text-muted" style="margin: 0;">Team Miles</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-3 col-xs-6">
+                    <div class="panel panel-default text-center progress-figure">
+                        <div class="panel-body">
+                            <h3 style="margin: 5px 0;">{{ progress.routeMiles | number:'1.0-0' }}</h3>
+                            <p class="text-muted" style="margin: 0;">Route Miles</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-2 col-xs-4">
+                    <div class="panel panel-default text-center progress-figure">
+                        <div class="panel-body">
+                            <h3 style="margin: 5px 0;">{{ progress.percent }}%</h3>
+                            <p class="text-muted" style="margin: 0;">Progress</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-2 col-xs-4">
+                    <div class="panel panel-default text-center progress-figure">
+                        <div class="panel-body">
+                            <h3 style="margin: 5px 0;">{{ reached() }} / {{ progress.waypoints.length }}</h3>
+                            <p class="text-muted" style="margin: 0;">Waypoints Reached</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-2 col-xs-4">
+                    <div class="panel panel-default text-center progress-figure">
+                        <div class="panel-body">
+                            <h3 style="margin: 5px 0;">{{ segments().length }}</h3>
+                            <p class="text-muted" style="margin: 0;">{{ byMember() ? 'Members' : 'Races' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress" style="height: 25px; margin-bottom: 15px;">
+                <div class="progress-bar" role="progressbar" [style.width.%]="progress.percent" [class.progress-bar-success]="progress.done" [class.progress-bar-info]="!progress.done">
+                    {{ progress.percent }}%
+                </div>
+            </div>
+
+            @if (progress.done) {
+                <div class="alert alert-success text-center">
+                    <strong><i class="fa fa-trophy"></i> The team has visited all waypoints!</strong>
+                    Total team miles ({{ progress.miles | number:'1.0-0' }}) exceeded the route distance
+                    ({{ progress.routeMiles | number:'1.0-0' }} miles).
+                </div>
+            } @else if (progress.next; as next) {
+                <div class="alert alert-info" style="display: flex; align-items: center; justify-content: space-between;">
+                    <div>
+                        <i class="fa fa-compass"></i>
+                        <strong>Next waypoint:</strong> {{ next.name }}
+                        &mdash; {{ next.left | number:'1.0-0' }} miles to go
+                    </div>
+                    <button type="button" class="mcrrc-btn" (click)="map.center(next)">
+                        <i class="fa fa-crosshairs"></i> Show on map
+                    </button>
+                </div>
+            }
+
+            @if (!segments().length) {
+                <div class="alert alert-info text-center">
+                    No races found for {{ year() }}. Select a different year.
+                </div>
+            } @else {
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <div class="btn-group progress-toggle">
+                        <button type="button" class="mcrrc-btn" [class.is-on]="!byMember()" (click)="show('races')">
+                            <i class="fa fa-list"></i> Race Segments
+                        </button>
+                        <button type="button" class="mcrrc-btn" [class.is-on]="byMember()" (click)="show('members')">
+                            <i class="fa fa-users"></i> Member Segments
+                        </button>
+                    </div>
+                    <button type="button" class="mcrrc-btn" (click)="map.showAll()">
+                        <i class="fa fa-arrows-alt"></i> Reset Map
+                    </button>
+                </div>
+            }
+
+            <div class="member-card map-card">
+                <div #map="routeMap" [appRouteMap]="route()!" [progress]="progress" [segments]="segments()" style="min-height: 500px;" (raceClicked)="openRace($event)"></div>
+            </div>
+
+            <div class="btn-group progress-toggle" style="margin-bottom: 15px;">
+                <button type="button" class="mcrrc-btn" [class.is-on]="table() === 'segments'" (click)="table.set('segments')">
+                    <i class="fa" [class.fa-users]="byMember()" [class.fa-list]="!byMember()"></i>
+                    {{ byMember() ? 'Member Segments' : 'Race Segments' }}
+                </button>
+                <button type="button" class="mcrrc-btn" [class.is-on]="table() === 'waypoints'" (click)="table.set('waypoints')">
+                    <i class="fa fa-map-marker"></i> Waypoints
+                </button>
+            </div>
+
+            <!-- Where each segment is on the map, and the waypoints it passed -->
+            <ng-template #color let-segment>
+                <a class="hoverhandandunderline" (click)="map.show(segment)"><span
+                        style="display:inline-block;width:14px;height:14px;border-radius:2px;" [style.background]="segment.color"></span></a>
+            </ng-template>
+            <ng-template #passed let-segment>
+                @if (segment.waypoints.length) {
+                    <span>
+                        <i class="fa fa-map-marker" style="color: #28a745;"></i>
+                        @for (stop of segment.waypoints; track stop.mileMarker) {<span><a class="hoverhandandunderline" (click)="map.center(stop)">{{ stop.name }}</a>{{ $last ? '' : ', ' }}</span>}
+                    </span>
+                }
+            </ng-template>
+
+            @if (table() === 'segments' && segments().length) {
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h4 style="margin: 0;">@if (byMember()) {<i class="fa fa-users"></i> Member Segments} @else {<i class="fa fa-list"></i> Race Segments}</h4>
+                    </div>
+                    <div class="panel-body">
+                        @if (byMember()) {
+                            <table class="table member-table pc-table pc-ranked">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 30px;">#</th>
+                                        <th style="width: 20px;"></th>
+                                        <th>Member</th>
+                                        <th>Races</th>
+                                        <th>Miles</th>
+                                        <th>% of Total</th>
+                                        <th>Cumulative</th>
+                                        <th>Waypoints Reached</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (segment of rows(); track segment.member!._id) {
+                                        <tr [class.my-member-row]="segment.member!._id === own()">
+                                            <td>{{ $index + 1 }}</td>
+                                            <td><ng-container [ngTemplateOutlet]="color" [ngTemplateOutletContext]="{ $implicit: segment }" /></td>
+                                            <td class="pc-main">
+                                                <a siteLink [href]="'/members/' + segment.member!.username + '/bio'">{{ segment.name }}</a>
+                                            </td>
+                                            <td class="pc-detail" data-label="Races">{{ segment.member!.races }}</td>
+                                            <td class="pc-side">{{ segment.miles | number:'1.1-1' }} <span class="pc-phone-inline">mi</span></td>
+                                            <td class="pc-detail" data-label="Share">{{ segment.miles / progress.miles * 100 | number:'1.1-1' }}%</td>
+                                            <td class="pc-detail" data-label="Cumulative">{{ segment.to | number:'1.1-1' }}</td>
+                                            <td class="pc-line" [class.pc-empty]="!segment.waypoints.length"><ng-container [ngTemplateOutlet]="passed" [ngTemplateOutletContext]="{ $implicit: segment }" /></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        } @else {
+                            <table class="table member-table pc-table pc-ranked">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 30px;">#</th>
+                                        <th style="width: 20px;"></th>
+                                        <th>Race</th>
+                                        <th>Date</th>
+                                        <th>Distance</th>
+                                        <th>Members</th>
+                                        <th>Team Miles</th>
+                                        <th>Cumulative</th>
+                                        <th>Waypoints Reached</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (segment of rows(); track segment.race!._id) {
+                                        <tr>
+                                            <td>{{ rows().length - $index }}</td>
+                                            <td><ng-container [ngTemplateOutlet]="color" [ngTemplateOutletContext]="{ $implicit: segment }" /></td>
+                                            <td class="pc-main">
+                                                <a class="hoverhandandunderline resultEvent" (click)="openRace(segment.race)">
+                                                    {{ segment.name }}
+                                                </a>
+                                            </td>
+                                            <td class="pc-side">{{ segment.date | date:'M/d/yyyy':'UTC' }}</td>
+                                            <td class="pc-detail">{{ segment.detail }}</td>
+                                            <td class="pc-detail" data-label="Members">{{ segment.runners }}</td>
+                                            <td class="pc-detail" data-label="Team miles">{{ segment.miles | number:'1.1-1' }}</td>
+                                            <td class="pc-detail" data-label="Cumulative">{{ segment.to | number:'1.1-1' }}</td>
+                                            <td class="pc-line" [class.pc-empty]="!segment.waypoints.length"><ng-container [ngTemplateOutlet]="passed" [ngTemplateOutletContext]="{ $implicit: segment }" /></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (table() === 'waypoints') {
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h4 style="margin: 0;"><i class="fa fa-map-marker"></i> Route Waypoints</h4>
+                    </div>
+                    <div class="panel-body">
+                        <table class="table member-table pc-table pc-ranked">
+                            <thead>
+                                <tr>
+                                    <th style="width: 30px;">#</th>
+                                    <th>Waypoint</th>
+                                    <th>Mile Marker</th>
+                                    <th>Status</th>
+                                    <th>{{ byMember() ? 'Reached By' : 'Reached On' }}</th>
+                                    <th>Miles Remaining</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (stop of progress.waypoints; track stop.order) {
+                                    <tr [class.success]="stop.reached" [class.my-member-row]="byMember() && !!own() && stop.byMember?.member?._id === own()">
+                                        <td>{{ stop.order }}</td>
+                                        <td class="pc-main">
+                                            <a class="hoverhandandunderline" (click)="map.center(stop)">{{ stop.name }}</a>
+                                        </td>
+                                        <td class="pc-detail" data-label="Mile">{{ stop.mileMarker | number:'1.0-0' }}</td>
+                                        <td class="pc-side">
+                                            @if (stop.reached) {
+                                                <span class="label label-success">
+                                                    <i class="fa fa-check"></i> Reached
+                                                </span>
+                                            } @else {
+                                                <span class="label label-default">
+                                                    Not yet
+                                                </span>
+                                            }
+                                        </td>
+                                        <td class="pc-detail" [class.pc-empty]="!stop.reached" [attr.data-label]="byMember() ? 'Reached by' : 'Reached on'">
+                                            @if (!stop.reached) {
+                                                <span class="text-muted">-</span>
+                                            } @else if (!byMember()) {
+                                                @if (stop.byRace; as race) {<span class="hoverhand" side="right" [appTooltip]="race.name">{{ race.date | date:'M/d/yyyy':'UTC' }}</span>}
+                                            } @else if (stop.byMember; as one) {
+                                                <span><a siteLink [href]="'/members/' + one.member!.username + '/bio'">{{ one.name }}</a></span>
+                                            }
+                                        </td>
+                                        <td class="pc-detail" [class.pc-empty]="stop.reached" data-label="Remaining">
+                                            @if (stop.reached) {<span class="text-muted">-</span>} @else {<span>{{ stop.left | number:'1.0-0' }} mi</span>}
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -5,11 +5,12 @@ a time, with both running side by side, and must **look and work the same**
 throughout. This document says how it works, how to move a page, what is done
 and what is left. Keep it up to date with every page.
 
-**Status (December 23, 2026):** 43 pages moved: the pilot (Race Types), batch 1
+**Status (December 23, 2026):** 50 pages moved: the pilot (Race Types), batch 1
 (Contact, Gallery, the account pages), batch 2 (the admin lists), batch 3 (the
-larger admin pages), batch 4 (the public pages, except the Records list) and
+larger admin pages), batch 4 (the public pages, except the Records list),
 batch 5 (Team Members, every page about a member with its forms, and Year in
-Review). Next: batch 6 (Stats), at high effort.
+Review) and batch 6 (the Stats pages, except the frame with their tabs). Next:
+batch 7 (Results), at high effort.
 
 ## How the two run together
 
@@ -111,12 +112,13 @@ In `ng/shared/`. Each file starts with an example.
 | A result's pace, by sport | `result-pace.ts` | `resultPace`, with `resultToPace` and the swim and bike ones |
 | 1st, 2nd, 3rd | `ordinal.ts` | `inline_ordinal_suffix_of` |
 | "Show more" under a long text | `show-more.ts` | `showMore` (removed) |
-| Calendar of the days raced | `race-calendar.ts`, `race-calendar-panel.ts` | `StatsService.buildRaceCalendar`, and its table in each view |
-| Pie of the distances raced | `distance-pie.ts` | `d3-pie-chart` (kept for the team stats until batch 6). Plain SVG, without d3 |
-| Chart.js chart | `chart.ts` | The canvas part of `chartDirectives.js` |
+| Calendar of the days raced | `race-calendar.ts`, `race-calendar-panel.ts` | `StatsService.buildRaceCalendar` (removed), and its table in each view |
+| Pie of the distances raced | `distance-pie.ts` | `d3-pie-chart` (removed). Plain SVG, without d3 |
+| Chart.js chart | `chart.ts` | `chartDirectives.js` (removed) |
 | Links to a list of results | `results-lists.ts` | `$state.go('/results', { search })` |
 | Text editor (TinyMCE) | `rich-text.ts` | `app-tinymce` (removed) |
-| Libraries loaded when needed | `lazy-load.ts` | `LazyLoadService.js` |
+| Libraries loaded when needed | `lazy-load.ts` | `LazyLoadService.js`, which keeps Leaflet for the pace tool's weather map |
+| A row lit under the pointer | `hover-lit.ts` | `ng-class="{hoverlistbg: hover}"` |
 | A photo to upload: its checks and size | `photo.ts` | Copied in each form |
 | Form fields | `fields.ts` | `required`, `ng-minlength`... |
 
@@ -257,6 +259,14 @@ To go back, revert that page's commit.
   only the address. The router ignores a Back pressed in between: the address
   goes back and the page does not. It did so before Angular, and takes less than
   a few hundredths of a second when the page's files are already there.
+- A pop-up put at the end of `<body>` takes its color from there, not from the
+  page (`.jumbotron` is blue, `<body>` gray): the calendar copies its field's.
+- On a phone, anything absolute that sticks out of the screen widens the page,
+  and moves the tab bar at the bottom. `placeBelow` keeps pop-ups inside.
+- Leaflet fails (`_leaflet_pos`) when its map is removed during a zoom. The map
+  leaves the page at once, and is removed half a second later.
+- After picking something in a test, wait for what goes or comes with it before
+  clicking in the same list: the click may land on the old row.
 - `new Date(race.racedate)` in a native date field showed the day before, and
   saved it. `dayOf()` and `midnight()` do not.
 - What an `<ng-template>` is given (`let-x`) has no type: a wrong name shows
@@ -330,6 +340,7 @@ What changed for the admins using it:
 | Head to head (all teammates, two members) | Dec 23, 2026 | See below. The old address `/members/head-to-head/...`, whose page was gone, leads to the list |
 | Year in review (a member's, the team's) | Dec 23, 2026 | None. Under the Stats tabs for the team's |
 | Forms: a member, their bio, their photo | Dec 23, 2026 | See "Member forms" below |
+| Stats: Racing Stats, Volunteering, US and World maps, Progress Map, Participation, Team Members | Dec 23, 2026 | See "Stats" below |
 
 Statistics and head to head:
 
@@ -385,6 +396,40 @@ Dates, on both volunteer pages:
 Every state of these pages (errors, messages, expired links, the code step,
 editing) is pictured: `STATES` in `pages.spec.js`.
 
+### Stats
+
+The figures were compared with the old code's on the real data (2,597 races, 191
+members), for All Time and every year since 2013: all the same. So were the maps
+of the 185 members who have raced, and the three routes of the progress map in every year.
+
+- Racing Stats: picking a year is immediate. The page is 16 pixels shorter, all
+  of it blank under the footer, and 8 pixels in a year without races.
+- Progress Map: changing route or leaving while the map zooms no longer fails in
+  the console.
+- Participation: the order picked stays when the dates change (it went back to
+  the most races first). Dates that are not dates ask for nothing.
+- On a phone, the calendar of every date field fits the screen (Saturday was cut
+  off).
+- Anything that cannot be loaded says so.
+- Every other page is lighter: d3 (53 KB compressed) loads with the maps only,
+  and `app.min.js` is 22 KB smaller compressed.
+
+Swiping between them (`navTabs`) was fixed after the move; most of it was so before:
+
+- Each swipe left a 4 second timer, which could end the next one: that page then
+  stayed off the screen, blank, and could not be swiped. It is cancelled now.
+- A swipe can start on a chart, only not on a map. It no longer has to wait for the
+  last page to settle.
+- The cover stays until there is a page under it (an Angular page is empty while
+  its files load).
+- A second finger, or a page drawn again under the finger, no longer leaves a swipe
+  half done.
+
+The tabs above them (`views/stats/shell.html`) and the swipe between pages stay in
+AngularJS until batch 8, with the router. `app.js` still fetches the race list and
+the members in advance on every page, as `StatsService` did; decide in batch 8
+whether that is worth it.
+
 ## What is left
 
 "Effort" is the Claude Code effort level suggested for the work (`/effort`).
@@ -397,8 +442,8 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 | Searchable list: photos in the rows (the "x" to clear and several choices are done) | Filters | Medium |
 | Filters (`filters.js`, 1,400 lines: ages, ranks and more; times, paces and places are done) | Nearly every page | High: port with unit tests against the current results |
 | Cached data (`DataCacheService`, `staleCache`) and `ResultsService`, `MembersService` | Members, results, stats | High |
-| Charts and maps (`chartDirectives`, `otherDirectives`) | Stats, members | Medium |
-| The Stats frame: its tabs, their underline and the swipe (`navTabs`) | Stats | Medium |
+| ~~Charts and maps~~ (done, except the pace tool's weather map) | Stats, members | |
+| The Stats frame: its tabs, their underline and the swipe (`navTabs`) | Batch 8, with the router | Medium |
 
 ### Pages, in the suggested order
 
@@ -409,6 +454,6 @@ editing) is pictured: `STATES` in `pages.spec.js`.
 | 3. Larger admin | ~~Race Series, Report, Requirements, Comp Race Forms, Applications, Banners~~ (done) | Medium |
 | ~~4. Public reading~~ (done) | About age grading, Tools (2), Age and Year records, Series, Awards, Not a Cult | Medium |
 | ~~5. Members~~ (done) | Member list, bio, records, volunteer jobs, stats, head to head, year in review, and the member, bio and photo forms | High |
-| 6. Stats | Team, Volunteering, maps, Participation, Members, Progress map | High |
+| ~~6. Stats~~ (done, except the tabs) | Team, Volunteering, maps, Participation, Members, Progress map | High |
 | 7. Results | The Records list, by race, by result, race and result pages, the result form, Submit, Result extractor | High: the largest and most used, last |
 | 8. The end | Home, menus, routes to Angular's router; remove AngularJS, bower and their libraries | High |

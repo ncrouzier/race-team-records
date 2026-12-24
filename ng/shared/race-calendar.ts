@@ -1,5 +1,4 @@
 // The days of the year raced on, over one year or all of them
-// (StatsService.buildRaceCalendar)
 
 export interface RaceDay { date: string; count: number; name?: string }
 export interface CalendarDay { month: number; day: number; label: string; title: string; count: number; level: number; isBusiest: boolean }

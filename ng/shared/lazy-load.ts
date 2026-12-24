@@ -6,7 +6,25 @@ interface LibraryFile { script?: string; style?: string; integrity?: string }
 
 const LIBRARIES = {
     // The editor of bios
-    tinymce: { loaded: () => 'tinymce' in window, files: [{ script: '/libs/tinymce/tinymce.min.js' }] as LibraryFile[] }
+    tinymce: { loaded: () => 'tinymce' in window, files: [{ script: '/libs/tinymce/tinymce.min.js' }] as LibraryFile[] },
+    // The US and world maps, which are drawn with d3
+    datamaps: { loaded: () => 'Datamap' in window, files: [
+        {
+            script: 'https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.3/d3.min.js',
+            integrity: 'sha512-dHKZcnZ9DTrzKMsUhg74TyWdhP6wWOh44G4o3ynb939aK3l/nXjnM38kRy8qiPRT25UVeXhSpm/mHXtebzchkw=='
+        },
+        {
+            script: 'https://cdnjs.cloudflare.com/ajax/libs/topojson/1.6.9/topojson.min.js',
+            integrity: 'sha512-RzAPb80dX80u+WhT+/e+t3J+Oa1aHEkUuPrb5pkLCf6UInraMxYY9PtIe0zZFFp7IWr5RWLr0qvCwCZf0JvqMw=='
+        },
+        { script: '/libs/datamaps/dist/datamaps.all.hires.min.js' }
+    ] as LibraryFile[] },
+    // The progress map. (The weather map's is in LazyLoadService.js until batch 8: change both.)
+    leaflet: { loaded: () => !!(window as { L?: { map?: unknown } }).L?.map, files: [
+        // Waited for too: a map laid out before its styles draws its tiles out of place
+        { style: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=' },
+        { script: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', integrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=' }
+    ] as LibraryFile[] }
 };
 export type Library = keyof typeof LIBRARIES;
 

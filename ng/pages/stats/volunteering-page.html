@@ -1,0 +1,157 @@
+<div class="jumbotron volunteer-stats-page racing-stats-page">
+
+    <div>
+        <div class="row vs-toolbar">
+            <div class="col-sm-9 text-left">
+                <h3 class="vs-title">Team volunteering <small>{{ yearText() }}</small></h3>
+            </div>
+            <div class="col-sm-3">
+                <div style="float:right;">
+                    <app-search-select class="stats-year-select" [formControl]="yearPicked" [options]="years()" [searchable]="false" label="Year" placeholder="Select a year" (picked)="load($event)" />
+                </div>
+            </div>
+        </div>
+
+        @if (state() === 'loading') {
+            <div class="text-center" style="padding: 50px;">
+                <i class="fa fa-spinner fa-spin fa-3x"></i>
+                <p style="margin-top: 15px;">Loading volunteering stats...</p>
+            </div>
+        } @else if (state() === 'failed') {
+            <div class="vs-message">Could not load volunteering stats. You may need to log in again.</div>
+        } @else if (stats(); as stats) {
+            <div>
+
+                <!-- Overview -->
+                <div class="vs-figures">
+                    <div class="vs-figure">
+                        <div class="vs-figure-value">{{ stats.totals.jobs }}</div>
+                        <div class="vs-figure-label">volunteer job{{ stats.totals.jobs === 1 ? '' : 's' }}</div>
+                    </div>
+                    <div class="vs-figure">
+                        <div class="vs-figure-value">{{ stats.totals.volunteers }}</div>
+                        <div class="vs-figure-label">volunteer{{ stats.totals.volunteers === 1 ? '' : 's' }}</div>
+                    </div>
+                    <div class="vs-figure">
+                        <div class="vs-figure-value">{{ stats.totals.events }}</div>
+                        <div class="vs-figure-label">event{{ stats.totals.events === 1 ? '' : 's' }} helped</div>
+                    </div>
+                    <div class="vs-figure" appTooltip="Current team members with at least one volunteer job in this period">
+                        <div class="vs-figure-value">{{ share() }}%</div>
+                        <div class="vs-figure-label">of the current team
+                            <small>({{ stats.totals.currentVolunteers }} of {{ stats.totals.currentMembers }})</small></div>
+                    </div>
+                </div>
+
+                @if (!stats.totals.jobs) {
+                    <div class="vs-message">No volunteer jobs recorded for {{ yearText() }}.</div>
+                } @else {
+                    <div class="row">
+                        <!-- Who volunteered -->
+                        <div class="col-md-7">
+                            <div class="panel panel-default">
+                                <div class="panel-heading">
+                                    <h4><i class="fa fa-heart"></i> Volunteers</h4>
+                                </div>
+                                <div class="panel-body vs-flush">
+                                    <table class="table vs-table member-table pc-table">
+                                        <thead>
+                                            <tr>
+                                                <th class="vs-rank">#</th>
+                                                <th>Member</th>
+                                                <th class="vs-bar-col">Jobs</th>
+                                                <th class="text-center">Events</th>
+                                                <th class="text-right">Last job</th>
+                                            </tr>
+                                        </thead>
+                                        @for (row of stats.volunteers; track row.member._id) {
+                                            @let open = opened().has(row.member._id);
+                                            <tbody>
+                                                <tr class="vs-row" [title]="open ? 'Hide jobs' : 'Show jobs'" (click)="toggle(row)">
+                                                    <td class="vs-rank">{{ $index + 1 }}</td>
+                                                    <td class="vs-nowrap pc-main">
+                                                        <i class="fa vs-chevron" [class.fa-chevron-down]="open" [class.fa-chevron-right]="!open"></i>
+                                                        <a siteLink [href]="'/members/' + row.member.username" (click)="$event.stopPropagation()">{{ row.member.firstname }} {{ row.member.lastname }}</a>
+                                                    </td>
+                                                    <td class="vs-bar-col pc-line">
+                                                        <div class="vs-bar">
+                                                            <div class="vs-bar-fill" [style.width.%]="jobsWidth(row)"></div>
+                                                            <span class="vs-bar-value">{{ row.jobCount }}</span>
+                                                        </div>
+                                                    </td>
+                                                    <td class="text-center pc-detail" data-label="Events">{{ row.eventCount }}</td>
+                                                    <td class="text-right vs-muted vs-nowrap pc-detail" data-label="Last job">{{ row.lastDate | date:'MMM d, y':'UTC' }}</td>
+                                                </tr>
+                                                @if (open) {
+                                                    <tr class="vs-jobs-row pc-block">
+                                                        <td class="pc-hide"></td>
+                                                        <td colspan="4">
+                                                            <ul class="vs-jobs">
+                                                                @for (job of row.jobs; track $index) {
+                                                                    <li>
+                                                                        <span class="vs-muted">{{ job.jobDate | date:'MMM d, y':'UTC' }}</span>
+                                                                        &middot; <b>@if (job.raceId) {<a siteLink [href]="'/races/' + job.raceId">{{ job.eventName }}</a>} @else {<span>{{ job.eventName }}</span>}</b> &middot; {{ job.description }}
+                                                                    </li>
+                                                                }
+                                                            </ul>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        }
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-5">
+                            <!-- When -->
+                            <div class="panel panel-default">
+                                <div class="panel-heading">
+                                    <h4><i class="fa fa-calendar"></i> Jobs by {{ stats.year ? 'month' : 'year' }}</h4>
+                                </div>
+                                <div class="panel-body">
+                                    <div class="vs-chart"><canvas [appChart]="chart()"></canvas></div>
+                                </div>
+                            </div>
+
+                            <!-- Where -->
+                            <div class="panel panel-default">
+                                <div class="panel-heading">
+                                    <h4><i class="fa fa-flag-checkered"></i> Events helped</h4>
+                                </div>
+                                <div class="panel-body vs-flush">
+                                    <table class="table vs-table member-table">
+                                        <tbody>
+                                            @for (event of events(); track $index) {
+                                                <tr>
+                                                    <td>
+                                                        @if (event.raceId) {<a siteLink [href]="'/races/' + event.raceId">{{ event.name }}</a>} @else {<span>{{ event.name }}</span>}
+                                                    </td>
+                                                    <td class="vs-bar-col">
+                                                        <div class="vs-bar">
+                                                            <div class="vs-bar-fill" [style.width.%]="eventWidth(event.jobs)"></div>
+                                                            <span class="vs-bar-value">{{ event.jobs }}</span>
+                                                        </div>
+                                                    </td>
+                                                    <td class="text-right vs-muted vs-nowrap" title="{{ event.volunteers }} member{{ event.volunteers === 1 ? '' : 's' }}">
+                                                        <i class="fa fa-user"></i> {{ event.volunteers }}
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                    @if (stats.events.length > few) {
+                                        <a class="vs-more hoverhand" (click)="allEvents.set(!allEvents())">
+                                            {{ allEvents() ? 'Show top ' + few : 'Show all ' + stats.events.length + ' events' }}
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

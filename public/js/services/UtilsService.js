@@ -1,30 +1,14 @@
-angular.module('mcrrcApp').factory('UtilsService', ['Restangular', 'MemoryCacheService', function (Restangular, MemoryCacheService) {
+angular.module('mcrrcApp').factory('UtilsService', ['Restangular', function (Restangular) {
 
     var locationinfos = Restangular.all('locationinfos');
     var factory = {};
     var user;
-
-    // Cache name for MemoryCacheService
-    var CACHE_NAME = 'locationInfo';
 
     factory.calculateAge = function (birthday) { // birthday is a date
         var bd = new Date(birthday);
         var ageDifMs = Date.now() - bd.getTime();
         var ageDate = new Date(ageDifMs); // miliseconds from epoch
         return Math.abs(ageDate.getUTCFullYear() - 1970);
-    };
-
-
-    factory.getLocationInfo = function (params) {
-        var key = JSON.stringify(params);
-        var cachedData = MemoryCacheService.get(CACHE_NAME, key);
-        if (cachedData) {
-            return Promise.resolve(cachedData);
-        }
-        return Restangular.one('locations').get(params).then(function (results) {
-            MemoryCacheService.set(CACHE_NAME, key, results);
-            return results;
-        });
     };
 
 

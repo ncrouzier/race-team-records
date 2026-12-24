@@ -13525,6 +13525,12 @@ footer {
   border-color: #6c757d;
   opacity: 0.6;
 }
+@media (max-width: 767px) {
+  app-calendar .uib-daypicker .btn {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
 .uib-datepicker-popup.dropdown-menu {
   z-index: 1060 !important;
 }
@@ -25813,8 +25819,7 @@ app-banner-stage {
   }
 }
 @media (max-width: 767px) {
-  .map-card > [usa-map],
-  .map-card > [world-map] {
+  .map-card > .race-map {
     min-height: 0 !important;
     height: 70vw;
   }
@@ -26648,6 +26653,9 @@ app-banner-stage {
   .stats-shell > .nav-tabs {
     margin-left: 15px;
     margin-right: 15px;
+  }
+  .stats-shell > .stats-view {
+    touch-action: pan-y pinch-zoom;
   }
   .stats-shell > .stats-view > [ui-view] > .jumbotron,
   .stats-shell > .stats-view > [ui-view] > ng-page .jumbotron {

@@ -80,6 +80,8 @@ angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$e
         showLegs: function(result) { $rootScope.$evalAsync(function() { ResultsService.showResultDetailsModal(result, result.race); }); },
         series: function() { return SeriesService.getList(); },
         oneSeries: function(id) { return SeriesService.getSeries(id); },
+        teamSeriesStats: function(noParkruns) { return SeriesService.getTeamStats(noParkruns); },
+        clubRaces: function(year) { return SeriesService.getClubParticipation(year); },
         photoOf: function(memberId) { return MemberThumbsService.get(memberId); },
         setTitle: function(title) {
             if (titleScope) PageTitleService.set(titleScope, title);

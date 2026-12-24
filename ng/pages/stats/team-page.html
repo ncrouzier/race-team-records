@@ -1,0 +1,251 @@
+<div class="jumbotron racing-stats-page">
+
+    <div class="row text-left">
+        <div class="col-md-9"></div>
+        <div class="col-md-3">
+            <div style="float:right;">
+                <app-search-select class="stats-year-select" [formControl]="yearPicked" [options]="years" keepAll label="Year" placeholder="Select a year" (picked)="pickYear($event)" />
+            </div>
+        </div>
+    </div>
+
+    @if (failed()) {
+        <div class="text-center" style="padding: 50px;">The statistics could not be loaded. Try again in a moment.</div>
+    } @else if (!stats()) {
+        <div class="text-center" style="padding: 50px;">
+            <i class="fa fa-spinner fa-spin fa-3x"></i>
+            <p style="margin-top: 15px;">Loading team statistics...</p>
+        </div>
+    }
+
+    @if (stats(); as stats) {
+        <div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4>General Stats</h4>
+                        </div>
+                        <div class="panel-body" style="padding: 0;">
+                            <ul class="list-group" style="margin: 0; border: none;">
+                                <li class="list-group-item text-left" style="border: none;">
+                                    <div class="row">
+                                        <div class="col-sm-8"><strong>Number of results</strong></div>
+                                        <div class="col-sm-4 text-right">{{ stats.results }}</div>
+                                    </div>
+                                </li>
+                                <li class="list-group-item text-left" style="border: none;">
+                                    <div class="row">
+                                        <div class="col-sm-8"><strong>Miles raced</strong></div>
+                                        <div class="col-sm-4 text-right">{{ stats.miles | number:'1.0-2' }}</div>
+                                    </div>
+                                </li>
+                                <li class="list-group-item text-left" style="border: none;">
+                                    <div class="row">
+                                        <div class="col-sm-8"><strong>Number of wins by team members</strong></div>
+                                        <div class="col-sm-4 text-right">{{ stats.wins | number }}</div>
+                                    </div>
+                                </li>
+                                <li class="list-group-item text-left" style="border: none;">
+                                    <div class="row">
+                                        <div class="col-sm-12"><strong>Most popular race distances:</strong></div>
+                                    </div>
+                                </li>
+                                <li class="list-group-item text-left" style="border: none;">
+                                    <div class="panel-body">
+                                        @if (distances().length) {<app-distance-pie [slices]="distances()" (picked)="openSlice($event)" />}
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4>Best Turnout</h4>
+                        </div>
+                        <div class="panel-body" style="padding: 0;">
+                            <ul class="list-group" style="margin: 0; border: none;">
+                                @for (one of stats.turnout; track one.race._id) {
+                                    <li class="list-group-item text-left" style="border: none;" appHoverLit>
+                                        <div class="row">
+                                            <div class="col-sm-8">
+                                                <strong>{{ $index + 1 }}. <span class="hoverhandandunderline resultEvent" (click)="openRace('best_turnout', one.race)">{{ one.race.racename }}</span></strong>
+                                                <br><small>{{ dayText(one.race.racedate) }} - {{ one.race.racetype.name }}
+                                                    <span>({{ one.race.location.state ?? one.race.location.country }})</span></small>
+                                            </div>
+                                            <div class="col-sm-4 text-right">{{ one.members }} members</div>
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="panel panel-default">
+                        <div class="panel-heading most-races-heading">
+                            <h4>Most Races Completed</h4>
+                            <select #kindPicked class="form-control input-sm" title="Count only one kind of race (all surfaces)" (change)="kind.set(kindPicked.value)">
+                                <option value="">All races</option>
+                                @for (one of kinds; track one.key) {<option [value]="one.key" [selected]="one.key === kind()">{{ one.label }}</option>}
+                            </select>
+                        </div>
+                        <div class="panel-body" style="padding: 0;">
+                            <ul [appRankedMembers]="mostRaces().members">
+                                <ng-template #under let-member>{{ member.racesPerYear }} avg/year, {{ member.years }} years racing</ng-template>
+                                <ng-template #beside let-member>
+                                    <a class="hoverhandandunderline" side="left" [appTooltip]="'View these results for ' + member.name" (click)="openMemberRaces(member.username)">{{ member.races }} races</a>@if (member.parkruns) {<span
+                                        class="hoverhand" side="right" [appTooltip]="'(' + member.parkruns + ' parkrun races)'">*</span>}
+                                </ng-template>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4>Most Traveled Runners</h4>
+                        </div>
+                        <div class="panel-body" style="padding: 0;">
+                            <ul [appRankedMembers]="stats.mostTraveled">
+                                <ng-template #under let-member>{{ member.states }} US {{ member.states === 1 ? 'state' : 'states' }}@if (member.otherCountries) {<span>,
+                                    {{ member.otherCountries }} other {{ member.otherCountries === 1 ? 'country' : 'countries' }}</span>}</ng-template>
+                                <ng-template #beside let-member>{{ member.locations }} locations</ng-template>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4>Most Miles Raced</h4>
+                        </div>
+                        <div class="panel-body" style="padding: 0;">
+                            <ul [appRankedMembers]="stats.mostMiles">
+                                <ng-template #under let-member>{{ member.races }} races, {{ member.milesPerRace }} avg miles/race</ng-template>
+                                <ng-template #beside let-member>{{ member.miles }} miles</ng-template>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4>Most Wins</h4>
+                        </div>
+                        <div class="panel-body" style="padding: 0;">
+                            <ul [appRankedMembers]="stats.mostWins">
+                                <ng-template #under let-member>{{ member.races }} total races</ng-template>
+                                <ng-template #beside let-member><a class="hoverhandandunderline" title="View all wins for {{ member.name }}" (click)="openWins(member.username)">{{ member.wins }} wins</a></ng-template>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- From here on one wrapping row: panels shown for All Time only drop out
+                 and the rest close up, with no empty half rows when a year is picked -->
+            <div class="row stats-flow">
+                <div class="col-md-6">
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4>Best Age Grades</h4>
+                        </div>
+                        <div class="panel-body" style="padding: 0;">
+                            <ul [appRankedMembers]="stats.bestAgeGrades">
+                                <ng-template #under let-member><a class="resultEvent" siteLink [href]="'/results/' + member.bestAgeGradeResultId" title="Open this result" (click)="track('best_age_grades')">{{ member.bestAgeGradeRace.racename }}</a>
+                                    (avg: {{ member.avgAgeGrade }}%)</ng-template>
+                                <ng-template #beside let-member>{{ member.bestAgeGrade }}%</ng-template>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @if (year() === null) {
+                    <div class="col-md-6">
+                        <div class="panel panel-default">
+                            <div class="panel-heading">
+                                <h4>Most Consistent Racers</h4>
+                            </div>
+                            <div class="panel-body" style="padding: 0;">
+                                <ul [appRankedMembers]="stats.mostConsistent">
+                                    <ng-template #under let-member>{{ member.races }} races over {{ member.years }} years</ng-template>
+                                    <ng-template #beside let-member>{{ member.racesPerYear }}/year</ng-template>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6" appLoyalRacers></div>
+                    <div class="col-md-6" appCourses></div>
+                    <div class="col-md-6" appBestTimes></div>
+                }
+                <div class="col-md-6" [appClubRaces]="year()"></div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4>Milestone Counters</h4>
+                        </div>
+                        <div class="panel-body ms-panel">
+
+                            <div class="ms-head">
+                                <p class="ms-intro">
+                                    How many runners have broken each barrier, with the number of results below.
+                                    Time thresholds differ for men and women; age grade is one shared set.
+                                </p>
+                                <div class="ms-toggle">
+                                    @for (one of views; track one.view) {
+                                        <button type="button" class="mcrrc-btn" [class.is-on]="view() === one.view" (click)="viewPicked.set(one.view)">{{ one.name }}</button>
+                                    }
+                                </div>
+                            </div>
+
+                            @for (row of milestoneRows(); track row.distance) {
+                                <div class="ms-row">
+                                    <div class="ms-distance">
+                                        {{ row.distance }}
+                                        <small>{{ row.results }} results</small>
+                                    </div>
+                                    <div class="ms-tiers">
+                                        @for (tier of row.tiers; track tier.label) {
+                                            <div class="ms-tier" [class.is-empty]="!tier.count" [class.is-clickable]="tier.count" [class.is-mine]="$index === myTier(row)"
+                                                [appTooltip]="tierTip(row, tier)" tooltipClass="ms-tooltip" [delay]="120" (click)="openTier(row, tier)">
+                                                <div class="ms-tier-label">{{ tier.label }}</div>
+                                                @if ($index === myTier(row)) {<span class="ms-mine-flag">you</span>}
+                                                <div class="ms-tier-primary">{{ tier.runners }}</div>
+                                                <div class="ms-tier-secondary">{{ tier.count }} {{ tier.count === 1 ? 'result' : 'results' }}</div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4>Racing Calendar</h4>
+                        </div>
+                        <div class="panel-body cal-panel" [appRaceCalendar]="calendar()" (picked)="openDay($event)">@if (year(); as year) {Days of the year the team raced on in {{ year }}.}
+                            @else {The team has lined up on {{ calendar().daysRaced }} of the {{ calendar().totalDays }} days in the year at some point in its history.}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -7891,6 +7891,14 @@ footer {
     }
 }
 
+// The calendar of a date field (ng/shared/calendar.ts) fits a phone's width
+@media (max-width: 767px) {
+    app-calendar .uib-daypicker .btn {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+}
+
 // Fix datepicker z-index to appear above modals
 .uib-datepicker-popup.dropdown-menu {
     z-index: 1060 !important;
@@ -22273,12 +22281,11 @@ app-banner-stage {
     }
 }
 
-// ---------- US and World race maps (stats/us-map.html, world-map.html) ----------
+// ---------- US and World race maps (ng/pages/stats) ----------
 // The map scales to the width; its 700px desktop height left it floating in
 // a tall empty card
 @media @{phone} {
-    .map-card > [usa-map],
-    .map-card > [world-map] {
+    .map-card > .race-map {
         min-height: 0 !important;
         height: 70vw;
     }
@@ -23359,6 +23366,12 @@ app-banner-stage {
             margin-left: 15px;
             margin-right: 15px;
         }
+        // Sideways is ours (navTabs, otherDirectives.js), not the browser's to take
+        // over halfway
+        > .stats-view {
+            touch-action: pan-y pinch-zoom;
+        }
+
         // The page sliding sideways under a swipe stays inside; clip, unlike
         // hidden, leaves sticky things in the page working
         overflow-x: hidden;

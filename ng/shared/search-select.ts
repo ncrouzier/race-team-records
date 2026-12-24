@@ -51,7 +51,7 @@ let ids = 0;
         </a>
         <div #drop class="ui-select-dropdown select2-drop select2-with-searchbox select2-drop-active" [class.select2-display-none]="!open()"
             [style.position]="open() && upwards() ? 'absolute' : null" [style.top.px]="open() && upwards() ? -upwards() : null">
-            <div class="select2-search">
+            <div class="select2-search" [style.display]="searchable() ? null : 'none'">
                 <input #search type="text" class="ui-select-search select2-input" autocomplete="off" autocapitalize="off" spellcheck="false"
                     role="combobox" aria-autocomplete="list" [attr.aria-expanded]="open()" [attr.aria-controls]="id" [attr.aria-label]="label() || placeholder()"
                     [attr.aria-activedescendant]="open() && shown().length ? id + '-' + active() : null"
@@ -87,6 +87,8 @@ export class SearchSelect<T> implements ControlValueAccessor, OnDestroy {
     // Typing marks the matches but keeps the whole list, as some of the
     // AngularJS lists do (those with no "| filter")
     readonly keepAll = input(false, { transform: booleanAttribute });
+    // Nothing to type in, for a short list (search-enabled="false")
+    readonly searchable = input(true);
     // At most this many, of a long list: typing finds the others (limitTo)
     readonly limit = input(Infinity);
     // At the end of the page while open: a dialog cuts off what sticks out of it
@@ -161,7 +163,7 @@ export class SearchSelect<T> implements ControlValueAccessor, OnDestroy {
         afterNextRender(() => {
             this.scrollToActive();
             this.chooseSide();
-            this.search().nativeElement.focus();
+            if (this.searchable()) this.search().nativeElement.focus();
         }, { injector: this.injector });
     }
 

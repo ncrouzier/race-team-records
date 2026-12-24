@@ -974,7 +974,7 @@ module.exports = async function (app, qs, passport, async) {
             // they were handed has no bio.
             //
             // Callers that genuinely want these ask for them with an explicit
-            // `select`, which takes the branch above (StatsService does this to
+            // `select`, which takes the branch above (the Stats pages do this to
             // keep personalBests.result.agegrade for the age-grade histogram).
             selectParts.push('-bio', '-personalBests');
         }

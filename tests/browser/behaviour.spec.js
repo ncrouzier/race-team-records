@@ -326,7 +326,7 @@ test.describe('dates and menus', () => {
     test('the calendar buttons "Today" and "Jan 1st" pick those days', async ({ page, loginAs }) => {
         await loginAs('admin');
         await open(page, '/stats/participation');
-        const start = page.locator('input[uib-datepicker-popup]').first();
+        const start = page.locator('.date-range-panel input').first();
         await expect(start).toHaveValue('2027-01-01');
         await page.locator('.glyphicon-calendar, .fa-calendar').locator('visible=true').nth(1).click();
         await page.locator('.uib-datepicker-popup').getByRole('button', { name: 'Today' }).click();
@@ -1640,6 +1640,128 @@ test.describe('the public pages', () => {
         await expect(page.locator('.awards-title')).toHaveCount(0);
         await page.locator('.stats-shell .nav-tabs').getByText('Awards').click();
         await expect(page.locator('.awards-title')).toBeVisible();
+    });
+
+    // The Stats pages, and what they open
+    const statsPanel = (page, title) => page.locator('.panel').filter({ has: page.locator('h4', { hasText: title }) }).first();
+    const params = page => Object.fromEntries(new URL(page.url()).searchParams);
+    // (the all-time panels go with the rest of the old figures)
+    const pickYear = async (page, year) => {
+        await choose(page.locator('.stats-year-select').first(), String(year));
+        await expect(statsPanel(page, 'Most Loyal')).toHaveCount(0);
+    };
+
+    test('racing stats: a year\'s races, wins, milestones and days open their results', async ({ page }) => {
+        const opens = async (what, path, expected) => {
+            await open(page, '/stats/team');
+            if (expected.year !== undefined || expected.from) await pickYear(page, 2026);
+            await what().click();
+            await expect(page).toHaveURL(path);
+            expect(params(page)).toMatchObject(expected);
+        };
+        await opens(() => statsPanel(page, 'Most Races').locator('a.hoverhandandunderline').first(), /\/individualresults\?/, { year: '2026', runner: expect.any(String) });
+        await opens(() => statsPanel(page, 'Most Wins').locator('a.hoverhandandunderline').first(), /\/individualresults\?/, { win: '1', runner: expect.any(String) });
+        await opens(() => statsPanel(page, 'Milestone').locator('.ms-tier.is-clickable').first(), /\/individualresults\?/, { eligible: '1', sex: 'm', sort: 'time', year: '2026' });
+        await opens(() => statsPanel(page, 'Racing Calendar').locator('.cal-clickable:visible').first(), /\/results\?/, { from: '2026-01-01', to: '2026-12-31' });
+        await opens(() => page.locator('.d3-pie-legend .legend-item').first(), /\/results\?/, { from: '2026-01-01', distance: expect.any(String) });
+        await opens(() => statsPanel(page, 'Best Turnout').locator('.resultEvent').first(), /\/races\/\w+/, {});
+    });
+
+    test('racing stats: a kind of race, the best times opened, and a year without the all-time panels', async ({ page }) => {
+        await open(page, '/stats/team');
+        const races = statsPanel(page, 'Most Races');
+        await races.locator('select').selectOption({ label: '5k' });
+        await races.locator('a.hoverhandandunderline').first().click();
+        await expect(page).toHaveURL(/\/individualresults\?/);
+        expect(params(page).types).toContain('5k|road');
+        await open(page, '/stats/team');
+        const best = statsPanel(page, 'Team Best Times');
+        await best.locator('.list-group-item').first().locator('.text-right').first().click();
+        await expect(best.locator('.best-times')).toHaveCount(1);
+        await best.locator('.best-times-time a').first().click();
+        await expect(page).toHaveURL(/\/results\/\w+/);
+        await open(page, '/stats/team');
+        await expect(statsPanel(page, 'Most Loyal')).toBeVisible();
+        await pickYear(page, 2026);
+        await expect(statsPanel(page, 'Most Loyal')).toHaveCount(0);
+        await expect(statsPanel(page, 'Club Race')).toBeVisible();
+    });
+
+    for (const { map, tile, param } of [{ map: 'us', tile: '.datamaps-subunit.MD', param: { state: 'MD' } }, { map: 'world', tile: '.datamaps-subunit.USA', param: { country: 'USA' } }]) {
+        test('the ' + map + ' map: a place opens its races, the team\'s or a member\'s', async ({ page }) => {
+            await open(page, '/stats/' + map + '-map');
+            await page.locator(tile).dispatchEvent('click');
+            await expect(page).toHaveURL(/\/results\?/);
+            expect(params(page)).toEqual(param);
+            await open(page, '/stats/' + map + '-map');
+            await choose(page.locator('.map-member-select'), 'ashdown');
+            await expect(page.locator('.map-picker-card')).toContainText('race');
+            await expect(page.locator('h4').last()).toContainText('Robin\'s');
+            await page.waitForTimeout(300);
+            await page.locator(tile).dispatchEvent('click');
+            await expect(page).toHaveURL(/\/results\?/);
+            expect(params(page)).toEqual({ ...param, runner: 'robinashdown' });
+            await open(page, '/stats/' + map + '-map');
+            await choose(page.locator('.map-member-select'), 'ashdown');
+            await page.locator('.map-picker-reset').click();
+            await page.locator('td a.hoverhandandunderline').first().click();
+            await expect(page).toHaveURL(/\/results\?/);
+            expect(params(page)).toEqual(param);
+        });
+    }
+
+    test('the progress map: another route or page while the map still moves, and what is remembered', async ({ page }) => {
+        await open(page, '/stats/progress-map');
+        await expect(page.locator('.leaflet-interactive').first()).toBeVisible();
+        await page.getByRole('button', { name: 'Member Segments' }).first().click();
+        await page.getByRole('button', { name: 'Show on map' }).click();
+        await choose(page.locator('.stats-route-select'), 'Perimeter');
+        await expect(page.locator('.leaflet-interactive').first()).toBeVisible();
+        await page.getByRole('button', { name: 'Show on map' }).click();
+        await page.locator('.stats-shell .nav-tabs').getByText('Racing Stats').click();
+        await expect(statsPanel(page, 'General Stats')).toBeVisible();
+        await page.waitForTimeout(1000);   // (an error in the page fails the test)
+        await open(page, '/stats/progress-map');
+        await expect(page.locator('.stats-route-select')).toContainText('Perimeter');
+        await expect(page.getByRole('heading', { name: 'Member Segments' })).toBeVisible();
+    });
+
+    test('volunteering stats: a volunteer\'s jobs, and a year', async ({ page }) => {
+        await open(page, '/stats/volunteering');
+        // Its short list has nothing to type in
+        await page.locator('.stats-year-select .select2-choice').click();
+        await expect(page.locator('.stats-year-select input.select2-input')).toBeHidden();
+        await page.locator('.stats-year-select .ui-select-choices-row', { hasText: 'All Time' }).click();
+        await expect(page.locator('.vs-title')).toContainText('all time');
+        await page.locator('.vs-row').first().click();
+        await expect(page.locator('.vs-jobs li').first()).toBeVisible();
+        await page.locator('.vs-row').first().click();
+        await expect(page.locator('.vs-jobs')).toHaveCount(0);
+        await page.locator('.vs-row a').first().click();
+        await expect(page).toHaveURL(/\/members\/\w+/);
+    });
+
+    test('the participation keeps up with the dates, and its order', async ({ page, loginAs }) => {
+        await loginAs('captain');
+        await open(page, '/stats/participation');
+        const [from, races] = [page.locator('.date-range-panel input').first(), page.locator('.races-count')];
+        const all = async () => (await races.allTextContents()).map(Number);
+        const before = await all();
+        expect(before).toEqual([...before].sort((a, b) => b - a));
+        await page.locator('th a', { hasText: 'Member' }).click();
+        await page.locator('th a', { hasText: 'Member' }).click();
+        const first = page.locator('.member-link').first();
+        await expect(first).toHaveText('Desmond Jessup');
+        await from.fill('2025-01-01');
+        await expect.poll(async () => (await all()).reduce((sum, n) => sum + n, 0)).toBeGreaterThan(before.reduce((sum, n) => sum + n, 0));
+        await expect(first).toHaveText('Desmond Jessup');
+        const asked = [];
+        page.on('request', request => { if (request.url().includes('stats/participation')) asked.push(request.url()); });
+        await from.fill('2025-13');
+        await page.waitForTimeout(300);
+        expect(asked).toEqual([]);
+        await page.locator('.agegrade-value').first().click();
+        await expect(page).toHaveURL(/\/races\/\w+/);
     });
 
     test('the calculator: remembered, the arrow keys, and the runner dressed', async ({ page }) => {

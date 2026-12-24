@@ -2,14 +2,16 @@
 // Bootstrap's $uibPosition works it out.
 
 // Below, from the left edge; above, or from the right edge, when it does not
-// fit there and does fit here
+// fit there and does fit here. On a phone, further left rather than off the
+// screen: that would widen the page, and push the tab bar down.
 export function placeBelow(popup: HTMLElement, host: HTMLElement): void {
+    popup.style.left = '0';   // (off the screen, it would make the page wider than it is)
     const at = host.getBoundingClientRect();
     const { clientWidth, clientHeight } = document.documentElement;
     const { offsetWidth: width, offsetHeight: height } = popup;
     const above = height > clientHeight - at.bottom && height <= at.top;
     const fromRight = width - at.width > clientWidth - at.right && width - at.width <= at.left;
-    move(popup, above ? at.top - height : at.bottom, fromRight ? at.right - width : at.left);
+    move(popup, above ? at.top - height : at.bottom, fromRight ? at.right - width : Math.max(0, Math.min(at.left, clientWidth - width)));
 }
 
 // Above, centred

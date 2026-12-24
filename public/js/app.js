@@ -265,7 +265,7 @@ app.factory('MyCachingRestService', function(Restangular) {
 });
 
 
-angular.module('mcrrcApp.results').controller('MainController', ['$scope', '$http', 'AuthService', '$state', '$transitions', 'ResultsService','MembersService','localStorageService', 'StatsService', function($scope, $http, AuthService, $state, $transitions, ResultsService,MembersService,localStorageService, StatsService) {
+angular.module('mcrrcApp.results').controller('MainController', ['$scope', '$http', 'AuthService', '$state', '$transitions', 'ResultsService','MembersService','localStorageService', function($scope, $http, AuthService, $state, $transitions, ResultsService,MembersService,localStorageService) {
     $scope.$state = $state;
 
     // Phones: the bottom tab bar's sheets (views/partials/mobileNav.ejs):
@@ -309,9 +309,10 @@ angular.module('mcrrcApp.results').controller('MainController', ['$scope', '$htt
 
     $scope.currentYear = new Date().getFullYear();
 
-    StatsService.getStats($scope.currentYear).then(function(stats) {
-        $scope.milesRaced = stats.basicStats.milesRaced;
-    });
+    // In advance, for the pages that show them: the first one opened is then as
+    // quick as the others
+    ResultsService.getRaceResultsWithCacheSupport({}).catch(angular.noop);
+    MembersService.getMembersWithCacheSupport({}).catch(angular.noop);
 
 
         // Today's birthdays: the server matches day and month only. Asked

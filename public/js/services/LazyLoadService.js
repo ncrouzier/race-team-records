@@ -3,8 +3,8 @@
 //
 //   LazyLoad.lib('leaflet').then(function () { ... L.map(...) ... });
 //
-//   datamaps  the US and world race maps (otherDirectives.js), with topojson
-//   leaflet   the progress map and the pace tool's weather map
+//   leaflet   the pace tool's weather map (ng/shared/lazy-load.ts has what the
+//             Angular pages use, Leaflet too: change both)
 //
 // Files from a CDN keep their integrity hash: the browser refuses a copy that
 // is not byte-for-byte this version. Update the hash with the version.
@@ -12,16 +12,6 @@
 angular.module('mcrrcApp').factory('LazyLoad', ['$q', function ($q) {
 
     var LIBS = {
-        datamaps: {
-            loaded: function () { return !!window.Datamap; },
-            files: [
-                {
-                    script: 'https://cdnjs.cloudflare.com/ajax/libs/topojson/1.6.9/topojson.min.js',
-                    integrity: 'sha512-RzAPb80dX80u+WhT+/e+t3J+Oa1aHEkUuPrb5pkLCf6UInraMxYY9PtIe0zZFFp7IWr5RWLr0qvCwCZf0JvqMw=='
-                },
-                { script: '/libs/datamaps/dist/datamaps.all.hires.min.js' }
-            ]
-        },
         leaflet: {
             loaded: function () { return !!(window.L && window.L.map); },
             files: [

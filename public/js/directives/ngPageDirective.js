@@ -3,7 +3,7 @@
 // Downloads Angular the first time one is opened, has it draw the page in
 // here, and removes it when the visitor leaves. `site` is all that Angular
 // uses of AngularJS: ng/site/site.ts describes it, and the two must agree.
-angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$exceptionHandler', '$state', '$location', '$transitions', 'AuthService', 'NotificationService', 'Analytics', 'MembersService', 'VolunteerJobsService', 'ResultsService', 'SeriesService', 'MemberThumbsService', 'PageTitleService', '$compile', function($http, $q, $rootScope, $exceptionHandler, $state, $location, $transitions, AuthService, NotificationService, Analytics, MembersService, VolunteerJobsService, ResultsService, SeriesService, MemberThumbsService, PageTitleService, $compile) {
+angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$exceptionHandler', '$state', '$location', '$transitions', 'AuthService', 'NotificationService', 'Analytics', 'MembersService', 'VolunteerJobsService', 'ResultsService', 'SeriesService', 'MemberThumbsService', 'PageTitleService', 'ResultDetailService', 'CorrectionService', '$compile', function($http, $q, $rootScope, $exceptionHandler, $state, $location, $transitions, AuthService, NotificationService, Analytics, MembersService, VolunteerJobsService, ResultsService, SeriesService, MemberThumbsService, PageTitleService, ResultDetailService, CorrectionService, $compile) {
     var cachedLists = {
         members: function() { return MembersService.getMembersWithCacheSupport({}); },
         membersWithAwards: function() { return MembersService.getMembersWithCacheSupport({ select: 'firstname lastname username achievements sex pictureLink' }); },
@@ -77,7 +77,20 @@ angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$e
         addResult: function(submission) {
             return form(function() { return ResultsService.showAddResultFromSubmission(submission); });
         },
+        addResultLike: function(id) {
+            var added = false;
+            function count(saved) { added = added || !!saved; }
+            // ("Save and add another" keeps the form open)
+            return $q.when().then(function() { return ResultsService.showAddResultModal({ _id: id }, count); })
+                .then(count, angular.noop).then(function() { return added; });
+        },
+        suggestCorrection: function(status) {
+            return $q.when().then(function() { return CorrectionService.openRequestModal(status); }).catch(function() { return null; });
+        },
         showLegs: function(result) { $rootScope.$evalAsync(function() { ResultsService.showResultDetailsModal(result, result.race); }); },
+        race: function(id, fresh) { return ResultsService.getRaceInfoById(id, { fresh: fresh }); },
+        resultDetail: function(id) { return ResultDetailService.getDetail(id); },
+        seriesOfRace: function(id) { return SeriesService.getForRace(id); },
         series: function() { return SeriesService.getList(); },
         oneSeries: function(id) { return SeriesService.getSeries(id); },
         teamSeriesStats: function(noParkruns) { return SeriesService.getTeamStats(noParkruns); },

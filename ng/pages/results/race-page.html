@@ -1,0 +1,307 @@
+<div class="jumbotron race-detail-page">
+
+    @if (loading()) {
+        <div class="rd-loading">
+            <i class="fa fa-spinner fa-spin"></i> Loading race...
+        </div>
+    } @else if (!race()) {
+        <div class="rd-empty">
+            <h3>Race not found</h3>
+            <p>This race may have been removed.</p>
+            <button class="btn btn-primary" (click)="back()">Back to results</button>
+        </div>
+    }
+
+    @if (race(); as race) {
+    <div>
+
+        <!-- Name, meta and the day's figures are one block, with the race
+             name carrying it -->
+        <div class="rd-hero rd-hero-race">
+            <div class="rd-hero-head">
+
+            <!-- Title, with admin buttons kept apart so a long name wraps cleanly -->
+            <div class="rd-title-row">
+                <h2 class="rd-racename" [class.rd-title-long]="race.racename.length > 40">
+                    {{ race.racename }}
+                    @if (race.clubRace) {<img class="club-mark" src="/images/mcrrc_logo_256.png" alt="MCRRC club race" appTooltip="MCRRC club race"> }
+                    <race-icon [race]="race" />
+                </h2>
+                @if (admin()) {
+                    <div class="rd-hero-actions">
+                        <button class="btn btn-xs btn-default rd-edit-btn" aria-label="Edit race details" (click)="editRace()" appTooltip="Edit race details">
+                            <i class="fa fa-pencil"></i>
+                        </button>
+                        @if (race.results.length) {
+                            <button class="btn btn-xs btn-default rd-edit-btn" aria-label="Add a result to this race" (click)="add()" appTooltip="Add a result to this race">
+                                <i class="fa fa-plus"></i>
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="rd-racemeta">
+                <span class="rd-meta-item">
+                    <i class="fa fa-calendar"></i> {{ race.racedate | date:'longDate':'UTC' }}
+                </span>
+                <span class="rd-meta-item">
+                    <i class="fa fa-map-marker"></i>
+                    @if (race.location.state !== null) {
+                        <span>
+                            {{ race.location.state }}
+                            @if (stateFlag(race.location.state); as flag) {<img [src]="flag" [alt]="race.location.state" class="location-flag">}
+                        </span>
+                    } @else {
+                        <span>
+                            {{ race.location.country }}
+                            <span class="location-flag-emoji">
+                                {{ countryFlag(race.location.country) }}
+                            </span>
+                        </span>
+                    }
+                </span>
+                @if (!race.isMultisport) {
+                    <span class="rd-meta-item">
+                        <i class="fa fa-road"></i>
+                        <span>{{ race.racetype.isVariable ? race.distanceName : race.racetype.name }}</span>
+                        <span class="{{ surfaceClass(race) }}">({{ race.racetype.surface }})</span>
+                    </span>
+                } @else {
+                    <span class="rd-meta-item">
+                        <i class="fa fa-road"></i> Multiple-sport event
+                        <span> @for (sport of sports(); track $index) {<span class="hoverhand" [title]="sport.title">{{ sport.icon }}</span>}</span>
+                    </span>
+                }
+                <!-- The series, with the editions either side of this one -->
+                @if (series(); as series) {
+                    <span class="rd-meta-item rd-series-nav">
+                        @if (series.previous; as edition) {<a class="rd-series-step" siteLink [href]="'/races/' + edition._id"
+                                track="series_nav" [trackParams]="{ direction: 'previous', series_id: series._id }"
+                                [appTooltip]="editionTip('Previous', edition)">
+                            <i class="fa fa-chevron-left"></i> {{ editionText(edition) }}</a> }
+                        <a siteLink [href]="'/series/' + series._id"
+                            track="select_content" [trackParams]="{ content_type: 'series', item_id: series._id, source: 'race_page' }"
+                            [appTooltip]="'All ' + series.editions + ' editions of this race, and how the team did across them'">
+                            <i class="fa fa-calendar-check-o"></i> Part of the {{ series.name }} series</a>
+                        @if (series.next; as edition) { <a class="rd-series-step" siteLink [href]="'/races/' + edition._id"
+                                track="series_nav" [trackParams]="{ direction: 'next', series_id: series._id }"
+                                [appTooltip]="editionTip('Next', edition)">
+                            {{ editionText(edition) }} <i class="fa fa-chevron-right"></i></a>}
+                    </span>
+                }
+                <app-photo-links [links]="race.photoLinks" />
+            </div>
+            </div>
+
+            <div class="rd-hero-figures">
+                <div class="rd-figure">
+                    <div class="rd-figure-value">{{ race.results.length }}</div>
+                    <div class="rd-figure-label">racer{{ race.results.length === 1 ? '' : 's' }}</div>
+                </div>
+                @for (figure of [
+                    { value: figures().man && timeText(figures().man!.time), label: 'fastest man', of: figures().man },
+                    { value: figures().woman && timeText(figures().woman!.time), label: 'fastest woman', of: figures().woman },
+                    { value: (figures().graded?.agegrade | number:'1.1-1') + '%', label: 'best age grade', of: figures().graded }
+                ]; track figure.label) {
+                    @if (figure.of?.members?.[0]; as member) {
+                        <div class="rd-figure">
+                            <div class="rd-figure-value">{{ figure.value }}</div>
+                            <div class="rd-figure-label">{{ figure.label }}</div>
+                            <div class="rd-figure-detail rd-figure-who">
+                                <member-avatar [member]="member" [size]="24" />
+                                <span>{{ member.firstname }} {{ member.lastname }}</span>
+                            </div>
+                        </div>
+                    }
+                }
+                @if (figures().average; as average) {
+                    <div class="rd-figure">
+                        <div class="rd-figure-value">{{ timeText(average) }}</div>
+                        <div class="rd-figure-label">average time</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- What the team took out of this race -->
+        @if (highlights().length) {
+            <div class="rd-highlights">
+                @for (one of highlights(); track one.text) {
+                    <span class="rd-highlight{{ one.kind ? ' rd-highlight-' + one.kind : '' }}">
+                        @if (one.icon) {<i class="fa {{ one.icon }}"></i> }
+                        {{ one.emoji }} {{ one.text }}
+                        @if (one.aside) {<small>{{ one.aside }}</small>}
+                    </span>
+                }
+            </div>
+        }
+
+        <!-- Team results -->
+        <div class="panel panel-default rd-panel">
+            <div class="panel-heading rd-chart-heading">
+                <span>
+                    Team results
+                    <small>— {{ shown().length }} of {{ race.results.length }}</small>
+                </span>
+                <span class="btn-group btn-group-xs rd-scope-toggle">
+                    <button type="button" class="btn btn-default" [class.active]="!women()" (click)="women.set(false)">
+                        <i class="fa fa-users"></i> All members
+                    </button>
+                    <button type="button" class="btn btn-default" [class.active]="women()" (click)="women.set(true)" appTooltip="Here for the women's race">
+                        <i class="fa fa-venus"></i> Women only
+                    </button>
+                </span>
+            </div>
+            <div class="panel-body rd-table-body">
+                @if (!race.results.length) {
+                    <div class="rd-nodata">
+                        No team results recorded for this race.
+                    </div>
+                } @else {
+                <div class="table-responsive pc-wrap">
+                    <table class="table rd-results-table pc-table">
+                        <thead>
+                            <tr>
+                                <th>RACER</th>
+                                <th class="text-center">AGE</th>
+                                <th class="text-center">GENDER</th>
+                                <th class="text-center">OVERALL</th>
+                                @if (graded()) {
+                                    <th class="text-center pc-sortable pc-phone-only">
+                                        <span class="rd-phone-sort hoverhand" (click)="sortOn('agegrade')">AGE GRADE</span>
+                                    </th>
+                                }
+                                @if (!race.isMultisport) {
+                                    <th class="text-center">
+                                        PACE
+                                        @if (graded()) {<i (click)="sortOn('agegrade')" title="Sort by age grading" class="hoverhand agesort fa fa-star"></i>}
+                                    </th>
+                                } @else {
+                                    <th class="text-center">LEGS</th>
+                                }
+                                <th class="text-right pc-sortable">
+                                    <span class="hoverhand" (click)="sortOn('time')" title="Sort by net time">NET
+                                        TIME</span>
+                                </th>
+                                @if (admin()) {<th></th>}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (result of shown(); track result._id) {
+                            <tr class="rd-clickable-row" [class.rd-my-result]="isMine(result)" (click)="open(result)" title="Open this result">
+                                <td class="pc-main">
+                                    <result-members-names [members]="result.members" [date]="race.racedate" />
+                                    <result-icon [result]="result" />
+                                    @if (result.comments) {<i class="fa fa-comment-o hoverhand" [appTooltip]="{ html: result.comments }" tap="comment"></i>}
+                                </td>
+                                @for (place of placesOf(result); track place.label) {
+                                    <td class="text-center pc-detail" [attr.data-label]="place.label" [class.pc-empty]="!place.rank">
+                                        @if (place.rank) {<span class="hoverhand" [appTooltip]="{ html: placesHtml(result.ranking) }" tap="rank"
+                                            (click)="$event.stopPropagation()"><app-ordinal [n]="place.rank" /></span>}
+                                    </td>
+                                }
+                                <td class="text-center pc-detail">
+                                    @if (!race.isMultisport) {<result-pace [race]="race" [result]="result" />}
+                                    @else {<span class="hoverhandandunderline" title="View leg breakdown" (click)="showLegs($event, result)">View details</span>}
+                                </td>
+                                <td class="text-right pc-side">
+                                    <span class="resultTime">{{ timeText(result.time) }}</span>
+                                    @if (result.resultlink) { <a [href]="result.resultlink" target="_blank" (click)="$event.stopPropagation()">
+                                        <i class="fa fa-link hoverhand" title="View official result"></i>
+                                    </a>}
+                                </td>
+                                @if (admin()) {
+                                    <td class="text-right rd-admin-cell pc-actions">
+                                        <button type="button" class="mcrrc-btn site-icon-btn" (click)="edit($event, result)" title="Edit result">
+                                            <i class="fa fa-pencil"></i>
+                                        </button>
+                                        <button type="button" class="mcrrc-btn site-icon-btn is-danger" (click)="remove($event, result)" title="Delete result">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+                                    </td>
+                                }
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Every team finish time on one axis -->
+        @if (race.results.length > 1) {
+            <div class="panel panel-default rd-panel">
+                <div class="panel-heading">
+                    Finish times
+                    <small>— one dot per racer; click a dot to open that result</small>
+                </div>
+                <div class="panel-body">
+                    <div class="rd-strip-container" [style.height.px]="chartHeight()">
+                        <canvas [appChart]="chart()"></canvas>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Team members who volunteered at this race -->
+        @if (jobs().length) {
+            <div class="panel panel-default rd-panel">
+                <div class="panel-heading">
+                    Volunteers
+                    <small>— {{ volunteers() }} team member{{ volunteers() === 1 ? '' : 's' }}
+                        helped at this race</small>
+                </div>
+                <div class="panel-body rd-table-body">
+                    <table class="table rd-results-table">
+                        <thead>
+                            <tr>
+                                <th>VOLUNTEER</th>
+                                <th>JOB</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (job of jobs(); track job._id) {
+                                <tr>
+                                    <td>
+                                        @if (job.member; as member) {<a siteLink [href]="'/members/' + member.username">{{ member.firstname }}
+                                            {{ member.lastname }}</a>}
+                                    </td>
+                                    <td>{{ job.description }}</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <!-- Last: the longest block, and the least urgent -->
+        @if (earned().length) {
+            <div class="feed-card feed-card-compact achievement-feed">
+                <div class="feed-card-header">
+                    <h4><i class="fa fa-trophy"></i> Achievements <small>({{ earned().length }})</small></h4>
+                </div>
+                <ul class="feed-list">
+                    @for (one of earned(); track $index) {
+                        <li class="feed-item">
+                            <div class="feed-row">
+                                <span class="feed-icon hoverhand {{ one.name }}" [appTooltip]="one.label">{{ one.icon }}</span>
+                                <div class="feed-body">
+                                    <div class="feed-text">
+                                        @if (one.member; as member) {<b><a siteLink [href]="'/members/' + member.username">
+                                            {{ member.firstname }} {{ member.lastname }}</a></b> }
+                                        {{ one.text }}
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+
+    </div>
+    }
+</div>

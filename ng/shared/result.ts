@@ -7,7 +7,8 @@ export interface RaceType { _id: string; name: string; surface: string; meters: 
 // An icon or a word an admin gave a race or a result
 export interface CustomOption { name: string; text?: string; value: string; width?: string; height?: string }
 export interface Achievement { name: string; text: string; value?: { raceCount?: number } }
-export interface Leg { legType: string; distanceName?: string }
+export interface Leg { legType: string; distanceName?: string; order?: number; legName?: string; time?: number; isTransition?: boolean }
+export interface PhotoLink { url?: string; label?: string }
 
 export interface Race {
     _id: string;
@@ -20,6 +21,9 @@ export interface Race {
     distanceName?: string;
     location: { country: string; state: string | null };
     customOptions?: CustomOption[];
+    achievements?: Achievement[];
+    clubRace?: boolean;
+    photoLinks?: PhotoLink[];
     results?: Omit<Result, 'race'>[];
 }
 
@@ -32,6 +36,8 @@ export interface Result {
     agegrade?: number | null;
     comments?: string;
     resultlink?: string;
+    // Open or Master, that day
+    category?: string;
     legs?: Leg[];
     achievements?: Achievement[];
     customOptions?: CustomOption[];
@@ -44,21 +50,39 @@ const ACHIEVEMENTS: { name: string; icon?: string; box?: string }[] = [
     { name: 'birthday', icon: '🎂' }, { name: 'teamRecord', icon: '🔥' }
 ];
 
-// What was special about a result: achievements, holidays, and what an admin
-// added to it or to its race
-export function iconsOf(result: Pick<Result, 'achievements' | 'customOptions'>, race: Pick<Race, 'racedate' | 'customOptions'>): Icon[] {
-    const day = new Date(race.racedate), month = day.getUTCMonth(), date = day.getUTCDate();
-    const custom = (from: Result['customOptions'], kind: 'race' | 'result'): Icon[] => [
-        ...(from ?? []).filter(({ name }) => name === kind + 'Icon')
-            .map(({ text, value, width, height }) => ({ text: '', tip: text, image: value, width: width || '16px', height: height || '16px', custom: true })),
-        ...(from ?? []).filter(({ name }) => name === kind + 'Text').map(({ text, value }) => ({ text: value, tip: text, custom: true }))
-    ];
+type Options = CustomOption[] | undefined;
+
+export const achievementIcons = ({ achievements }: Pick<Result, 'achievements'>): Icon[] =>
+    ACHIEVEMENTS.flatMap(({ name, icon, box }) => (achievements ?? []).filter(one => one.name === name)
+        .map(({ text, value }) => ({ text: icon ?? String(value?.raceCount ?? ''), tip: text, box })));
+
+// What an admin gave it: pictures, then words
+export function addedIcons({ customOptions }: { customOptions?: Options }, to: 'race' | 'result'): Icon[] {
+    const added = (kind: string) => (customOptions ?? []).filter(({ name }) => name === to + kind);
     return [
-        ...ACHIEVEMENTS.flatMap(({ name, icon, box }) => (result.achievements ?? []).filter(one => one.name === name)
-            .map(({ text, value }) => ({ text: icon ?? String(value?.raceCount ?? ''), tip: text, box }))),
+        ...added('Icon').map(({ text, value, width, height }) => ({ text: '', tip: text, image: value, width: width || '16px', height: height || '16px', custom: true })),
+        ...added('Text').map(({ text, value }) => ({ text: value, tip: text, custom: true }))
+    ];
+}
+
+// Of a race: the holiday it was run on, and what an admin gave it
+export function raceIcons(race: Pick<Race, 'racedate' | 'customOptions'>): Icon[] {
+    const day = new Date(race.racedate), month = day.getUTCMonth(), date = day.getUTCDate();
+    return [
         // The fourth Thursday of November
         ...month === 10 && day.getUTCDay() === 4 && date >= 22 && date <= 28 ? [{ text: '🦃', tip: 'Thanksgiving Race!' }] : [],
         ...month === 6 && date === 4 ? [{ text: '🎆', tip: 'Fourth of July Race!' }] : [],
-        ...custom(race.customOptions, 'race'), ...custom(result.customOptions, 'result')
+        ...addedIcons(race, 'race')
     ];
+}
+
+const SPORTS: Record<string, string> = { swim: '🏊', bike: '🚴', run: '🏃' };
+
+// (raceinfoSportIcons, resultSportIcons)
+export function sportsOf({ isMultisport, racetype }: Pick<Race, 'isMultisport' | 'racetype'>, legs?: Leg[]): { icon: string; title: string }[] {
+    if (isMultisport) {
+        return (legs ?? []).filter(({ legType }) => SPORTS[legType]).map(({ legType, distanceName }) => ({ icon: SPORTS[legType], title: legType + ' (' + distanceName + ')' }));
+    }
+    const sport = racetype.name === 'Swim' ? 'swim' : racetype.name === 'Cycling' ? 'bike' : null;
+    return sport ? [{ icon: SPORTS[sport], title: sport }] : [];
 }

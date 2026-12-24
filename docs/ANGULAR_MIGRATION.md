@@ -52,17 +52,19 @@ exactly as before and never downloads Angular.
   (`site.podium()`) and the weather map (`site.weatherMap()`) are still AngularJS,
   drawn in an element of the Tools pages. Each can be given new values and
   removed. For large parts that other AngularJS pages use too; not a habit.
-- **The Records list (`/records`) waits for batch 7.** Its rows are made of the
-  same parts as the result pages (member names, result icons, paces, comments),
-  which are to be moved once, with those.
 - **Requests go through AngularJS's `$http`.** Its interceptors keep the admin
   menu's counts and the cached race and member data right, and the loading bar
   sees every request. At the end only `ng/site/api.ts` changes.
-- **The result and race forms stay AngularJS until batch 7.** A moved page opens
-  them through the bridge: `site.editResult()`, `editRace()` and `addResult()`
-  give what was saved, or null. The request or submission passed is shown above
+- **The result and race forms stay AngularJS until the third part of batch 7.** A
+  moved page opens them through the bridge: `site.editResult()`, `editRace()`,
+  `addResult()` and `addResultLike()` give what was saved, or null. The request or submission passed is shown above
   the form, whose tick boxes write in that object (`keepOpen`, `addPhotoLink`).
-- **The legs of a multisport result** (`site.showLegs()`) wait for batch 7 too.
+- **The legs of a multisport result** (`site.showLegs()`) wait for the second part
+  of batch 7, and the form to suggest a correction (`site.suggestCorrection()`)
+  for the fourth, with Submit result, which shares its parts.
+- **One race and one result come from AngularJS's services** (`site.race()`,
+  `site.resultDetail()`, `site.seriesOfRace()`): they answer from the race list
+  this browser keeps when they can.
 - **No zone.js.** Angular redraws when a signal changes, so keep what a
   template shows in signals (or reactive forms), never in plain fields changed
   later by a promise.
@@ -108,7 +110,8 @@ In `ng/shared/`. Each file starts with an example.
 | Time typed as on a stopwatch | `stopwatch.ts`, `clock-text.ts` | `stopwatch-time` |
 | What this browser remembers | `kept.ts` | `localStorageService` (same names, so nothing was lost) |
 | Tab row that scrolls on a phone | `tab-row.ts` | `navTabs`, without the Stats pages' swipe |
-| A result: its icons, texts and sports | `result.ts`, `result-icons.ts` | `result-icon`, `race-icon`, `raceinfoSportIcons` |
+| A result, a race: icons, texts and sports | `result.ts`, `result-icons.ts` | `result-icon`, `race-icon`, `raceinfoSportIcons` |
+| Names of a result's runners, with their age | `result-names.ts` | `result-members-names` |
 | A result's pace, by sport | `result-pace.ts` | `resultPace`, with `resultToPace` and the swim and bike ones |
 | 1st, 2nd, 3rd | `ordinal.ts` | `inline_ordinal_suffix_of` |
 | "Show more" under a long text | `show-more.ts` | `showMore` (removed) |
@@ -363,7 +366,7 @@ Member forms:
 - A new member that the server refuses says so.
 - The bio form only knows its ten questions, and **drops any other from a bio
   when it is saved, as before**: "PRs", "Running goals for 2016" and the like, in
-  56 of the 148 bios. Kept as it was; to be decided.
+  56 of the 148 bios. Kept as it was (decided December 23, 2026).
 
 Member pages:
 
@@ -430,6 +433,33 @@ AngularJS until batch 8, with the router. `app.js` still fetches the race list a
 the members in advance on every page, as `StatsService` did; decide in batch 8
 whether that is worth it.
 
+### A race, a result and the records
+
+| Page | Date | Differences |
+|---|---|---|
+| A race | Dec 23, 2026 | The sort picked stays after a save. The star that sorts by age grade is there when any result has one (it looked at the first only). A removal that fails says so |
+| A result | Dec 23, 2026 | None |
+| Records | Dec 23, 2026 | The list is asked again after an edit or a removal. If it cannot be loaded, the page says so |
+
+The calculations were compared with the old code's on the real data: the figures,
+highlights, achievements, sorts and dots of all 2,597 races; places, ties and gaps
+of the records at every distance; and for 620 results (one in 14) the placements,
+standings and their links, chart, bars, years and equivalent times. All the same.
+
+- What a page works out is in files without Angular (`race.ts`, `standing.ts`,
+  `record-list.ts`), tested in `tests/ngResults.test.js`.
+- Letters that follow an icon or an emoji can be drawn a fraction of a pixel away
+  from where they were. Nothing else moved.
+- Pressing Back within milliseconds of opening a page, before it has started, can
+  make it ask for something named "null" (a 404, on a page that is already gone).
+  The tests wait for the page first. Leaving the lists of results that fast also
+  logs an error from the sliders of their filters, until the second part of batch 7.
+- A test that adds a result to a race waiting to join a series confirms it there:
+  use an edition already in its series.
+- Deleted with them: `achievement-feed`, `result-pace-raceinfo`, `ranking-result`,
+  the `secondsToTimeDiff` filter and `getRaceVolunteerJobs`. The `result-icon`,
+  `race-photos` and `result-pace` directives stay for the lists of results.
+
 ## What is left
 
 "Effort" is the Claude Code effort level suggested for the work (`/effort`).
@@ -455,5 +485,5 @@ whether that is worth it.
 | ~~4. Public reading~~ (done) | About age grading, Tools (2), Age and Year records, Series, Awards, Not a Cult | Medium |
 | ~~5. Members~~ (done) | Member list, bio, records, volunteer jobs, stats, head to head, year in review, and the member, bio and photo forms | High |
 | ~~6. Stats~~ (done, except the tabs) | Team, Volunteering, maps, Participation, Members, Progress map | High |
-| 7. Results | The Records list, by race, by result, race and result pages, the result form, Submit, Result extractor | High: the largest and most used, last |
+| 7. Results, in four parts | ~~1. A race, a result, the Records list~~ (done). 2. Results by race and by result, with their filters. 3. The result and race forms. 4. Submit result, Submit volunteer, Result extractor, the correction form | High: the largest and most used |
 | 8. The end | Home, menus, routes to Angular's router; remove AngularJS, bower and their libraries | High |

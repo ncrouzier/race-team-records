@@ -1,0 +1,128 @@
+<div class="jumbotron records-page">
+    <div class="row member-card records-filter-card">
+        <div class="col-sm-4 col-md-4 col-lg-3 recordsoptionbutton-1" >
+            <span>Race type:</span>
+            <br>
+            <app-search-select class="stats-year-select records-racetype-select" [formControl]="type" [options]="types()" [text]="typeText" [key]="typeId"
+                placeholder="Select a race type" (picked)="choose({ racetype: $event })">
+                <ng-template #row let-type let-term="term"><div><app-highlight [text]="type.name" [term]="term" /> <span class="{{ colorOf(type) }}">(<app-highlight [text]="type.surface" [term]="term" />)</span></div></ng-template>
+                <ng-template #chosen let-type>{{ type.name }} ({{ type.surface }})</ng-template>
+            </app-search-select>
+        </div>
+        <div class="col-sm-4 col-md-4 col-lg-3 recordsoptionbutton-1" >
+            <span>Gender:</span>
+            <br>
+            <div class="btn-group">
+                @for (sex of sexes; track sex.value) {<label class="btn-record btn btn-primary" [class.active]="choices().sex === sex.value" (click)="choose({ sex: sex.value })">{{ sex.text }}</label> }
+            </div>
+        </div>
+        <div class="col-sm-4 col-md-4 col-lg-3 recordsoptionbutton-1" >
+            <span>Division:</span>
+            <br>
+            <div class="btn-group">
+                <label class="btn-record btn btn-primary" [class.active]="choices().category === '.*'" (click)="choose({ category: '.*' })" title="All ages">Open</label>
+                <label class="btn-record btn btn-primary" [class.active]="choices().category === 'Master'" (click)="choose({ category: 'Master' })">Master</label>
+            </div>
+        </div>
+        <div  class="col-sm-4 col-md-4 col-lg-2 recordsoptionbutton-4" >
+            <span title="Allow a member to appear multiple times in the records">Sort by:</span>
+            <br>
+            <div class="btn-group">
+                <label class="btn-record btn btn-primary" [class.active]="choices().sortMode === 'time'" (click)="choose({ sortMode: 'time' })">Time</label>
+                <label class="btn-record btn btn-primary" [class.active]="choices().sortMode === '-agegrade'" [attr.disabled]="graded() ? null : 'disabled'"
+                    (click)="graded() && choose({ sortMode: '-agegrade' })">Age graded</label>
+            </div>
+        </div>
+        <div class="col-sm-4 col-md-4 col-lg-1 recordsoptionbutton-3" >
+            <span title="Allow a member to appear multiple times in the records">Duplicates?</span>
+            <br>
+            <div class="btn-group">
+                <label class="btn-record btn btn-primary" [class.active]="choices().mode === 'All'" (click)="choose({ mode: 'All' })">Yes</label>
+                <label class="btn-record btn btn-primary" [class.active]="choices().mode === 'Best'" (click)="choose({ mode: 'Best' })">No</label>
+            </div>
+        </div>
+        <div class="col-sm-4 col-md-4 col-md-1 recordsoptionbutton-2">
+            <span>Size:</span>
+            <br>
+            <app-search-select class="stats-year-select records-size-select" [formControl]="size" [options]="sizes()" keepAll
+                label="Size" (picked)="choose({ limit: $event })" />
+        </div>
+    </div>
+    @if (count()) {
+    <div class="member-card records-list-card">
+        <div>
+            <ul class="results-list records-list list-group">
+                <li class="list-group-item text-left resultlistheader records-list-head">
+                    <div class="row">
+                        <div class="col-sm-1" >
+                            <span class="listheader hoverhand" title="Rank">#</span>
+                        </div>
+                        <div class="col-sm-3">
+                            <span class="listheader hoverhand" title="Race's name">RACER</span>
+                        </div>
+                        <div class="col-sm-4">
+                            <span class="listheader hoverhand" title="Event and date">EVENT</span>
+                        </div>
+                        <div class="col-sm-1" style="text-align: center;">
+                            <span class="listheader hoverhand" title="Pace">PACE</span>
+                        </div>
+                        <div class="{{ admin() ? 'col-sm-2' : 'col-sm-3' }}" style="text-align: left;">
+                            <span class="listheader hoverhand" title="Net Time">NET TIME</span>
+                        </div>
+                        @if (admin()) {
+                            <div class="col-sm-1">
+                                <span class="listheader hoverhand" title="Edit">EDIT</span>
+                            </div>
+                        }
+                    </div>
+                </li>
+                @for (row of paging.rows(); track row.result._id) {
+                <!-- The row opens the result; the runner, the race, the official
+                     result and the admin's icons do their own thing -->
+                <li class="list-group-item text-left resultlistrow {{ medal(row) }}" [class.my-result-row]="isMine(row.result)"
+                    (click)="open(row.result)" title="Open this result" style="cursor: pointer;">
+                    <div class="row records-row" style="display: flex; align-items: center;">
+                        <div class="col-sm-1 rc-rank" [title]="row.tied ? 'Tied' : 'Open this result'">
+                            {{ row.label }}
+                        </div>
+                        <div class="col-sm-3 rc-name" style="font-size: 16px;">
+                            <result-members-names [members]="row.result.members" [date]="row.result.race.racedate" [cut]="25" />
+                        </div>
+                        <div class="col-sm-4 rc-race" style="line-height: 1.1;">
+                            <span class="hoverhandandunderline resultEvent" title="view race results" (click)="openRace($event, row.result)">{{ row.result.race.racename }}</span
+                            >@if (row.result.comments) {<i class="fa fa-comment-o hoverhand" [appTooltip]="{ html: row.result.comments }" tap="comment"></i>}{{ ' ' }}<result-icon [result]="row.result" [race]="row.result.race" />
+                            <br>
+                            <small>{{ row.result.race.racedate | date:'longDate':'UTC' }} <span>-- {{ row.result.race.location.state ?? row.result.race.location.country }}</span></small>
+                        </div>
+                        <div class="col-sm-1 rc-pace" style=" text-align: center;">
+                            <result-pace [race]="row.result.race" [result]="row.result" />
+                        </div>
+                        <div class="rc-time {{ admin() ? 'col-sm-2' : 'col-sm-3' }}" style=" text-align: left;">
+                            <!-- On a phone each on a line of its own, the pace between -->
+                            <span class="rc-timeline"><span class="resultTime">{{ timeText(row.result.time) }}</span>@if (row.gap) { <span class="timediff">+{{ gapToAbove(row.gap) }}</span>}</span>
+                            <span class="rc-links">@if (row.result.resultlink) {<a [href]="row.result.resultlink" target="_blank" (click)="$event.stopPropagation()"><i class="fa fa-link" title="view result"></i></a> }
+                                @if (hasPlaces(row.result)) {<i class="fa fa-list-ol red hoverhand" [appTooltip]="{ html: placesHtml(row.result.ranking) }" [side]="placesSide" tap="rank" (click)="$event.stopPropagation()"></i>}</span>
+                        </div>
+                        @if (admin()) {
+                            <div class="col-sm-1 site-admin-actions rc-admin">
+                                <button type="button" class="mcrrc-btn site-icon-btn is-compact" (click)="edit($event, row.result)" title="Edit result"><i class="fa fa-pencil"></i></button>
+                                <button type="button" class="mcrrc-btn site-icon-btn is-compact is-danger" (click)="remove($event, row.result)" title="Remove result"><i class="fa fa-trash"></i></button>
+                            </div>
+                        }
+                    </div>
+                </li>
+                }
+            </ul>
+            @if (paging.last() > 1) {
+                <div class="records-pager">
+                    <span class="records-pager-count">
+                        {{ (paging.page() - 1) * perPage + 1 | number }}–{{ lastShown() | number }}
+                        of {{ count() | number }}
+                    </span>
+                    <app-pages [paging]="paging" (click)="toTop()" />
+                </div>
+            }
+        </div>
+    </div>
+    }
+</div>

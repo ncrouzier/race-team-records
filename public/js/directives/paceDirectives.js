@@ -22,18 +22,6 @@ app.directive('resultPace', function() {
     };
 });
 
-app.directive('resultPaceRaceinfo', function() {
-	var run = '<span ng-if="raceinfo.race.racetype.name !== \'Swim\' && raceinfo.race.racetype.name !== \'Cycling\'"><span class="hoverhand" ng-show="result.agegrade !== undefined  && result.agegrade !== null && result.agegrade>=90" tooltip-append-to-body="true" uib-tooltip-html=\'"<span>Age Grade: {{result.agegrade}}%</span><br><span>World Class</span>" | unsafe \'>{{result | resultToPace:raceinfo.race}} <i  class="ageworld fa fa-star"></i></span><span class="hoverhand" ng-show="result.agegrade !== undefined && result.agegrade !== null && result.agegrade>=80 && result.agegrade<90" tooltip-append-to-body="true" uib-tooltip-html=\'"<span>Age Grade: {{result.agegrade}}%</span><br><span>National Class</span>" | unsafe\'>{{result | resultToPace:raceinfo.race}} <i class="agenational fa fa-star"></i></span><span class="hoverhand" ng-show="result.agegrade !== undefined && result.agegrade !== null && result.agegrade>=70 && result.agegrade<80" tooltip-append-to-body="true" uib-tooltip-html=\'"<span>Age Grade: {{result.agegrade}}%</span><br><span>Regional Class</span>" | unsafe\'>{{result | resultToPace:raceinfo.race}} <i class="ageregional fa fa-star"></i></span><span class="hoverhand" ng-show="result.agegrade !== undefined && result.agegrade !== null && result.agegrade<70" tooltip-append-to-body="true" uib-tooltip-html=\'"<span>Age Grade: {{result.agegrade}}%</span>" | unsafe\'>{{result | resultToPace:raceinfo.race}}</span><span ng-show="result.agegrade === undefined || result.agegrade === null">{{result | resultToPace:raceinfo.race}} </span></span>';
-	var swim = '<span  ng-if="raceinfo.race.racetype.name === \'Swim\'"> <span>{{result | resultToSwimPace:raceinfo}}</span> /100m</span>';
-	var bike = '<span  ng-if="raceinfo.race.racetype.name === \'Cycling\'"><span>{{result | resultToBikePace:raceinfo}}</span> mph</span>';
-    return {
-        scope: {
-            raceinfo:'=race'
-          },
-		template: run+swim+bike
-    };
-});
-
 app.directive('multisportPace', function() {
     return {
         template: '<span class="hoverhand" ng-show="leg.legType === \'swim\'"><span class="bold">{{leg | legToSwimPace}}</span> /100m</span><span class="hoverhand" ng-show="leg.legType === \'bike\'"><span class="bold">{{leg | legToBikePace}}</span> mph</span><span class="hoverhand" ng-show="leg.legType === \'run\'"><span class="bold">{{leg | legToRunPace}}</span> /mi</span>'

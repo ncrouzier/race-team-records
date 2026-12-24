@@ -8,7 +8,7 @@ import { Highlight } from '../../shared/highlight';
 import { ageAt, nameOf } from '../../shared/members';
 import { Ordinal } from '../../shared/ordinal';
 import { Pages, Paging } from '../../shared/paging';
-import { RaceType, Result } from '../../shared/result';
+import { RaceType, Result, sportsOf } from '../../shared/result';
 import { ResultIcons } from '../../shared/result-icons';
 import { ResultPace } from '../../shared/result-pace';
 import { SearchSelect } from '../../shared/search-select';
@@ -16,7 +16,7 @@ import { Tooltip } from '../../shared/tooltip';
 import { Api } from '../../site/api';
 import { SITE, USER } from '../../site/site';
 import { FullMember } from './member';
-import { Column, Sort, matching, sortOn, sorted, sportsOf, typesOf } from './member-results';
+import { Column, Sort, matching, sortOn, sorted, typesOf } from './member-results';
 
 const PER_PAGE = 10;
 

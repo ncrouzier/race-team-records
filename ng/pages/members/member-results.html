@@ -54,7 +54,7 @@
                         <span class="hoverhandandunderline resultEvent" [appTooltip]="runnersOf(result)" title="view race results"
                             (click)="openRace($event, result)">{{ result.race.racename }}</span>
                         @if (result.comments !== undefined && result.comments !== '') {<i class="fa fa-comment-o hoverhand" [appTooltip]="{ html: result.comments }" tap="comment"></i> }
-                        @for (sport of sportsOf(result); track $index) {<span class="hoverhand" [title]="sport.title">{{ sport.icon }}</span>}<result-icon [result]="result" />
+                        @for (sport of sportsOf(result.race, result.legs); track $index) {<span class="hoverhand" [title]="sport.title">{{ sport.icon }}</span>}<result-icon [result]="result" [race]="result.race" />
                         <br>
                         <small>{{ result.race.racedate | date:'longDate':'UTC' }} <span>-- {{ result.race.location.state ?? result.race.location.country }}</span></small>
                     </div>

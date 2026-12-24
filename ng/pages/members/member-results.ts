@@ -53,16 +53,3 @@ export function sorted(results: readonly Result[], { by, up }: Sort): Result[] {
     const lacks = LACKS[by] ?? (() => false), order = ORDERS[by];
     return [...results].sort((a, b) => Number(lacks(a)) - Number(lacks(b)) || (lacks(a) ? 0 : up ? order(a, b) : order(b, a)));
 }
-
-// ---- What a row shows ----
-
-const SPORTS: Record<string, string> = { swim: '🏊', bike: '🚴', run: '🏃' };
-
-// (resultSportIcons)
-export function sportsOf({ race, legs }: Result): { icon: string; title: string }[] {
-    if (race.isMultisport) {
-        return (legs ?? []).filter(({ legType }) => SPORTS[legType]).map(({ legType, distanceName }) => ({ icon: SPORTS[legType], title: legType + ' (' + distanceName + ')' }));
-    }
-    const sport = race.racetype.name === 'Swim' ? 'swim' : race.racetype.name === 'Cycling' ? 'bike' : null;
-    return sport ? [{ icon: SPORTS[sport], title: sport }] : [];
-}

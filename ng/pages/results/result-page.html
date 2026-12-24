@@ -1,0 +1,436 @@
+<div class="jumbotron result-detail-page">
+
+    @if (loading()) {
+        <div class="rd-loading">
+            <i class="fa fa-spinner fa-spin"></i> Loading result...
+        </div>
+    } @else if (!result()) {
+        <div class="rd-empty">
+            <h3>Result not found</h3>
+            <p>This result may have been removed.</p>
+            <button class="btn btn-primary" (click)="back()">Back to results</button>
+        </div>
+    }
+
+    @if (result(); as result) {
+    <div>
+
+        <!-- Who, where, and how fast: one block, titled by the run itself -->
+        <div class="rd-hero">
+            <div class="rd-hero-head rd-hero-with-photos">
+
+                <!-- The runner's photo, or a team's faces overlapping -->
+                <div class="rd-photos {{ result.members.length > 1 ? 'rd-photos-team' : 'rd-photos-one' }}">
+                    @for (member of photos(); track member._id) {
+                        <a siteLink [href]="'/members/' + member.username" [attr.aria-label]="member.firstname + ' ' + member.lastname"
+                            [appTooltip]="result.members.length > 1 ? member.firstname + ' ' + member.lastname : null">
+                            <member-avatar [member]="member" [size]="result.members.length > 1 ? 50 : 76" />
+                        </a>
+                    }
+                    @if (morePhotos() > 0) {<span class="rd-photos-more" [appTooltip]="morePhotos() + ' more team members'">+{{ morePhotos() }}</span>}
+                </div>
+
+                <div class="rd-hero-text">
+
+                <!-- Who ran it, over the race as the title, the same as on its page -->
+                <div class="rd-runners">
+                    @for (member of result.members; track member._id) {<span><a siteLink [href]="'/members/' + member.username">{{ member.firstname }}
+                        {{ member.lastname }}</a>{{ $last ? ' ' : ', ' }}</span>}
+                    <span class="rd-runners-at">at</span>
+                </div>
+                <div class="rd-title-row">
+                    <h2 class="rd-racename" [class.rd-title-long]="result.race.racename.length > 40">
+                        <a class="rd-title-link hoverhand" siteLink [href]="'/races/' + result.race._id">{{ result.race.racename }}</a>
+                        <race-icon [race]="result.race" />
+                    </h2>
+                    @if (admin()) {
+                        <div class="rd-hero-actions">
+                            <button type="button" class="btn btn-xs btn-default rd-edit-btn" aria-label="Edit result" (click)="edit()" appTooltip="Edit result">
+                                <i class="fa fa-pencil"></i>
+                            </button>
+                        </div>
+                    }
+                </div>
+                <div class="rd-racemeta">
+                    <span class="rd-meta-item">
+                        @if (result.members.length === 1) {
+                            <i class="fa fa-user"></i>
+                            @if (result.members[0].dateofbirth; as born) { <span>{{ ageAt(born, result.race.racedate) }} years old &middot; </span>}{{ result.members[0].sex }}
+                        } @else {<i class="fa fa-users"></i> {{ result.members.length }} team members}@if (result.category) {<span> &middot; {{ result.category }}</span>}
+                        <result-icon [result]="result" hideAchievements />
+                    </span>
+                    <span class="rd-meta-item">
+                        <i class="fa fa-calendar"></i> {{ result.race.racedate | date:'longDate':'UTC' }}
+                    </span>
+                    @if (result.race.location.state || result.race.location.country) {
+                        <span class="rd-meta-item">
+                            <i class="fa fa-map-marker"></i>
+                            <span>{{ result.race.location.state || result.race.location.country }}</span>
+                        </span>
+                    }
+                    @if (!result.race.isMultisport) {
+                        <span class="rd-meta-item">
+                            <i class="fa fa-road"></i>
+                            <span>{{ result.race.racetype.isVariable ? result.race.distanceName : result.race.racetype.name }}</span>
+                            <span class="{{ surfaceClass(result) }}">({{ result.race.racetype.surface }})</span>
+                        </span>
+                    } @else {
+                        <span class="rd-meta-item">
+                            <i class="fa fa-road"></i> Multiple-sport event
+                            <span> @for (sport of sports(); track $index) {<span class="hoverhand" [title]="sport.title">{{ sport.icon }}</span>}</span>
+                        </span>
+                    }
+                    <!-- The official results this one was taken from -->
+                    @if (result.resultlink) {
+                        <a class="rd-meta-item rd-photo-link" [href]="result.resultlink" target="_blank" rel="noopener">
+                            <i class="fa fa-list-ol"></i> <span class="rd-photo-text">Official results</span>
+                        </a>
+                    }
+                    <!-- A correction to it: a link like the one above, then where it stands -->
+                    @switch (correction()?.role) {
+                        @case ('can-send') {
+                            <a class="rd-meta-item crq-actions crq-suggest" href="" (click)="suggest($event)">
+                                <i class="fa fa-pencil"></i> Suggest a correction
+                            </a>
+                        }
+                        @case ('own-pending') {
+                            <span class="rd-meta-item crq-actions crq-pill">
+                                <i class="fa fa-clock-o"></i> Correction pending
+                                <a href="" (click)="suggest($event)">Update</a>
+                            </span>
+                        }
+                        @case ('other-pending') {
+                            <span class="rd-meta-item crq-actions crq-pill crq-pill-muted">
+                                <i class="fa fa-clock-o"></i> A teammate's correction is pending
+                            </span>
+                        }
+                    }
+                </div>
+                </div>
+            </div>
+
+            <div class="rd-hero-figures">
+                <div class="rd-figure">
+                    <div class="rd-figure-value">{{ timeText(result.time) }}</div>
+                    <div class="rd-figure-label">Net time</div>
+                </div>
+                @if (!result.race.isMultisport) {
+                    <div class="rd-figure">
+                        <div class="rd-figure-value">{{ pace().value }}</div>
+                        <div class="rd-figure-label">{{ pace().unit }}</div>
+                    </div>
+                }
+                @if (result.agegrade) {
+                    <div class="rd-figure">
+                        <div class="rd-figure-value rd-agegrade {{ gradeClass(result.agegrade) }}">
+                            {{ result.agegrade }}%
+                        </div>
+                        <div class="rd-figure-label">Age grade</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Where this race falls in each runner's history, then what the run earned -->
+        @if (counts().length || earned().length) {
+            <div class="panel panel-default rd-panel" [class.rd-counts-team]="counts().length > 1">
+                <div class="panel-heading">
+                    <span>{{ counts().length > 1 ? "In each runner's racing" : counts().length ? 'In ' + counts()[0].member.firstname + "'s racing" : 'Achievements' }}</span>
+                </div>
+                <div class="panel-body">
+                    @for (one of counts(); track one.member._id) {
+                        <div class="rd-counts-runner">
+                            @if (counts().length > 1) {
+                                <div class="rd-counts-name">
+                                    <a siteLink [href]="'/members/' + one.member.username">{{ one.member.firstname }} {{ one.member.lastname }}</a>
+                                </div>
+                            }
+                            <div class="rd-counts">
+                                <div class="rd-count">
+                                    <div class="rd-count-value">{{ place(one.counts.overall.n) }}</div>
+                                    <div class="rd-count-label">team race <span>of {{ one.counts.overall.of }}</span></div>
+                                </div>
+                                @if (one.counts.surface; as surface) {
+                                    <div class="rd-count">
+                                        <div class="rd-count-value">{{ place(surface.n) }}</div>
+                                        <div class="rd-count-label">{{ surface.surface }} race <span>of {{ surface.of }}</span></div>
+                                    </div>
+                                }
+                                @if (one.counts.distance; as distance) {
+                                    <div class="rd-count">
+                                        <div class="rd-count-value">{{ place(distance.n) }}</div>
+                                        <div class="rd-count-label">{{ distance.name }} <span>of {{ distance.of }}</span></div>
+                                    </div>
+                                }
+                                <div class="rd-count">
+                                    <div class="rd-count-value">{{ place(one.counts.year.n) }}</div>
+                                    <div class="rd-count-label">race of {{ one.counts.year.year }} <span>of {{ one.counts.year.of }}</span></div>
+                                </div>
+                                @if (one.counts.series; as series) {
+                                    <a class="rd-count rd-count-link" siteLink [href]="'/series/' + series._id">
+                                        <div class="rd-count-value">{{ place(series.n) }}</div>
+                                        <div class="rd-count-label">{{ series.name }} <span>of {{ series.of }}</span></div>
+                                    </a>
+                                }
+                                @if (one.counts.previous; as before) {
+                                    <a class="rd-count rd-count-link" siteLink [href]="'/results/' + before.resultId" [appTooltip]="raceBefore(before)">
+                                        <div class="rd-count-value">{{ before.days === 0 ? 'Same day' : before.days }}</div>
+                                        <div class="rd-count-label"><span>{{ before.days === 0 ? 'as' : before.days === 1 ? 'day since' : 'days since' }}</span> the race before</div>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    }
+                    @if (earned().length) {
+                        <div class="rd-achievements">
+                            @if (counts().length) {
+                                <div class="rd-achievements-label">
+                                    Achievements <span>{{ earned().length }}</span>
+                                </div>
+                            }
+                            <div class="rd-achievement-list">
+                                @for (one of earned(); track $index) {
+                                    <div class="rd-achievement">
+                                        <span class="rd-achievement-icon {{ one.name }}" [appTooltip]="one.label">{{ one.icon }}</span>
+                                        <span class="rd-achievement-text">{{ one.text }}</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="row">
+
+            <!-- The whole row when there are no standings beside it -->
+            <div class="{{ result.race.racetype.isVariable ? 'col-md-12' : 'col-md-6' }}">
+                <div class="panel panel-default rd-panel">
+                    <div class="panel-heading">Placement in the field</div>
+                    <div class="panel-body">
+                        @for (placement of placements(); track placement.label) {
+                            <div class="rd-placement">
+                                <div class="rd-placement-head">
+                                    <span class="rd-placement-label">{{ placement.label }}</span>
+                                    <span class="rd-placement-rank">
+                                        <app-ordinal [n]="placement.rank" />
+                                        <small>of {{ placement.total }}</small>
+                                    </span>
+                                </div>
+                                <div class="rd-placement-track">
+                                    <div class="rd-placement-fill" [style.width.%]="placement.width" [style.background-color]="placement.color"></div>
+                                </div>
+                                <div class="rd-placement-foot">
+                                    @if (placement.rank === 1) {<span>Won &middot; beat the whole field</span>}
+                                    @else {<span>Top {{ placement.top }} &middot; beat {{ placement.beat }} of the field</span>}
+                                </div>
+                            </div>
+                        } @empty {
+                            <div class="rd-nodata">
+                                No placement data recorded for this result.
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Races of no set length ("Odd road distance") cannot be ranked
+                 against each other: no panel at all -->
+            @if (!result.race.racetype.isVariable) {
+                <div class="col-md-6">
+                    <div class="panel panel-default rd-panel">
+                        <div class="panel-heading">How this time stands</div>
+                        <div class="panel-body">
+                            @if (stats(); as stats) {
+                                <div>
+                                    <ul class="rd-standings">
+                                        @for (row of standings(); track $index) {
+                                            <li [class.rd-standing-secondary]="row.secondary">
+                                                <a class="rd-standing-link" siteLink [href]="row.path" title="See this ranking in the full list">
+                                                    <span class="rd-standing-rank" [class.rd-standing-rank-long]="row.rank.length > 5">{{ row.rank }}</span>
+                                                    <span class="rd-standing-text">
+                                                        {{ row.text }}
+                                                        @if (row.aside) {<small>{{ row.aside }}</small>}
+                                                    </span>
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                    <div class="rd-prevbest">
+                                        @if (stats.previousBest; as before) {
+                                            @if (before.improvement > 0) {<span class="rd-improved"><i class="fa fa-caret-up"></i> {{ timeText(before.improvement) }} faster than </span>}
+                                            @else {<span class="rd-slower"><i class="fa fa-caret-down"></i> {{ timeText(-before.improvement) }} off </span>}
+                                            their previous best of
+                                            <a siteLink [href]="'/results/' + before._id" title="Open that result">{{ timeText(before.time) }}
+                                                at {{ before.racename }}</a>
+                                            ({{ before.racedate | date:'MMM yyyy':'UTC' }}).
+                                        } @else {
+                                            First {{ stats.distanceLabel }} with the team.
+                                        }
+                                    </div>
+                                </div>
+                            } @else {
+                                <div class="rd-nodata">
+                                    <span>{{ result.members.length > 1 ? 'Team and personal standings are only computed for individual results.' :
+                                        'This result is not eligible for team records, so it has no standings.' }}</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Its age grade as a time at the road distances, at the runner's age that day -->
+        @if (equivalents(); as equivalents) {
+            <div class="panel panel-default rd-panel rd-equiv">
+                <div class="panel-heading">
+                    This time is equivalent to
+                    <small>{{ equivalents.basis.agegrade | number:'1.2-2' }}% age grade, at {{ result.members[0].firstname }}'s age that day</small>
+                </div>
+                <div class="panel-body">
+                    <div class="rd-equiv-tiles">
+                        @for (row of equivalents.rows; track row.distance) {
+                            <div class="rd-equiv-tile" [class.rd-equiv-current]="isThisDistance(row.distance)">
+                                <div class="rd-equiv-name">{{ distanceName(row.distance) }}@if (isThisDistance(row.distance)) {<span class="rd-equiv-tag">This race</span>}</div>
+                                <div class="rd-equiv-time">{{ timeText(row.time) }}</div>
+                                @if (row.best; as best) {
+                                    <div class="rd-equiv-best">
+                                        Best <a class="time" siteLink [href]="'/results/' + best._id" [appTooltip]="bestTip(best.race)">{{ timeText(best.time) }}</a>
+                                        <span class="rd-equiv-vs" [class.is-faster]="best.time < row.time - 99">{{ versus(row) }}</span>
+                                    </div>
+                                } @else {
+                                    <div class="rd-equiv-best text-muted">Not raced</div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- The runner at every edition of this race -->
+        @if (years(); as history) {
+            <div class="panel panel-default rd-panel rd-years">
+                <div class="panel-heading">
+                    {{ history.member.firstname }} at
+                    <a siteLink [href]="'/series/' + history.series._id">{{ history.series.name }}</a>
+                    through the years
+                </div>
+                <div class="panel-body">
+                    <!-- Run more than once a year (a parkrun): a row per year, its runs on a click -->
+                    @for (y of history.years; track y.year) {
+                        <div class="rd-years-group" [class.is-open]="openYears().has(y.year)">
+                            <a href="" class="rd-years-row rd-years-yearrow" (click)="toggleYear($event, y.year)" [attr.aria-expanded]="openYears().has(y.year)"
+                                [class.rd-years-best]="y.best">
+                                <span class="rd-years-year">{{ y.year }}</span>
+                                <span class="rd-years-bar">@if (y.top?.bar; as bar) {<span [style.width.%]="bar"></span>}</span>
+                                <span class="rd-years-time">{{ y.top ? timeText(y.top.time) : '–' }}</span>
+                                <span class="rd-years-gap">
+                                    @if (y.best) {<span class="rd-years-tag">Best</span>}
+                                    @else if (y.top?.gap; as gap) {<span>+{{ timeText(gap) }}</span>}
+                                </span>
+                                <span class="rd-years-ag">{{ y.agegrade ? (y.agegrade | number:'1.1-1') + '%' : '' }}</span>
+                                <span class="rd-years-count">{{ y.runs.length }} run{{ y.runs.length === 1 ? '' : 's' }}
+                                    <span class="fa {{ openYears().has(y.year) ? 'fa-chevron-up' : 'fa-chevron-down' }}"></span></span>
+                            </a>
+                            <!-- Closed: this result only, in its year -->
+                            @for (run of openYears().has(y.year) ? y.runs : y.current ? [y.current] : []; track run.resultId) {
+                                <div class="rd-years-row rd-years-run" [class.rd-years-current]="run.current">
+                                    <ng-container [ngTemplateOutlet]="oneRun" [ngTemplateOutletContext]="{ $implicit: run, when: run.racedate | date:'MMM d':'UTC' }" />
+                                    <span class="rd-years-count"></span>
+                                </div>
+                            }
+                        </div>
+                    }
+                    @if (!history.years) {
+                        @for (run of history.runs; track run.resultId) {
+                            <div class="rd-years-row" [class.rd-years-current]="run.current" [class.rd-years-best]="run.best">
+                                <ng-container [ngTemplateOutlet]="oneRun" [ngTemplateOutletContext]="{ $implicit: run, when: run.year }" />
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        }
+        <ng-template #oneRun let-run let-when="when">
+            <span class="rd-years-year">
+                @if (!run.current) {<a siteLink [href]="'/results/' + run.resultId" [title]="run.racename">{{ when }}</a>}
+                @else {<span [title]="run.racename">{{ when }}</span>}
+            </span>
+            <span class="rd-years-bar">@if (run.bar) {<span [style.width.%]="run.bar"></span>}</span>
+            <span class="rd-years-time">{{ run.time ? timeText(run.time) : '–' }}</span>
+            <span class="rd-years-gap">
+                @if (run.best) {<span class="rd-years-tag">Best</span>}
+                @else if (run.gap) {<span>+{{ timeText(run.gap) }}</span>}
+                @if (run.offDistance) {<span class="rd-years-note" appTooltip="Run at another distance that year">other distance</span>}
+            </span>
+            <span class="rd-years-ag">{{ run.agegrade ? (run.agegrade | number:'1.1-1') + '%' : '' }}</span>
+        </ng-template>
+
+        <!-- Where this time falls among the team's times at this distance -->
+        @if (times(); as times) {
+            <div class="panel panel-default rd-panel">
+                <div class="panel-heading rd-chart-heading">
+                    <span>
+                        {{ texts().heading }}
+                        <small>— {{ times.total }} results; this one highlighted</small>
+                    </span>
+                    @if (populations().length > 1) {
+                        <span class="btn-group btn-group-xs rd-scope-toggle">
+                            @for (option of populations(); track option.key) {
+                                <button type="button" class="btn btn-default" [class.active]="population() === option.key"
+                                    (click)="population.set(option.key)">{{ option.label }}</button>
+                            }
+                        </span>
+                    }
+                </div>
+                <div class="panel-body">
+                    <div class="rd-chart-container">
+                        <canvas [appChart]="chart()"></canvas>
+                    </div>
+                    <div class="rd-chart-caption">
+                        {{ timeText(result.time) }} is faster than
+                        <strong>{{ fasterThan(times) }}</strong>
+                        of {{ texts().subject }}.
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (legs().length) {
+            <div class="panel panel-default rd-panel">
+                <div class="panel-heading">Legs</div>
+                <div class="panel-body">
+                    <table class="table table-condensed rd-legs">
+                        <thead>
+                            <tr>
+                                <th>Leg</th>
+                                <th>Distance</th>
+                                <th class="text-right">Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (leg of legs(); track $index) {
+                                <tr [class.rd-leg-transition]="leg.isTransition">
+                                    <td>{{ leg.legName }}</td>
+                                    <td>{{ leg.distanceName }}</td>
+                                    <td class="text-right">{{ timeText(leg.time ?? 0) }}</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        @if (result.comments) {
+            <div class="rd-comments">
+                <i class="fa fa-comment-o"></i> <span [innerHTML]="result.comments"></span>
+            </div>
+        }
+
+    </div>
+    }
+</div>

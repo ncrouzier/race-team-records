@@ -37,7 +37,7 @@ describe('member list', () => {
 });
 
 describe('member results', () => {
-    const { matching, resultsOf, sortOn, sorted, sportsOf, typesOf } = load('pages/members/member-results.ts');
+    const { matching, resultsOf, sortOn, sorted, typesOf } = load('pages/members/member-results.ts');
     const me = { _id: 'me', firstname: 'Ana', lastname: 'Runner' };
     const type = (name, miles, surface = 'road') => ({ _id: name, name, surface, miles, meters: miles * 1609 });
     const race = (id, date, racetype, results, more) => ({ _id: id, racename: id, racedate: day(date), racetype, results: results.map((one, i) => ({ _id: id + i, members: [me], ...one })), ...more });
@@ -69,16 +69,18 @@ describe('member results', () => {
         expect([sortOn({ by: 'date', up: false }, 'date'), sortOn({ by: 'date', up: false }, 'time')]).toEqual([{ by: 'date', up: true }, { by: 'time', up: true }]);
     });
     test('sports', () => {
-        expect(sportsOf(mine[0])).toEqual([{ icon: '🏊', title: 'swim (750m)' }]);
-        expect(sportsOf(mine[3])).toEqual([{ icon: '🏊', title: 'swim' }]);
-        expect(sportsOf(mine[1])).toEqual([]);
+        const { sportsOf } = load('shared/result.ts');
+        const sports = ({ race, legs }) => sportsOf(race, legs);
+        expect(sports(mine[0])).toEqual([{ icon: '🏊', title: 'swim (750m)' }]);
+        expect(sports(mine[3])).toEqual([{ icon: '🏊', title: 'swim' }]);
+        expect(sports(mine[1])).toEqual([]);
     });
 });
 
 describe('icons and paces of a result', () => {
-    const { iconsOf } = load('shared/result.ts');
+    const { achievementIcons, addedIcons, raceIcons } = load('shared/result.ts');
     const { bikeSpeed, placesHtml, swimPaceText } = load('shared/format.ts');
-    const texts = (result, date, customOptions) => iconsOf(result, { racedate: day(date), customOptions }).map(({ text, image }) => image ?? text);
+    const texts = (result, date, customOptions) => [...achievementIcons(result), ...raceIcons({ racedate: day(date), customOptions }), ...addedIcons(result, 'result')].map(({ text, image }) => image ?? text);
 
     test('holidays', () => {
         expect(texts({}, '2026-11-26')).toEqual(['🦃']);

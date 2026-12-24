@@ -10,6 +10,13 @@ export function timeText(hundredths: number): string {
     return (hours ? hours + ':' + two(minutes) : minutes) + ':' + two(seconds) + (hundredth ? '.' + two(hundredth) : '');
 }
 
+// Of hundredths, to the second: "1:12", "0:04"
+export function gapText(hundredths: number): string {
+    const seconds = Math.round(hundredths / 100);
+    const h = Math.floor(seconds / 3600), m = Math.floor(seconds % 3600 / 60), s = seconds % 60;
+    return h ? h + ':' + two(m) + ':' + two(s) : m + ':' + two(s);
+}
+
 // Per mile, as 7:05, of a time in hundredths of a second (resultToPace)
 export function paceText(hundredths: number, miles: number): string {
     const pace = Math.ceil(hundredths / 100) / 60 / miles;

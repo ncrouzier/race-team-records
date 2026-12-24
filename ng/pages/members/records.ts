@@ -1,3 +1,4 @@
+import { gapText } from '../../shared/format';
 // A member's records, as GET /api/members/:member/records gives them
 // (app/memberRecords.js), arranged for their page
 
@@ -69,13 +70,7 @@ export function allHeld({ team, masters, age }: Distance, records: MemberRecords
     return compared.every(([, one]) => one?.held) ? listed(compared.map(([name]) => name)) : null;
 }
 
-// Of hundredths, to the second: "1:12", "0:04"
-export function gapText(hundredths: number): string {
-    const seconds = Math.round(hundredths / 100);
-    const h = Math.floor(seconds / 3600), m = Math.floor(seconds % 3600 / 60), s = seconds % 60;
-    const two = (n: number) => String(n).padStart(2, '0');
-    return h ? h + ':' + two(m) + ':' + two(s) : m + ':' + two(s);
-}
+export { gapText };
 
 // A relay team: "Ann A, Bea B"
 export const teamNames = (team: readonly Runner[] | null | undefined): string => (team ?? []).map(({ firstname, lastname }) => firstname + ' ' + lastname).join(', ');

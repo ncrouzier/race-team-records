@@ -6,39 +6,6 @@ angular.module('mcrrcApp.results').factory('VolunteerJobsService', ['Restangular
     // =====================================
     // API CALLS ============================
 
-    // Volunteer jobs at one race, for the race page.
-    // Resolves with [] rather than failing, so the page just omits the section.
-    // Picked from the full list this browser keeps (allJobs, below): the race's
-    // jobs with the fields the page shows, by date, last name, then id.
-    function jobsForRace(jobs, raceId) {
-        return jobs.filter(function (job) {
-            return job.race && String(job.race._id) === String(raceId);
-        }).map(function (job) {
-            var m = job.member || {};
-            return {
-                _id: job._id,
-                member: { _id: m._id, firstname: m.firstname, lastname: m.lastname, username: m.username },
-                jobDate: job.jobDate,
-                description: job.description
-            };
-        }).sort(function (a, b) {
-            var byDate = new Date(a.jobDate) - new Date(b.jobDate);
-            if (byDate) return byDate;
-            var la = a.member.lastname || '', lb = b.member.lastname || '';
-            if (la !== lb) return la < lb ? -1 : 1;
-            return String(a._id) < String(b._id) ? -1 : 1;
-        });
-    }
-
-    factory.getRaceVolunteerJobs = function (raceId) {
-        if (!raceId) return $q.resolve([]);
-        return allJobs.get().then(function (jobs) {
-            return angular.isArray(jobs) ? jobsForRace(jobs, raceId) : [];
-        }).catch(function () {
-            return [];
-        });
-    };
-
     // Every volunteer job, newest first (public, like the volunteering stats):
     // answered at once from the copy this browser keeps, which is replaced in
     // the background when the jobs change (DataCacheService)

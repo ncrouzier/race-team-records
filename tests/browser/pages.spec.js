@@ -2451,3 +2451,285 @@ test('the progress map: all the way', async ({ page }) => {
     await page.waitForTimeout(600);
     await picture(page, 'progress-done');
 });
+
+// ---- A race, a result and the records ----
+
+// Without the list of every race that the browser keeps, these pages ask the
+// server for what they show: its answers can then be changed here
+const noRaceList = page => page.route(url => url.pathname === '/api/raceinfos' && !url.searchParams.get('raceId'), route => route.fulfill({ json: [] }));
+const patched = (page, url, change) => page.route(url, async route => {
+    const response = await route.fetch(), json = await response.json();
+    await route.fulfill({ response, json: change(json) || json });
+});
+const oneRace = (page, change) => patched(page, url => url.pathname === '/api/raceinfos' && !!url.searchParams.get('raceId'), ([race]) => { if (race) change(race); });
+const runner = (n, firstname, lastname, sex = 'Female') => ({ _id: id('b9', n), firstname, lastname, username: (firstname + lastname).toLowerCase(), sex, dateofbirth: '1988-03-0' + n + 'T00:00:00.000Z' });
+const TEAM = [['Ada', 'Quimby'], ['Bea', 'Rowntree'], ['Cy', 'Sotheby', 'Male'], ['Dee', 'Thackeray'], ['Eli', 'Underhill', 'Male'], ['Fay', 'Vickers'], ['Gus', 'Wetherby', 'Male'], ['Ida', 'Yarrow']]
+    .map(([first, last, sex], i) => runner(i + 1, first, last, sex));
+const DOT = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="16" height="16"%3E%3Ccircle cx="8" cy="8" r="7" fill="purple"/%3E%3C/svg%3E';
+
+test('a race: every case', async ({ page, loginAs, isMobile }) => {
+    await loginAs('member');
+    await noRaceList(page);
+    await oneRace(page, race => {
+        race.racename = 'The Forty-Third Annual Cherry Pit Memorial 5K and Relay';
+        race.racedate = '2024-07-04T00:00:00.000Z';
+        race.photoLinks = [{ url: 'https://example.com/a', label: 'By the finish' }, { url: ' ' }, { url: 'https://example.com/b' }];
+        race.customOptions = [{ name: 'raceIcon', value: DOT, text: 'A purple race' }, { name: 'raceText', value: '★', text: 'A star' }];
+        race.achievements = [1, 2].map(() => ({ name: 'newLocation', text: 'First team race in MD!' }));
+        const [model] = race.results;
+        race.results = [0, 1, 2, 3, 4].map(n => ({ ...model, ...race.results[n], _id: id('d4', n + 1), time: 120000 + n * 1500, ranking: { ...model.ranking }, achievements: [], customOptions: [], comments: null }));
+        const [first, second, third] = race.results;
+        first.ranking = { overallrank: 1, overalltotal: 200, genderrank: 1, gendertotal: 90, agerank: 1, agetotal: 9 };
+        first.achievements = [{ name: 'raceCount', text: first.members[0].firstname + "'s 175th race!", value: { raceCount: 175 } }, { name: 'teamRecord', text: 'New team record: 5k (road)!' },
+            { name: 'birthday', text: 'Raced on their birthday!' }, { name: 'oddity', text: 'Something else' }];
+        second.ranking = { overallrank: 3, overalltotal: 200, genderrank: 2, gendertotal: 90 };
+        second.members = TEAM.slice(0, 4);
+        second.agegrade = null;
+        second.customOptions = [{ name: 'resultIcon', value: DOT, text: 'A purple result', width: '20px', height: '20px' }, { name: 'resultText', value: '✌', text: 'Two' }];
+        third.ranking = {};
+        third.comments = 'Lost a <b>shoe</b>';
+    });
+    await open(page, '/races/' + id('c1', 3));
+    await picture(page, 'race-every-case');
+    await page.locator('.rd-photo-link').click();
+    await picture(page, 'race-photos');
+    await page.locator('h2').first().click();
+    if (!isMobile) {
+        await tooltip(page, page.locator('.club-mark'), 'race-club');
+        await tooltip(page, page.locator('.rd-series-step').first(), 'race-edition-before');
+        await tooltip(page, page.locator('.rd-series-nav a').nth(1), 'race-in-series');
+        await tooltip(page, page.locator('.rd-results-table .fa-comment-o'), 'race-comment');
+        await tooltip(page, page.locator('.rd-results-table td[data-label=Overall] .hoverhand').first(), 'race-place');
+        await tooltip(page, page.locator('.rd-results-table .pc-main a').nth(1), 'race-relay');
+        await tooltip(page, page.locator('.achievement-feed .feed-icon').first(), 'race-achievement');
+        await page.locator('#raceTimesChart, .rd-strip-container canvas').hover({ position: { x: 102, y: 65 } });
+        await page.waitForTimeout(500);
+        await expect(page).toHaveScreenshot('state-race-time-dot.png');
+    }
+    await page.locator('.agesort, .rd-phone-sort').locator('visible=true').first().click();
+    await picture(page, 'race-by-agegrade');
+    await page.getByRole('button', { name: 'Women only' }).click();
+    await picture(page, 'race-women');
+});
+test('a race: in another country, and one with nobody', async ({ page }) => {
+    await noRaceList(page);
+    await oneRace(page, race => {
+        race.photoLinks = [{ url: 'https://example.com/a' }];
+        race.racetype = { ...race.racetype, name: 'Odd road distance', isVariable: true };
+        race.distanceName = '7.3 miles';
+    });
+    await open(page, '/races/' + id('c1', 53));
+    await picture(page, 'race-abroad');
+    await page.unrouteAll();
+    await noRaceList(page);
+    await oneRace(page, race => { race.results = []; });
+    await open(page, '/races/' + RACE);
+    await picture(page, 'race-nobody');
+    await open(page, '/races/' + id('c9', 9));
+    await picture(page, 'race-not-found');
+});
+test('a race: as its runner, the legs, and removing a result', async ({ page, loginAs }) => {
+    await loginAs('member');
+    await open(page, '/races/' + RACE);
+    await picture(page, 'race-mine');
+    await open(page, '/races/' + MULTISPORT);
+    await page.getByText('View details').first().click();
+    await expect(dialogOf(page)).toBeVisible();
+    await picture(page, 'race-legs');
+    await loginAs('admin');
+    await open(page, '/races/' + RACE);
+    await page.getByTitle('Delete result').first().click();
+    await expect(dialogOf(page)).toBeVisible();
+    await picture(page, 'race-delete');
+});
+
+const detail = (page, change) => patched(page, /api\/results\/\w+\/detail/, json => { change(json); });
+const standing = (rank, total, tied = 0) => ({ rank, total, tied });
+
+test('a result: ties, a weekly race and the times', async ({ page, isMobile }) => {
+    await noRaceList(page);
+    await detail(page, ({ result, stats, memberCounts, distributions }) => {
+        const [{ counts }] = memberCounts;
+        result.race.racename = 'The Forty-Third Annual Cherry Pit Memorial 5K and Relay';
+        stats.personal = standing(1, 3, 1);
+        stats.teamGender = standing(1234, 2345, 2);
+        stats.previousBest = { _id: id('d1', 9), time: 125912, racename: 'Riverbend 5K', racedate: '2021-06-01T00:00:00.000Z', improvement: 12 };
+        counts.previous = { resultId: id('d1', 9), racename: 'Riverbend 5K', racedate: '2022-04-03T00:00:00.000Z', days: 7 };
+        distributions.member = { ...distributions.all, total: 9 };
+        const run = (day, time, more) => ({ resultId: id('d2', Number(day.replace(/\D/g, '')) % 1e6), racename: 'Riverbend parkrun', racedate: day + 'T00:00:00.000Z', time, agegrade: 80 + time % 7 / 3, ...more });
+        counts.series = { ...counts.series, n: 5, of: 6, editions: [run('2020-02-01', 131000), run('2020-02-08', 129912), run('2021-03-06', 0, { agegrade: null }),
+            run('2022-04-03', 128000, { offDistance: true }), run('2022-04-10', 125900, { current: true, best: true }), run('2023-01-07', 126500), run('2023-01-14', 127000)] };
+    });
+    await open(page, '/results/' + RESULT);
+    await picture(page, 'result-weekly');
+    await page.locator('.rd-years-yearrow').nth(1).click();
+    await page.locator('.rd-years-yearrow').last().click();
+    await page.getByRole('button', { name: 'Lucia', exact: true }).click();
+    await picture(page, 'result-weekly-open');
+    await page.getByRole('button', { name: 'All members' }).click();
+    await picture(page, 'result-all-times');
+    if (!isMobile) {
+        await tooltip(page, page.locator('.rd-count-link').last(), 'result-race-before');
+        await tooltip(page, page.locator('.rd-achievement-icon').first(), 'result-achievement');
+        await tooltip(page, page.locator('.rd-equiv-best a').nth(1), 'result-best');
+        await page.locator('.rd-chart-container canvas').hover({ position: { x: 300, y: 270 } });
+        await page.waitForTimeout(500);
+        await expect(page).toHaveScreenshot('state-result-bar.png');
+    }
+});
+test('a result: a man\'s, slower than before', async ({ page }) => {
+    await noRaceList(page);
+    await detail(page, ({ result, stats, memberCounts }) => {
+        result.members[0].sex = stats.sex = 'Male';
+        result.agegrade = 91.2;
+        result.comments = null;
+        result.resultlink = null;
+        result.achievements = [];
+        stats.teamAllTime = standing(12, 40, 1);
+        stats.teamYear = standing(2, 9);
+        stats.teamGender = standing(11, 30);
+        stats.teamAgeGroup = { age: 56, ...standing(2, 3, 1) };
+        stats.previousBest = { _id: id('d1', 9), time: 124900, racename: 'Riverbend 5K', racedate: '2021-06-01T00:00:00.000Z', improvement: -1000 };
+        memberCounts[0].counts.previous = { resultId: id('d1', 9), racename: 'Riverbend 5K', racedate: '2022-04-10T00:00:00.000Z', days: 0 };
+        memberCounts[0].counts.series.editions[1].offDistance = true;
+    });
+    await open(page, '/results/' + RESULT);
+    await picture(page, 'result-man');
+});
+test('a result: a team\'s, and a triathlon', async ({ page, problems }) => {
+    await noRaceList(page);
+    const change = members => json => {
+        json.result.members = members;
+        json.result.ranking = {};
+        json.result.agegrade = null;
+        json.stats = json.distributions = null;
+        json.memberCounts = members.slice(0, 2).map(member => ({ ...json.memberCounts[0], member }));
+    };
+    await detail(page, change(TEAM));
+    await open(page, '/results/' + RESULT);
+    await picture(page, 'result-team');
+    await page.unrouteAll();
+    await noRaceList(page);
+    const [race] = await (await page.request.get('/api/raceinfos?limit=1&raceId=' + MULTISPORT)).json();
+    await open(page, '/results/' + race.results[0]._id);
+    await picture(page, 'result-triathlon');
+    await open(page, '/results/' + id('d9', 9));
+    await expect(page.locator('.rd-empty')).toBeVisible();
+    await page.waitForTimeout(6000); // (the notice about it goes)
+    await picture(page, 'result-not-found');
+    problems.length = 0;
+});
+
+// The server's answer about a correction to the result shown
+const correction = (page, change) => patched(page, /api\/results\/\w+\/correction/, json => { change(json); });
+
+test('member: a correction to a result', async ({ page, loginAs, problems }) => {
+    await loginAs('member');
+    await open(page, '/results/' + RESULT);
+    const dialog = dialogOf(page), field = (label, n = 0) => dialog.locator('.form-group', { has: page.locator('label', { hasText: label }) }).locator('input, select').nth(n);
+    await page.getByText('Suggest a correction').click();
+    await expect(dialog).toBeVisible();
+    await picture(page, 'correction');
+    await field('Race name').fill('Cherry Pit 5000');
+    await field('Date').fill('2022-04-11');
+    await field('Distance').fill('5.2 miles');
+    await field('Surface').selectOption({ label: 'trail' });
+    await dialog.locator('.crq-time input').nth(2).fill('12');
+    await dialog.locator('.crq-table input').first().fill('8');
+    await pickFrom(dialog.locator('.select2-container').nth(1), 'Virginia');
+    await page.waitForTimeout(500); // (the list takes the focus back, a moment later)
+    await dialog.locator('textarea').fill('See the official results');
+    await picture(page, 'correction-changes');
+    await dialog.evaluate(box => box.parentElement.scrollTo(0, 9999));
+    await picture(page, 'correction-changes-below');
+    await answer(page, /api\/results\/\w+\/correction/, 500, {});
+    await dialog.getByRole('button', { name: /Send suggestion/ }).click();
+    await expect(dialog.locator('.alert')).toBeVisible();
+    await dialog.evaluate(box => box.parentElement.scrollTo(0, 9999));
+    await picture(page, 'correction-refused');
+    await page.unrouteAll();
+    await answer(page, /api\/results\/\w+\/correction/, 409, { by: 'Owen Fairbanks' });
+    await dialog.getByRole('button', { name: /Send suggestion/ }).click();
+    await expect(dialog.locator('.alert-info')).toBeVisible();
+    await picture(page, 'correction-too-late');
+    problems.length = 0;
+    await dialog.locator('.crq-time input').nth(1).fill('75');
+    await picture(page, 'correction-invalid');
+});
+test('member: a correction sent before', async ({ page, loginAs }) => {
+    await loginAs('member');
+    await correction(page, status => {
+        status.role = 'own-pending';
+        status.request = { _id: id('f4', 9), changes: [{ field: 'time', label: 'Time', from: status.values.time, to: status.values.time - 700, raceWide: false }], note: 'The gun time was entered.' };
+    });
+    await open(page, '/results/' + RESULT);
+    await picture(page, 'correction-pending');
+    await page.locator('.crq-pill a').click();
+    await expect(dialogOf(page)).toBeVisible();
+    await picture(page, 'correction-update');
+    await dialogOf(page).evaluate(box => box.parentElement.scrollTo(0, 9999));
+    await picture(page, 'correction-update-below');
+    await page.unrouteAll();
+    await correction(page, status => { status.role = 'other-pending'; });
+    await open(page, '/results/' + RESULT);
+    await picture(page, 'correction-others');
+});
+test('member: a correction to a triathlon', async ({ page, loginAs }) => {
+    await loginAs('member');
+    const [race] = await (await page.request.get('/api/raceinfos?limit=1&raceId=' + MULTISPORT)).json();
+    await open(page, '/results/' + race.results[0]._id);
+    await page.getByText('Suggest a correction').click();
+    const dialog = dialogOf(page);
+    await dialog.locator('.crq-table').last().locator('input').nth(0).fill('800m');
+    await dialog.locator('.crq-table').last().locator('input').nth(2).fill('16');
+    await dialog.evaluate(box => box.parentElement.scrollTo(0, 9999));
+    await picture(page, 'correction-legs');
+});
+
+test('the records: every choice', async ({ page, loginAs, isMobile }) => {
+    await loginAs('member');
+    await open(page, '/records');
+    await picture(page, 'team-records-none');
+    const [types, sizes] = [page.locator('.records-racetype-select'), page.locator('.records-size-select')];
+    await types.locator('.select2-choice').click();
+    await picture(page, 'team-records-types');
+    await page.keyboard.press('Escape');
+    await patched(page, url => url.pathname === '/api/results', results => {
+        results[1].time = results[0].time;
+        results[2].comments = 'Lost a <b>shoe</b>';
+        results[3].members = [{ ...results[3].members[0], firstname: 'Wilhelmina Alexandrina', lastname: 'Featherstonehaugh' }];
+    });
+    await pickFrom(types, '5k');
+    await expect(page.locator('.resultlistrow')).toHaveCount(5);
+    await picture(page, 'team-records-5k');
+    if (!isMobile) {
+        await tooltip(page, page.locator('.rc-links .fa-list-ol').first(), 'team-records-places');
+        await tooltip(page, page.locator('.rc-name a').nth(3), 'team-records-name');
+    }
+    await page.unrouteAll();
+    await page.getByText('Women', { exact: true }).click();
+    await page.getByText('Master', { exact: true }).click();
+    await page.getByText('Age graded', { exact: true }).click();
+    await page.getByText('No', { exact: true }).click();
+    await pickFrom(sizes, '10');
+    await page.waitForTimeout(500);
+    await picture(page, 'team-records-chosen');
+    await pickFrom(types, '10k (trail)');
+    await page.waitForTimeout(500);
+    await picture(page, 'team-records-no-grades');
+});
+test('admin: the records, all of them', async ({ page, loginAs }) => {
+    await loginAs('admin');
+    await patched(page, url => url.pathname === '/api/results', results => Array.from({ length: 230 }, (_, i) => ({ ...results[0], _id: id('d3', i + 1), time: 120000 + i * 4000 })));
+    await open(page, '/records');
+    await pickFrom(page.locator('.records-racetype-select'), '5k');
+    await pickFrom(page.locator('.records-size-select'), 'All');
+    await expect(page.locator('.resultlistrow')).toHaveCount(100);
+    await picture(page, 'team-records-all');
+    await page.locator('.records-pager').getByText('3', { exact: true }).click();
+    await expect(page.locator('.resultlistrow')).toHaveCount(30);
+    await picture(page, 'team-records-page-3');
+    await page.getByTitle('Remove result').first().click();
+    await expect(dialogOf(page)).toBeVisible();
+    await picture(page, 'team-records-remove');
+});

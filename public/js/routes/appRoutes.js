@@ -211,8 +211,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             params: {
                 raceId: null,
             },
-            templateUrl: 'views/raceDetail.html',
-            controller: 'RaceDetailController'
+            template: '<ng-page page="race"></ng-page>'
         })
         .state('/login', {
             url: "/login",
@@ -275,8 +274,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             template: '<ng-page page="requirements"></ng-page>'
         }).state('/records', {
             url: "/records",
-            templateUrl: "views/records.html",
-            controller: 'RecordsController'
+            template: '<ng-page page="records"></ng-page>'
         }).state('/records/age', {
             url: "/records/age",
             template: '<ng-page page="age-records"></ng-page>'
@@ -389,8 +387,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             params: {
                 resultId: null,
             },
-            templateUrl: "views/resultDetail.html",
-            controller: 'ResultDetailController'
+            template: '<ng-page page="result"></ng-page>'
         })
         .state('/applications', {
             // id: open on that application, expanded (a link from the Email Log)

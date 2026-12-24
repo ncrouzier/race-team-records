@@ -63,8 +63,21 @@ export interface SiteBridge {
     editResult(id: string, request?: object): PromiseLike<SavedThing | null>;
     editRace(id: string, request?: object): PromiseLike<SavedThing | null>;
     addResult(submission: object): PromiseLike<SavedThing | null>;
+    // Another result of the same race, or several: whether any was added
+    addResultLike(id: string): PromiseLike<boolean>;
+    // The form to suggest a correction, from what GET /api/results/:id/correction
+    // answered: 'sent', 'withdrawn', 'stale' when the result changed meanwhile,
+    // or nothing when cancelled
+    suggestCorrection(status: object): PromiseLike<string | null>;
     // The legs of a triathlon
     showLegs(result: object): void;
+    // One race with its results (fresh: not as this browser keeps it, after a
+    // change), and one result with where it stands; null when there is none.
+    // Never change anything in them.
+    race(id: string, fresh?: boolean): PromiseLike<unknown>;
+    resultDetail(id: string): PromiseLike<unknown>;
+    // The series a race is an edition of, or null
+    seriesOfRace(id: string): PromiseLike<unknown>;
     // The race series that visitors see (SeriesService.js); one that is not
     // there fails with status 404
     series(): PromiseLike<unknown>;

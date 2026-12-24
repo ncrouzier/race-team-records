@@ -74,38 +74,6 @@ app.filter('secondsToTimeString', function () {
     };
 });
 
-
-
-
-
-app.filter('secondsToTimeDiff', function () {
-    return function (centisec) {
-        var hours = Math.floor(centisec / 360000);
-        var minutes = Math.floor(((centisec % 8640000) % 360000) / 6000);
-        var seconds = Math.floor((((centisec % 8640000) % 360000) % 6000) / 100);
-        var centiseconds = Math.floor((((centisec % 8640000) % 360000) % 6000) % 100);
-        var timeString = '';
-        if (seconds < 10) seconds = "0" + seconds;
-
-        if (hours === 0) {
-            if (centiseconds !== 0) {
-                if (centiseconds < 10) centiseconds = "0" + centiseconds;
-                return minutes + ":" + seconds + "." + centiseconds;
-            } else {
-                return minutes + ":" + seconds;
-            }
-        } else {
-            if (centiseconds !== 0) {
-                if (centiseconds < 10) centiseconds = "0" + centiseconds;
-                return hours + ":" + minutes + ":" + seconds + "." + centiseconds;
-            } else {
-                return hours + ":" + minutes + ":" + seconds;
-            }
-        }
-    };
-});
-
-
 function resultToPace(result,race) {
     //round up!
     var seconds = Math.ceil(result.time / 100);

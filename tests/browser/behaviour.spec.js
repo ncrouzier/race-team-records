@@ -218,7 +218,7 @@ test.describe('getting around', () => {
     test('a tooltip shows on hover', async ({ page, loginAs }) => {
         await loginAs('admin');
         await open(page, '/races/' + RACE);
-        await page.locator('[uib-tooltip="Edit race details"]').hover();
+        await page.locator('[aria-label="Edit race details"]').hover();
         await expect(page.locator('.tooltip')).toContainText('Edit race details');
     });
 
@@ -283,10 +283,60 @@ test.describe('lists', () => {
         const byDefault = await rows.allInnerTexts();
         await page.getByTitle('Sort by net time').click();
         await expect.poll(async () => (await rows.allInnerTexts()).join()).not.toBe(byDefault.join());
-        await page.locator('[ng-click="setGenderFilter(\'Female\')"]').click();
+        await page.getByRole('button', { name: 'Women only' }).click();
         await expect.poll(() => rows.count()).toBeLessThan(all);
         await rows.first().click();
         await expect(page).toHaveURL(/\/results\/\w{24}/);
+    });
+
+    test('a race goes to the edition before it, and its series', async ({ page }) => {
+        await open(page, '/races/' + id('c1', 5));
+        const day = page.locator('.rd-racemeta');
+        await expect(day).toContainText('April 10, 2026');
+        await page.locator('.rd-series-step').first().click();
+        await expect(day).toContainText('April 10, 2025');
+        const here = page.url();
+        await page.locator('.rd-series-nav a[href*="/series/"]').click();
+        await expect(page).toHaveURL(/\/series\/\w{24}/);
+        // (once it is there: Back within milliseconds asks for a series "null")
+        await expect(page.locator('.ng-page-loading')).toHaveCount(0);
+        await expect(page.getByText('Cherry Pit 5K').first()).toBeVisible();
+        await page.goBack();
+        await expect(page).toHaveURL(here);
+        await expect(day).toContainText('April 10, 2025');
+        await expect(page.locator('.rd-clickable-row').first()).toBeVisible();
+    });
+
+    test('a dot opens its result, and a bar the results it counts', async ({ page }) => {
+        await open(page, '/races/' + RACE);
+        const strip = page.locator('.rd-strip-container canvas');
+        await strip.scrollIntoViewIfNeeded();
+        // (the fastest is the dot furthest left: found by the pointer it gives)
+        const click = async (canvas, across, up) => {
+            const box = await canvas.boundingBox();
+            for (const y of up) for (const x of across) {
+                await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
+                if (await canvas.evaluate(el => el.style.cursor === 'pointer')) return page.mouse.click(box.x + box.width * x, box.y + box.height * y);
+            }
+            throw new Error('Nothing to click');
+        };
+        const steps = n => Array.from({ length: n }, (_, i) => (i + 0.5) / n);
+        await click(strip, steps(80), [0.7, 0.6, 0.5, 0.4]);
+        await expect(page).toHaveURL(/\/results\/\w{24}/);
+
+        await open(page, '/results/' + RESULT);
+        const bars = page.locator('.rd-distribution-container canvas, .rd-chart-container canvas, canvas').last();
+        await bars.scrollIntoViewIfNeeded();
+        await click(bars, steps(30), [0.85, 0.75, 0.65]);
+        await expect(page).toHaveURL(/\/individualresults\?.*distance=/);
+        await expect(page).toHaveURL(/eligible=1/);
+    });
+
+    test('a standing opens the list it was ranked in', async ({ page }) => {
+        await open(page, '/results/' + RESULT);
+        await page.locator('.rd-standing-link').first().click();
+        await expect(page).toHaveURL(/\/individualresults\?.*runner=/);
+        await expect(page).toHaveURL(new RegExp('highlight=' + RESULT));
     });
 
     test('the age grade calculator works out a grade', async ({ page }) => {
@@ -302,7 +352,7 @@ test.describe('dates and menus', () => {
     test('a day picked in the calendar is the day saved', async ({ page, loginAs }) => {
         await loginAs('admin');
         await open(page, '/races/' + RACE);
-        await page.locator('[ng-click="editRace()"]').click();
+        await page.getByLabel('Edit race details').click();
         const date = dialog(page).locator('input[uib-datepicker-popup]').first();
         await expect(date).toHaveValue('2027-04-10');
         await dialog(page).locator('.glyphicon-calendar').first().click();
@@ -315,7 +365,7 @@ test.describe('dates and menus', () => {
         expect((await race()).racedate).toBe('2027-04-17T00:00:00.000Z');
 
         // Typed, this time, and saved as it was
-        await page.locator('[ng-click="editRace()"]').click();
+        await page.getByLabel('Edit race details').click();
         await expect(date).toHaveValue('2027-04-17');
         await date.fill('2027-04-10');
         await dialog(page).locator('[ng-click="save()"]').click();
@@ -367,8 +417,8 @@ test.describe('dialogs that are cancelled', () => {
     // address, what opens the dialog, and the button that closes it
     const CASES = {
         'add a result': ['/results', '[ng-click="showAddResultModal()"]', 'Cancel'],
-        'edit a race': ['/races/' + RACE, '[ng-click="editRace()"]', 'Cancel'],
-        'edit a result': ['/results/' + RESULT, '[ng-click="editResult()"]', 'Cancel'],
+        'edit a race': ['/races/' + RACE, '[aria-label="Edit race details"]', 'Cancel'],
+        'edit a result': ['/results/' + RESULT, '[aria-label="Edit result"]', 'Cancel'],
         'delete a result': ['/races/' + RACE, '[title="Delete result"]', 'No'],
         'edit a bio': ['/members/marcobellweather/bio', 'button:has-text("Edit Bio")', 'Cancel'],
         'edit a member': ['/members/robinashdown/bio', '[title="edit user"]', 'Cancel'],
@@ -410,7 +460,7 @@ test.describe('dialogs that are cancelled', () => {
     test('suggest a correction', async ({ page, loginAs }) => {
         await loginAs('member');
         await open(page, '/results/' + RESULT);
-        await page.locator('[ng-click="suggestCorrection()"]:visible').first().click();
+        await page.getByText('Suggest a correction').locator('visible=true').first().click();
         await expect(dialog(page)).toBeVisible();
         await answer(page, 'Cancel');
     });
@@ -1140,7 +1190,7 @@ test.describe('changes', () => {
         await expect(dialog(page)).toHaveCount(0);
         await expect(page.locator('.rd-clickable-row')).toContainText('21:45');
 
-        await page.locator('[ng-click="editRace()"]').click();
+        await page.getByLabel('Edit race details').click();
         await dialog(page).locator('input[name=racename]').fill('Browser Test Renamed 5K');
         await dialog(page).locator('.modal-footer .member-primary-btn, .modal-footer .btn-primary, .site-modal-footer .member-primary-btn').click();
         await expect(dialog(page)).toHaveCount(0);
@@ -1149,6 +1199,85 @@ test.describe('changes', () => {
         await page.getByTitle('Delete result').click();
         await answer(page, 'Yes');
         await expect(page.locator('.rd-clickable-row')).toHaveCount(0);
+    });
+
+    test('results added from a race are there at once, and the sort stays after an edit', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        // (an edition already in its series: saving one that waits would confirm it)
+        await open(page, '/races/' + id('c1', 5));
+        const rows = page.locator('.rd-clickable-row'), form = dialog(page), before = await rows.count();
+        const settled = async done => {
+            const anyway = form.getByRole('button', { name: 'Save anyway' });
+            await expect.poll(async () => await done() || await anyway.isVisible(), { timeout: 15000 }).toBe(true);
+            if (await anyway.isVisible()) await anyway.click();
+        };
+        const fill = async (name, minutes) => {
+            await choose(form.locator('[name=member_0]'), name);
+            await form.locator('[ng-model="time.minutes"]').fill(minutes);
+            await form.locator('[ng-model="time.seconds"]').fill('07');
+        };
+        // Two people who did not run it
+        const ran = (await rows.allInnerTexts()).join();
+        const others = (await (await page.request.get('/api/members')).json()).filter(m => m.memberStatus === 'current' && !ran.includes(m.lastname));
+        expect(others.length).toBeGreaterThan(1);
+        await page.getByLabel('Add a result to this race').click();
+        await fill(others[0].lastname, '58');
+        await form.getByRole('button', { name: 'Save and add another' }).click();
+        await settled(async () => await form.locator('[ng-model="time.minutes"]').inputValue() !== '58');
+        await expect(form.locator('[ng-model="time.minutes"]')).not.toHaveValue('58');
+        await fill(others[1].lastname, '59');
+        await form.getByRole('button', { name: 'Save result' }).click();
+        await settled(async () => await form.count() === 0);
+        await expect(form).toHaveCount(0);
+        await expect(rows).toHaveCount(before + 2);
+
+        // Slowest first, and still so after a save
+        await page.getByTitle('Sort by net time').click();
+        await expect(rows.first()).toContainText('59:07');
+        await rows.first().getByTitle('Edit result').click();
+        await form.locator('[ng-model="time.seconds"]').fill('08');
+        await form.getByRole('button', { name: 'Save changes' }).click();
+        await settled(async () => await form.count() === 0);
+        await expect(rows.first()).toContainText('59:08');
+
+        for (const { lastname } of others.slice(0, 2)) {
+            await rows.filter({ hasText: lastname }).getByTitle('Delete result').click();
+            await answer(page, 'Yes');
+            await expect(rows.filter({ hasText: lastname })).toHaveCount(0);
+        }
+        await expect(rows).toHaveCount(before);
+    });
+
+    test('a record is edited and removed from the list', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/records');
+        await choose(page.locator('.records-racetype-select'), 'Marathon', /^\s*Marathon/);
+        const rows = page.locator('.records-list .resultlistrow');
+        await expect(rows).not.toHaveCount(0);
+        const time = await rows.first().locator('.resultTime').innerText();
+        await rows.first().getByTitle('Edit result').click();
+        const form = dialog(page), seconds = form.locator('[ng-model="time.seconds"]'), was = await seconds.inputValue();
+        const save = async value => {
+            await seconds.fill(value);
+            await form.getByRole('button', { name: 'Save changes' }).click();
+            const anyway = form.getByRole('button', { name: 'Save anyway' });
+            await expect.poll(async () => await form.count() === 0 || await anyway.isVisible(), { timeout: 15000 }).toBe(true);
+            if (await form.count()) await anyway.click();
+            await expect(form).toHaveCount(0);
+        };
+        await save(was === '01' ? '02' : '01');
+        await expect(rows.first().locator('.resultTime')).not.toHaveText(time);
+        await rows.first().getByTitle('Edit result').click();
+        await save(was);
+        await expect(rows.first().locator('.resultTime')).toHaveText(time);
+
+        // (answered here: the other tests count on this result)
+        await page.route('**/api/results/*', route => route.request().method() === 'DELETE' ? route.fulfill({ json: {} }) : route.fallback());
+        const again = page.waitForResponse(/\/api\/results\?/);
+        await rows.first().getByTitle('Remove result').click();
+        await answer(page, 'Yes');
+        await again;
+        await expect(page.locator('body')).toContainText('Result deleted successfully!');
     });
 
     test('a member edits their bio', async ({ page, loginAs }) => {
@@ -1174,10 +1303,14 @@ test.describe('changes', () => {
     test('a member suggests a correction and an admin dismisses it', async ({ page, loginAs }) => {
         await loginAs('member');
         await open(page, '/results/' + RESULT);
-        await page.locator('[ng-click="suggestCorrection()"]:visible').first().click();
+        await page.getByText('Suggest a correction').locator('visible=true').first().click();
         await dialog(page).locator('[ng-model="form.comments"]').fill('Please check the time');
         await dialog(page).locator('[ng-click="send()"]').click();
         await expect(dialog(page)).toHaveCount(0);
+        // The page knows of it, and it can be changed
+        await page.getByRole('link', { name: 'Update', exact: true }).click();
+        await expect(dialog(page).locator('[ng-model="form.comments"]')).toHaveValue('Please check the time');
+        await answer(page, 'Cancel');
 
         await loginAs('admin');
         await open(page, '/corrections');
@@ -1394,11 +1527,15 @@ test.describe('changes', () => {
     test('the requirements lead to the results behind them', async ({ page, loginAs }) => {
         await loginAs('captain');
         await open(page, '/stats/requirements');
-        const row = page.locator('.requirements-page tbody tr').first();
+        // (the first with a qualifying result: not everyone has one)
+        const row = page.locator('.requirements-page tbody tr', { has: page.locator('[data-label="Qualifying"] .hoverhand') }).first();
         const name = (await row.locator('.pc-main a').innerText()).trim();
         const races = (await row.locator('[data-label="Races"]').innerText()).trim();
         await row.locator('[data-label="Races"] .hoverhand').click();
         await expect(page).toHaveURL(/\/results\?.*from=2027-01-01/);
+        // (the results themselves: Back within milliseconds stays on them)
+        await expect(row).toHaveCount(0);
+        await expect(page.locator('.range-slider .noUi-handle').first()).toBeAttached();
         await expect(page.locator('body')).toContainText(races + ' ');
         await page.goBack();
         await row.locator('[data-label="Qualifying"] .hoverhand').first().click();

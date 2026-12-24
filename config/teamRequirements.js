@@ -1,6 +1,5 @@
 // The racing team's yearly requirements, shared by the server (require) and the
-// pages (bundled by scripts/build-js.mjs, where it is the global
-// `teamRequirements`). Every place that decides whether someone meets them goes
+// pages (import, in ng/pages/members/team-requirements.ts). Every place that decides whether someone meets them goes
 // through evaluate() / checkStats() here, so a rule change is made once.
 //
 // Two age grade standards:
@@ -252,6 +251,4 @@ teamRequirements.resultFacts = function (result, race) {
     };
 };
 
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = teamRequirements;
-}
+module.exports = teamRequirements;

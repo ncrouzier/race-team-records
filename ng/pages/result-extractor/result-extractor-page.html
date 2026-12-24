@@ -18,7 +18,7 @@
             </p>
 
             @if (parkrunsSeen()) {
-                <div class="rx-parkrun" id="rx-parkrun" [class.ng-hide]="!parkruns()">
+                <div class="rx-parkrun" id="rx-parkrun" [class.is-hidden]="!parkruns()">
                     <app-parkrun-check [members]="members" (opened)="openParkrun($event)" />
                 </div>
             }
@@ -52,7 +52,7 @@
                     </div>
                     <div class="col-md-6 rx-field">
                         <label for="htmlSourceInput">Page source code</label>
-                        <button type="button" class="mcrrc-btn rx-btn-sm rx-clear-source" [class.ng-hide]="!source()" (click)="source.set('')" title="Empty the box">
+                        <button type="button" class="mcrrc-btn rx-btn-sm rx-clear-source" [class.is-hidden]="!source()" (click)="source.set('')" title="Empty the box">
                             <i class="fa fa-times"></i> Clear
                         </button>
                         <textarea #box rows="2" class="form-control" id="htmlSourceInput" [value]="source()" (input)="source.set(box.value.trim())" (paste)="paste($event)"
@@ -103,7 +103,7 @@
                 <div class="member-card-header">
                     <h3><i class="fa fa-columns"></i> Map Table Columns</h3>
                     <span class="rx-header-right">
-                        <button type="button" class="mcrrc-btn" [class.ng-hide]="!hidden().size" (click)="showAll()">
+                        <button type="button" class="mcrrc-btn" [class.is-hidden]="!hidden().size" (click)="showAll()">
                             <i class="fa fa-undo"></i> Restore hidden columns
                         </button>
                         <span class="member-results-count">{{ table.rows.length }} rows</span>
@@ -118,14 +118,14 @@
                         <thead>
                             <tr>
                                 @for (header of table.headers; track $index) {
-                                    <th class="rx-col-name" [class.ng-hide]="hidden().has(header)" (click)="hide(header)" title="Click to hide this column">
+                                    <th class="rx-col-name" [class.is-hidden]="hidden().has(header)" (click)="hide(header)" title="Click to hide this column">
                                         {{ header }}
                                     </th>
                                 }
                             </tr>
                             <tr>
                                 @for (header of table.headers; track $index) {
-                                    <th class="rx-col-map" [class.ng-hide]="hidden().has(header)">
+                                    <th class="rx-col-map" [class.is-hidden]="hidden().has(header)">
                                         <select #field class="form-control input-sm" [class.is-mapped]="mapping()[header]" [attr.aria-label]="header + ' holds'" (change)="map(header, field.value)">
                                             <option value="" [selected]="!mapping()[header]">??</option>
                                             @for (one of FIELDS; track one.value) {<option [value]="one.value" [selected]="mapping()[header] === one.value">{{ one.label }}</option>}
@@ -137,7 +137,7 @@
                         <tbody>
                             @for (row of firstRows(); track $index) {
                                 <tr>
-                                    @for (header of table.headers; track $index) {<td [class.ng-hide]="hidden().has(header)">{{ row[header] }}</td>}
+                                    @for (header of table.headers; track $index) {<td [class.is-hidden]="hidden().has(header)">{{ row[header] }}</td>}
                                 </tr>
                             }
                         </tbody>
@@ -192,7 +192,7 @@
                     </div>
                 </div>
 
-                <div class="row" [class.ng-hide]="!odd()">
+                <div class="row" [class.is-hidden]="!odd()">
                     <div class="col-md-4 rx-field">
                         <label for="rxDistance">Distance display name: {{ is.distanceName }}</label>
                         <input type="text" id="rxDistance" class="form-control" formControlName="distanceName">

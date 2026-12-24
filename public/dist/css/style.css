@@ -12959,7 +12959,26 @@ footer {
     font-size: 11px;
   }
 }
+.is-hidden {
+  display: none !important;
+}
+.uib-datepicker .uib-title,
+.uib-left,
+.uib-right {
+  width: 100%;
+}
+.uib-day button,
+.uib-month button,
+.uib-year button {
+  min-width: 100%;
+}
+.uib-button-bar {
+  padding: 10px 9px 2px;
+}
 .uib-datepicker-popup.dropdown-menu {
+  display: block;
+  float: none;
+  margin: 0;
   padding: 10px !important;
 }
 .uib-datepicker-popup.dropdown-menu .btn {
@@ -24645,7 +24664,6 @@ app-banner-stage {
     margin-bottom: 0;
     padding: 12px 15px 18px;
   }
-  [ui-view] > div:not(.jumbotron) > .row,
   .head-to-head-page > .row {
     margin-left: 0;
     margin-right: 0;
@@ -26238,19 +26256,15 @@ app-banner-stage {
     grid-template-columns: 1fr auto;
     row-gap: 6px;
   }
-  .records-pager > dir-pagination-controls,
   .records-pager > app-pages {
     order: -1;
     grid-column: 1 / -1;
     text-align: center;
   }
-  .records-pager > dir-pagination-controls .pagination,
   .records-pager > app-pages .pagination {
     margin: 0;
   }
-  .records-pager > dir-pagination-controls .pagination > li > a,
   .records-pager > app-pages .pagination > li > a,
-  .records-pager > dir-pagination-controls .pagination > li > span,
   .records-pager > app-pages .pagination > li > span {
     padding: 6px 7px;
   }
@@ -26639,8 +26653,7 @@ app-banner-stage {
   margin-left: 20px;
   margin-right: 20px;
 }
-.stats-shell > .stats-view > [ui-view] > .jumbotron,
-.stats-shell > .stats-view > [ui-view] > ng-page .jumbotron {
+.stats-shell > .stats-view > site-page .jumbotron {
   padding-top: 0;
   min-height: 654px;
 }
@@ -26657,8 +26670,7 @@ app-banner-stage {
   .stats-shell > .stats-view {
     touch-action: pan-y pinch-zoom;
   }
-  .stats-shell > .stats-view > [ui-view] > .jumbotron,
-  .stats-shell > .stats-view > [ui-view] > ng-page .jumbotron {
+  .stats-shell > .stats-view > site-page .jumbotron {
     min-height: 0;
   }
 }

@@ -1,11 +1,11 @@
 import { Settled } from '../../shared/track';
-import { SiteBridge } from '../../site/site';
+import { SiteServices } from '../../site/site';
 
 // The filters used, for Google Analytics: codes and race types, never a name
 export class FilterCounts {
     private readonly typed: Record<string, Settled> = {};
 
-    constructor(private readonly site: SiteBridge, private readonly list: 'race_results' | 'individual_results') {}
+    constructor(private readonly site: SiteServices, private readonly list: 'race_results' | 'individual_results') {}
 
     applied(type: string, value?: string): void {
         this.site.track('filter_apply', { list: this.list, filter_type: type, ...value && { filter_value: value } });

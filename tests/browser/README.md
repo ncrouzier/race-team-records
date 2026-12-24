@@ -29,6 +29,15 @@ BROWSER_TESTS_ONLY_BEHAVIOUR=1 BROWSER_TESTS_PORT=8199 npx playwright test -c te
 
 Do not build or change the site's files meanwhile.
 
+`addresses.json` lists every address of the site as each kind of visitor finds it:
+where it ends, its title, its entry in the menus and the page view sent to Analytics,
+and every link of the menus. After adding or changing one on purpose, write it again
+and look at what changed in git:
+
+```
+UPDATE_ADDRESSES=1 npm run test:browser:behaviour -- -g "each one leads"
+```
+
 The screenshots are not in git, because they depend on the computer (its fonts
 and its Chrome). **Before a change** you want to check, run
 `npm run test:browser:update` on the code as it was, then make the change and

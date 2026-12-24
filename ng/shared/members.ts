@@ -1,4 +1,4 @@
-import { SiteBridge, User } from '../site/site';
+import { SiteServices, User } from '../site/site';
 
 export interface Member {
     _id: string;
@@ -14,7 +14,7 @@ export const nameOf = (member: Pick<Member, 'firstname' | 'lastname'>): string =
 
 // Every member, for the lists to pick one from: current ones first, then past
 // ones, each by last name (in the results' filters, by first name)
-export async function membersToPick(site: SiteBridge, by: 'lastname' | 'firstname' = 'lastname'): Promise<Member[]> {
+export async function membersToPick(site: SiteServices, by: 'lastname' | 'firstname' = 'lastname'): Promise<Member[]> {
     const members = await site.cached('members') as Member[];
     const past = (member: Member) => member.memberStatus === 'past' ? 1 : 0;
     return members.sort((a, b) => past(a) - past(b) ||

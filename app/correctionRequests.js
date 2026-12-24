@@ -4,14 +4,10 @@
 // here: who may send one, which fields are on offer, what changed (old → new),
 // and how saving an edit closes the request.
 //
-// Shared: Node requires it (app/correctionRoutes.js), and the browser bundle
-// (scripts/build-js.mjs) gets window.CorrectionRequests, so the member's form
-// highlights exactly the changes the server will record.
-/* global module */
-(function (root, factory) {
-    if (typeof module === 'object' && module.exports) module.exports = factory();
-    else root.CorrectionRequests = factory();
-}(this, function () {
+// Shared: the server requires it (app/correctionRoutes.js) and the member's form
+// imports it (ng/pages/corrections), so it highlights exactly the changes the
+// server will record.
+module.exports = (function () {
     'use strict';
 
     // The longest text a member may send in any field, the note included
@@ -293,4 +289,4 @@
         keepOpenDefault: keepOpenDefault,
         afterSave: afterSave
     };
-}));
+}());

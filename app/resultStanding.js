@@ -4,13 +4,10 @@
 // page shows beyond the result itself, from one list: every record-eligible
 // solo result with a time at the same race type.
 //
-// Shared: Node requires it (the result detail route), and the browser bundle
-// (scripts/build-js.mjs) gets window.ResultStanding, so the result page can work
-// from the cached race list with the same code as the server.
-(function (root, factory) {
-    if (typeof module === 'object' && module.exports) module.exports = factory();
-    else root.ResultStanding = factory();
-}(this, function () {
+// Shared: the pages import it too (ng/site/data/result-detail.ts), so the result
+// page can work from the race list kept in the browser with the same code as the
+// server.
+module.exports = (function () {
     'use strict';
 
     // Same convention as the age records grid (ng/pages/records/record-grid.ts)
@@ -250,4 +247,4 @@
     }
 
     return { resultStanding, ageAtDate, buildTimeDistribution };
-}));
+}());

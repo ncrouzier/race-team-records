@@ -7124,7 +7124,33 @@ footer {
     }
 }
 
+// Out of sight, whatever else its styles say of `display`. (Bootstrap's own
+// `hidden` is for good: this one comes and goes, [class.is-hidden]="...")
+.is-hidden {
+    display: none !important;
+}
+
+// The calendar of a date field (ng/shared/calendar.ts)
+.uib-datepicker .uib-title,
+.uib-left,
+.uib-right {
+    width: 100%;
+}
+
+.uib-day button,
+.uib-month button,
+.uib-year button {
+    min-width: 100%;
+}
+
+.uib-button-bar {
+    padding: 10px 9px 2px;
+}
+
 .uib-datepicker-popup.dropdown-menu {
+    display: block;
+    float: none;
+    margin: 0;
     padding: 10px !important;
 
     .btn {
@@ -15465,7 +15491,7 @@ h2 .club-mark {
 
 // Racing Stats page: white cards, underlined titles and menu tabs, matching
 // the member pages
-// The Stats pages' tab row: in the shared frame (views/stats/shell.html)
+// The Stats pages' tab row: in the shared frame (ng/frame/stats-frame.ts)
 .racing-stats-page > .nav-tabs,
 .stats-shell > .nav-tabs {
     display: flex;
@@ -20663,7 +20689,7 @@ app-banner-stage {
     }
 }
 
-// The result form's new race / existing race line (newRaceClubFlag.js)
+// The result form's new race / existing race line (ng/pages/results/forms)
 .new-race-club-flag {
     display: flex;
     align-items: center;
@@ -20831,7 +20857,7 @@ app-banner-stage {
 
     // A page without the padded .jumbotron wrapper: its rows' negative
     // margins would stick out past the screen
-    [ui-view] > div:not(.jumbotron) > .row, .head-to-head-page > .row {
+    .head-to-head-page > .row {
         margin-left: 0;
         margin-right: 0;
     }
@@ -22882,7 +22908,7 @@ app-banner-stage {
         grid-template-columns: 1fr auto;
         row-gap: 6px;
 
-        > dir-pagination-controls, > app-pages {
+        > app-pages {
             order: -1;
             grid-column: 1 / -1;
             text-align: center;
@@ -23141,7 +23167,7 @@ app-banner-stage {
 // ---------- Tab rows (.nav-tabs: the Stats pages, Race Series...) ----------
 // On a phone: one row that swipes sideways, each tab its icon over its label
 // and the current one underlined, like a member's page tabs. A ‹ / › over a
-// fade marks each end with more past it (navTabs, otherDirectives.js, adds
+// fade marks each end with more past it (ng/shared/tab-row.ts adds
 // them and the nav-tabs-more-* classes). Icons and arrows are phone-only.
 .nav-tab-icon,
 .nav-tabs > li.nav-tabs-arrow {
@@ -23337,7 +23363,7 @@ app-banner-stage {
 
 
 
-// ---------- The Stats pages' shared frame (views/stats/shell.html) ----------
+// ---------- The Stats pages' shared frame (ng/frame/stats-frame.ts) ----------
 // The top of a page's box (.container .jumbotron): its ground and padding,
 // around the tab row; the page's own box continues under it with no top
 // padding, so the two read as one, as when each page had its own tabs
@@ -23351,8 +23377,7 @@ app-banner-stage {
         margin-right: 20px;
     }
 
-    > .stats-view > [ui-view] > .jumbotron,
-    > .stats-view > [ui-view] > ng-page .jumbotron {
+    > .stats-view > site-page .jumbotron {
         padding-top: 0;
         min-height: 654px; // the box's 730px, less the 76px of the frame above it
     }
@@ -23366,7 +23391,7 @@ app-banner-stage {
             margin-left: 15px;
             margin-right: 15px;
         }
-        // Sideways is ours (navTabs, otherDirectives.js), not the browser's to take
+        // Sideways is ours (ng/frame/stats-swipe.ts), not the browser's to take
         // over halfway
         > .stats-view {
             touch-action: pan-y pinch-zoom;
@@ -23377,15 +23402,14 @@ app-banner-stage {
         overflow-x: hidden;
         overflow-x: clip;
 
-        > .stats-view > [ui-view] > .jumbotron,
-        > .stats-view > [ui-view] > ng-page .jumbotron {
+        > .stats-view > site-page .jumbotron {
             min-height: 0;
         }
     }
 }
 
 // ---------- The Stats pages on a phone: gliding underline, swipe panel ----------
-// (navTabs, otherDirectives.js)
+// (ng/frame/stats-swipe.ts)
 @media @{phone} {
     .stats-shell {
         position: relative;
@@ -24010,7 +24034,7 @@ app-banner-stage {
 }
 
 // A pace on one line (records, a member's results): "4:45 min/mi ★", the
-// age-grade star after the unit rather than between (paceDirectives.js puts
+// age-grade star after the unit rather than between (ng/shared/result-pace.ts puts
 // it before a line break the phone layouts hide)
 @media @{phone} {
     .records-row .rc-pace .resultPace > span,

@@ -15,8 +15,7 @@ export function reason(failure: unknown, otherwise: string): string {
     return data?.message || data?.error || otherwise;
 }
 
-// The server's /api, or another address when the path starts with a "/". The one place that knows requests go through AngularJS:
-// at the end of the migration only this file moves to Angular's HttpClient.
+// The server's /api, or another address when the path starts with a "/"
 @Injectable({ providedIn: 'root' })
 export class Api {
     private readonly site = inject(SITE);

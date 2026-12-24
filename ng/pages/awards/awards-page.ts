@@ -4,7 +4,7 @@ import { SITE } from '../../site/site';
 import { SiteLink } from '../../site/site-link';
 import { AwardYear, awardsByYear } from './awards';
 
-// Under the Stats pages' tabs, which are still AngularJS (views/stats/shell.html)
+// Under the Stats pages' tabs (ng/frame/stats-frame.ts)
 @Component({
     selector: 'app-awards-page',
     changeDetection: ChangeDetectionStrategy.OnPush,

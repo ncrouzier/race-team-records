@@ -2,7 +2,6 @@ import { RaceType, Result } from '../../shared/result';
 import { yearOf } from './figures';
 
 // A member's times and age grades at one distance over the years
-// (memberBestTimeChart in chartDirectives.js)
 
 export interface RacedType extends RaceType { results: number }
 export interface Performance { time: number; agegrade: number | null; date: string; racename: string; year: number }

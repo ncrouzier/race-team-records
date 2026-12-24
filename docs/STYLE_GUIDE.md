@@ -8,9 +8,8 @@ page you restyle or add so the site stays consistent.
 
 All styles live in `public/less/mcrrc.less` (each page's block is at the end of
 the file, labelled with a comment). The SPA is **Bootstrap 3** — never use
-Bootstrap 5 classes. Rebuild with `npm run build:css` (and `npm run build:js`
-when a `.js` file or directive template changed); `public/dist/css/*` and
-`public/dist/js/app.min.js` are tracked, so commit them with the change.
+Bootstrap 5 classes. Rebuild with `npm run build:css`; `public/dist/css/*` is
+tracked, so commit it with the change.
 
 ## Colors
 
@@ -109,7 +108,7 @@ All buttons and toggle groups use the existing `.mcrrc-btn` look
 - main action of a page (e.g. Submit Volunteer Job): `.member-primary-btn`
   (same shape, filled blue).
 
-In markup prefer `class="mcrrc-btn" ng-class="{'is-on': …}"`. When a page
+In markup prefer `class="mcrrc-btn" [class.is-on]="…"`. When a page
 already uses Bootstrap `.btn` classes, apply the mixin in a scoped LESS rule
 instead of rewriting the markup. Button text is normal case
 ("All members"), never all caps.
@@ -202,7 +201,7 @@ of `mcrrc.less`, under `@media @phone` (`@phone: ~"(max-width: 767px)"`).
 - On desktop `.container` keeps `min-width: 992px`. On phones the global
   rules lift it, and `col-sm-*` columns stack one per row (a column that also
   has `col-xs-N` keeps that width). `.table-responsive` scrolls sideways.
-- **Menu:** the navbar is hidden on phones; `views/partials/mobileNav.ejs`
+- **Menu:** the navbar is hidden on phones; `ng/frame/phone-menu.html`
   draws a bottom tab bar (Home, Results, Members, Records, More, and Account
   or Log in). More opens a sheet with every other menu link, for the same roles
   as the navbar (submit, stats, tools, captain tools, admin with badges);
@@ -232,17 +231,17 @@ of `mcrrc.less`, under `@media @phone` (`@phone: ~"(max-width: 767px)"`).
   (`.pc-main`) under it full width. Beside the title, a long date wraps onto
   a line of its own, pushed to the right.
 - A link inside a clickable row (a card that opens something) stops the
-  click (`ng-click="$event.stopPropagation()"`) so it goes where it says, not
+  click (`(click)="$event.stopPropagation()"`) so it goes where it says, not
   where the row does.
 - Tab rows (`.nav-tabs`) are one row that swipes sideways: each tab an icon
   (`<i class="fa … nav-tab-icon">`, phone-only) over its label, the current
   one underlined and scrolled into view, a ‹ / › over a fade at each end that
-  has more (added by the `navTabs` directive). The Stats pages' row lives in
-  their shared frame (`views/stats/shell.html`, the `/stats` parent state):
+  has more (`appTabRow`, `ng/shared/tab-row.ts`). The Stats pages' row lives in
+  their shared frame (`ng/frame/stats-frame.ts`):
   it stays while the pages change, its underline glides to the tab opened,
   and on a phone the page under it follows a sideways swipe, the next tab's
-  page (as last seen) or a placeholder behind it. A new Stats page is a child
-  state of `/stats` with no tab row of its own.
+  page (as last seen) or a placeholder behind it. A new Stats page goes with the
+  others in `ng/site/addresses.ts`, with no tab row of its own.
 - Wide grids that can't become cards (records by age/year, the pace table)
   scroll sideways with a "Swipe sideways" hint. The racing calendar instead
   turns on its side on a phone (`.cal-grid-phone`: a column per month, a row

@@ -1,4 +1,5 @@
-const StaleCache = require('../public/js/services/staleCache');
+const loadNg = require('./support/ng');
+const { StaleCache } = loadNg('site/data/stale-cache.ts');
 
 // A promise the test settles by hand
 function deferred() {
@@ -26,7 +27,7 @@ function setup(overrides) {
         writeStore: entry => { world.writes.push(entry); world.stored = entry; return Promise.resolve(); },
         fetchFresh: () => { world.fetches++; return Promise.resolve(world.served); }
     }, overrides);
-    return { world, cache: StaleCache.create(options) };
+    return { world, cache: new StaleCache(options) };
 }
 
 describe('StaleCache', () => {

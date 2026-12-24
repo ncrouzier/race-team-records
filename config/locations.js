@@ -315,6 +315,4 @@ var raceLocations = {
         { "name": "Zimbabwe", "code": "ZWE" }]
 };
 
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = raceLocations;
-}
+module.exports = raceLocations;

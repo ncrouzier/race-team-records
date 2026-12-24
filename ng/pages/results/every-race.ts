@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { SiteBridge } from '../../site/site';
+import { SiteServices } from '../../site/site';
 import { RaceWithResults } from './race';
 
 // Every race with its results (or those of the last 60 days), as this browser keeps them, and again after an
@@ -11,7 +11,7 @@ export class EveryRace {
     readonly failed = signal(false);
     private latest = 0;
 
-    constructor(private readonly site: SiteBridge, private readonly list: 'races' | 'latestRaces' = 'races') {}
+    constructor(private readonly site: SiteServices, private readonly list: 'races' | 'latestRaces' = 'races') {}
 
     async load(): Promise<void> {
         const load = ++this.latest;

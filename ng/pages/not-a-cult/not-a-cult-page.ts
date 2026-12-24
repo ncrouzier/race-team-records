@@ -44,7 +44,7 @@ export class NotACultPage {
     protected openMember({ username }: Runner): void { this.site.go('/members/' + username + '/bio'); }
     protected openRace(race: Race): void { this.site.go('/races/' + race._id); }
 
-    // The race list, searched: the filters are in its address (AdvancedFiltersService.js)
+    // The race list, searched: the filters are in its address (ng/pages/results/filters.ts)
     protected openResults(search: { q: string; runner?: string; from?: string; to?: string }): void {
         this.site.go('/results?' + new URLSearchParams(search));
     }

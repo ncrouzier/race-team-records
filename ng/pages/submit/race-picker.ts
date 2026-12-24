@@ -18,7 +18,7 @@ import { SiteRace, dayLabel, racesNamed } from './submit';
             <input type="text" class="form-control" [id]="field()" [formControl]="control()" maxlength="300" [placeholder]="hint()" autocomplete="off"
                 (focus)="list.open.set(true)" (input)="list.show(); typed.emit()" (keydown)="list.press($event)" (blur)="list.closeSoon()"
                 role="combobox" [attr.aria-controls]="listId()" [attr.aria-expanded]="list.open() && matches().length > 0">
-            <ul class="srf-picker-list srf-dist-list" [id]="listId()" role="listbox" [class.ng-hide]="!list.open() || !matches().length">
+            <ul class="srf-picker-list srf-dist-list" [id]="listId()" role="listbox" [class.is-hidden]="!list.open() || !matches().length">
                 <li class="srf-dist-header" role="presentation">{{ text().trim() ? 'Races on the site' : 'Recent races' }}</li>
                 @for (race of matches(); track race._id; let i = $index) {
                     <li role="option" class="srf-event-row" [attr.aria-selected]="i === list.active()" [class.is-active]="i === list.active()"

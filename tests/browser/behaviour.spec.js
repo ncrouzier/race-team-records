@@ -6,7 +6,8 @@
 // dialog is a test in itself.
 const { test, expect, open } = require('./fixtures');
 const { id, PASSWORD } = require('./seed');
-const { shiftClock } = require('./clock');
+const fs = require('fs');
+const { NOW, shiftClock } = require('./clock');
 
 test.describe.configure({ mode: 'default' });
 
@@ -33,6 +34,80 @@ const answer = async (page, text) => {
     await dialog(page).getByRole('button', { name: text, exact: true }).click();
     await expect(dialog(page)).toHaveCount(0);
 };
+
+// Every address of the site: where it ends, the title, what the menus show as the
+// page one is on, and the page view counted; and where each link around the pages
+// goes. As kept in addresses.json (UPDATE_ADDRESSES=1 writes it again).
+test.describe('addresses', () => {
+    const file = require('path').join(__dirname, 'addresses.json');
+    const M = '/members/robinashdown';
+    const EVERYONE = [
+        '/', '/members', '/members?member=robinashdown', M, M + '/bio', M + '/stats', M + '/head-to-head', M + '/head-to-head/tesscalloway', M + '/records', M + '/volunteer-jobs',
+        M + '/year-in-review', M + '/year-in-review/2026', M + '/year-in-review/2026?race=1&bg=2', M + '/year-in-review/abc', '/members/head-to-head/a/b', '/members/nobody/bio', '/members/ROBINASHDOWN/bio',
+        '/results', '/results?q=cherry', '/results?types=5k|road,1 mile|track&from=2026-01-01', '/results?types=5k%7Croad&agmin=70', '/results/' + RESULT, '/results/nothing', '/results?unknown=1',
+        '/individualresults', '/individualresults?sex=f&sort=time&dir=asc&page=2', '/individualresults?q=a+b%20c', '/races/' + RACE, '/races/nothing',
+        '/records', '/records/age', '/records/year', '/stats', '/stats/team', '/stats/volunteering', '/stats/us-map', '/stats/world-map', '/stats/progress-map', '/stats/awards',
+        '/stats/year-in-review', '/stats/year-in-review/2026', '/stats/participation', '/stats/members', '/stats/requirements', '/tools', '/tools/agegrade', '/tools/paceAdjustment', '/moist', '/about', '/about-agegrading',
+        '/gallery', '/contact', '/series', '/series/' + id('f2', 1), '/submit-result', '/submit-volunteer', '/login', '/login?returnTo=/records', '/signup', '/forgot-password', '/reset-password/abc', '/email-login', '/magic-login/abc',
+        '/notacult', '/mcrrcreport?from=2027-04-01&to=2027-06-30', '/no-such-page', '/no/such/page?x=1', '/corrections', '/email-log', '/users', '/tools/result-extractor', '/racetypes'
+    ];
+    const ADMIN = [
+        '/', '/profile', '/racetypes', '/users', '/users?q=member', '/banners', '/activitylogs', '/email-log', '/email-log?kind=login&page=1', '/agegrading-tables', '/volunteer-jobs', '/stats/requirements', '/stats/participation', '/stats/members',
+        '/tools/result-extractor', '/report', '/hosted-pages', '/corrections', '/corrections?tab=done', '/corrections?tab=open', '/result-submissions', '/result-submissions?tab=pending', '/volunteer-submissions?tab=done', '/race-series', '/race-series?tab=all',
+        '/race-series/' + id('f2', 1), '/comp-race-forms', '/comp-race-forms/detail?formId=' + id('f8', 1), '/applications', '/applications?id=' + id('f7', 1)
+    ];
+    const CAPTAIN = ['/stats/participation', '/email-log', '/applications', '/comp-race-forms', '/users'];
+
+    const visit = async (page, address) => {
+        await open(page, address);
+        return page.evaluate(() => {
+            const own = href => href.replace(location.origin, '');
+            const text = el => el.innerText.replace(/\s+/g, ' ').trim() || el.textContent.replace(/\s+/g, ' ').trim();
+            const active = selector => [...document.querySelectorAll(selector)].map(text).join(' > ');
+            return {
+                ends: own(location.href), title: document.title,
+                menu: active('.navbar li.active > a:first-child'), tabs: active('.mobile-tabbar .active'), stats: active('.stats-shell li.active > a'),
+                counted: window.counted.map(([template, location, title]) => [template, own(location), title])
+            };
+        });
+    };
+
+    test('each one leads where it did, with its title and its place in the menus', async ({ browser }) => {
+        test.setTimeout(300000);
+        const found = {};
+        for (const [role, addresses] of [['visitor', EVERYONE], ['captain', CAPTAIN], ['admin', ADMIN]]) {
+            const rows = found[role] = {}, left = [...addresses];
+            addresses.forEach(address => { rows[address] = null; });
+            await Promise.all([1, 2, 3, 4].map(async () => {
+                const context = await browser.newContext(), page = await context.newPage();
+                if (role !== 'visitor') await context.request.post('/api/login', { data: { email: role + '@example.com', password: PASSWORD } });
+                await context.addInitScript('(' + shiftClock + ')(' + JSON.stringify(NOW) + ')');
+                await context.addInitScript(() => {
+                    window.counted = [];
+                    window.gtag = (what, name, more) => { if (what === 'event' && name === 'page_view') window.counted.push([more.page_template, more.page_location, more.page_title]); };
+                });
+                for (let address; (address = left.shift());) rows[address] = await visit(page, address);
+                if (left.done) return context.close();
+                left.done = true;
+                await open(page, '/contact');
+                const links = selector => page.locator(selector).evaluateAll(all => all.filter(a => a.getAttribute('href')).map(a => a.textContent.replace(/\s+/g, ' ').trim() + ' | ' + a.href.replace(location.origin, '') + (a.target && ' | ' + a.target)));
+                found[role + ' links'] = await links('.navimg a, .birthday-ribbon a, .navbar a, .mobile-tabbar a, footer a');
+                await page.setViewportSize({ width: 390, height: 844 });
+                await page.locator('.mobile-tabbar').getByRole('button', { name: 'More' }).click();
+                await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+                found[role + ' phone links'] = await links('.mobile-more-sheet a');
+                if (role !== 'visitor') {
+                    await page.locator('.mobile-tabbar').getByRole('button', { name: 'Account' }).click();
+                    await expect(page.getByRole('dialog', { name: 'Account' })).toBeVisible();
+                    found[role + ' account links'] = await links('.mobile-more-sheet a');
+                }
+                await context.close();
+            }));
+        }
+        if (process.env.UPDATE_ADDRESSES) fs.writeFileSync(file, JSON.stringify(found, null, 2) + '\n');
+        expect(found).toEqual(JSON.parse(fs.readFileSync(file, 'utf8')));
+    });
+});
 
 test.describe('accounts', () => {
     test('a wrong password is refused, the right one logs in, and logging out works', async ({ page, problems }) => {
@@ -185,15 +260,55 @@ test.describe('getting around', () => {
     test('the menus open, lead somewhere, and Back returns', async ({ page, loginAs }) => {
         await loginAs('admin');
         await open(page, '/');
-        await page.locator('.navbar a.uib-dropdown-toggle', { hasText: 'Records' }).click();
+        await page.locator('.navbar a.dropdown-toggle', { hasText: 'Records' }).click();
         await page.locator('.navbar .dropdown-menu a', { hasText: 'Records by Year' }).click();
         await expect(page).toHaveURL(/\/records\/year/);
-        await page.locator('.navbar a.uib-dropdown-toggle', { hasText: 'Admin tools' }).click();
+        await page.locator('.navbar a.dropdown-toggle', { hasText: 'Admin tools' }).click();
         await page.locator('.admin-menu a', { hasText: 'Race Types' }).click();
         await expect(page).toHaveURL(/\/racetypes/);
         await expect(page.locator('body')).toContainText('Half Marathon');
         await page.goBack();
         await expect(page).toHaveURL(/\/records\/year/);
+    });
+
+    test('a menu closes with a click elsewhere, Escape or another page', async ({ page }) => {
+        await open(page, '/');
+        const tools = page.locator('nav').getByRole('button', { name: 'Tools' });
+        const list = page.locator('nav .dropdown.open .dropdown-menu');
+        await tools.click();
+        await expect(list).toBeVisible();
+        await tools.click();
+        await expect(list).toHaveCount(0);
+        await tools.click();
+        await page.locator('footer').click();
+        await expect(list).toHaveCount(0);
+        await tools.click();
+        await page.keyboard.press('Escape');
+        await expect(list).toHaveCount(0);
+        await expect(tools).toBeFocused();
+        await tools.click();
+        await list.getByRole('link').first().click();
+        await expect(page).toHaveURL(/\/tools\//);
+        await expect(list).toHaveCount(0);
+    });
+
+    test('filters: Back and Forward go through the pages, not lost on the way', async ({ page }) => {
+        await open(page, '/results?q=cherry');
+        const search = page.locator('.results-search input, .site-search input').first();
+        await expect(search).toHaveValue('cherry');
+        const rows = page.locator('body');
+        await expect(rows).toContainText('Cherry Pit 5K');
+        // The menu's entry for the page one is on leaves it as it is
+        await page.locator('nav .navbar-nav > li.active > a').first().click();
+        await page.waitForTimeout(300);
+        await expect(page).toHaveURL(/q=cherry/);
+        await page.locator('nav').getByRole('link', { name: 'Team Members' }).click();
+        await expect(page).toHaveURL(/\/members$/);
+        await page.goBack();
+        await expect(page).toHaveURL(/\/results\?q=cherry/);
+        await expect(search).toHaveValue('cherry');
+        await page.goForward();
+        await expect(page).toHaveURL(/\/members$/);
     });
 
     test('a page for captains sends a member to the stats', async ({ page, loginAs }) => {
@@ -299,7 +414,7 @@ test.describe('lists', () => {
         await page.locator('.rd-series-nav a[href*="/series/"]').click();
         await expect(page).toHaveURL(/\/series\/\w{24}/);
         // (once it is there: Back within milliseconds asks for a series "null")
-        await expect(page.locator('.ng-page-loading')).toHaveCount(0);
+        await expect(page.locator('.site-page-loading')).toHaveCount(0);
         await expect(page.getByText('Cherry Pit 5K').first()).toBeVisible();
         await page.goBack();
         await expect(page).toHaveURL(here);
@@ -736,7 +851,7 @@ test.describe('Angular pages', () => {
         // Only what this page needs
         const home = files.length;
         for (let visit = 0; visit < 2; visit++) {
-            await page.getByRole('link', { name: 'Admin tools' }).click();
+            await page.getByRole('button', { name: 'Admin tools' }).click();
             await page.getByRole('link', { name: 'Race Types' }).first().click();
             await expect(rows(page)).toHaveCount(12);
             await page.goBack();
@@ -814,7 +929,7 @@ test.describe('Angular pages', () => {
     test('a click outside, or the Back button, closes the dialog', async ({ page, loginAs }) => {
         await loginAs('admin');
         await open(page, '/members');
-        await page.getByRole('link', { name: 'Admin tools' }).click();
+        await page.getByRole('button', { name: 'Admin tools' }).click();
         await page.getByRole('link', { name: 'Race Types' }).first().click();
         await page.getByRole('button', { name: 'Add Race Type' }).click();
         await expect(dialog(page)).toBeVisible();
@@ -1011,8 +1126,9 @@ test.describe('Angular pages', () => {
     }
 
     test('a page that cannot be downloaded says so', async ({ page, problems }) => {
+        await open(page, '/');
         await page.route('**/dist/ng/**', route => route.abort());
-        await open(page, '/racetypes');
+        await page.evaluate(() => { document.querySelector('a[href="/gallery"], a[href="/about-agegrading"]').click(); });
         await expect(page.getByText('This page could not be loaded.')).toBeVisible();
         expect(problems.splice(0).length).toBeGreaterThan(0);
     });
@@ -1520,7 +1636,7 @@ test.describe('changes', () => {
     test('marking the activity log as seen clears it in the menu too', async ({ page, loginAs }) => {
         await loginAs('admin');
         await open(page, '/activitylogs');
-        const badge = page.locator('a[ui-sref="/activitylogs"] .crf-unseen-badge');
+        const badge = page.locator('a[href="/activitylogs"] .crf-unseen-badge');
         await expect(badge.first()).toBeAttached();
         const unseen = page.locator('.crf-row-unseen');
         const rows = await unseen.count();
@@ -2286,8 +2402,8 @@ test.describe('submissions and the extractor', () => {
 
         await loginAs('admin');
         await open(page, '/result-submissions');
-        await expect(page.locator('ng-page')).toContainText('Cherry Pit 5K');
-        await expect(page.locator('ng-page')).toContainText('22:11');
+        await expect(page.locator('site-page')).toContainText('Cherry Pit 5K');
+        await expect(page.locator('site-page')).toContainText('22:11');
     });
 
     test('someone not on the list reports a volunteer job', async ({ page, loginAs }) => {
@@ -2307,8 +2423,8 @@ test.describe('submissions and the extractor', () => {
 
         await loginAs('admin');
         await open(page, '/volunteer-submissions');
-        await expect(page.locator('ng-page')).toContainText('Browser Test Relay');
-        await expect(page.locator('ng-page')).toContainText('Sam Newcomer');
+        await expect(page.locator('site-page')).toContainText('Browser Test Relay');
+        await expect(page.locator('site-page')).toContainText('Sam Newcomer');
     });
 
     test('an admin saves the results read from a page, an odd distance with its length', async ({ page, loginAs, request }) => {
@@ -2350,5 +2466,12 @@ test.describe('submissions and the extractor', () => {
         await loginAs('member');
         await page.goto('/tools/result-extractor');
         await page.waitForURL('/');
+    });
+});
+
+test.describe('the server', () => {
+    test('a results list in an order it cannot make is refused, not left waiting', async ({ page }) => {
+        expect((await page.request.get('/api/results?limit=1&sort=%24a', { timeout: 10000 })).status()).toBe(500);
+        expect((await page.request.get('/api/results?limit=1&sort=-time')).status()).toBe(200);
     });
 });

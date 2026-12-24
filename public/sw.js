@@ -4,7 +4,7 @@
 // at all (no connection), the offline page is shown instead of the
 // browser's error.
 //
-// Lives at the site root (not in public/js, which is bundled) so its scope
+// Lives at the site root so its scope
 // is the whole site. Bump CACHE when offline.html or its image changes.
 const CACHE = 'offline-v1';
 const OFFLINE_URL = '/offline.html';

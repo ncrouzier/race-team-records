@@ -1,8 +1,8 @@
+import raceLocations from '../../config/locations.js';
 // The names and flags of the places raced in
 
 interface Coded { code: string; name: string }
-// config/locations.js, in the page already
-export const placesOf = (kind: 'states' | 'countries'): readonly Coded[] => (window as unknown as { raceLocations: Record<typeof kind, Coded[]> }).raceLocations[kind];
+export const placesOf = (kind: 'states' | 'countries'): readonly Coded[] => (raceLocations as Record<typeof kind, Coded[]>)[kind];
 const named = (kind: 'states' | 'countries', code: string): string => placesOf(kind).find(place => place.code.toLowerCase() === code.toLowerCase())?.name ?? code;
 export const stateName = (code: string): string => named('states', code);
 export const countryName = (code: string): string => named('countries', code);

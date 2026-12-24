@@ -19,7 +19,7 @@ import { ResultsSearch } from './results-search';
 const PAGE = 100;
 
 // Every result of the team, a row each: /individualresults. All that shapes
-// the list is in the address (listed in public/js/routes/appRoutes.js).
+// the list is in the address (listed in ng/site/addresses.ts).
 @Component({
     selector: 'app-result-list-page',
     changeDetection: ChangeDetectionStrategy.OnPush,

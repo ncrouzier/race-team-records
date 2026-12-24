@@ -1,5 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import teamRequirements from '../../../config/teamRequirements.js';
 import { Dialogs } from '../../shared/dialogs';
 import { Tooltip } from '../../shared/tooltip';
 import { SITE } from '../../site/site';
@@ -11,7 +12,7 @@ import {
 
 const FIRST_YEAR = 2013;
 // The server's own rules (config/teamRequirements.js), in the page already
-const rules = (window as unknown as { teamRequirements: Rules }).teamRequirements;
+const rules: Rules = teamRequirements;
 
 // Captains and admins: who meets the team's requirements in a year
 @Component({

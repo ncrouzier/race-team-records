@@ -5,7 +5,7 @@
             Results <span class="item-count">({{ lines().length }})</span>
         </h4>
     </div>
-    <div class="results-content" [class.ng-hide]="!shown()">
+    <div class="results-content" [class.is-hidden]="!shown()">
         @if (loading()) {<div class="loading-indicator"><i class="fa fa-spinner fa-spin"></i> Loading results...</div>}
         @if (lines().length) {
             <div class="result-extraction">

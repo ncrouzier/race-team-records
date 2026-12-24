@@ -13,8 +13,8 @@ RUN apt-get update \
 COPY package.json package-lock.json ./
 
 # devDependencies are needed here, not just in development: the CSS build
-# shells out to lessc and clean-css, and the JS build runs terser. A
-# production-only install would leave `npm run build` unable to run.
+# shells out to lessc and clean-css, and the pages are built by Angular's own
+# tools. A production-only install would leave `npm run build` unable to run.
 RUN npm ci
 
 COPY .bowerrc bower.json ./
@@ -62,7 +62,6 @@ COPY --from=build /app/public/images ./public/images
 COPY --from=build /app/public/data ./public/data
 COPY --from=build /app/public/dist ./public/dist
 COPY --from=build /app/public/css ./public/css
-COPY --from=build /app/public/views ./public/views
 # The result extractor's bookmark is made from this script, fetched as is
 COPY --from=build /app/public/bookmarklets ./public/bookmarklets
 # The installed site's manifest, service worker and offline page sit at the
@@ -70,11 +69,8 @@ COPY --from=build /app/public/bookmarklets ./public/bookmarklets
 # none of the folder copies above bring them in. Without the manifest, Chrome
 # says the site cannot be installed.
 COPY --from=build /app/public/manifest.webmanifest /app/public/sw.js /app/public/offline.html ./public/
-# public/js and public/less are deliberately absent. They are build inputs:
-# the bundle at dist/js/app.min.js and the stylesheet at dist/css/style.min.css
-# are what index.ejs loads, and nothing server-side reads either directory.
-# Shipping them also meant express.static served every unbundled source file —
-# /js/controllers/StatsCtrl.js and /less/mcrrc.less answered 200 to anyone.
+# ng and public/less are deliberately absent. They are build inputs: what
+# index.ejs loads is dist/ng and dist/css/style.min.css.
 COPY --from=build /app/views ./views
 COPY --from=build /app/config ./config
 COPY --from=build /app/app ./app

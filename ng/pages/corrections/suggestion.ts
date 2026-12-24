@@ -1,3 +1,4 @@
+import correctionRequests from '../../../app/correctionRequests.js';
 import { Clock, NO_CLOCK } from '../results/forms/values';
 import type { Change, CorrectionRequest } from './correction';
 
@@ -26,7 +27,7 @@ interface Rules {
     describeChange(change: Change): string;
     changedValues(changes: Change[]): object;
 }
-export const rules = (window as unknown as { CorrectionRequests: Rules }).CorrectionRequests;
+export const rules: Rules = correctionRequests;
 
 // Hundredths, one field for each part; and back, null when all are empty
 export const clockFrom = (time: number | null): Clock => time === null || time === undefined ? NO_CLOCK :

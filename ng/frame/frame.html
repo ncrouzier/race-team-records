@@ -1,0 +1,49 @@
+<div class="container">
+    <div class="row navimg" [style.background-image]="picture()">
+        <div [class]="'banner-title banner-title-' + (banner()?.titlePosition || 'right')">
+            <div class="banner-title-top">Montgomery County Road Runners</div>
+            <div class="banner-title-bottom">Racing Team</div>
+        </div>
+        @if (banner()?.copyright; as copyright) {
+            <a class="banner-copyright" [href]="copyright.url" [style.color]="copyright.color" target="_blank" rel="noopener noreferrer">&#169; {{ copyright.name }}</a>
+        }
+        <div>
+            <div class="logo-stats">
+                <div appDropdown style="font-size: 13px;">
+                    <a href="" class="submit-btn" appDropdownToggle>
+                        Submit <span class="caret"></span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-right">
+                        <li><a menuLink="/submit-result">Submit a Result</a></li>
+                        <li><a menuLink="/submit-volunteer">Submit a Volunteer Job</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (birthdays().length) {<div appBirthdays [members]="birthdays()"></div>}
+
+    <nav class="navbar navbar-inverse" appMainMenu></nav>
+
+    <div class="site-view"><router-outlet /></div>
+
+    <footer>
+        <div class="row">
+            <div class="col-sm-5 text-left">Site by <a class="hoverhand" siteLink href="/members?member=nicolascrouzier">Nicolas Crouzier</a>. <span>Want to
+                support the site and its creator? <a class="bold red"
+                    href="https://www.paypal.com/donate/?business=KN2D558FKKYQQ&no_recurring=1&item_name=Support+the+maintenance+of+the+team+result+site+by+buying+me+a+coffee+or+helping+me+pay+Strava+premium+membership!+Thank+you!&currency_code=USD">Buy
+                    me a coffee!</a></span></div>
+            <div class="col-sm-2 text-center"><a class="transparent" menuLink="/login">login</a></div>
+            <div class="col-sm-5 text-right"><a menuLink="/about-agegrading">About Age Grading</a> --- <a
+                title="Montgomery County Road Runners Club" href="https://www.mcrrc.org" target="_blank">MCRRC</a></div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12 text-center site-build">
+                <span class="site-build-version" [attr.title]="built">{{ version }}</span>
+            </div>
+        </div>
+    </footer>
+
+    <app-phone-menu />
+</div>

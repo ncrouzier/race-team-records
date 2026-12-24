@@ -1,5 +1,5 @@
 // The address of a list of results with these filters filled in (the states
-// '/results' and '/individualresults' in public/js/routes/appRoutes.js)
+// '/results' and '/individualresults' in ng/site/addresses.ts)
 
 type Filters = Record<string, string | number | null | undefined>;
 

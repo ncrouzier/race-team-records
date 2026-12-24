@@ -13,13 +13,9 @@
 // whether it is this result, and whether it is their best time there. An
 // edition run at another distance (offDistance) is listed but never the best.
 //
-// Shared: Node requires it (module.exports), and the browser bundle
-// (scripts/build-js.mjs) gets window.MemberRaceCounts, so pages can work
-// from cached data with the same code as the server.
-(function (root, factory) {
-    if (typeof module === 'object' && module.exports) module.exports = factory();
-    else root.MemberRaceCounts = factory();
-}(this, function () {
+// Shared: the pages import it too (ng/site/data/result-detail.ts), to work from
+// the race list kept in the browser with the same code as the server.
+module.exports = (function () {
     'use strict';
 
 
@@ -89,4 +85,4 @@
     }
 
     return { memberRaceCounts };
-}));
+}());

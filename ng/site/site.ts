@@ -1,8 +1,6 @@
 import { InjectionToken, Signal } from '@angular/core';
 
-// What the pages moved to Angular use of the site around them, which is still
-// AngularJS (docs/ANGULAR_MIGRATION.md). The AngularJS side is
-// public/js/services/ngSite.js: the two must agree.
+// What the pages use of the site around them. the-site.ts is where it is done.
 
 export interface User {
     username: string;
@@ -21,20 +19,20 @@ export interface RequestOptions {
     timeout?: number;
 }
 
-// What the site's header shows (views/index.ejs)
+// What the site's header shows (frame/frame.ts)
 export interface HeaderBanner {
     url: string;
-    titlePosition: string;
-    copyright: object | null;
+    // Which side of the photo the site's name is on: 'right' unless said otherwise
+    titlePosition?: string;
+    copyright?: { name?: string; url?: string; color?: string } | null;
 }
 
-export interface SiteBridge {
-    // Through AngularJS's $http, so that its interceptors (the admin menu's
-    // counts, the cached data) and the loading bar see every request
+export type KeptList = 'members' | 'membersWithAwards' | 'membersWithPhotos' | 'volunteerJobs' | 'races' | 'latestRaces';
+
+export interface SiteServices {
+    // The one way to the server (requests.ts), so that the loading bar, the
+    // menus' counts and the kept lists know of every request
     request(method: string, url: string, options: RequestOptions): PromiseLike<unknown>;
-    // Calls back now, and again after a log in or out. known: false until the
-    // server has said who is signed in, if anyone
-    watchUser(callback: (user: User | null, known: boolean) => void): void;
     // From the page's address: /reset-password/:token, or ?returnTo=
     param(name: string): string | null;
     // The address's returnTo, if it is a path on this site (config/returnPath.js)
@@ -49,11 +47,11 @@ export interface SiteBridge {
     // Called when a link or Back changes them while the page stays (not when
     // setParams does), until the function it gives back is called
     watchParams(callback: () => void): () => void;
-    // The lists this browser keeps (DataCacheService.js), as copies: whatever
+    // The lists this browser keeps (data/lists.ts), as copies: whatever
     // is done to them stays in the page. Except the races, every one with its
     // results: too many to copy, so never change anything in them. latestRaces:
     // those of the last 60 days.
-    cached(list: 'members' | 'membersWithAwards' | 'membersWithPhotos' | 'volunteerJobs' | 'races' | 'latestRaces'): PromiseLike<unknown>;
+    cached(list: KeptList): PromiseLike<unknown>;
     // The admin's count of activity log entries not seen yet, which the menus
     // show too. Calls back now and at each change, until the function it gives
     // back is called.
@@ -66,7 +64,7 @@ export interface SiteBridge {
     resultDetail(id: string): PromiseLike<unknown>;
     // The series a race is an edition of, or null
     seriesOfRace(id: string): PromiseLike<unknown>;
-    // The race series that visitors see (SeriesService.js); one that is not
+    // The race series that visitors see (data/series.ts); one that is not
     // there fails with status 404
     series(): PromiseLike<unknown>;
     oneSeries(id: string): PromiseLike<unknown>;
@@ -77,7 +75,7 @@ export interface SiteBridge {
     // The small photo of a member, or null
     photoOf(memberId: string): PromiseLike<string | null>;
     // The browser tab's title, until the page is left, where its address does
-    // not say enough (PageTitleService.js)
+    // not say enough (titles.ts)
     setTitle(title: string): void;
     // Shows this banner at the top of the site, for this visit
     showBanner(banner: HeaderBanner): void;
@@ -86,13 +84,13 @@ export interface SiteBridge {
     beforeLeaving(ask: () => Promise<boolean> | null): () => void;
     // Who just logged in, and how: reloads the site at that page, or at home
     loggedIn(user: User, method: string, returnTo: string | null): void;
-    // Google Analytics (AnalyticsService.js): never names or emails
+    // Google Analytics (analytics.ts): never names or emails
     track(event: string, params?: Record<string, string | number | boolean>): void;
     notify(successful: boolean, text: string): void;
     reportError(error: unknown): void;
 }
 
-export const SITE = new InjectionToken<SiteBridge>('SITE');
+export const SITE = new InjectionToken<SiteServices>('SITE');
 export const USER = new InjectionToken<Signal<User | null>>('USER');
 // Whether USER is certain yet: null may also be "not known yet"
 export const USER_KNOWN = new InjectionToken<Signal<boolean>>('USER_KNOWN');

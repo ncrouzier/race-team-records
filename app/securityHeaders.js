@@ -10,9 +10,9 @@ const HSTS_SECONDS = 180 * 24 * 60 * 60;
 const FRAMING = "frame-ancestors 'self'";
 
 // No plugins, no moving the page's relative links to another site, no form
-// sent elsewhere. Scripts are not limited: AngularJS and the inline scripts
-// of the pages would need 'unsafe-eval' and 'unsafe-inline', which allow what
-// a script policy is there to stop.
+// sent elsewhere. Scripts are not limited: the inline scripts of the pages
+// would need 'unsafe-inline' (and Alpine, on the two public forms,
+// 'unsafe-eval'), which allow what a script policy is there to stop.
 const PAGE_POLICY = [FRAMING, "object-src 'none'", "base-uri 'self'", "form-action 'self'"].join('; ');
 
 function securityHeaders(req, res, next) {

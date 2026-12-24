@@ -9,7 +9,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, inpu
     template: `
         <i class="fa fa-search"></i>
         <input #field type="text" class="form-control input-sm" (input)="typed(field.value)" [placeholder]="placeholder()" [attr.aria-label]="placeholder()" autofocus>
-        <span class="searchclear fa fa-times-circle" [class.ng-hide]="!text()" title="Clear the search" (click)="now('')"></span>
+        <span class="searchclear fa fa-times-circle" [class.is-hidden]="!text()" title="Clear the search" (click)="now('')"></span>
     `
 })
 export class ResultsSearch implements OnDestroy {

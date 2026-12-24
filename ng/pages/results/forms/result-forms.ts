@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import resultSubmissions from '../../../../app/resultSubmissions.js';
 import { Dialogs } from '../../../shared/dialogs';
 import { recall } from '../../../shared/kept';
 import { Api } from '../../../site/api';
@@ -8,10 +9,10 @@ import type { SavedResult } from './result-dialog';
 import type { OpenRequest, OpenSubmission } from './shown-above';
 import { ResultDraft, StoredResult, clockOf, editing, likeAnother, nextOne } from './values';
 
-// The window.ResultSubmissions rules for the form (app/resultSubmissions.js)
+// The rules for the form (app/resultSubmissions.js)
 interface FormValues { race: ResultDraft['race'] & { racedate: Date }; ranking: ResultDraft['ranking']; resultlink?: string; comments?: string }
 const submitted = ({ submission, race }: OpenSubmission) =>
-    (window as unknown as { ResultSubmissions: { formValues(submission: object, race: object | null): FormValues } }).ResultSubmissions.formValues(submission, race);
+    (resultSubmissions as { formValues(submission: object, race: object | null): FormValues }).formValues(submission, race);
 
 // Opens the forms to add or edit a result, or edit a race, from any page. Each
 // is downloaded when first opened: only admins ever are. They give back what

@@ -96,7 +96,7 @@ memberSchema.pre('save', function() {
     //set memberStatus
     this.memberStatus = 'past';
     var currentDate = Date.now();
-    for (i = 0; i < this.membershipDates.length; i++) {
+    for (let i = 0; i < this.membershipDates.length; i++) {
       if (this.membershipDates[i].end === undefined || (currentDate > this.membershipDates[i].start && currentDate < this.membershipDates[i].end)){
            this.memberStatus = 'current';
            break;

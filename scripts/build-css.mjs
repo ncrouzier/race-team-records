@@ -16,10 +16,7 @@ const cssFiles = [
     'public/libs/fontawesome/css/font-awesome.css',
     'public/css/libs/select2.css',
     'public/css/libs/select2-override.css',
-    'public/libs/angular-loading-bar/build/loading-bar.css',
-    'public/libs/angular-ui-select/dist/select.css',
-    'public/libs/angular-dialog-service/dist/dialogs.min.css',
-    'public/libs/angular-notify/dist/angular-notify.css',
+    'public/css/libs/small-parts.css',
     'public/libs/nouislider/dist/nouislider.min.css',
     'public/dist/css/style.css',
 ];

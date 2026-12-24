@@ -2,14 +2,10 @@
 // (ng/pages/submit), and an admin turns it into a result with the usual
 // "Add result" form, filled in from the submission.
 //
-// Shared: Node requires it (app/resultSubmissionRoutes.js), and the browser
-// bundle (scripts/build-js.mjs) gets window.ResultSubmissions, so the admin's
-// form is filled in by the same rules the tests check.
-/* global module */
-(function (root, factory) {
-    if (typeof module === 'object' && module.exports) module.exports = factory();
-    else root.ResultSubmissions = factory();
-}(this, function () {
+// Shared: the server requires it (app/resultSubmissionRoutes.js) and the pages
+// import it (ng/pages/result-submissions), so the admin's form is filled in by
+// the same rules the tests check.
+module.exports = (function () {
     'use strict';
 
     // The longest text accepted in a free-text field (remarks, highlight)
@@ -282,4 +278,4 @@
         distanceLabel: distanceLabel,
         placeText: placeText
     };
-}));
+}());

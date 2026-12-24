@@ -16,8 +16,8 @@
   "angularCompilerOptions": {
     "strictTemplates": true,
     "strictInjectionParameters": true,
-    // As AngularJS does: without it, buttons and labels next to each other move closer
+    // Without it, buttons and labels next to each other move closer
     "preserveWhitespaces": true
   },
-  "files": ["main.ts"]
+  "files": ["main.ts", "shared-code.d.ts"]
 }

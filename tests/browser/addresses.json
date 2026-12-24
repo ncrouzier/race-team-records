@@ -1,0 +1,1736 @@
+{
+  "visitor": {
+    "/": {
+      "ends": "/",
+      "title": "Home | MCRRC Racing Team",
+      "menu": "Home",
+      "tabs": "Home",
+      "stats": "",
+      "counted": [
+        [
+          "/",
+          "/",
+          "Home | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/members": {
+      "ends": "/members",
+      "title": "Team Members | MCRRC Racing Team",
+      "menu": "Team Members",
+      "tabs": "Members",
+      "stats": "",
+      "counted": [
+        [
+          "/members",
+          "/members",
+          "Team Members | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/members?member=robinashdown": {
+      "ends": "/members/robinashdown/bio",
+      "title": "Robin Ashdown | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/members/member/bio",
+          "/members/robinashdown/bio",
+          "Robin Ashdown | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/members/robinashdown": {
+      "ends": "/members/robinashdown/bio",
+      "title": "Robin Ashdown | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/members/member/bio",
+          "/members/robinashdown/bio",
+          "Robin Ashdown | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/members/robinashdown/bio": {
+      "ends": "/members/robinashdown/bio",
+      "title": "Robin Ashdown | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/members/member/bio",
+          "/members/robinashdown/bio",
+          "Robin Ashdown | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/members/robinashdown/stats": {
+      "ends": "/members/robinashdown/stats",
+      "title": "Robin Ashdown – Stats | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/members/member/stats",
+          "/members/robinashdown/stats",
+          "Robin Ashdown – Stats | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/members/robinashdown/head-to-head": {
+      "ends": "/members/robinashdown/head-to-head",
+      "title": "Robin Ashdown – Head to Head | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/members/member/head-to-head",
+          "/members/robinashdown/head-to-head",
+          "Robin Ashdown – Head to Head | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/members/robinashdown/head-to-head/tesscalloway": {
+      "ends": "/members/robinashdown/head-to-head/tesscalloway",
+      "title": "Robin Ashdown vs Tess Calloway | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/members/member/head-to-head-compare",
+          "/members/robinashdown/head-to-head/tesscalloway",
+          "Robin Ashdown vs Tess Calloway | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/members/robinashdown/records": {
+      "ends": "/members/robinashdown/records",
+      "title": "Robin Ashdown – Records | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/members/member/records",
+          "/members/robinashdown/records",
+          "MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/members/robinashdown/volunteer-jobs": {
+      "ends": "/members/robinashdown/volunteer-jobs",
+      "title": "Robin Ashdown – Volunteer Jobs | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/members/member/volunteer-jobs",
+          "/members/robinashdown/volunteer-jobs",
+          "Robin Ashdown – Volunteer Jobs | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/members/robinashdown/year-in-review": {
+      "ends": "/members/robinashdown/year-in-review",
+      "title": "Robin Ashdown: 2027 in Review | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/members/member/year-in-review",
+          "/members/robinashdown/year-in-review",
+          "Robin Ashdown: 2027 in Review | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/members/robinashdown/year-in-review/2026": {
+      "ends": "/members/robinashdown/year-in-review/2026",
+      "title": "Robin Ashdown: 2026 in Review | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/members/member/year-in-review",
+          "/members/robinashdown/year-in-review/2026",
+          "Robin Ashdown: 2026 in Review | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/members/robinashdown/year-in-review/2026?race=1&bg=2": {
+      "ends": "/members/robinashdown/year-in-review/2026?race=1&bg=2",
+      "title": "Robin Ashdown: 2026 in Review | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/members/member/year-in-review",
+          "/members/robinashdown/year-in-review/2026?race=1&bg=2",
+          "Robin Ashdown: 2026 in Review | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/members/robinashdown/year-in-review/abc": {
+      "ends": "/",
+      "title": "Home | MCRRC Racing Team",
+      "menu": "Home",
+      "tabs": "Home",
+      "stats": "",
+      "counted": [
+        [
+          "/",
+          "/",
+          "Home | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/members/head-to-head/a/b": {
+      "ends": "/members",
+      "title": "Team Members | MCRRC Racing Team",
+      "menu": "Team Members",
+      "tabs": "Members",
+      "stats": "",
+      "counted": [
+        [
+          "/members",
+          "/members",
+          "Team Members | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/members/nobody/bio": {
+      "ends": "/members",
+      "title": "Team Members | MCRRC Racing Team",
+      "menu": "Team Members",
+      "tabs": "Members",
+      "stats": "",
+      "counted": [
+        [
+          "/members/member/bio",
+          "/members/nobody/bio",
+          "nobody | MCRRC Racing Team"
+        ],
+        [
+          "/members",
+          "/members",
+          "Team Members | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/members/ROBINASHDOWN/bio": {
+      "ends": "/members",
+      "title": "Team Members | MCRRC Racing Team",
+      "menu": "Team Members",
+      "tabs": "Members",
+      "stats": "",
+      "counted": [
+        [
+          "/members/member/bio",
+          "/members/ROBINASHDOWN/bio",
+          "Robin Ashdown | MCRRC Racing Team"
+        ],
+        [
+          "/members",
+          "/members",
+          "Team Members | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/results": {
+      "ends": "/results",
+      "title": "Race Results | MCRRC Racing Team",
+      "menu": "Team Results",
+      "tabs": "Results",
+      "stats": "",
+      "counted": [
+        [
+          "/results",
+          "/results",
+          "Race Results | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/results?q=cherry": {
+      "ends": "/results?q=cherry",
+      "title": "Race Results | MCRRC Racing Team",
+      "menu": "Team Results",
+      "tabs": "Results",
+      "stats": "",
+      "counted": [
+        [
+          "/results",
+          "/results?q=cherry",
+          "Race Results | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/results?types=5k|road,1 mile|track&from=2026-01-01": {
+      "ends": "/results?types=1%20mile%7Ctrack,5k%7Croad&from=2026-01-01",
+      "title": "Race Results | MCRRC Racing Team",
+      "menu": "Team Results",
+      "tabs": "Results",
+      "stats": "",
+      "counted": [
+        [
+          "/results",
+          "/results?types=5k%7Croad,1%20mile%7Ctrack&from=2026-01-01",
+          "Race Results | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/results?types=5k%7Croad&agmin=70": {
+      "ends": "/results?types=5k%7Croad&agmin=70",
+      "title": "Race Results | MCRRC Racing Team",
+      "menu": "Team Results",
+      "tabs": "Results",
+      "stats": "",
+      "counted": [
+        [
+          "/results",
+          "/results?types=5k%7Croad&agmin=70",
+          "Race Results | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/results/d10000000000000000000004": {
+      "ends": "/results/d10000000000000000000004",
+      "title": "Lucia Grantham – Cherry Pit 5K (2022) | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/results/result",
+          "/results/d10000000000000000000004",
+          "Lucia Grantham – Cherry Pit 5K (2022) | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/results/nothing": {
+      "ends": "/results/nothing",
+      "title": "Result | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": []
+    },
+    "/results?unknown=1": {
+      "ends": "/results?unknown=1",
+      "title": "Race Results | MCRRC Racing Team",
+      "menu": "Team Results",
+      "tabs": "Results",
+      "stats": "",
+      "counted": [
+        [
+          "/results",
+          "/results?unknown=1",
+          "Race Results | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/individualresults": {
+      "ends": "/individualresults",
+      "title": "Individual Results | MCRRC Racing Team",
+      "menu": "Team Results > Individual Results",
+      "tabs": "Results",
+      "stats": "",
+      "counted": [
+        [
+          "/individualresults",
+          "/individualresults",
+          "Individual Results | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/individualresults?sex=f&sort=time&dir=asc&page=2": {
+      "ends": "/individualresults?sex=f&sort=time&page=2",
+      "title": "Individual Results | MCRRC Racing Team",
+      "menu": "Team Results > Individual Results",
+      "tabs": "Results",
+      "stats": "",
+      "counted": [
+        [
+          "/individualresults",
+          "/individualresults?sex=f&sort=time&dir=asc&page=2",
+          "Individual Results | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/individualresults?q=a+b%20c": {
+      "ends": "/individualresults?q=a%20b%20c",
+      "title": "Individual Results | MCRRC Racing Team",
+      "menu": "Team Results > Individual Results",
+      "tabs": "Results",
+      "stats": "",
+      "counted": [
+        [
+          "/individualresults",
+          "/individualresults?q=a%20b%20c",
+          "Individual Results | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/races/c10000000000000000000006": {
+      "ends": "/races/c10000000000000000000006",
+      "title": "Cherry Pit 5K (2027) | MCRRC Racing Team",
+      "menu": "Team Results",
+      "tabs": "Results",
+      "stats": "",
+      "counted": [
+        [
+          "/races",
+          "/races/c10000000000000000000006",
+          "Cherry Pit 5K (2027) | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/races/nothing": {
+      "ends": "/races/nothing",
+      "title": "Race | MCRRC Racing Team",
+      "menu": "Team Results",
+      "tabs": "Results",
+      "stats": "",
+      "counted": []
+    },
+    "/records": {
+      "ends": "/records",
+      "title": "Records: Best Performances | MCRRC Racing Team",
+      "menu": "Records > Best Performances",
+      "tabs": "Records",
+      "stats": "",
+      "counted": [
+        [
+          "/records",
+          "/records",
+          "Records: Best Performances | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/records/age": {
+      "ends": "/records/age",
+      "title": "Records by Age | MCRRC Racing Team",
+      "menu": "Records by Age",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/records/age",
+          "/records/age",
+          "Records by Age | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/records/year": {
+      "ends": "/records/year",
+      "title": "Records by Year | MCRRC Racing Team",
+      "menu": "Records by Year",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/records/year",
+          "/records/year",
+          "Records by Year | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/stats": {
+      "ends": "/stats/team",
+      "title": "Racing Stats | MCRRC Racing Team",
+      "menu": "Stats",
+      "tabs": "",
+      "stats": "Racing Stats",
+      "counted": [
+        [
+          "/stats/team",
+          "/stats/team",
+          "Racing Stats | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/stats/team": {
+      "ends": "/stats/team",
+      "title": "Racing Stats | MCRRC Racing Team",
+      "menu": "Stats",
+      "tabs": "",
+      "stats": "Racing Stats",
+      "counted": [
+        [
+          "/stats/team",
+          "/stats/team",
+          "Racing Stats | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/stats/volunteering": {
+      "ends": "/stats/volunteering",
+      "title": "Volunteering Stats | MCRRC Racing Team",
+      "menu": "Stats",
+      "tabs": "",
+      "stats": "Volunteering Stats",
+      "counted": [
+        [
+          "/stats/volunteering",
+          "/stats/volunteering",
+          "Volunteering Stats | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/stats/us-map": {
+      "ends": "/stats/us-map",
+      "title": "US Map | MCRRC Racing Team",
+      "menu": "Stats",
+      "tabs": "",
+      "stats": "US Races Map",
+      "counted": [
+        [
+          "/stats/us-map",
+          "/stats/us-map",
+          "US Map | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/stats/world-map": {
+      "ends": "/stats/world-map",
+      "title": "World Map | MCRRC Racing Team",
+      "menu": "Stats",
+      "tabs": "",
+      "stats": "World Races Map",
+      "counted": [
+        [
+          "/stats/world-map",
+          "/stats/world-map",
+          "World Map | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/stats/progress-map": {
+      "ends": "/stats/progress-map",
+      "title": "Progress Map | MCRRC Racing Team",
+      "menu": "Stats",
+      "tabs": "",
+      "stats": "Progress Map",
+      "counted": [
+        [
+          "/stats/progress-map",
+          "/stats/progress-map",
+          "Progress Map | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/stats/awards": {
+      "ends": "/stats/awards",
+      "title": "Awards | MCRRC Racing Team",
+      "menu": "Stats",
+      "tabs": "",
+      "stats": "Awards",
+      "counted": [
+        [
+          "/stats/awards",
+          "/stats/awards",
+          "Awards | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/stats/year-in-review": {
+      "ends": "/stats/year-in-review",
+      "title": "Team 2027 in Review | MCRRC Racing Team",
+      "menu": "Stats",
+      "tabs": "",
+      "stats": "Year in Review",
+      "counted": [
+        [
+          "/stats/year-in-review",
+          "/stats/year-in-review",
+          "Team 2027 in Review | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/stats/year-in-review/2026": {
+      "ends": "/stats/year-in-review/2026",
+      "title": "Team 2026 in Review | MCRRC Racing Team",
+      "menu": "Stats",
+      "tabs": "",
+      "stats": "Year in Review",
+      "counted": [
+        [
+          "/stats/year-in-review",
+          "/stats/year-in-review/2026",
+          "Team 2026 in Review | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/stats/participation": {
+      "ends": "/stats/team",
+      "title": "Racing Stats | MCRRC Racing Team",
+      "menu": "Stats",
+      "tabs": "",
+      "stats": "Racing Stats",
+      "counted": [
+        [
+          "/stats/team",
+          "/stats/team",
+          "Racing Stats | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/stats/members": {
+      "ends": "/stats/team",
+      "title": "Racing Stats | MCRRC Racing Team",
+      "menu": "Stats",
+      "tabs": "",
+      "stats": "Racing Stats",
+      "counted": [
+        [
+          "/stats/team",
+          "/stats/team",
+          "Racing Stats | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/stats/requirements": {
+      "ends": "/stats/requirements",
+      "title": "Team Requirements | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/stats/requirements",
+          "/stats/requirements",
+          "Team Requirements | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/tools": {
+      "ends": "/tools/agegrade",
+      "title": "Age Grade Calculator | MCRRC Racing Team",
+      "menu": "Tools > Age Grade",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/tools/agegrade",
+          "/tools/agegrade",
+          "Age Grade Calculator | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/tools/agegrade": {
+      "ends": "/tools/agegrade",
+      "title": "Age Grade Calculator | MCRRC Racing Team",
+      "menu": "Tools > Age Grade",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/tools/agegrade",
+          "/tools/agegrade",
+          "Age Grade Calculator | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/tools/paceAdjustment": {
+      "ends": "/tools/paceAdjustment",
+      "title": "Pace Adjustment Calculator | MCRRC Racing Team",
+      "menu": "Tools > Temperature + Dew Point adjustment",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/tools/paceAdjustment",
+          "/tools/paceAdjustment",
+          "Pace Adjustment Calculator | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/moist": {
+      "ends": "/tools/paceAdjustment",
+      "title": "Pace Adjustment Calculator | MCRRC Racing Team",
+      "menu": "Tools > Temperature + Dew Point adjustment",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/tools/paceAdjustment",
+          "/tools/paceAdjustment",
+          "Pace Adjustment Calculator | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/about": {
+      "ends": "/about-agegrading",
+      "title": "About Age Grading | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/about-agegrading",
+          "/about-agegrading",
+          "About Age Grading | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/about-agegrading": {
+      "ends": "/about-agegrading",
+      "title": "About Age Grading | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/about-agegrading",
+          "/about-agegrading",
+          "About Age Grading | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/gallery": {
+      "ends": "/gallery",
+      "title": "Gallery | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/gallery",
+          "/gallery",
+          "Gallery | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/contact": {
+      "ends": "/contact",
+      "title": "Contact | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/contact",
+          "/contact",
+          "Contact | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/series": {
+      "ends": "/series",
+      "title": "Race Series | MCRRC Racing Team",
+      "menu": "Team Results > Race Series",
+      "tabs": "Results",
+      "stats": "",
+      "counted": [
+        [
+          "/series",
+          "/series",
+          "Race Series | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/series/f20000000000000000000001": {
+      "ends": "/series/f20000000000000000000001",
+      "title": "Cherry Pit 5K | MCRRC Racing Team",
+      "menu": "Team Results > Race Series",
+      "tabs": "Results",
+      "stats": "",
+      "counted": [
+        [
+          "/series-detail",
+          "/series/f20000000000000000000001",
+          "Cherry Pit 5K | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/submit-result": {
+      "ends": "/submit-result",
+      "title": "Submit a Result | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/submit-result",
+          "/submit-result",
+          "Submit a Result | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/submit-volunteer": {
+      "ends": "/submit-volunteer",
+      "title": "Report a Volunteer Job | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/submit-volunteer",
+          "/submit-volunteer",
+          "Report a Volunteer Job | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/login": {
+      "ends": "/login",
+      "title": "Log In | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "Log in",
+      "stats": "",
+      "counted": [
+        [
+          "/login",
+          "/login",
+          "Log In | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/login?returnTo=/records": {
+      "ends": "/login?returnTo=%2Frecords",
+      "title": "Log In | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "Log in",
+      "stats": "",
+      "counted": [
+        [
+          "/login",
+          "/login?returnTo=%2Frecords",
+          "Log In | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/signup": {
+      "ends": "/signup",
+      "title": "Sign Up | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "Log in",
+      "stats": "",
+      "counted": [
+        [
+          "/signup",
+          "/signup",
+          "Sign Up | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/forgot-password": {
+      "ends": "/forgot-password",
+      "title": "Forgot Password | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/forgot-password",
+          "/forgot-password",
+          "Forgot Password | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/reset-password/abc": {
+      "ends": "/reset-password/abc",
+      "title": "Reset Password | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/reset-password",
+          "/reset-password/:token",
+          "Reset Password | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/email-login": {
+      "ends": "/email-login",
+      "title": "Email Log In | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/email-login",
+          "/email-login",
+          "Email Log In | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/magic-login/abc": {
+      "ends": "/magic-login/abc",
+      "title": "Log In | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/magic-login",
+          "/magic-login/:token",
+          "Log In | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/notacult": {
+      "ends": "/notacult",
+      "title": "Not a Cult | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/notacult",
+          "/notacult",
+          "Not a Cult | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/mcrrcreport?from=2027-04-01&to=2027-06-30": {
+      "ends": "/mcrrcreport?from=2027-04-01&to=2027-06-30",
+      "title": "MCRRC Report | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/mcrrcreport",
+          "/mcrrcreport?from=2027-04-01&to=2027-06-30",
+          "MCRRC Report | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/no-such-page": {
+      "ends": "/",
+      "title": "Home | MCRRC Racing Team",
+      "menu": "Home",
+      "tabs": "Home",
+      "stats": "",
+      "counted": [
+        [
+          "/",
+          "/",
+          "Home | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/no/such/page?x=1": {
+      "ends": "/",
+      "title": "Home | MCRRC Racing Team",
+      "menu": "Home",
+      "tabs": "Home",
+      "stats": "",
+      "counted": [
+        [
+          "/",
+          "/",
+          "Home | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/corrections": {
+      "ends": "/",
+      "title": "Home | MCRRC Racing Team",
+      "menu": "Home",
+      "tabs": "Home",
+      "stats": "",
+      "counted": [
+        [
+          "/corrections",
+          "/corrections",
+          "Correction Requests | MCRRC Racing Team"
+        ],
+        [
+          "/",
+          "/",
+          "Home | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/email-log": {
+      "ends": "/stats/team",
+      "title": "Racing Stats | MCRRC Racing Team",
+      "menu": "Stats",
+      "tabs": "",
+      "stats": "Racing Stats",
+      "counted": [
+        [
+          "/stats/team",
+          "/stats/team",
+          "Racing Stats | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/users": {
+      "ends": "/",
+      "title": "Home | MCRRC Racing Team",
+      "menu": "Home",
+      "tabs": "Home",
+      "stats": "",
+      "counted": [
+        [
+          "/users",
+          "/users",
+          "Users | MCRRC Racing Team"
+        ],
+        [
+          "/",
+          "/",
+          "Home | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/tools/result-extractor": {
+      "ends": "/",
+      "title": "Home | MCRRC Racing Team",
+      "menu": "Home",
+      "tabs": "Home",
+      "stats": "",
+      "counted": [
+        [
+          "/tools/resultExtractor",
+          "/tools/result-extractor",
+          "Result Extractor | MCRRC Racing Team"
+        ],
+        [
+          "/",
+          "/",
+          "Home | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/racetypes": {
+      "ends": "/racetypes",
+      "title": "Race Types | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/racetypes",
+          "/racetypes",
+          "Race Types | MCRRC Racing Team"
+        ]
+      ]
+    }
+  },
+  "visitor links": [
+    "Submit a Result | /submit-result",
+    "Submit a Volunteer Job | /submit-volunteer",
+    "Robin Ashdown | /members/robinashdown",
+    "Home | /",
+    "Best Performances | /records",
+    "Records by Age | /records/age",
+    "Records by Year | /records/year",
+    "Team Results | /results",
+    "Individual Results | /individualresults",
+    "Race Series | /series",
+    "Team Members | /members",
+    "Stats | /stats",
+    "Age Grade | /tools/agegrade",
+    "Temperature + Dew Point adjustment | /tools/paceAdjustment",
+    "Instagram | https://www.instagram.com/mcrrc_racing | _blank",
+    "Login | /login",
+    "Nicolas Crouzier | /members?member=nicolascrouzier",
+    "Buy me a coffee! | https://www.paypal.com/donate/?business=KN2D558FKKYQQ&no_recurring=1&item_name=Support+the+maintenance+of+the+team+result+site+by+buying+me+a+coffee+or+helping+me+pay+Strava+premium+membership!+Thank+you!&currency_code=USD",
+    "login | /login",
+    "About Age Grading | /about-agegrading",
+    "MCRRC | https://www.mcrrc.org/ | _blank",
+    "Home | /",
+    "Results | /results",
+    "Members | /members",
+    "Records | /records",
+    "Log in | /login"
+  ],
+  "visitor phone links": [
+    "Submit a Result | /submit-result",
+    "Submit a Volunteer Job | /submit-volunteer",
+    "Team Results | /results",
+    "Individual Results | /individualresults",
+    "Race Series | /series",
+    "Best Performances | /records",
+    "Records by Age | /records/age",
+    "Records by Year | /records/year",
+    "Racing Stats | /stats/team",
+    "Volunteering | /stats/volunteering",
+    "Awards | /stats/awards",
+    "Year in Review | /stats/year-in-review",
+    "US Map | /stats/us-map",
+    "World Map | /stats/world-map",
+    "Progress Map | /stats/progress-map",
+    "Age Grade | /tools/agegrade",
+    "Temperature + Dew Point adjustment | /tools/paceAdjustment",
+    "About Age Grading | /about-agegrading",
+    "Instagram | https://www.instagram.com/mcrrc_racing | _blank",
+    "MCRRC | https://www.mcrrc.org/ | _blank"
+  ],
+  "captain": {
+    "/stats/participation": {
+      "ends": "/stats/participation",
+      "title": "Participation | MCRRC Racing Team",
+      "menu": "Stats",
+      "tabs": "",
+      "stats": "Participation Stats",
+      "counted": [
+        [
+          "/stats/participation",
+          "/stats/participation",
+          "Participation | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/email-log": {
+      "ends": "/email-log",
+      "title": "MCRRC Racing Team",
+      "menu": "Captain tools > Email Log",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/email-log",
+          "/email-log",
+          "MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/applications": {
+      "ends": "/applications",
+      "title": "Team Applications | MCRRC Racing Team",
+      "menu": "Captain tools > Team Applications",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/applications",
+          "/applications",
+          "Team Applications | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/comp-race-forms": {
+      "ends": "/comp-race-forms",
+      "title": "Competitive Race Forms | MCRRC Racing Team",
+      "menu": "Captain tools > Comp Race Forms",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/comp-race-forms",
+          "/comp-race-forms",
+          "Competitive Race Forms | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/users": {
+      "ends": "/",
+      "title": "Home | MCRRC Racing Team",
+      "menu": "Home",
+      "tabs": "Home",
+      "stats": "",
+      "counted": [
+        [
+          "/users",
+          "/users",
+          "Users | MCRRC Racing Team"
+        ],
+        [
+          "/",
+          "/",
+          "Home | MCRRC Racing Team"
+        ]
+      ]
+    }
+  },
+  "captain links": [
+    "Submit a Result | /submit-result",
+    "Submit a Volunteer Job | /submit-volunteer",
+    "Robin Ashdown | /members/robinashdown",
+    "Home | /",
+    "Best Performances | /records",
+    "Records by Age | /records/age",
+    "Records by Year | /records/year",
+    "Team Results | /results",
+    "Individual Results | /individualresults",
+    "Race Series | /series",
+    "Team Members | /members",
+    "Stats | /stats",
+    "Age Grade | /tools/agegrade",
+    "Temperature + Dew Point adjustment | /tools/paceAdjustment",
+    "Volunteer Jobs | /volunteer-jobs",
+    "Team Requirements | /stats/requirements",
+    "Comp Race Forms | /comp-race-forms",
+    "Team Applications | /applications",
+    "Email Log | /email-log",
+    "Instagram | https://www.instagram.com/mcrrc_racing | _blank",
+    "My Page | /members/tesscalloway",
+    "My Account | /profile",
+    "Logout | /logout",
+    "Nicolas Crouzier | /members?member=nicolascrouzier",
+    "Buy me a coffee! | https://www.paypal.com/donate/?business=KN2D558FKKYQQ&no_recurring=1&item_name=Support+the+maintenance+of+the+team+result+site+by+buying+me+a+coffee+or+helping+me+pay+Strava+premium+membership!+Thank+you!&currency_code=USD",
+    "login | /login",
+    "About Age Grading | /about-agegrading",
+    "MCRRC | https://www.mcrrc.org/ | _blank",
+    "Home | /",
+    "Results | /results",
+    "Members | /members",
+    "Records | /records"
+  ],
+  "captain phone links": [
+    "Submit a Result | /submit-result",
+    "Submit a Volunteer Job | /submit-volunteer",
+    "Team Results | /results",
+    "Individual Results | /individualresults",
+    "Race Series | /series",
+    "Best Performances | /records",
+    "Records by Age | /records/age",
+    "Records by Year | /records/year",
+    "Racing Stats | /stats/team",
+    "Volunteering | /stats/volunteering",
+    "Participation | /stats/participation",
+    "Members | /stats/members",
+    "Awards | /stats/awards",
+    "Year in Review | /stats/year-in-review",
+    "US Map | /stats/us-map",
+    "World Map | /stats/world-map",
+    "Progress Map | /stats/progress-map",
+    "Age Grade | /tools/agegrade",
+    "Temperature + Dew Point adjustment | /tools/paceAdjustment",
+    "About Age Grading | /about-agegrading",
+    "Volunteer Jobs | /volunteer-jobs",
+    "Team Requirements | /stats/requirements",
+    "Comp Race Forms | /comp-race-forms",
+    "Team Applications | /applications",
+    "Email Log | /email-log",
+    "Instagram | https://www.instagram.com/mcrrc_racing | _blank",
+    "MCRRC | https://www.mcrrc.org/ | _blank"
+  ],
+  "captain account links": [
+    "My Page | /members/tesscalloway",
+    "My Account | /profile",
+    "Log out | /logout"
+  ],
+  "admin": {
+    "/": {
+      "ends": "/",
+      "title": "Home | MCRRC Racing Team",
+      "menu": "Home",
+      "tabs": "Home",
+      "stats": "",
+      "counted": [
+        [
+          "/",
+          "/",
+          "Home | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/profile": {
+      "ends": "/profile",
+      "title": "Profile | MCRRC Racing Team",
+      "menu": "MB adminuser",
+      "tabs": "MB Account",
+      "stats": "",
+      "counted": [
+        [
+          "/profile",
+          "/profile",
+          "Profile | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/racetypes": {
+      "ends": "/racetypes",
+      "title": "Race Types | MCRRC Racing Team",
+      "menu": "Admin tools > Race Types",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/racetypes",
+          "/racetypes",
+          "Race Types | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/users": {
+      "ends": "/users",
+      "title": "Users | MCRRC Racing Team",
+      "menu": "Admin tools > Users",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/users",
+          "/users",
+          "Users | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/users?q=member": {
+      "ends": "/users?q=member",
+      "title": "Users | MCRRC Racing Team",
+      "menu": "Admin tools > Users",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/users",
+          "/users?q=member",
+          "Users | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/banners": {
+      "ends": "/banners",
+      "title": "Banners | MCRRC Racing Team",
+      "menu": "Admin tools > Banners",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/banners",
+          "/banners",
+          "Banners | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/activitylogs": {
+      "ends": "/activitylogs",
+      "title": "Activity Log | MCRRC Racing Team",
+      "menu": "Admin tools > Activity Log 1",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/activitylogs",
+          "/activitylogs",
+          "Activity Log | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/email-log": {
+      "ends": "/email-log",
+      "title": "MCRRC Racing Team",
+      "menu": "Admin tools > Email Log",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/email-log",
+          "/email-log",
+          "MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/email-log?kind=login&page=1": {
+      "ends": "/email-log?kind=login",
+      "title": "MCRRC Racing Team",
+      "menu": "Admin tools > Email Log",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/email-log",
+          "/email-log?kind=login&page=1",
+          "MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/agegrading-tables": {
+      "ends": "/agegrading-tables",
+      "title": "Age Grading Tables | MCRRC Racing Team",
+      "menu": "Admin tools > Age Grading Tables",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/agegrading-tables",
+          "/agegrading-tables",
+          "Age Grading Tables | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/volunteer-jobs": {
+      "ends": "/volunteer-jobs",
+      "title": "Volunteer Jobs | MCRRC Racing Team",
+      "menu": "Admin tools > Volunteer Jobs",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/volunteer-jobs",
+          "/volunteer-jobs",
+          "Volunteer Jobs | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/stats/requirements": {
+      "ends": "/stats/requirements",
+      "title": "Team Requirements | MCRRC Racing Team",
+      "menu": "Admin tools > Team Requirements",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/stats/requirements",
+          "/stats/requirements",
+          "Team Requirements | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/stats/participation": {
+      "ends": "/stats/participation",
+      "title": "Participation | MCRRC Racing Team",
+      "menu": "Stats",
+      "tabs": "",
+      "stats": "Participation Stats",
+      "counted": [
+        [
+          "/stats/participation",
+          "/stats/participation",
+          "Participation | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/stats/members": {
+      "ends": "/stats/members",
+      "title": "Member Stats | MCRRC Racing Team",
+      "menu": "Stats",
+      "tabs": "",
+      "stats": "Team Members Stats",
+      "counted": [
+        [
+          "/stats/members",
+          "/stats/members",
+          "Member Stats | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/tools/result-extractor": {
+      "ends": "/tools/result-extractor",
+      "title": "Result Extractor | MCRRC Racing Team",
+      "menu": "Admin tools > Result Extractor",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/tools/resultExtractor",
+          "/tools/result-extractor",
+          "Result Extractor | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/report": {
+      "ends": "/report",
+      "title": "Report | MCRRC Racing Team",
+      "menu": "Admin tools > Create Report",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/report",
+          "/report",
+          "Report | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/hosted-pages": {
+      "ends": "/hosted-pages",
+      "title": "Hosted Pages | MCRRC Racing Team",
+      "menu": "Admin tools > Hosted Pages",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/hosted-pages",
+          "/hosted-pages",
+          "Hosted Pages | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/corrections": {
+      "ends": "/corrections",
+      "title": "Correction Requests | MCRRC Racing Team",
+      "menu": "Admin tools > Correction Requests 1",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/corrections",
+          "/corrections",
+          "Correction Requests | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/corrections?tab=done": {
+      "ends": "/corrections?tab=done",
+      "title": "Correction Requests | MCRRC Racing Team",
+      "menu": "Admin tools > Correction Requests 1",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/corrections",
+          "/corrections?tab=done",
+          "Correction Requests | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/corrections?tab=open": {
+      "ends": "/corrections?tab=open",
+      "title": "Correction Requests | MCRRC Racing Team",
+      "menu": "Admin tools > Correction Requests 1",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/corrections",
+          "/corrections?tab=open",
+          "Correction Requests | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/result-submissions": {
+      "ends": "/result-submissions",
+      "title": "Result Submissions | MCRRC Racing Team",
+      "menu": "Admin tools > Result Submissions 1",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/result-submissions",
+          "/result-submissions",
+          "Result Submissions | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/result-submissions?tab=pending": {
+      "ends": "/result-submissions?tab=pending",
+      "title": "Result Submissions | MCRRC Racing Team",
+      "menu": "Admin tools > Result Submissions 1",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/result-submissions",
+          "/result-submissions?tab=pending",
+          "Result Submissions | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/volunteer-submissions?tab=done": {
+      "ends": "/volunteer-submissions?tab=done",
+      "title": "Volunteer Submissions | MCRRC Racing Team",
+      "menu": "Admin tools > Volunteer Submissions 1",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/volunteer-submissions",
+          "/volunteer-submissions?tab=done",
+          "Volunteer Submissions | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/race-series": {
+      "ends": "/race-series",
+      "title": "MCRRC Racing Team",
+      "menu": "Admin tools > Race Series 2",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/race-series",
+          "/race-series",
+          "MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/race-series?tab=all": {
+      "ends": "/race-series?tab=all",
+      "title": "MCRRC Racing Team",
+      "menu": "Admin tools > Race Series 2",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/race-series",
+          "/race-series?tab=all",
+          "MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/race-series/f20000000000000000000001": {
+      "ends": "/race-series/f20000000000000000000001",
+      "title": "MCRRC Racing Team",
+      "menu": "Admin tools > Race Series 2",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/race-series-detail",
+          "/race-series/f20000000000000000000001",
+          "MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/comp-race-forms": {
+      "ends": "/comp-race-forms",
+      "title": "Competitive Race Forms | MCRRC Racing Team",
+      "menu": "Admin tools > Comp Race Forms",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/comp-race-forms",
+          "/comp-race-forms",
+          "Competitive Race Forms | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/comp-race-forms/detail?formId=f80000000000000000000001": {
+      "ends": "/comp-race-forms/detail?formId=f80000000000000000000001",
+      "title": "Competitive Race Form | MCRRC Racing Team",
+      "menu": "",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/comp-race-forms/detail",
+          "/comp-race-forms/detail?formId=f80000000000000000000001",
+          "Competitive Race Form | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/applications": {
+      "ends": "/applications",
+      "title": "Team Applications | MCRRC Racing Team",
+      "menu": "Admin tools > Team Applications",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/applications",
+          "/applications",
+          "Team Applications | MCRRC Racing Team"
+        ]
+      ]
+    },
+    "/applications?id=f70000000000000000000001": {
+      "ends": "/applications?id=f70000000000000000000001",
+      "title": "Team Applications | MCRRC Racing Team",
+      "menu": "Admin tools > Team Applications",
+      "tabs": "",
+      "stats": "",
+      "counted": [
+        [
+          "/applications",
+          "/applications?id=f70000000000000000000001",
+          "Team Applications | MCRRC Racing Team"
+        ]
+      ]
+    }
+  },
+  "admin links": [
+    "Submit a Result | /submit-result",
+    "Submit a Volunteer Job | /submit-volunteer",
+    "Robin Ashdown | /members/robinashdown",
+    "Home | /",
+    "Best Performances | /records",
+    "Records by Age | /records/age",
+    "Records by Year | /records/year",
+    "Team Results | /results",
+    "Individual Results | /individualresults",
+    "Race Series | /series",
+    "Team Members | /members",
+    "Stats | /stats",
+    "Age Grade | /tools/agegrade",
+    "Temperature + Dew Point adjustment | /tools/paceAdjustment",
+    "Result Extractor | /tools/result-extractor",
+    "Race Types | /racetypes",
+    "Race Series 2 | /race-series",
+    "Result Submissions 1 | /result-submissions",
+    "Correction Requests 1 | /corrections",
+    "Age Grading Tables | /agegrading-tables",
+    "Team Applications | /applications",
+    "Team Requirements | /stats/requirements",
+    "Comp Race Forms | /comp-race-forms",
+    "Volunteer Jobs | /volunteer-jobs",
+    "Volunteer Submissions 1 | /volunteer-submissions",
+    "Hosted Pages | /hosted-pages",
+    "Banners | /banners",
+    "Users | /users",
+    "Create Report | /report",
+    "Activity Log 1 | /activitylogs",
+    "Email Log | /email-log",
+    "Instagram | https://www.instagram.com/mcrrc_racing | _blank",
+    "My Page | /members/marcobellweather",
+    "My Account | /profile",
+    "New activity log entries 1 | /activitylogs",
+    "Logout | /logout",
+    "Nicolas Crouzier | /members?member=nicolascrouzier",
+    "Buy me a coffee! | https://www.paypal.com/donate/?business=KN2D558FKKYQQ&no_recurring=1&item_name=Support+the+maintenance+of+the+team+result+site+by+buying+me+a+coffee+or+helping+me+pay+Strava+premium+membership!+Thank+you!&currency_code=USD",
+    "login | /login",
+    "About Age Grading | /about-agegrading",
+    "MCRRC | https://www.mcrrc.org/ | _blank",
+    "Home | /",
+    "Results | /results",
+    "Members | /members",
+    "Records | /records"
+  ],
+  "admin phone links": [
+    "Submit a Result | /submit-result",
+    "Submit a Volunteer Job | /submit-volunteer",
+    "Team Results | /results",
+    "Individual Results | /individualresults",
+    "Race Series | /series",
+    "Best Performances | /records",
+    "Records by Age | /records/age",
+    "Records by Year | /records/year",
+    "Racing Stats | /stats/team",
+    "Volunteering | /stats/volunteering",
+    "Participation | /stats/participation",
+    "Members | /stats/members",
+    "Awards | /stats/awards",
+    "Year in Review | /stats/year-in-review",
+    "US Map | /stats/us-map",
+    "World Map | /stats/world-map",
+    "Progress Map | /stats/progress-map",
+    "Age Grade | /tools/agegrade",
+    "Temperature + Dew Point adjustment | /tools/paceAdjustment",
+    "About Age Grading | /about-agegrading",
+    "Result Submissions 1 | /result-submissions",
+    "Result Extractor | /tools/result-extractor",
+    "Race Types | /racetypes",
+    "Race Series 2 | /race-series",
+    "Correction Requests 1 | /corrections",
+    "Age Grading Tables | /agegrading-tables",
+    "Team Applications | /applications",
+    "Team Requirements | /stats/requirements",
+    "Comp Race Forms | /comp-race-forms",
+    "Volunteer Jobs | /volunteer-jobs",
+    "Volunteer Submissions 1 | /volunteer-submissions",
+    "Hosted Pages | /hosted-pages",
+    "Banners | /banners",
+    "Users | /users",
+    "Create Report | /report",
+    "Activity Log 1 | /activitylogs",
+    "Email Log | /email-log",
+    "Instagram | https://www.instagram.com/mcrrc_racing | _blank",
+    "MCRRC | https://www.mcrrc.org/ | _blank"
+  ],
+  "admin account links": [
+    "My Page | /members/marcobellweather",
+    "My Account | /profile",
+    "Log out | /logout",
+    "New activity log entries 1 | /activitylogs"
+  ]
+}

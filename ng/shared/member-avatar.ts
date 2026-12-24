@@ -2,8 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { SITE } from '../site/site';
 
 // A member's round photo, over their initials for want of one. Off-screen ones
-// load when scrolled to. (memberAvatarDirective.js, whose element's name it
-// keeps, for the styles.)
+// load when scrolled to.
 //   <member-avatar [member]="member" [size]="52" />
 @Component({
     selector: 'member-avatar',

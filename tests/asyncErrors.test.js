@@ -55,7 +55,7 @@ describe('catchAsyncErrors', () => {
                     };
                     next();
                 });
-                app.get('/sent-then-throws', async (req, res) => { res.send('answered'); undefinedVariable.x; });
+                app.get('/sent-then-throws', async (req, res) => { res.send('answered'); undefinedVariable.x; }); // eslint-disable-line no-undef
                 app.get('/ok', (req, res) => res.send('still here'));
             });
             const res = await env.get('/sent-then-throws');

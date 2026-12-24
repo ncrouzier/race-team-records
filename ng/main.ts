@@ -1,47 +1,37 @@
-import { ApplicationRef, ErrorHandler, createComponent, signal } from '@angular/core';
-import { createApplication } from '@angular/platform-browser';
-import { PAGES } from './pages';
-import { Dialogs } from './shared/dialogs';
-import { SITE, SiteBridge, USER, USER_KNOWN, User } from './site/site';
+import { ErrorHandler } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { RouteReuseStrategy, UrlSerializer, provideRouter, withRouterConfig } from '@angular/router';
+import { SiteFrame } from './frame/frame';
+import { ADDRESSES, ForgivingUrls, StaysWhileFiltering } from './site/addresses';
+import { reportError } from './site/analytics';
+import { SignedIn } from './site/signed-in';
+import { SITE, USER, USER_KNOWN } from './site/site';
+import { TheSite } from './site/the-site';
 
-// Loaded by <ng-page> (public/js/services/ngSite.js) the first time
-// a page moved to Angular is opened: other pages never download Angular.
+// Angular's errors come through its ErrorHandler, everything else (libraries,
+// promises nobody waits for) through the window
+window.addEventListener('error', event => reportError(event.error || event.message, 'window'));
+window.addEventListener('unhandledrejection', event => reportError(event.reason, 'promise'));
 
-let app: Promise<ApplicationRef> | undefined;
-
-// One Angular application for the whole visit, whatever pages come and go
-function start(site: SiteBridge): Promise<ApplicationRef> {
-    const user = signal<User | null>(null);
-    const known = signal(false);
-    site.watchUser((value, isKnown) => {
-        user.set(value);
-        known.set(isKnown);
-    });
-    return createApplication({
-        providers: [
-            { provide: SITE, useValue: site },
-            { provide: USER, useValue: user.asReadonly() },
-            { provide: USER_KNOWN, useValue: known.asReadonly() },
-            // The console and Google Analytics, like AngularJS's own errors
-            { provide: ErrorHandler, useValue: { handleError: (error: unknown) => site.reportError(error) } }
-        ]
-    });
-}
-
-// Draws a page inside an element; gives back what removes it
-async function mount(name: string, element: HTMLElement, site: SiteBridge): Promise<() => void> {
-    if (!PAGES[name]) throw new Error('No Angular page named "' + name + '"');
-    app ??= start(site);
-    const [appRef, page] = await Promise.all([app, PAGES[name]()]);
-    const host = element.appendChild(document.createElement('div'));
-    const ref = createComponent(page, { environmentInjector: appRef.injector, hostElement: host });
-    appRef.attachView(ref.hostView);
-    ref.changeDetectorRef.detectChanges();
-    return () => {
-        appRef.injector.get(Dialogs).closeAll();
-        ref.destroy();
-        host.remove();
-    };
-}
-
-(window as unknown as { mcrrcAngular: object }).mcrrcAngular = { mount };
+bootstrapApplication(SiteFrame, {
+    providers: [
+        // (computed: Back to a page that a question kept open puts the address right)
+        provideRouter(ADDRESSES, withRouterConfig({ canceledNavigationResolution: 'computed' })),
+        { provide: UrlSerializer, useClass: ForgivingUrls },
+        { provide: RouteReuseStrategy, useClass: StaysWhileFiltering },
+        { provide: SITE, useExisting: TheSite },
+        { provide: USER, useFactory: (signedIn: SignedIn) => signedIn.user.asReadonly(), deps: [SignedIn] },
+        { provide: USER_KNOWN, useFactory: (signedIn: SignedIn) => signedIn.known.asReadonly(), deps: [SignedIn] },
+        {
+            provide: ErrorHandler, useValue: {
+                handleError: (error: unknown) => {
+                    console.error(error);
+                    reportError(error, 'angular');
+                }
+            }
+        }
+    ]
+}).catch(error => {
+    console.error(error);
+    reportError(error, 'angular');
+});

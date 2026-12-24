@@ -26,7 +26,6 @@ var agegradingSchema = mongoose.Schema({
     '5 miles': Number,
     '10000m': Number,
     '5k': Number,
-    '5k': Number,
     '6k': Number,
     '8k': Number,
     '10k': Number,

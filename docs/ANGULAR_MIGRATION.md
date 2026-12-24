@@ -1,56 +1,51 @@
-# Moving the site from AngularJS to Angular
+# The site in Angular
 
-AngularJS no longer gets security fixes. The site moves to Angular one page at
-a time, with both running side by side, and must **look and work the same**
-throughout. This document says how it works, how to move a page, what is done
-and what is left. Keep it up to date with every page.
+The site was written in AngularJS, which no longer gets security fixes. In December
+2026 it moved to Angular, one page at a time, looking and working the same. **The
+move is finished (December 24, 2026)**: 60 pages, then the menus, the Stats tabs,
+the addresses and the login. AngularJS and its libraries are gone.
 
-**Status (December 24, 2026):** every page is moved, 60 of them: the pilot (Race
-Types), batches 1 to 7, and Home, the first half of batch 8. What is around the
-pages is still AngularJS: the menus, the banner, the Stats tabs, the addresses and
-the login. Next: that frame, then removing AngularJS, at high effort and deployed on
-its own.
+This document says how the site is built, how to add or change a page, the traps met,
+and what changed for the people using each page.
 
-## How the two run together
+## How it works
 
-AngularJS still owns the site: the menus, the addresses, who is logged in. A
-moved page is only a different content for its address:
-
-```js
-}).state('/racetypes', {
-    url: "/racetypes",
-    template: '<ng-page page="race-types"></ng-page>'
-```
-
-`<ng-page>` downloads Angular the first time such a page is opened, has it draw
-the page inside, and removes it when the visitor leaves. Every other page works
-exactly as before and never downloads Angular. (There is none left since Home moved.)
+`views/index.ejs` is almost empty: the `<head>`, `<site-frame>`, and the start data
+(`app/siteStart.js`: who is logged in, the version). `ng/main.ts` starts Angular,
+which draws the frame, then the page for the address. Each page is a file of its own,
+downloaded when first opened. If Angular cannot be loaded, the page says so
+instead of staying blank (`#not-loaded`).
 
 | Where | What |
 |---|---|
-| `public/js/directives/ngPageDirective.js` | `<ng-page>` |
-| `public/js/services/ngSite.js` | `site`: everything Angular uses of AngularJS |
-| `ng/site/site.ts` | The same `site`, described for TypeScript. The two must agree |
-| `ng/main.ts` | Starts Angular once per visit, and draws and removes pages |
-| `ng/pages.ts` | The list of moved pages. Each is a file downloaded on its own |
-| `ng/site/api.ts` | Requests to `/api` |
-| `ng/site/site-link.ts` | Links to other pages of the site |
-| `ng/site/only-for.ts` | Pages for some roles only |
-| `ng/shared/` | What several pages use: see "Shared parts" |
+| `ng/main.ts` | Starts Angular |
+| `ng/pages.ts` | The list of pages |
+| `ng/site/addresses.ts` | Every address: its page, who may open it, what it is for the menus and titles |
 | `ng/pages/<page>/` | One folder per page |
+| `ng/shared/` | What several pages use: see "Shared parts" |
+| `ng/frame/` | Around the pages: menus, banner, birthdays, footer, Stats tabs and their swipe. `page-host.ts` draws the page |
+| `ng/site/site.ts` | `SITE`: what a page may ask of the site (go to, notify, title, kept lists...) |
+| `ng/site/the-site.ts` | `SITE`, done with the files next to it: `navigation`, `notices`, `titles`, `banner`, `analytics`, `waiting` (the admin menu's counts) |
+| `ng/site/api.ts`, `requests.ts` | Requests to the server. Every answer's headers say what changed last, and how much waits for an admin |
+| `ng/site/data/` | The lists this browser keeps (races, members...) and when to ask for them again |
+| `app/`, `config/` | A few rules are shared with the server and imported by the pages: requirements, series, standings, corrections, submissions, places |
+| `public/css/libs/small-parts.css` | The loading bar, the messages and the searchable lists, first styled by AngularJS's libraries |
 | `angular.json`, `ng/tsconfig.json` | The build. Output: `public/dist/ng/` (not in git) |
 
 ### Decisions, and why
 
-- **No router bridge.** The usual way (`@angular/upgrade` with
-  `@uirouter/angular-hybrid`, which does support Angular 22) starts both
-  frameworks on every page and changes how AngularJS itself starts. Here
-  AngularJS is untouched and pages that have not moved stay as fast. The price:
-  an Angular page cannot simply contain an AngularJS directive, or the reverse. A
-  page moves whole, after the shared parts it needs.
-- **Requests go through AngularJS's `$http`.** Its interceptors keep the admin
-  menu's counts and the cached race and member data right, and the loading bar
-  sees every request. At the end only `ng/site/api.ts` changes.
+- **Lists are kept in the browser** (IndexedDB) and shown at once, even out of
+  date, then replaced behind (`stale-cache.ts`). After an edit made in this browser,
+  the next page waits for the new list. The database is the one AngularJS used, so
+  nobody had to download everything again.
+- **A page stays as it is while its filters or tab change**, though the address does:
+  `query` in `addresses.ts` names them, and the page hears of it in
+  `site.watchParams()`. Any other change draws it anew.
+- **A click on a link to the page one is already on does nothing**, as before
+  (`menu-link.ts`): filters stay. `[anew]` opens it afresh.
+- **Titles, menus and Analytics go by the page's name** in `addresses.ts`, which is
+  the address it had in AngularJS: past figures in Analytics still compare.
+- **An address with a stray `%`** opens its page instead of failing (`ForgivingUrls`).
 - **The result and race forms are opened with `ResultForms`**
   (`ng/pages/results/forms/result-forms.ts`): `editResult()`, `addResults()`,
   `addSubmitted()` and `editRace()` give what was saved, or undefined.
@@ -59,30 +54,27 @@ exactly as before and never downloads Angular. (There is none left since Home mo
 - **The form to suggest a correction** is opened with `CorrectionForm`
   (`ng/pages/corrections/correction-form.ts`), from a result and from Submit result.
 - **Filters in the address.** A page writes them with `site.setParams()` and reads
-  them again in `site.watchParams()`, which is told of every change but its own
-  (another link to the page one is on). They wait for the link that opened the
-  page to finish, or Back would skip the page before.
-- **One race and one result come from AngularJS's services** (`site.race()`,
-  `site.resultDetail()`, `site.seriesOfRace()`): they answer from the race list
-  this browser keeps when they can.
+  them again in `site.watchParams()`, which is told of every change but its own.
 - **No zone.js.** Angular redraws when a signal changes, so keep what a
   template shows in signals (or reactive forms), never in plain fields changed
   later by a promise.
 - **`preserveWhitespaces` is on.** Angular normally drops the blank space
-  between elements; AngularJS keeps it, and buttons and labels would move by a
-  few pixels.
-- **Same markup, same classes, Bootstrap 3.** The site's styles then apply as
-  they are. No component styles; `docs/STYLE_GUIDE.md` still rules.
+  between elements, and buttons and labels would move by a few pixels.
+- **Bootstrap 3 and the site's own classes.** No component styles;
+  `docs/STYLE_GUIDE.md` rules. A newer Bootstrap would be a separate project.
+- **bower stays, for five libraries** with sources or files the build needs:
+  Bootstrap 3, FontAwesome, noUiSlider, TinyMCE and datamaps.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | As before, and now rebuilds the Angular pages on change too |
-| `npm run build:ng` | Builds the Angular pages, and checks their types |
-| `npm run build` | Everything. The Docker image and CI already run this one |
-
-After pulling this for the first time: `npm install`, then restart `npm run dev`.
+| `npm run dev` | The site, rebuilt on every change |
+| `npm run build:ng` | Builds the pages, and checks their types |
+| `npm run build` | Everything. The Docker image and CI run this one |
+| `npm test` | Unit tests |
+| `npm run test:browser` | Browser tests, with pictures (`tests/browser/README.md`) |
+| `npm run lint` | Mistakes in the server's code |
 
 ## Shared parts
 
@@ -135,27 +127,26 @@ before in Maryland. In Angular a day is a text, `2027-06-15`, never a `Date`:
 nothing in between depends on a time zone. Do not write `new Date(day)`. Tested
 late in the evening in Maryland, in New Zealand and in Hawaii.
 
-**The AngularJS data caches** (members, volunteer jobs) are reached with
+**The lists kept in the browser** (members, volunteer jobs...) are reached with
 `site.cached('members')`, which gives a copy. `site.cached('races')`, every race
 with its results, is too large to copy: never change anything in it.
 
-## Moving a page
+## Adding or changing a page
 
-1. **Picture it first, still in AngularJS.** `pages.spec.js` has the page
-   itself: add its dialogs, open lists and error states (see "race type
-   dialogs"). Run `npm run test:browser:update` before changing anything.
-2. **Look for what it shares** (table below). Move the shared part first.
-3. **Write it** in `ng/pages/<page>/`, starting from the AngularJS view, and add
-   it to `ng/pages.ts`. Keep the classes and the order of the elements.
-4. **Switch its state** in `public/js/routes/appRoutes.js` to `<ng-page>`.
-5. **Compare:** `npm run build && npm run test:browser`. The screenshots must be
-   the same. Tests that look for `ng-click` need a button's name instead.
-6. **Delete the AngularJS version** once nothing else uses it.
-7. **Write it down here:** the page, and anything that changed.
+1. **Picture it first.** For a change, run `npm run test:browser:update` before
+   touching anything; add the page's dialogs, open lists and errors to
+   `pages.spec.js` if they are missing.
+2. **Write it** in `ng/pages/<page>/`, and add it to `ng/pages.ts`.
+3. **Give it an address** in `ng/site/addresses.ts`, with its name and who may open
+   it, and a title in `ng/site/titles.ts`.
+4. **Compare:** `npm run build && npm run test:browser`. For a new address, run the
+   address test with `UPDATE_ADDRESSES=1` (`tests/browser/README.md`).
+5. **Keep calculations out of the component**, in a file without Angular, tested
+   with Jest (`tests/support/ng.js`).
 
-To go back, revert that page's commit.
+### What stands for what
 
-### AngularJS to Angular
+For reading the old code in git (the last with AngularJS is `106582b`).
 
 | AngularJS | Angular here |
 |---|---|
@@ -196,21 +187,16 @@ To go back, revert that page's commit.
 - A field left alone must send what was there, not an empty text: many older races
   have no order or distance name, and some a time of day in their date. The server
   looks for a race with exactly the same details. `unlessSame()` in `forms/values.ts`.
-- A checkbox's `ng-click` runs before its `ng-model` changes since AngularJS 1.8.
-
 - `[hidden]` does nothing on an element whose class sets `display` (buttons,
-  `.help-block`): AngularJS's `ng-hide` was stronger. Use `@if`.
+  `.help-block`). Use `@if`, or `[class.is-hidden]` for what must stay in the page.
 - Angular drops the space after an `@if` or `@for` block, even with
   `preserveWhitespaces`, and what follows moves by 3 pixels. Put the space
   inside the block: `@if (x) {<b>..</b> }`.
 - A list in a dialog is cut off at the dialog's edge unless it has `appendToBody`.
 - `[value]="x()"` on a text field can take away the space someone just typed,
   when `x` is the trimmed text. See `search-box.ts`.
-- The calendar's few styles of its own (`.uib-datepicker`, `.uib-title`...) are
-  added to the page by the AngularJS library. Copy them to `mcrrc.less` before
-  removing it (batch 8).
 - A plain `<a href>` loads the whole site again. Use `siteLink`.
-- AngularJS trims text fields; Angular does not. `textField()` and
+- Angular does not trim text fields. `textField()` and
   `emailField()` refuse only-spaces, and `trimmed()` gives what to send.
 - In AngularJS an invalid field has no value, so messages comparing two fields
   wait until both are valid (`mismatch()`).
@@ -220,19 +206,12 @@ To go back, revert that page's commit.
 - `uib-tooltip` without `tooltip-append-to-body` put the tooltip beside the
   element, which nudged its neighbours. `appTooltip` does not, so pictures of
   an open tooltip can differ there.
-- The rules shared with the server (`window.CorrectionRequests`,
-  `window.ResultSubmissions`...) come with `app.min.js`. Describe them in
-  TypeScript next to the page (`correction.ts`); import them for real in batch 8.
-- A row of tabs with the class `nav-tabs` gets arrows from an AngularJS directive
-  (`navTabs` in `otherDirectives.js`) to scroll it on a phone. An Angular row
-  needs `appTabRow`. Race Series does without, as its row wraps.
-- The Stats pages sit in an AngularJS frame (`views/stats/shell.html`). Its styles
-  and its swipe look for the page inside it: `ng-page` is allowed for in both.
 - A browser adds the `<tbody>` missing from a table in a template; Angular does
   not, and the styles for `tbody` are lost. Write it.
-- Styles for an AngularJS element by its name (`> dir-pagination-controls`) need
-  the Angular name too.
 - `site.cached('members')` has no achievements: `site.cached('membersWithAwards')`.
+- A row of tabs (`nav-tabs`) needs `appTabRow` for its arrows on a phone.
+- A list open in a window is moved to the end of the page: what is above a
+  window needs a higher `z-index` than 1050 there.
 - In a browser test, wait for what the last click changed before the next one:
   Angular redraws a moment later, not within the click.
 - `[innerHTML]` drops `style` attributes. Report shows an email table that needs
@@ -251,12 +230,6 @@ To go back, revert that page's commit.
   the old code from git on real data before deleting the old one.
 - Some `ui-select` lists only highlight what is typed and do not filter
   (no `| filter` in the view). `keepAll` does the same.
-- AngularJS edit dialogs often edit the row itself, so a cancelled edit stayed
-  on screen until a reload. Edit a copy.
-- Styles can depend on AngularJS markup: `[ng-if="..."]`, `[ng-model^="..."]` or
-  the exact text of a `style` attribute, which Angular writes with other spaces.
-  Search `mcrrc.less` for `[ng-` and `[style` before moving a page, and give the
-  element a class.
 - `null >= 0` and `null < x` are not what a sort expects: results without an age
   grade came first in one direction. Say where they go (last, in both).
 - Putting an element back where it already is takes the focus from it. A
@@ -285,15 +258,13 @@ To go back, revert that page's commit.
   nothing and the build does not complain. Prefer `@if (x(); as x)` in place.
 - Chart.js's own functions need the chart they belong to:
   `chart.getDatasetMeta(0)`, never `const { getDatasetMeta } = chart`.
-- Styles for `[ui-view] > div` do not reach a page inside `<ng-page>`. On a phone
-  one of them keeps rows from sticking out past the screen.
 - Two date fields in one group (`.input-group`), as for a membership: see
   `.daterangecol` in `mcrrc.less`.
 - `{` and `}` in the text of an attribute end the template's blocks: put such a
   text in the component.
 - `POST /api/members` answers a refusal with status 200: look for `success`.
 - Someone with the site open during a deploy may ask for an Angular file that is
-  gone. `<ng-page>` then offers to reload.
+  gone. The page then offers to reload.
 
 ## Pilot results
 
@@ -330,7 +301,7 @@ What changed for the admins using it:
 | Email Log | Dec 23, 2026 | None |
 | Age-grading Tables | Dec 23, 2026 | None |
 | Hosted Pages | Dec 23, 2026 | An old error message goes away on the next change. The icon buttons have names for screen readers |
-| Corrections, Result Submissions | Dec 23, 2026 | None. The forms they open are still AngularJS |
+| Corrections, Result Submissions | Dec 23, 2026 | None |
 | Race Series (list, one series) | Dec 23, 2026 | On a phone, the names used are apart (they ran together) and the first tabs start 4 pixels further left. A race on January 1 counts for its own year, not the one before. A tick that could not be saved is taken back. After emptying a series into another, the page goes to that one, as before |
 | Report | Dec 23, 2026 | Results that cannot be loaded say so. Same document, email table and text, word for word: checked on every half-year since 2013 |
 | Requirements | Dec 23, 2026 | Data that cannot be loaded says so (it kept spinning). Same numbers for every year since 2013, on both standards |
@@ -338,7 +309,7 @@ What changed for the admins using it:
 | Applications | Dec 23, 2026 | The placeholders of the email templates are there and can be inserted (their box was empty, for an error in the view). Something refused says so in the site's own message, not in a dialog |
 | Banners | Dec 23, 2026 | "Save all" says when a banner was not saved (it always said all were). What is edited while a save is under way is kept. Renaming keeps an unsaved title position. The arrow of "Current members without a banner" turns when opened. Leaving with the Back button deletes the photo being framed from the server |
 | Age and Year records | Dec 23, 2026 | The tooltip on Year records says "Year 2024", not "Age 2024". Same records on the real data, for every choice |
-| Awards | Dec 23, 2026 | None. Under the Stats tabs, which are still AngularJS |
+| Awards | Dec 23, 2026 | None |
 | About age grading | Dec 23, 2026 | None |
 | Age grade calculator | Dec 23, 2026 | None. Same numbers as before, tried at every distance |
 | Pace adjustment | Dec 23, 2026 | None |
@@ -437,11 +408,6 @@ Swiping between them (`navTabs`) was fixed after the move; most of it was so bef
 - A second finger, or a page drawn again under the finger, no longer leaves a swipe
   half done.
 
-The tabs above them (`views/stats/shell.html`) and the swipe between pages stay in
-AngularJS until batch 8, with the router. `app.js` still fetches the race list and
-the members in advance on every page, as `StatsService` did; decide in batch 8
-whether that is worth it.
-
 ### A race, a result and the records
 
 | Page | Date | Differences |
@@ -493,8 +459,6 @@ first (rounding decided before).
   input of that name also made the wrapper match. Write `[placeholder]="'x'"`.
 - The invented team's missing values are now left out rather than null, as in the
   real database (`tests/browser/server.js`).
-- Home still uses the AngularJS `race-list`, with its dialog of legs. It opens the
-  Angular forms.
 
 ### The result and race forms
 
@@ -531,8 +495,6 @@ names proposed as one types (1,660 cases), and the team found in 5,998 rows of r
   the names, races and distances.
 - The distances raced equally often now always come in the same order (server).
 - A visitor gets the form for corrections and the submit pages without the extractor.
-- **For batch 8:** `GET /api/results` with a `sort` the database refuses (a trailing
-  space is enough) never answers. Nothing on the site sends one any more.
 
 ### Home
 
@@ -563,32 +525,32 @@ same day with the same start date, which was the database's.
 - Pictures: the runner's look and the colours of the record holders are random. Removing a
   library that drew a random number at startup changed them all once. A test of a random
   thing sets it with `chance(page, 0)`.
-- Gone with it: every AngularJS filter and page controller, and the libraries ui-select,
-  dirPagination, dialog-service and local-storage from `app.min.js`. They are still in
-  `bower.json`, which goes away with AngularJS.
+
+### The frame
+
+| Part | Date | Differences |
+|---|---|---|
+| Menus, banner, birthdays, footer, Stats tabs, addresses, login | Dec 24, 2026 | "Logout" is a real link. If the site cannot load, it says so instead of staying blank. The Submit button no longer stays dark after its menu closes |
+
+- Every address was opened before and after as a visitor, a member, a captain and an
+  admin: where it ends, its title, its place in the menus and the page views sent to
+  Analytics, with every link of the menus. The same (`tests/browser/addresses.json`).
+- The series, and one race's or result's figures, worked out in the browser were
+  compared with the old code on the real data: 348 series, 2,598 races and 145
+  results (one in 60). The same.
+- What a visitor downloads to start: 102 KB compressed, instead of 287 and 48.
+- The libraries' own styles hid in their JavaScript: `.ng-hide`, the calendar's.
+  They are in `mcrrc.less` now.
+- `GET /api/results` with a `sort` the database refuses answers with an error. It
+  never answered.
+- Removed from the server: `/updatePbs`, which nothing used and could only fail.
+  `/updatePBsandAchivements` does its work.
+- `npm run lint` now reads the server, the scripts and the tests. The four mistakes it
+  found are fixed.
 
 ## What is left
 
-"Effort" is the Claude Code effort level suggested for the work (`/effort`).
+Nothing of AngularJS. For later, each on its own:
 
-### Shared parts
-
-| Part | Needed by | Effort |
-|---|---|---|
-| ~~Date picker, tooltips, paging, lists of members and races~~ (done) | Most forms and lists | |
-| Cached data (`DataCacheService`, `staleCache`) and `ResultsService`, `MembersService`, reached through `site` until then | Every page | High |
-| ~~Charts and maps~~ (done) | Stats, members | |
-| The Stats frame: its tabs, their underline and the swipe (`navTabs`) | Batch 8, with the router | Medium |
-
-### Pages, in the suggested order
-
-| Batch | Pages | Effort |
-|---|---|---|
-| ~~1. Simple~~ (done) | Contact, Gallery, Log in, Sign up, Forgot and Reset password, Email and Magic login, Profile | Medium |
-| ~~2. Admin lists~~ (done) | Race Types, Volunteer Jobs, Volunteer Submissions, Users, Activity Log, Email Log, Age-grading Tables, Hosted Pages, Corrections, Result Submissions | Medium |
-| 3. Larger admin | ~~Race Series, Report, Requirements, Comp Race Forms, Applications, Banners~~ (done) | Medium |
-| ~~4. Public reading~~ (done) | About age grading, Tools (2), Age and Year records, Series, Awards, Not a Cult | Medium |
-| ~~5. Members~~ (done) | Member list, bio, records, volunteer jobs, stats, head to head, year in review, and the member, bio and photo forms | High |
-| ~~6. Stats~~ (done, except the tabs) | Team, Volunteering, maps, Participation, Members, Progress map | High |
-| ~~7. Results~~ (done) | A race, a result, the Records list; results by race and by result, with their filters; the result and race forms; Submit result, Submit volunteer, Result extractor, the correction form | High |
-| 8. The end | ~~Home, with its race list, podium and runner style picker~~ (done). Menus, banner, birthdays, Stats tabs; routes to Angular's router; `Api` to Angular's own requests; remove AngularJS, bower and their libraries | High |
+- A newer Bootstrap, and with it the end of bower.
+- Titles for a few admin pages that only have the site's (Email Log, for one).

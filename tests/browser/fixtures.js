@@ -54,13 +54,31 @@ function noChartAnimation() {
     });
 }
 
+// How many requests are under way, for settled() (not the signs of life)
+function countRequests() {
+    const send = window.fetch;
+    window.requestsUnderWay = 0;
+    window.fetch = async (...what) => {
+        if (/heartbeat/.test(String(what[0]))) return send(...what);
+        window.requestsUnderWay++;
+        try {
+            const answer = await send(...what);
+            await answer.clone().arrayBuffer().catch(() => {});
+            return answer;
+        } finally {
+            // (after the page has read the answer)
+            setTimeout(() => { window.requestsUnderWay--; });
+        }
+    };
+}
+
 const test = base.test.extend({
     // Everything that went wrong in the page. Empty it in a test that means to
     // cause an error.
     problems: async ({}, use) => { await use([]); },
 
     page: async ({ page, context, problems }, use) => {
-        await context.addInitScript('(' + shiftClock + ')(' + JSON.stringify(NOW) + '); (' + noChance + ')(); (' + noChartAnimation + ')();');
+        await context.addInitScript('(' + shiftClock + ')(' + JSON.stringify(NOW) + '); (' + noChance + ')(); (' + noChartAnimation + ')(); (' + countRequests + ')();');
         await context.route(url => !ALLOWED.test(url.href), route => route.abort());
         await context.route('https://fonts.googleapis.com/**', steadyFonts);
         page.on('pageerror', err => problems.push('Error: ' + err.message));
@@ -89,18 +107,16 @@ const test = base.test.extend({
     }
 });
 
-// The page has its data and has drawn it: no request under way, no template
-// still waiting, for a moment
+// The page has its data and has drawn it: no request under way, no page still
+// being fetched, for a moment
 async function settled(page) {
     await page.waitForLoadState('load');
     await page.evaluate(async () => {
-        const app = window.angular && window.angular.element(document.documentElement).injector();
         if (document.fonts) await document.fonts.ready;
-        if (!app) return;
-        const $http = app.get('$http');
+        const frame = document.querySelector('site-frame');
         let quiet = 0;
         for (let i = 0; i < 300 && quiet < 6; i++) {
-            const busy = $http.pendingRequests.some(r => !/heartbeat/.test(r.url)) || document.querySelector('.cfp-loading-bar, #loading-bar, .ng-page-loading');
+            const busy = window.requestsUnderWay || (frame && !frame.querySelector('site-page')) || document.querySelector('#loading-bar, .site-page-loading');
             quiet = busy ? 0 : quiet + 1;
             await new Promise(resolve => setTimeout(resolve, 50));
         }

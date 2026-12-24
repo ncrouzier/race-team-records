@@ -1,4 +1,4 @@
-// Times as they are typed on a stopwatch (stopwatchTimeDirective.js)
+// Times as they are typed on a stopwatch
 
 const two = (n: number) => String(n).padStart(2, '0');
 

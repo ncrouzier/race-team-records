@@ -31,6 +31,7 @@ const parkrunCheck = require('./parkrunCheck');
 const { parkrunMetadata } = parkrunCheck;
 const { createParkrunFetcher } = require('./parkrunFetch');
 const mika = require('./mika');
+const siteStart = require('./siteStart');
 const bookmarkletRoster = require('./bookmarkletRoster');
 const rateLimit = require('express-rate-limit');
 const express = require('express');
@@ -1958,7 +1959,8 @@ module.exports = async function (app, qs, passport, async) {
         query = query.select("-createdAt -updatedAt");
 
         try {
-            query.lean().exec().then(results => {
+            // Returned: a failing query answers 500 (app/asyncErrors.js)
+            return query.lean().exec().then(results => {
                 let filteredResult = results;
                 if (req.query.filters) {
                     const filters = JSON.parse(req.query.filters);
@@ -3356,31 +3358,6 @@ module.exports = async function (app, qs, passport, async) {
             res.end('{"error" : "Achievements not updated", "status" : 500, "error" : "' + err + '"}');
         }
 
-    });
-
-    // update all pbs
-    app.get('/updatePbs', service.isAdminLoggedIn, async function (req, res) {
-        res.setHeader("Content-Type", "application/json");
-        try {
-            let memberQuery = Member.find();
-            memberQuery = memberQuery.sort("lastname");
-            let pbs = [];
-            memberQuery.exec().then(async members => {
-                if (members) {
-                    for (let member of members) {
-                        pbs.push({
-                            "member": member.firstname + " " + member.lastname,
-                            "pbs": await updatePBs(member)
-                        });
-                    }
-                    await service.invalidateSystemInfoCache();
-                    res.end('{"success" : "Pbs updated successfully", "status" : 200 , "achievements" : ' + JSON.stringify(pbs) + '}');
-                }
-            });
-
-        } catch (err) {
-            res.end('{"error" : "Pbs not updated", "status" : 500, "error" : "' + err + '"}');
-        }
     });
 
     app.get('/updatePBsandAchivements', service.isAdminLoggedIn, async function (req, res) {
@@ -5047,7 +5024,7 @@ module.exports = async function (app, qs, passport, async) {
             res.status(201).json(form);
         } catch (err) {
             console.error('Error creating comp race form:', err);
-            if (err.code === 11000) return res.status(409).json({ error: `The URL ID "${err.keyValue?.uniqueId || uniqueId}" is already taken. Please choose a different one.` });
+            if (err.code === 11000) return res.status(409).json({ error: `The URL ID "${err.keyValue?.uniqueId || req.body.uniqueId}" is already taken. Please choose a different one.` });
             res.status(500).json({ error: err.message || 'Error creating form' });
         }
     });
@@ -7102,16 +7079,12 @@ module.exports = async function (app, qs, passport, async) {
     });
 
     app.get('*', async function (req, res) {
-        const isDev = process.env.NODE_ENV !== 'production';
         // Never let a bad id or a DB hiccup break the page itself — the site's
         // default title/description still render
         const social = await socialMetaForPath(req.path, req.query).catch(function () { return null; });
         res.render('index.ejs', {
             user: req.user,
-            scriptPath: isDev ? '/dist/js/app.js' : '/dist/js/app.min.js',
-            // Baked into the image at build time; 'dev' when running locally.
-            appVersion: process.env.APP_VERSION || 'dev',
-            buildDate: process.env.BUILD_DATE || '',
+            start: siteStart(req.user),
             ogTitle: (social && social.ogTitle) || DEFAULT_OG_TITLE,
             ogDescription: (social && social.ogDescription) || DEFAULT_OG_DESCRIPTION,
             ogUrl: siteUrl() + req.originalUrl,

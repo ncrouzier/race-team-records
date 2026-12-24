@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import resultSubmissions from '../../../app/resultSubmissions.js';
 import { Day, today } from '../../shared/days';
 import { Dialogs } from '../../shared/dialogs';
 import { placesOf } from '../../shared/flags';
@@ -22,7 +23,7 @@ interface FormData {
 const NOTHING: Existing = { results: [], inRace: [], pending: 0 };
 
 // The server's own rules (app/resultSubmissions.js), in the page already
-const rules = (window as unknown as { ResultSubmissions: ResultRules }).ResultSubmissions;
+const rules: ResultRules = resultSubmissions;
 
 const text = (value = '') => new FormControl(value, { nonNullable: true });
 const place = () => new FormControl<number | null>(null);

@@ -6,7 +6,7 @@
             <div class="results-search">
                 <i class="fa fa-search"></i>
                 <input #field type="text" class="form-control input-sm" (input)="type(field.value)" placeholder="Race series..." autofocus>
-                <span class="searchclear fa fa-times-circle" [class.ng-hide]="!text()" (click)="field.value = ''; search('')"></span>
+                <span class="searchclear fa fa-times-circle" [class.is-hidden]="!text()" (click)="field.value = ''; search('')"></span>
             </div>
             <button type="button" class="mcrrc-btn" [class.is-on]="clubOnly()" (click)="toggleClub()" [attr.aria-pressed]="clubOnly()">
                 <i class="fa" [class.fa-check-square-o]="clubOnly()" [class.fa-square-o]="!clubOnly()"></i>

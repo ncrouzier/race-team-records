@@ -33,13 +33,13 @@ import { Listed, NOBODY, Runner, named } from './submit';
                         (focus)="list.open.set(true)" (keydown)="list.press($event)" (blur)="list.closeSoon()"
                         [placeholder]="past() ? 'Search past team members…' : 'Start typing your name…'" autocomplete="off" spellcheck="false"
                         role="combobox" aria-controls="runner-list" [attr.aria-expanded]="list.open() && matches().length > 0">
-                    <ul class="srf-picker-list" id="runner-list" role="listbox" [class.ng-hide]="!list.open() || !matches().length">
+                    <ul class="srf-picker-list" id="runner-list" role="listbox" [class.is-hidden]="!list.open() || !matches().length">
                         @for (one of matches(); track one._id; let i = $index) {
                             <li role="option" [attr.aria-selected]="i === list.active()" [class.is-active]="i === list.active()"
                                 (mousedown)="$event.preventDefault(); pick(one)" (mouseenter)="list.active.set(i)">{{ one.name }}</li>
                         }
                     </ul>
-                    <div class="srf-picker-empty" [class.ng-hide]="!list.open() || typed().trim().length < 2 || matches().length">
+                    <div class="srf-picker-empty" [class.is-hidden]="!list.open() || typed().trim().length < 2 || matches().length">
                         {{ past() ? 'No past member by that name.' : 'No current team member by that name.' }}
                     </div>
                     <div class="srf-picker-links">

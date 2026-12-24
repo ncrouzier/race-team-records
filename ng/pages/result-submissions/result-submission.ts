@@ -1,3 +1,4 @@
+import resultSubmissions from '../../../app/resultSubmissions.js';
 import { Member } from '../../shared/members';
 
 interface Place { country?: string; state?: string }
@@ -59,4 +60,4 @@ interface Rules {
 }
 
 // The server's own rules (app/resultSubmissions.js), in the page already
-export const rules = (window as unknown as { ResultSubmissions: Rules }).ResultSubmissions;
+export const rules: Rules = resultSubmissions;

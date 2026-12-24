@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import teamRequirements from '../../../config/teamRequirements.js';
 import { Tooltip } from '../../shared/tooltip';
 
 export interface Standard { minAgeGrade: number; minQualifying: number; minQualifyingMeters: number; minLong: number }
@@ -19,15 +20,14 @@ export interface Check extends Counts {
     next: Counts & { firstYear: number; standardRules: Standard; meetsAgeGrade: boolean; meetsLong: boolean };
 }
 
-// The server's own rules (config/teamRequirements.js), in the page already
-const rules = () => (window as unknown as { teamRequirements: {
+const rules: {
     check(stats: object): Check; describe(standard: Standard): string; qualifyingFilter(standard: Standard): { agmin: string; minmi: string | null };
-} }).teamRequirements;
+} = teamRequirements;
 // A member's stored counts (teamRequirementStats), checked
-export const checkOf = (stats: object): Check => rules().check(stats);
-export const describe = (standard: Standard): string => rules().describe(standard);
+export const checkOf = (stats: object): Check => rules.check(stats);
+export const describe = (standard: Standard): string => rules.describe(standard);
 // The filters of the results that count towards a standard (results-lists.ts)
-export const countingFilter = (standard: Standard) => rules().qualifyingFilter(standard);
+export const countingFilter = (standard: Standard) => rules.qualifyingFilter(standard);
 
 // "2/2 at 72%+ (1 mile or longer), with one 5k or longer"
 function countsText({ minAgeGrade, minQualifying, minQualifyingMeters, minLong }: Standard, { qualifyingCount, longQualifyingCount }: Counts): string {

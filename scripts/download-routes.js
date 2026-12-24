@@ -12,7 +12,7 @@ var path = require('path');
 
 var OUTPUT_DIR = path.join(__dirname, '..', 'public', 'data', 'routes');
 
-// ---- Route definitions (same as ProgressMapCtrl.js) ----
+// ---- Route definitions (same as ng/pages/stats/progress-map) ----
 var ROUTES = [
     {
         key: 'stateCapitals2',

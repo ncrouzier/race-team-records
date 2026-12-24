@@ -3787,3 +3787,133 @@ test('the weather map: another place picked', async ({ page }) => {
     await expect(map.locator('.fa-map-marker')).toHaveCount(1);
     await cards(page, '.weather-map-container', 'weather-map-picked');
 });
+
+// What is around the pages: the menus, the birthdays, the banner, the notices.
+// The window only.
+const frame = async (page, name, options = {}) => {
+    await page.waitForTimeout(400);
+    await expect(page).toHaveScreenshot('frame-' + name + '.png', { mask: jumpy(page), ...options });
+};
+const TOP = { clip: { x: 0, y: 0, width: 1280, height: 800 } };
+// The counts of what waits for an admin, which come with every answer
+const waiting = async (page, counts) => {
+    await page.route('**/api/**', async route => {
+        const answer = await route.fetch();
+        await route.fulfill({ response: answer, headers: { ...answer.headers(), ...counts } });
+    });
+};
+const ALL_WAITING = {
+    'x-unseen-activity-count': '12', 'x-pending-series-count': '3', 'x-pending-corrections-count': '1',
+    'x-pending-submissions-count': '2', 'x-pending-volunteer-submissions-count': '1'
+};
+for (const role of ['visitor', 'member', 'captain', 'admin']) {
+    test('frame: the menus, ' + role, async ({ page, loginAs, isMobile }) => {
+        await loginAs(role);
+        if (role === 'admin') await waiting(page, ALL_WAITING);
+        await open(page, '/contact');
+        if (isMobile) {
+            const bar = page.locator('.mobile-tabbar');
+            await frame(page, role + '-tabs');
+            await bar.getByRole('button', { name: 'More' }).click();
+            await frame(page, role + '-more');
+            await page.locator('.mobile-more-sheet').evaluate(sheet => { sheet.scrollTop = sheet.scrollHeight; });
+            await frame(page, role + '-more-end');
+            if (role === 'visitor') return;
+            await bar.getByRole('button', { name: 'Account' }).click();
+            await frame(page, role + '-account');
+            await page.locator('.mobile-more-close').click();
+            await expect(page.locator('.mobile-more-sheet')).toHaveCount(0);
+            return;
+        }
+        const toggles = page.locator('.navbar .dropdown-toggle'), count = await toggles.count();
+        for (let i = 0; i < count; i++) {
+            await toggles.nth(i).click();
+            await page.mouse.move(0, 0);
+            await frame(page, role + '-menu-' + i, TOP);
+        }
+        await page.keyboard.press('Escape');
+        await expect(page.locator('.navbar .open')).toHaveCount(0);
+        await page.locator('.submit-btn').click();
+        await page.mouse.move(0, 0);
+        await frame(page, role + '-submit', TOP);
+        if (role !== 'admin') return;
+        await page.mouse.click(5, 700);
+        await page.locator('.navbar .crf-nav-dot').first().hover();
+        await expect(page.locator('.tooltip')).toBeVisible();
+        await frame(page, role + '-waiting', TOP);
+    });
+}
+test('frame: the menu entry of the page one is on', async ({ page, loginAs, isMobile }) => {
+    await loginAs('admin');
+    for (const [name, url, menu] of [['records', '/records/age', 'Records'], ['results', '/results', 0], ['stats', '/stats/awards', 0], ['admin', '/race-series', 'Admin tools'], ['profile', '/profile', 0]]) {
+        await open(page, url);
+        if (menu && !isMobile) await page.locator('.navbar .dropdown-toggle', { hasText: menu }).click();
+        await page.mouse.move(0, 0);
+        const box = isMobile ? page.locator('.mobile-tabbar') : page.locator('.navbar');
+        await expect(box).toHaveScreenshot('frame-active-' + name + '.png');
+    }
+});
+test('frame: birthdays', async ({ page, isMobile }) => {
+    const NAMES = [['Robin', 'Ashdown'], ['Marco', 'Bellweather'], ['Tess', 'Calloway'], ['Ivo', 'Drummond'], ['Nadia', 'Everhart'], ['Owen', 'Fairbanks'], ['Lucia', 'Grantham'], ['Pavel', 'Holloway'],
+        ['Zoë', 'Irvington'], ['Greta', 'Kingsley'], ['Felix', 'Lattimore'], ['Quentin', 'Montgomery'], ['Bernadette', 'Northcott'], ['Alexandria', 'Oakhurst'],
+        ...'Annabelle Benedict Christina Dominique Elisabeth Frederick Genevieve Henrietta Isabella Josephine'.split(' ').map(first => [first, 'Pemberton'])].map(([first, last], n) => ({ ...teammate(first, last), _id: id('b1', n + 1) }));
+    let many = 0;
+    await page.route('**/api/members?filters*dateofbirth*', route => route.fulfill({ json: NAMES.slice(0, many) }));
+    for (many of [0, 1, 2, 3, 5, 9, 12]) {
+        await open(page, '/contact');
+        await frame(page, 'birthdays-' + many, isMobile ? {} : TOP);
+    }
+    // (those all fit on a computer's: more of them)
+    if (!isMobile) {
+        many = 24;
+        await open(page, '/contact');
+    }
+    await page.locator('.birthday-ribbon-more .dropdown-toggle').click();
+    await page.mouse.move(0, 0);
+    await frame(page, 'birthdays-list');
+    if (isMobile) return;
+    // The window made narrower, and wide again
+    many = 5;
+    await open(page, '/contact');
+    await page.setViewportSize({ width: 800, height: 900 });
+    await frame(page, 'birthdays-narrow');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await frame(page, 'birthdays-5', TOP);
+});
+test('frame: the banner', async ({ page, isMobile }) => {
+    const picture = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="250"><rect width="1140" height="250" fill="#357"/><circle cx="900" cy="120" r="90" fill="#fc6"/></svg>');
+    let banner;
+    await page.route('**/api/banners?*', route => route.fulfill({ json: [banner] }));
+    for (const [name, more] of [['left', { titlePosition: 'left', copyright: { name: 'A. Photographer', url: 'https://example.com/', color: '#ff0' } }], ['plain', {}], ['center', { titlePosition: 'center', copyright: { name: 'No Color', url: 'https://example.com/' } }]]) {
+        banner = { url: picture, ...more };
+        await open(page, '/contact');
+        await frame(page, 'banner-' + name, isMobile ? {} : TOP);
+    }
+});
+test('frame: the footer, and a page that cannot be loaded', async ({ page, problems }) => {
+    await open(page, '/contact');
+    await expect(page.locator('footer')).toHaveScreenshot('frame-footer.png');
+    await page.route('**/dist/ng/**', route => route.abort());
+    await page.locator('footer').getByText('About Age Grading').click();
+    await expect(page.getByText('This page could not be loaded.')).toBeVisible();
+    await frame(page, 'not-loaded');
+    expect(problems.splice(0).length).toBeGreaterThan(0);
+});
+test('frame: the notices', async ({ page, loginAs, problems }) => {
+    await loginAs('admin');
+    await open(page, '/racetypes');
+    await page.route('**/api/racetypes/**', route => route.fulfill({ status: 500, json: {} }));
+    for (let i = 0; i < 2; i++) {
+        await page.getByTitle('Remove race type').first().click();
+        await page.locator('.modal-dialog').getByRole('button', { name: 'Yes' }).click();
+        await expect(page.locator('.cg-notify-message')).toHaveCount(i + 1);
+    }
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(700);
+    await expect(page.locator('.cg-notify-message').first()).toHaveScreenshot('frame-notice.png');
+    const places = await page.locator('.cg-notify-message').evaluateAll(all => all.map(one => { const at = one.getBoundingClientRect(); return [at.top, at.right].map(Math.round); }));
+    expect(places).toEqual([[expect.any(Number), page.viewportSize().width - 15], [10, page.viewportSize().width - 15]]);
+    await expect(page.locator('.cg-notify-message')).toHaveCount(0);
+    problems.splice(0);
+});
+

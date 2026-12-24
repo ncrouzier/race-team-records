@@ -1,3 +1,4 @@
+import correctionRequests from '../../../app/correctionRequests.js';
 import { Member } from '../../shared/members';
 
 type Person = Pick<Member, '_id' | 'firstname' | 'lastname'>;
@@ -42,4 +43,4 @@ interface Rules {
 }
 
 // The server's own rules (app/correctionRequests.js), in the page already
-export const rules = (window as unknown as { CorrectionRequests: Rules }).CorrectionRequests;
+export const rules: Rules = correctionRequests;

@@ -3,7 +3,7 @@ import { Directive, ElementRef, OnDestroy, afterNextRender, inject } from '@angu
 const phone = window.matchMedia('(max-width: 767px)');
 
 // A row of tabs that swipes sideways on a phone, with a ‹ or › at each end
-// that has more of them (navTabs in otherDirectives.js, for the site's own)
+// that has more of them
 @Directive({ selector: 'ul[appTabRow]', host: { '(scroll)': 'update()', '(window:resize)': 'update()' } })
 export class TabRow implements OnDestroy {
     private readonly row = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -28,8 +28,13 @@ export class TabRow implements OnDestroy {
 
     private showCurrent(): void {
         const tab = this.row.querySelector<HTMLElement>('li.active');
-        if (tab && phone.matches) this.row.scrollLeft = tab.offsetLeft - (this.row.clientWidth - tab.offsetWidth) / 2;
+        if (tab) this.center(tab, false);
         this.update();
+    }
+
+    // Scrolls to have this tab in the middle
+    center(tab: HTMLElement, smooth: boolean): void {
+        if (phone.matches) this.row.scrollTo({ left: tab.offsetLeft - (this.row.clientWidth - tab.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'instant' });
     }
 
     private arrow(side: 'left' | 'right', label: string): HTMLElement {

@@ -1,0 +1,150 @@
+/* Small parts of the site, first styled by libraries of its AngularJS days
+   (their looks are kept). The rest of each is in public/less/mcrrc.less. */
+
+/* The loading bar (ng/site/loading-bar.ts), from angular-loading-bar, MIT */
+#loading-bar,
+#loading-bar-spinner {
+    pointer-events: none;
+}
+
+#loading-bar .bar {
+    transition: width 350ms;
+    background: #29d;
+    position: fixed;
+    z-index: 10002;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    border-bottom-right-radius: 1px;
+    border-top-right-radius: 1px;
+}
+
+#loading-bar .peg {
+    position: absolute;
+    width: 70px;
+    right: 0;
+    top: 0;
+    height: 2px;
+    opacity: .45;
+    box-shadow: #29d 1px 0 6px 1px;
+    border-radius: 100%;
+}
+
+#loading-bar-spinner {
+    display: block;
+    position: fixed;
+    z-index: 10002;
+    top: 10px;
+    left: 10px;
+}
+
+#loading-bar-spinner .spinner-icon {
+    width: 14px;
+    height: 14px;
+    border: solid 2px transparent;
+    border-top-color: #29d;
+    border-left-color: #29d;
+    border-radius: 50%;
+    animation: loading-bar-spinner 400ms linear infinite;
+}
+
+@keyframes loading-bar-spinner {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* The notices at the top right (ng/site/notices.ts), from angular-notify, MIT */
+.cg-notify-message {
+    position: fixed;
+    top: 0;
+    right: 15px;
+    z-index: 9999;
+    max-width: 400px;
+    padding: 15px;
+    border-radius: 4px;
+    transition: top 0.5s ease-out, opacity 0.2s ease-out;
+    visibility: hidden;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
+}
+
+.cg-notify-message-words {
+    text-align: left;
+    font-size: 12px;
+}
+
+.cg-notify-close {
+    position: absolute;
+    top: 0;
+    right: 3px;
+    padding: 0;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 15px;
+    color: #000;
+    text-shadow: 0 1px 0 #fff;
+    opacity: .2;
+}
+
+.cg-notify-close:hover,
+.cg-notify-close:focus {
+    opacity: .5;
+}
+
+/* The question of a small pop-up (ng/shared/confirm-dialog.ts), from
+   angular-dialog-service, MIT */
+.dialog-header-confirm {
+    background-color: #333;
+}
+
+.dialog-header-confirm h4,
+.dialog-header-confirm span {
+    color: #fff;
+}
+
+/* The searchable lists (ng/shared/search-select.ts, multi-select.ts), from
+   ui-select, MIT, over select2.css */
+.ui-select-highlight {
+    font-weight: bold;
+}
+
+.ui-select-choices-row:hover {
+    background-color: #f5f5f5;
+}
+
+.select2-result-single {
+    padding-left: 0;
+}
+
+.ui-select-multiple .ui-select-match-item {
+    position: relative;
+}
+
+/* One in a window is moved to the end of the page while open: above the window */
+body > .select2-container.open {
+    z-index: 9999;
+}
+
+/* Opening upwards */
+.ui-select-container[theme="select2"].direction-up .ui-select-match {
+    border-radius: 0 0 4px 4px;
+}
+
+.ui-select-container[theme="select2"].direction-up .ui-select-dropdown {
+    border-radius: 4px 4px 0 0;
+    border-top-width: 1px;
+    border-top-style: solid;
+    box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.25);
+    margin-top: -4px;
+}
+
+.ui-select-container[theme="select2"].direction-up .ui-select-dropdown .select2-search {
+    margin-top: 4px;
+}
+
+.ui-select-container[theme="select2"].direction-up.select2-dropdown-open .ui-select-match {
+    border-bottom-color: #5897fb;
+}

@@ -1,0 +1,171 @@
+<nav class="mobile-tabbar" aria-label="Main">
+    <a menuLink="/" [class.active]="!sheet() && page.on('/')" (click)="sheet.set(null)">
+        <i class="fa fa-home"></i><span>Home</span></a>
+    <a menuLink="/results" (click)="sheet.set(null)" [class.active]="!sheet() && page.results()">
+        <i class="fa fa-list"></i><span>Results</span></a>
+    <a menuLink="/members" (click)="sheet.set(null)" [class.active]="!sheet() && page.on('/members')">
+        <i class="fa fa-users"></i><span>Members</span></a>
+    <a menuLink="/records" (click)="sheet.set(null)" [class.active]="!sheet() && page.on('/records')">
+        <i class="fa fa-trophy"></i><span>Records</span></a>
+    <button type="button" (click)="toggle('more')" [class.active]="sheet() === 'more'"
+        aria-haspopup="dialog" [attr.aria-expanded]="sheet() === 'more'">
+        <i class="fa" [class]="sheet() === 'more' ? 'fa-times' : 'fa-bars'"></i><span>More</span>
+        @if (user?.role === 'admin' && waiting.toDo()) {<span class="mobile-tab-dot"></span>}
+    </button>
+    @if (user) {
+    <button type="button" class="mobile-tab-account" (click)="toggle('account')"
+        [class.active]="sheet() ? sheet() === 'account' : page.on('/profile')"
+        aria-haspopup="dialog" [attr.aria-expanded]="sheet() === 'account'">
+        <span appUserAvatar></span> <span>Account</span>
+        @if (user.role === 'admin' && waiting.activity()) {<span class="mobile-tab-dot"></span>}
+    </button>
+    } @else {
+    <a menuLink="/login" (click)="sheet.set(null)" [class.active]="!sheet() && page.on('/login', '/signup')">
+        <i class="fa fa-sign-in"></i><span>Log in</span></a>
+    }
+</nav>
+
+@if (user && sheet() === 'account') {<div class="mobile-more">
+    <div class="mobile-more-backdrop" (click)="sheet.set(null)"></div>
+    <div class="mobile-more-sheet" role="dialog" aria-label="Account">
+        <div class="mobile-more-head">
+            <div class="mobile-more-user">
+                <span appUserAvatar></span> <span>{{ user.username }}</span>
+            </div>
+            <button type="button" class="mobile-more-close" (click)="sheet.set(null)" aria-label="Close"><i class="fa fa-times"></i></button>
+        </div>
+        <div class="mobile-more-links mobile-more-account">
+            @if (user.member) {
+            <a siteLink [href]="'/members/' + user.member.username" (click)="sheet.set(null)"><i class="fa fa-user"></i> My Page</a>
+            }
+            <a menuLink="/profile" (click)="sheet.set(null)"><i class="fa fa-cog"></i> My Account</a>
+            <a href="/logout"><i class="fa fa-sign-out"></i> Log out</a>
+        </div>
+        @if (user.role === 'admin' && waiting.activity()) {<div class="mobile-more-links mobile-more-activity">
+            <a menuLink="/activitylogs" (click)="sheet.set(null)"><i class="fa fa-list-alt"></i> New activity log entries
+                <span class="crf-unseen-badge">{{ waiting.activity() }}</span></a>
+        </div>}
+    </div>
+</div>
+}
+
+@if (sheet() === 'more') {<div class="mobile-more">
+    <div class="mobile-more-backdrop" (click)="sheet.set(null)"></div>
+    <div class="mobile-more-sheet" role="dialog" aria-label="Menu">
+        <div class="mobile-more-head">
+            <div class="mobile-more-title">Menu</div>
+            <button type="button" class="mobile-more-close" (click)="sheet.set(null)" aria-label="Close menu"><i class="fa fa-times"></i></button>
+        </div>
+
+        <div class="mobile-more-group">
+            <div class="mobile-more-heading"><i class="fa fa-plus-circle"></i> Submit</div>
+            <div class="mobile-more-links">
+                <a menuLink="/submit-result" (click)="sheet.set(null)">Submit a Result</a>
+                <a menuLink="/submit-volunteer" (click)="sheet.set(null)">Submit a Volunteer Job</a>
+            </div>
+        </div>
+
+        <div class="mobile-more-group">
+            <div class="mobile-more-heading"><i class="fa fa-list"></i> Results</div>
+            <div class="mobile-more-links">
+                <a menuLink="/results" (click)="sheet.set(null)">Team Results</a>
+                <a menuLink="/individualresults" [anew]="true" (click)="sheet.set(null)">Individual Results</a>
+                <a menuLink="/series" (click)="sheet.set(null)">Race Series</a>
+            </div>
+        </div>
+
+        <div class="mobile-more-group">
+            <div class="mobile-more-heading"><i class="fa fa-trophy"></i> Records</div>
+            <div class="mobile-more-links">
+                <a menuLink="/records" (click)="sheet.set(null)">Best Performances</a>
+                <a menuLink="/records/age" (click)="sheet.set(null)">Records by Age</a>
+                <a menuLink="/records/year" (click)="sheet.set(null)">Records by Year</a>
+            </div>
+        </div>
+
+        <div class="mobile-more-group">
+            <div class="mobile-more-heading"><i class="fa fa-bar-chart"></i> Stats</div>
+            <div class="mobile-more-links">
+                <a menuLink="/stats/team" (click)="sheet.set(null)">Racing Stats</a>
+                <a menuLink="/stats/volunteering" (click)="sheet.set(null)">Volunteering</a>
+                @if (user?.role === 'admin' || user?.role === 'captain') {
+                <a menuLink="/stats/participation" (click)="sheet.set(null)">Participation</a>
+                <a menuLink="/stats/members" (click)="sheet.set(null)">Members</a>
+                }
+                <a menuLink="/stats/awards" (click)="sheet.set(null)">Awards</a>
+                <a menuLink="/stats/year-in-review" (click)="sheet.set(null)">Year in Review</a>
+                <a menuLink="/stats/us-map" (click)="sheet.set(null)">US Map</a>
+                <a menuLink="/stats/world-map" (click)="sheet.set(null)">World Map</a>
+                <a menuLink="/stats/progress-map" (click)="sheet.set(null)">Progress Map</a>
+            </div>
+        </div>
+
+        <div class="mobile-more-group">
+            <div class="mobile-more-heading"><i class="fa fa-wrench"></i> Tools</div>
+            <div class="mobile-more-links">
+                <a menuLink="/tools/agegrade" (click)="sheet.set(null)">Age Grade</a>
+                <a menuLink="/tools/paceAdjustment" (click)="sheet.set(null)">Temperature + Dew Point adjustment</a>
+                <a menuLink="/about-agegrading" (click)="sheet.set(null)">About Age Grading</a>
+            </div>
+        </div>
+
+        @if (user?.role === 'captain') {
+        <div class="mobile-more-group">
+            <div class="mobile-more-heading"><i class="fa fa-users"></i> Captain tools</div>
+            <div class="mobile-more-links">
+                <a menuLink="/volunteer-jobs" (click)="sheet.set(null)">Volunteer Jobs</a>
+                <a menuLink="/stats/requirements" (click)="sheet.set(null)">Team Requirements</a>
+                <a menuLink="/comp-race-forms" (click)="sheet.set(null)">Comp Race Forms</a>
+                <a menuLink="/applications" (click)="sheet.set(null)">Team Applications</a>
+                <a menuLink="/email-log" (click)="sheet.set(null)">Email Log</a>
+            </div>
+        </div>
+        }
+
+        @if (user?.role === 'admin') {
+        <div class="mobile-more-group mobile-more-admin">
+            <div class="mobile-more-heading"><i class="fa fa-flag-checkered"></i> Admin: results &amp; races</div>
+            <div class="mobile-more-links">
+                <a menuLink="/result-submissions" (click)="sheet.set(null)">Result Submissions
+                    @if (waiting.submissions()) {<span class="crf-unseen-badge">{{ waiting.submissions() }}</span>}</a>
+                <a menuLink="/tools/result-extractor" (click)="sheet.set(null)">Result Extractor</a>
+                <a menuLink="/racetypes" (click)="sheet.set(null)">Race Types</a>
+                <a menuLink="/race-series" (click)="sheet.set(null)">Race Series
+                    @if (waiting.series()) {<span class="crf-unseen-badge">{{ waiting.series() }}</span>}</a>
+                <a menuLink="/corrections" (click)="sheet.set(null)">Correction Requests
+                    @if (waiting.corrections()) {<span class="crf-unseen-badge">{{ waiting.corrections() }}</span>}</a>
+                <a menuLink="/agegrading-tables" (click)="sheet.set(null)">Age Grading Tables</a>
+            </div>
+            <div class="mobile-more-heading"><i class="fa fa-users"></i> Admin: team</div>
+            <div class="mobile-more-links">
+                <a menuLink="/applications" (click)="sheet.set(null)">Team Applications</a>
+                <a menuLink="/stats/requirements" (click)="sheet.set(null)">Team Requirements</a>
+                <a menuLink="/comp-race-forms" (click)="sheet.set(null)">Comp Race Forms</a>
+                <a menuLink="/volunteer-jobs" (click)="sheet.set(null)">Volunteer Jobs</a>
+                <a menuLink="/volunteer-submissions" (click)="sheet.set(null)">Volunteer Submissions
+                    @if (waiting.volunteer()) {<span class="crf-unseen-badge">{{ waiting.volunteer() }}</span>}</a>
+            </div>
+            <div class="mobile-more-heading"><i class="fa fa-globe"></i> Admin: site</div>
+            <div class="mobile-more-links">
+                <a menuLink="/hosted-pages" (click)="sheet.set(null)">Hosted Pages</a>
+                <a menuLink="/banners" (click)="sheet.set(null)">Banners</a>
+                <a menuLink="/users" (click)="sheet.set(null)">Users</a>
+            </div>
+            <div class="mobile-more-heading"><i class="fa fa-file-text-o"></i> Admin: reports &amp; logs</div>
+            <div class="mobile-more-links">
+                <a menuLink="/report" (click)="sheet.set(null)">Create Report</a>
+                <a menuLink="/activitylogs" (click)="sheet.set(null)">Activity Log
+                    @if (waiting.activity()) {<span class="crf-unseen-badge">{{ waiting.activity() }}</span>}</a>
+                <a menuLink="/email-log" (click)="sheet.set(null)">Email Log</a>
+            </div>
+        </div>
+        }
+
+        <div class="mobile-more-group">
+            <div class="mobile-more-links mobile-more-external">
+                <a href="https://www.instagram.com/mcrrc_racing" target="_blank"><img src="/images/instagramicon.svg" width="14" height="14" alt=""> Instagram</a>
+                <a href="https://www.mcrrc.org" target="_blank" rel="noopener">MCRRC</a>
+            </div>
+        </div>
+    </div>
+</div>}

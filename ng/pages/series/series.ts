@@ -1,5 +1,5 @@
 // The public race series: what the server or the browser's own race list gives
-// (SeriesService.js, app/raceSeriesStats.js)
+// (ng/site/data/series.ts, app/raceSeriesStats.js)
 
 export interface Person { _id: string; firstname: string; lastname: string; username: string }
 

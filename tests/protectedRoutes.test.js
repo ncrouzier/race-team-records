@@ -27,7 +27,7 @@ beforeAll(async () => {
     });
     // Looked up once as the routes load
     jest.spyOn(require('../app/models/systeminfo'), 'findOne').mockResolvedValue({});
-    await require('../app/routes')(app, null, {}, null);
+    await require('../app/routes')(app, null, {});
     server = await new Promise(resolve => { const s = app.listen(0, () => resolve(s)); });
     base = 'http://127.0.0.1:' + server.address().port;
 });

@@ -73,6 +73,7 @@ instead of staying blank (`#not-loaded`).
 | `npm run dev` | The site, rebuilt on every change |
 | `npm run build:ng` | Builds the pages, and checks their types |
 | `npm run build` | Everything. The Docker image and CI run this one |
+| `npm run prod` | Builds everything and runs the site as in production |
 | `npm test` | Unit tests |
 | `npm run test:browser` | Browser tests, with pictures (`tests/browser/README.md`) |
 | `npm run lint` | Mistakes in the server's code |

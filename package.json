@@ -1,45 +1,41 @@
 {
+  "name": "mcrrc-race-team-records",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Results, records and members of the MCRRC Racing Team",
+  "main": "server.js",
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
     "start": "node server.js",
+    "dev": "npm run build:libs && run-p server watch:css watch:ng",
     "server": "nodemon server.js",
-    "server:prod": "NODE_ENV=production nodemon server.js",
-    "lint": "eslint .",
-    "build:css": "node scripts/build-css.mjs",
-    "db:restore": "scripts/restore-local.sh",
-    "photos:import": "node scripts/import-member-photos.js",
-    "copy:assets": "node scripts/copy-libs.mjs",
-    "build:ng": "ng build",
-    "build": "npm run build:css && npm run build:ng && npm run copy:assets",
-    "watch:css": "chokidar 'public/less/**/*.less' 'public/css/**/*.css' -c 'npm run build:css' --initial",
+    "watch:css": "node --watch-preserve-output --watch-path=public/less --watch-path=public/css scripts/build-css.mjs",
     "watch:ng": "ng build --configuration development --watch",
-    "watch": "run-p watch:css watch:ng",
-    "dev": "npm run build:css && npm run copy:assets && run-p server watch",
-    "prod": "npm run build && run-p server:prod watch",
-    "migrate:cross-country-to-trail": "node migrations/migrate-cross-country-to-trail.js",
-    "migrate:race-series": "node migrations/backfill-race-series.js",
+    "build": "npm run build:libs && npm run build:css && npm run build:ng",
+    "build:libs": "node scripts/copy-libs.mjs",
+    "build:css": "node scripts/build-css.mjs",
+    "build:ng": "ng build",
+    "prod": "npm run build && NODE_ENV=production npm start",
+    "lint": "eslint .",
     "test": "jest",
     "test:browser": "playwright test -c tests/browser/playwright.config.js",
     "test:browser:update": "playwright test -c tests/browser/playwright.config.js --project=desktop --project=phone --update-snapshots=all",
-    "test:browser:behaviour": "BROWSER_TESTS_ONLY_BEHAVIOUR=1 playwright test -c tests/browser/playwright.config.js --project=behaviour"
-  },
-  "name": "mcrrc-race-team-records",
-  "main": "server.js",
-  "version": "1.0.0",
-  "engines": {
-    "node": ">=24 <25"
+    "test:browser:behaviour": "BROWSER_TESTS_ONLY_BEHAVIOUR=1 playwright test -c tests/browser/playwright.config.js --project=behaviour",
+    "db:restore": "scripts/restore-local.sh",
+    "photos:import": "node scripts/import-member-photos.js"
   },
   "dependencies": {
     "@tensorflow/tfjs-backend-wasm": "^4.22.0",
     "@tensorflow/tfjs-core": "^4.22.0",
     "@vladmandic/face-api": "^1.7.15",
-    "async": "~3.2.4",
     "axios": "^1.21.1",
     "bcryptjs": "^2.4.3",
     "cheerio": "^1.0.0",
     "compression": "^1.8.2",
     "connect-flash": "^0.1.1",
     "connect-mongo": "6.0.0",
-    "cookie-parser": "~1.4.7",
     "dotenv": "^17.0.0",
     "ejs": "^3.1.10",
     "express": "^4.22.3",
@@ -67,8 +63,7 @@
     "@angular/router": "^22.3.4",
     "@playwright/test": "^1.66.1",
     "bootstrap": "3.3.7",
-    "chokidar-cli": "^3.0.0",
-    "clean-css-cli": "^5.6.3",
+    "clean-css": "^5.3.3",
     "datamaps": "0.5.8",
     "eslint": "^10.1.0",
     "font-awesome": "4.5.0",
@@ -79,8 +74,12 @@
     "npm-run-all2": "^8.0.4",
     "rxjs": "^7.8.2",
     "tinymce": "5.10.9",
-    "tslib": "^2.9.1",
     "typescript": "~6.0.0"
+  },
+  "overrides": {
+    "nodemon": {
+      "minimatch": "^11.0.9"
+    }
   },
   "nodemonConfig": {
     "watch": [
@@ -103,11 +102,6 @@
     ],
     "moduleNameMapper": {
       "^sanitize-html$": "<rootDir>/tests/support/sanitize-html.js"
-    }
-  },
-  "overrides": {
-    "nodemon": {
-      "minimatch": "^11.0.9"
     }
   }
 }

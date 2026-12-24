@@ -40,10 +40,8 @@ var passport = require('passport');
 var flash = require('connect-flash');
 
 var morgan = require('morgan');
-var cookieParser = require('cookie-parser');
 
 var crypto = require('crypto');
-var async = require('async');
 
 var favicon = require('serve-favicon');
 
@@ -149,7 +147,6 @@ require('./config/mail')(); // sets the global `transport` the routes send email
 
 // set up our express application
 app.use(morgan('dev')); // log every request to the console
-app.use(cookieParser(process.env.SESSION_SECRET)); // read cookies (needed for auth)
 app.use(express.urlencoded({
     extended: true
 }));
@@ -305,7 +302,7 @@ require('./app/yearInReviewRoutes.js')(app);
 require('./app/emailLogRoutes.js')(app);
 require('./app/onThisDayRoutes.js')(app);
 require('./app/memberRecordsRoutes.js')(app);
-require('./app/routes.js')(app, qs, passport, async); // load our routes and pass in our app and fully configured passport
+require('./app/routes.js')(app, qs, passport); // load our routes and pass in our app and fully configured passport
 
 
 

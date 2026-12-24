@@ -35,8 +35,8 @@ Portainer **~17 MB**.
 
 The image is already built and published — `.github/workflows/deploy.yml` runs
 on GitHub's native amd64 runners and pushes to GHCR. The droplet never builds
-anything, which matters: `npm ci` pulls ~550 MB of devDependencies and terser
-runs over 5 MB of JS, neither of which belongs next to a live database on a
+anything, which matters: `npm ci` pulls hundreds of MB of devDependencies and
+Angular's build is heavy, neither of which belongs next to a live database on a
 1 vCPU box.
 
 Make the GHCR package pullable. Either flip it to public on the package's

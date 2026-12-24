@@ -235,7 +235,7 @@ async function fetchViaJina(url) {
     return { note: note };
 }
 
-module.exports = async function (app, qs, passport, async) {
+module.exports = async function (app, qs, passport) {
 
     const User = require('./models/user');
 
@@ -1046,44 +1046,14 @@ module.exports = async function (app, qs, passport, async) {
     });
 
 
-    app.get('/api/members/:member_id/pbs', function (req, res) {
+    app.get('/api/members/:member_id/pbs', async function (req, res) {
         const pbraces = ['1 mile', '5k', '5 miles', '10k', '10 miles', 'Half Marathon', 'Marathon'];
-        let pbs = [];
-        let calls = [];
-
-        pbraces.forEach(function (pb) {
-            calls.push(function (callback) {
-                let query = Result.find({
-                    'members._id': req.params.member_id,
-                    'race.racetype.name': pb
-                });
-                query = query.sort('time');
-                try {
-                    query.exec().then(results => {
-                        if (results.length > 0) {
-                            pbs.push(results[0]);
-                            callback(null);
-                        } else {
-                            callback(null);
-                        }
-                    });
-                } catch (err) {
-                    return callback(err);
-                }
-
-            });
-        });
-
-        async.parallel(calls, function (err) {
-            /* this code will run after all calls finished the job or
-               when any of the calls passes an error */
-            if (err)
-                return res.send(err);
-
-            //sort
-            pbs.sort(service.sortResultsByDistance);
-            res.json(pbs);
-        });
+        // The best at each distance. A failing query answers 500 (app/asyncErrors.js)
+        const pbs = await Promise.all(pbraces.map(pb => Result.findOne({
+            'members._id': req.params.member_id,
+            'race.racetype.name': pb
+        }).sort('time')));
+        res.json(pbs.filter(Boolean).sort(service.sortResultsByDistance));
     });
 
     // create member

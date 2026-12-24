@@ -6,8 +6,8 @@ import { Member } from './members';
 export interface RaceType { _id: string; name: string; surface: string; meters: number; miles: number; isVariable?: boolean }
 // An icon or a word an admin gave a race or a result
 export interface CustomOption { name: string; text?: string; value: string; width?: string; height?: string }
-export interface Achievement { name: string; text: string; value?: { raceCount?: number } }
-export interface Leg { legType: string; distanceName?: string; order?: number; legName?: string; time?: number; isTransition?: boolean }
+export interface Achievement { name: string; text: string; value?: { raceCount?: number; state?: string; country?: string; locationName?: string } }
+export interface Leg { legType: string; distanceName?: string; order?: number; legName?: string; time?: number; isTransition?: boolean; meters?: number; miles?: number }
 export interface PhotoLink { url?: string; label?: string }
 
 export interface Race {
@@ -38,6 +38,9 @@ export interface Result {
     resultlink?: string;
     // Open or Master, that day
     category?: string;
+    // Counts for the records and the standings
+    isRecordEligible?: boolean;
+    miles?: number;
     legs?: Leg[];
     achievements?: Achievement[];
     customOptions?: CustomOption[];

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Signal, booleanAttribute, computed, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Signal, booleanAttribute, computed, input, linkedSignal, output } from '@angular/core';
 
 // A long list, a page at a time (dir-paginate):
 //   protected readonly paging = new Paging(this.jobs, 25);
@@ -6,12 +6,15 @@ import { ChangeDetectionStrategy, Component, Signal, booleanAttribute, computed,
 //   <app-pages [paging]="paging" />
 // with fewer numbers, and « and » to the first and last: <app-pages [paging]="paging" [links]="5" ends />
 export class Paging<T> {
-    readonly last = computed(() => Math.max(1, Math.ceil(this.all().length / this.size)));
+    readonly last = computed(() => Math.max(1, Math.ceil(this.all().length / this.size())));
     // A search that leaves fewer pages goes to the last one
     readonly page = linkedSignal<number, number>({ source: () => this.last(), computation: (last, before) => Math.min(before?.value ?? 1, last) });
-    readonly rows = computed(() => this.all().slice((this.page() - 1) * this.size, this.page() * this.size));
+    readonly rows = computed(() => this.all().slice((this.page() - 1) * this.size(), this.page() * this.size()));
 
-    constructor(private readonly all: Signal<readonly T[]>, private readonly size: number) {}
+    private readonly size: () => number;
+
+    // size: a signal where the visitor chooses it
+    constructor(private readonly all: Signal<readonly T[]>, size: number | Signal<number>) { this.size = typeof size === 'number' ? () => size : size; }
 
     go(page: number): void {
         if (page >= 1 && page <= this.last()) this.page.set(page);
@@ -56,11 +59,15 @@ export function pageLinks(page: number, last: number, links = LINKS): PageLink[]
 export class Pages {
     readonly paging = input.required<Paging<unknown>>();
     readonly links = input(LINKS);
+    // Another page was asked for
+    readonly turned = output<void>();
     readonly ends = input(false, { transform: booleanAttribute });
     protected readonly numbers = computed(() => pageLinks(this.paging().page(), this.paging().last(), this.links()));
 
     protected go(event: Event, link: PageLink): void {
         event.preventDefault();
-        if (link !== '...') this.paging().go(link);
+        if (link === '...') return;
+        this.paging().go(link);
+        this.turned.emit();
     }
 }

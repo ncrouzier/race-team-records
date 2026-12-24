@@ -33,8 +33,8 @@ const RACETYPES = [
     ['3000m', 'track', 3000, false, true],
     ['10k', 'trail', 10000, false, false],
     ['50k', 'ultra', 50000, false, false],
-    ['Odd trail distance', 'trail', undefined, true, false],
-    ['Multisport', 'multiple', undefined, true, false]
+    ['Odd trail distance', 'trail', null, true, false],
+    ['Multisport', 'multiple', null, true, false]
 ].map((t, i) => ({
     _id: id('a1', i + 1), name: t[0], surface: t[1], meters: t[2], miles: t[2] && t[2] / 1609.344,
     isVariable: t[3], hasAgeGradedInfo: t[4], createdAt: day('2015-01-01'), updatedAt: day('2015-01-01')

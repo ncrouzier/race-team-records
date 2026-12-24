@@ -25,7 +25,6 @@ const libFiles = [
     'public/libs/angular-dialog-service/dist/dialogs.min.js',
     'public/libs/angular-local-storage/dist/angular-local-storage.min.js',
     'public/libs/moment/min/moment.min.js',
-    pick('public/libs/nouislider/dist/nouislider'),
     'config/teamRequirements.js',
     'config/locations.js',
     'config/returnPath.js',

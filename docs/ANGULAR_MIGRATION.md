@@ -59,9 +59,12 @@ exactly as before and never downloads Angular.
   moved page opens them through the bridge: `site.editResult()`, `editRace()`,
   `addResult()` and `addResultLike()` give what was saved, or null. The request or submission passed is shown above
   the form, whose tick boxes write in that object (`keepOpen`, `addPhotoLink`).
-- **The legs of a multisport result** (`site.showLegs()`) wait for the second part
-  of batch 7, and the form to suggest a correction (`site.suggestCorrection()`)
-  for the fourth, with Submit result, which shares its parts.
+- **The form to suggest a correction** (`site.suggestCorrection()`) waits for the
+  fourth part of batch 7, with Submit result, which shares its parts.
+- **Filters in the address.** A page writes them with `site.setParams()` and reads
+  them again in `site.watchParams()`, which is told of every change but its own
+  (another link to the page one is on). They wait for the link that opened the
+  page to finish, or Back would skip the page before.
 - **One race and one result come from AngularJS's services** (`site.race()`,
   `site.resultDetail()`, `site.seriesOfRace()`): they answer from the race list
   this browser keeps when they can.
@@ -121,6 +124,7 @@ In `ng/shared/`. Each file starts with an example.
 | Links to a list of results | `results-lists.ts` | `$state.go('/results', { search })` |
 | Text editor (TinyMCE) | `rich-text.ts` | `app-tinymce` (removed) |
 | Libraries loaded when needed | `lazy-load.ts` | `LazyLoadService.js`, which keeps Leaflet for the pace tool's weather map |
+| The legs of a multisport result | `legs-dialog.ts` | `resultDetailsModal`, which stays for Home |
 | A row lit under the pointer | `hover-lit.ts` | `ng-class="{hoverlistbg: hover}"` |
 | A photo to upload: its checks and size | `photo.ts` | Copied in each form |
 | Form fields | `fields.ts` | `required`, `ng-minlength`... |
@@ -452,13 +456,39 @@ standings and their links, chart, bars, years and equivalent times. All the same
   from where they were. Nothing else moved.
 - Pressing Back within milliseconds of opening a page, before it has started, can
   make it ask for something named "null" (a 404, on a page that is already gone).
-  The tests wait for the page first. Leaving the lists of results that fast also
-  logs an error from the sliders of their filters, until the second part of batch 7.
+  The tests wait for the page first.
 - A test that adds a result to a race waiting to join a series confirms it there:
   use an edition already in its series.
 - Deleted with them: `achievement-feed`, `result-pace-raceinfo`, `ranking-result`,
   the `secondsToTimeDiff` filter and `getRaceVolunteerJobs`. The `result-icon`,
-  `race-photos` and `result-pace` directives stay for the lists of results.
+  `race-photos` and `result-pace` directives stay for the race list on Home.
+
+### The results by race and by result
+
+| Page | Date | Differences |
+|---|---|---|
+| Both, their filters | Dec 23, 2026 | Picking a race type, place or member empties its list again (it kept showing the last one, even once removed). A range being typed is left alone until one leaves the field. A place without races stays as a filter, with no results, instead of being dropped. The members' tooltip says what the list does with them. Fetched only when opened: the sliders (noUiSlider) |
+| By race | Dec 23, 2026 | The order picked stays when the filters change. The question before removing a race says "race", not "result". After an admin's change, that race at once and then the whole list are asked again |
+| By result | Dec 23, 2026 | "Age grade up to 70%" leaves out results without an age grade, as by race. The menu of a row closes when it asks to confirm |
+
+Compared with the old code's on the real data (2,597 races, 8,679 results): the
+choices of the filters, 110 sets of filters by race and 145 by result, with their
+addresses, counts and tags, every order, and every cell of the rows. The same, but
+for the two differences above and for results at exactly the same pace, now newest
+first (rounding decided before).
+
+- `filters.ts` (the panel's), `race-list.ts` and `result-list.ts` hold what the
+  pages work out, without Angular: `tests/resultLists.test.js`.
+- `every-race.ts` has the races, and asks for them again. `filter-counts.ts` counts
+  the filters for Analytics, under the same names as before.
+- `cell-tips.ts`: one tooltip for the whole list by result, not one per cell.
+- The browser scrolls to a field with the autofocus one frame after it is drawn: a
+  page that scrolls elsewhere on arrival must wait for the next frame.
+- A static attribute on a component stays in the page: `placeholder="x"` for an
+  input of that name also made the wrapper match. Write `[placeholder]="'x'"`.
+- The invented team's missing values are now left out rather than null, as in the
+  real database (`tests/browser/server.js`).
+- Home still uses the AngularJS `race-list`, with its dialog of legs.
 
 ## What is left
 
@@ -485,5 +515,5 @@ standings and their links, chart, bars, years and equivalent times. All the same
 | ~~4. Public reading~~ (done) | About age grading, Tools (2), Age and Year records, Series, Awards, Not a Cult | Medium |
 | ~~5. Members~~ (done) | Member list, bio, records, volunteer jobs, stats, head to head, year in review, and the member, bio and photo forms | High |
 | ~~6. Stats~~ (done, except the tabs) | Team, Volunteering, maps, Participation, Members, Progress map | High |
-| 7. Results, in four parts | ~~1. A race, a result, the Records list~~ (done). 2. Results by race and by result, with their filters. 3. The result and race forms. 4. Submit result, Submit volunteer, Result extractor, the correction form | High: the largest and most used |
+| 7. Results, in four parts | ~~1. A race, a result, the Records list~~ (done). ~~2. Results by race and by result, with their filters~~ (done). 3. The result and race forms. 4. Submit result, Submit volunteer, Result extractor, the correction form | High: the largest and most used |
 | 8. The end | Home, menus, routes to Angular's router; remove AngularJS, bower and their libraries | High |

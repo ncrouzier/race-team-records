@@ -4,6 +4,7 @@ import { Chart } from '../../shared/chart';
 import { Dialogs } from '../../shared/dialogs';
 import { countryFlag, stateFlag } from '../../shared/flags';
 import { placesHtml, timeText } from '../../shared/format';
+import { LegsDialog } from '../../shared/legs-dialog';
 import { MemberAvatar } from '../../shared/member-avatar';
 import { ownMemberId } from '../../shared/members';
 import { Ordinal } from '../../shared/ordinal';
@@ -90,7 +91,7 @@ export class RacePage {
     // (inside the row, which opens the result)
     protected showLegs(event: Event, result: Entry): void {
         event.stopPropagation();
-        this.site.showLegs({ ...result, race: this.race()! });
+        void this.dialogs.open(LegsDialog, { race: this.race()!, result });
     }
 
     // A save can move everyone's places and achievements: all of it again

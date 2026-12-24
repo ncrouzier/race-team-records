@@ -51,20 +51,21 @@ export function highlightsOf(results: readonly Entry[]): Highlight[] {
 
 // ---- The list ----
 
-export type Column = 'time' | 'agegrade';
+export type Column = 'time' | 'pace' | 'agegrade';
 export interface Sort { by: Column; up: boolean }
 
 // Fastest first for times, best first for age grades; the other way on a second
 // click. The list comes fastest first, before any click.
 export const sortOn = (sort: Sort | null, by: Column): Sort => {
     const now = sort ?? { by: 'time', up: true };
-    return { by, up: now.by === by ? !now.up : by === 'time' };
+    return { by, up: now.by === by ? !now.up : by !== 'agegrade' };
 };
 
 export function shownOf(results: readonly Entry[], sex: string | null, sort: Sort | null): Entry[] {
     const shown = results.filter(({ members }) => !sex || members?.some(member => member.sex === sex));
     if (!sort) return shown;
-    const { by, up } = sort;
+    // (over one distance, by pace is by time)
+    const { up } = sort, by = sort.by === 'agegrade' ? 'agegrade' : 'time';
     // Without one, last whichever way
     return shown.sort((a, b) => Number(a[by] == null) - Number(b[by] == null) ||
         (a[by] == null ? 0 : (a[by]! - b[by]!) * (up ? 1 : -1)));

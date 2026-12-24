@@ -95,7 +95,8 @@ globalThis.fetch = async (url, options) => {
             rows.forEach((user, i) => { if (user.member) user.member = members[i]._id; });
             await db.collection('users').deleteMany({ _id: { $in: rows.map(r => r._id) } });
         }
-        await db.collection(collection).insertMany(rows);
+        // (left out, as Mongoose does, rather than null)
+        await db.collection(collection).insertMany(rows, { ignoreUndefined: true });
     }
     await db.close();
 

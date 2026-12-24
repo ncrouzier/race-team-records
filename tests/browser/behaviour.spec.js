@@ -234,7 +234,7 @@ test.describe('getting around', () => {
 test.describe('lists', () => {
     test('the race list searches and clears', async ({ page }) => {
         await open(page, '/results');
-        const search = page.locator('input[ng-model="searchQuery"]').first();
+        const search = page.getByPlaceholder('Race, racer, date, time...');
         await search.fill('berlin');
         await expect(page).toHaveURL(/q=berlin/);
         await expect(page.locator('body')).toContainText('Berlin Lights 10K');
@@ -416,7 +416,7 @@ test.describe('dates and menus', () => {
 test.describe('dialogs that are cancelled', () => {
     // address, what opens the dialog, and the button that closes it
     const CASES = {
-        'add a result': ['/results', '[ng-click="showAddResultModal()"]', 'Cancel'],
+        'add a result': ['/results', '[title="Add a result"]', 'Cancel'],
         'edit a race': ['/races/' + RACE, '[aria-label="Edit race details"]', 'Cancel'],
         'edit a result': ['/results/' + RESULT, '[aria-label="Edit result"]', 'Cancel'],
         'delete a result': ['/races/' + RACE, '[title="Delete result"]', 'No'],
@@ -733,7 +733,7 @@ test.describe('Angular pages', () => {
         const files = angularFiles(page);
         await loginAs('admin');
         // (one that has not moved)
-        await open(page, '/results');
+        await open(page, '/');
         expect(files).toEqual([]);
         for (let visit = 0; visit < 2; visit++) {
             await page.getByRole('link', { name: 'Admin tools' }).click();
@@ -1152,7 +1152,7 @@ test.describe('changes', () => {
     test('a result is added, edited and deleted', async ({ page, loginAs }) => {
         await loginAs('admin');
         await open(page, '/results');
-        await page.locator('[ng-click="showAddResultModal()"]').first().click();
+        await page.getByTitle('Add a result', { exact: true }).click();
         const form = dialog(page);
         await form.locator('input[name=raceename]').fill('Browser Test 5K');
         await form.locator('input[name=racedate]').fill('2027-06-12');
@@ -1535,7 +1535,7 @@ test.describe('changes', () => {
         await expect(page).toHaveURL(/\/results\?.*from=2027-01-01/);
         // (the results themselves: Back within milliseconds stays on them)
         await expect(row).toHaveCount(0);
-        await expect(page.locator('.range-slider .noUi-handle').first()).toBeAttached();
+        await expect(page.locator('.race-list-row').first()).toBeVisible();
         await expect(page.locator('body')).toContainText(races + ' ');
         await page.goBack();
         await row.locator('[data-label="Qualifying"] .hoverhand').first().click();
@@ -1938,5 +1938,171 @@ test.describe('the public pages', () => {
         expect(problems.splice(0).length).toBe(1);
         await open(page, '/tools/paceAdjustment');
         await expect(page.locator('#paceInput')).toHaveValue('7:29');
+    });
+});
+
+test.describe('the results, by race and by result', () => {
+    const search = page => page.locator('.results-search input');
+    const tags = page => page.locator('.selected-item');
+    const races = page => page.locator('.results-pager .records-pager-count');
+    const results = page => page.locator('.ir-list .resultlistrow');
+    const asked = page => Object.fromEntries(new URL(page.url()).searchParams);
+
+    test('the filters: in the address, taken from it, and read again when it changes', async ({ page }) => {
+        await open(page, '/races/' + RACE);
+        await page.goto('/results?types=5k|road&agmin=70&from=2025-01-01');
+        await expect(tags(page)).toHaveText([/From: Jan 01, 2025/, /Age grade 70%\+/, /5k \(road\)/]);
+        const some = await races(page).innerText();
+        await tags(page).filter({ hasText: 'Age grade' }).locator('.fa-times').click();
+        await expect(tags(page)).toHaveCount(2);
+        await expect.poll(() => asked(page)).toEqual({ types: '5k|road', from: '2025-01-01' });
+        await search(page).pressSequentially('cherry p', { delay: 60 });
+        await expect(tags(page)).toHaveCount(3);
+        await expect(search(page)).toHaveValue('cherry p');
+        await expect.poll(() => asked(page).q).toBe('cherry p');
+        // Another address of the page one is on
+        await page.evaluate(() => { history.pushState(null, '', '/results?state=MD'); dispatchEvent(new PopStateEvent('popstate')); });
+        await expect(tags(page)).toHaveText([/Maryland/]);
+        await expect(search(page)).toHaveValue('');
+        expect(asked(page)).toEqual({ state: 'MD' });
+        await expect(races(page)).not.toHaveText(some);
+    });
+
+    test('the filters: Back leaves the list, and back to it they are there again', async ({ page }) => {
+        await open(page, '/members');
+        await page.locator('.nav-split-main:visible', { hasText: 'Team Results' }).first().click();
+        await search(page).fill('berlin');
+        await expect(page).toHaveURL(/q=berlin/);
+        await page.locator('.race-list-row').first().click();
+        await expect(page).toHaveURL(/\/races\//);
+        await expect(page.locator('.race-list-row')).toHaveCount(0);
+        await page.waitForTimeout(300);
+        await page.goBack();
+        await expect(search(page)).toHaveValue('berlin');
+        await expect(tags(page)).toHaveText([/Search: "berlin"/]);
+        await page.waitForTimeout(300);
+        await page.goBack();
+        await expect(page).toHaveURL(/\/members$/);
+    });
+
+    test('the ranges are typed or slid, and what is picked is added', async ({ page }) => {
+        await open(page, '/results');
+        await page.locator('.results-advanced-toggle').first().click();
+        const panel = page.locator('.filter-panel'), handles = panel.locator('.noUi-handle');
+        await expect(handles).toHaveCount(6);
+        const distances = panel.locator('.distance-slider-container').first().locator('input');
+        await distances.first().fill('3');
+        await distances.nth(1).fill('7');
+        await expect(tags(page)).toHaveText([/Distance: 3-7 mi/]);
+        await expect.poll(() => asked(page)).toEqual({ minmi: '3', maxmi: '7' });
+        await handles.nth(2).focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(tags(page)).toHaveCount(2);
+        await expect.poll(() => Number(asked(page).agmin)).toBeGreaterThan(0);
+        await tags(page).first().locator('.fa-times').click();
+        await expect(distances.first()).toHaveValue('0');
+        const pick = async (label, text) => {
+            await panel.locator('.form-group').filter({ has: page.locator('label', { hasText: label }) }).locator('.select2-choice').click();
+            await page.locator('.select2-input:visible').fill(text);
+            await page.locator('.ui-select-choices-row:visible').first().click();
+        };
+        await pick('Race Type', '10k');
+        await pick('Members', 'tess calloway');
+        await pick('Members', 'tess calloway');
+        await expect(tags(page)).toHaveCount(3);
+        await expect.poll(() => asked(page).runner).toBe('tesscalloway');
+        await panel.getByRole('button', { name: 'Clear All' }).click();
+        await expect(tags(page)).toHaveCount(0);
+        await expect.poll(() => asked(page)).toEqual({});
+        await expect(handles.nth(2)).toHaveAttribute('aria-valuenow', '0.0');
+    });
+
+    test('by race: opened, sorted, and as many as last time', async ({ page }) => {
+        await open(page, '/results');
+        const rows = page.locator('.race-list-row');
+        await expect(rows).toHaveCount(10);
+        await page.locator('.results-page-size select').selectOption({ label: '25' });
+        await expect(rows).toHaveCount(25);
+        await open(page, '/results');
+        await expect(rows).toHaveCount(25);
+        await page.getByTitle('Number of team members racing').click();
+        const counts = (await page.locator('.race-list-row .rl-count').allInnerTexts()).map(text => parseInt(text));
+        expect(counts).toEqual([...counts].sort((a, b) => b - a));
+        const opened = page.locator('.resultlistrow.expanded').first();
+        await page.locator('.race-expand-toggle').first().click();
+        const times = opened.locator('.rr-time .resultTime');
+        await expect(times.first()).toBeVisible();
+        const before = await times.allInnerTexts();
+        expect(before.length).toBeGreaterThan(1);
+        await opened.getByTitle('Sort by net time').click();
+        await expect(times).toHaveText([...before].reverse());
+        await opened.locator('.result-list-row').first().locator('.rr-time').click();
+        await expect(page).toHaveURL(/\/results\/\w{24}/);
+    });
+
+    test('by result: sorted, paged, one pointed at, and all undone', async ({ page }) => {
+        await open(page, '/individualresults');
+        await expect(results(page)).toHaveCount(100);
+        await page.locator('.pagination a', { hasText: /^2$/ }).click();
+        await expect.poll(() => asked(page)).toEqual({ page: '2' });
+        await page.locator('.ir-head span', { hasText: 'TIME' }).click();
+        await expect.poll(() => asked(page)).toEqual({ sort: 'time' });
+        await page.locator('.ir-head span', { hasText: 'TIME' }).click();
+        await expect.poll(() => asked(page)).toEqual({ sort: 'time', dir: 'desc' });
+        await page.goto('/individualresults?sort=time&highlight=' + RESULT);
+        await expect(page.locator('.ir-highlight')).toBeInViewport();
+        await expect(page.locator('.selected-item-highlight')).toContainText('#');
+        await page.locator('.ir-clear').click();
+        await expect(page.locator('.ir-clear')).toHaveCount(0);
+        await expect.poll(() => asked(page)).toEqual({});
+        await results(page).first().locator('.ir-race a').click();
+        await expect(page).toHaveURL(/\/races\/\w{24}/);
+    });
+
+    test('an admin edits and deletes from the lists, which follow', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/individualresults?q=turkey');
+        const first = results(page).first(), all = await results(page).count();
+        const menu = async text => {
+            await first.locator('.ir-admin button').click();
+            await first.locator('.ir-admin a', { hasText: text }).click();
+        };
+        const saved = async () => {
+            const anyway = dialog(page).getByRole('button', { name: 'Save anyway' });
+            await dialog(page).getByRole('button', { name: 'Save changes' }).click();
+            await expect.poll(async () => await dialog(page).count() === 0 || await anyway.isVisible(), { timeout: 15000 }).toBe(true);
+            if (await dialog(page).count()) await anyway.click();
+            await expect(dialog(page)).toHaveCount(0);
+        };
+        await menu('Edit result');
+        await dialog(page).locator('[ng-model="time.seconds"]').fill('07');
+        await saved();
+        await expect(first.locator('.ir-time')).toContainText(':07');
+        await menu('Delete result');
+        await answer(page, 'No');
+        await expect(results(page)).toHaveCount(all);
+        await menu('Delete result');
+        await answer(page, 'Yes');
+        await expect(results(page)).toHaveCount(all - 1);
+
+        // By race: the results ticked, then one, then the race
+        await open(page, '/results?q=berlin');
+        const rows = page.locator('.race-list-row'), before = await rows.count(), race = page.locator('.resultlistrow.expanded').first();
+        await page.locator('.race-expand-toggle').first().click();
+        const runners = race.locator('.result-list-row');
+        await expect(runners.first()).toBeVisible();
+        const were = await runners.count();
+        await runners.first().locator('.result-checkbox').check();
+        await runners.nth(1).locator('.result-checkbox').check();
+        await race.getByTitle('Delete selected results').click();
+        await answer(page, 'Yes');
+        await expect(runners).toHaveCount(were - 2);
+        await runners.first().getByTitle('Edit result').click();
+        await dialog(page).locator('[ng-model="time.seconds"]').fill('09');
+        await saved();
+        await expect(race.locator('.resultTime').filter({ hasText: ':09' }).first()).toBeVisible();
+        await rows.first().getByTitle('Remove race').click();
+        await answer(page, 'Yes');
+        await expect(rows).toHaveCount(before - 1);
     });
 });

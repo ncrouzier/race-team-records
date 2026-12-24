@@ -13,12 +13,12 @@ export interface Member {
 export const nameOf = (member: Pick<Member, 'firstname' | 'lastname'>): string => member.firstname + ' ' + member.lastname;
 
 // Every member, for the lists to pick one from: current ones first, then past
-// ones, each by last name
-export async function membersToPick(site: SiteBridge): Promise<Member[]> {
+// ones, each by last name (in the results' filters, by first name)
+export async function membersToPick(site: SiteBridge, by: 'lastname' | 'firstname' = 'lastname'): Promise<Member[]> {
     const members = await site.cached('members') as Member[];
     const past = (member: Member) => member.memberStatus === 'past' ? 1 : 0;
     return members.sort((a, b) => past(a) - past(b) ||
-        (a.lastname || '').localeCompare(b.lastname || '') || (a.firstname || '').localeCompare(b.firstname || ''));
+        (by === 'lastname' ? (a.lastname || '').localeCompare(b.lastname || '') : 0) || (a.firstname || '').localeCompare(b.firstname || ''));
 }
 
 // (the site's ageFilter)

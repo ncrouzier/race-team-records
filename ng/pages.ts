@@ -34,6 +34,8 @@ export const PAGES: Record<string, () => Promise<Type<unknown>>> = {
     'about-agegrading': () => import('./pages/about/about-page').then(m => m.AboutPage),
     'age-grade': () => import('./pages/tools/age-grade-page').then(m => m.AgeGradePage),
     'pace-adjustment': () => import('./pages/tools/pace-adjustment-page').then(m => m.PaceAdjustmentPage),
+    'races': () => import('./pages/results/race-list-page').then(m => m.RaceListPage),
+    'results': () => import('./pages/results/result-list-page').then(m => m.ResultListPage),
     'race': () => import('./pages/results/race-page').then(m => m.RacePage),
     'result': () => import('./pages/results/result-page').then(m => m.ResultPage),
     'records': () => import('./pages/records/records-page').then(m => m.RecordsPage),

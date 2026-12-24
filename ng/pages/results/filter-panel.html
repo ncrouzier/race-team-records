@@ -1,0 +1,132 @@
+<div class="filter-panel">
+    <div class="filter-header">
+        <div class="filter-title">
+            <i class="fa fa-filter"></i>
+            <span>Advanced Filters @if (on()) {<span class="filter-count">{{ on() }}</span>}</span>
+        </div>
+        <div class="filter-controls">
+            <button type="button" class="btn btn-sm" (click)="cleared.emit()">
+                <i class="fa fa-times"></i> Clear All
+            </button>
+            <button type="button" class="btn btn-sm" [attr.aria-label]="expanded() ? 'Fold the filters' : 'Unfold the filters'" [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">
+                <i class="fa" [class]="expanded() ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="filter-content" [class.ng-hide]="!expanded()">
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="filter-label">
+                        <i class="fa fa-calendar"></i> Date Range
+                    </label>
+                    <div class="date-range-wrapper">
+                        @for (day of days; track day.name) {
+                            <div class="date-input-group">
+                                <span class="date-edge">{{ day.label }}</span>
+                                <input #field type="date" class="form-control" [value]="filters()[day.name] ?? ''" (input)="pickDay(day.name, field)" [attr.aria-label]="day.label + ' date'">
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="filter-label">
+                        <i class="fa fa-road"></i> Distance Range (miles)
+                    </label>
+                    <div appRangeFilter name="Distance" unit="mi" [range]="options().distance" [span]="filters().distance"
+                        (changed)="limit('distance', $event)" (typed)="counts().appliedSoon('distance', $event)" (slid)="counts().applied('distance', $event)"></div>
+                </div>
+            </div>
+
+            <!-- Results outside it are left out, and by race, the races left with none -->
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="filter-label">
+                        <i class="fa fa-percent"></i> Age Grade Range
+                    </label>
+                    <div appRangeFilter name="Age grade" unit="%" [range]="options().ageGrade" [span]="filters().ageGrade"
+                        (changed)="limit('ageGrade', $event)" (typed)="counts().appliedSoon('age_grade', $event)" (slid)="counts().applied('age_grade', $event)"></div>
+                </div>
+            </div>
+
+            <!-- The same; relays, and runners with no birth date on file, are out -->
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="filter-label">
+                        <i class="fa fa-birthday-cake"></i> Age on Race Day
+                    </label>
+                    <div appRangeFilter name="Age" unit="yrs" [step]="1" [range]="options().age" [span]="filters().age"
+                        (changed)="limit('age', $event)" (typed)="counts().appliedSoon('age', $event)" (slid)="counts().applied('age', $event)"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="filter-label">
+                        <i class="fa fa-flag-checkered"></i> Race Type @if (added() === 'types') {<span class="feedback-message">Added to filter </span>}
+                    </label>
+                    <app-search-select style="width: 100%" [formControl]="type" [options]="options().types" [key]="typeId" [text]="typeText" [matches]="typeFound"
+                        label="Race type" placeholder="Add a race type" (picked)="pickType($event)">
+                        <ng-template #row let-type let-term="term">
+                            <div class="{{ type.surface }}surface"><div><app-highlight [text]="type.name" [term]="term" />&ngsp;<span class="{{ type.surface.replaceAll(' ', '') }}-col"><app-highlight [text]="'(' + type.surface + ')'" [term]="term" /></span>&ngsp;<app-highlight [text]="'- ' + type.count + ' races'" [term]="term" /></div></div>
+                        </ng-template>
+                    </app-search-select>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="filter-label">
+                        <i class="fa fa-map-marker"></i> Countries @if (added() === 'countries') {<span class="feedback-message">Added to filter </span>}
+                    </label>
+                    <app-search-select style="width: 100%" [formControl]="country" [options]="options().countries" [key]="placeId" [text]="placeText" [matches]="placeFound"
+                        label="Country" placeholder="Add a country" (picked)="pickCountry($event)" />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="filter-label">
+                        <i class="fa fa-map-marker"></i> States @if (added() === 'states') {<span class="feedback-message">Added to filter </span>}
+                    </label>
+                    <app-search-select style="width: 100%" [formControl]="state" [options]="options().states" [key]="placeId" [text]="placeText" [matches]="placeFound"
+                        label="State" placeholder="Add a state" (picked)="pickState($event)" />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="hoverhand filter-label" [appTooltip]="membersTip()">
+                        <i class="fa fa-users"></i>Members @if (added() === 'members') {<span class="feedback-message">Added to filter </span>}
+                    </label>
+                    <app-search-select style="width: 100%" [formControl]="member" [options]="members()" [key]="memberId" [text]="memberText"
+                        label="Member" placeholder="Add a member" (picked)="pickMember($event)">
+                        <ng-template #row let-member let-term="term">
+                            <span [class.past-member]="member.memberStatus === 'past'"><div><app-highlight [text]="memberText(member)" [term]="term" /></div></span>
+                        </ng-template>
+                    </app-search-select>
+                </div>
+            </div>
+        </div>
+
+        <!-- To find what still has to be filled in -->
+        @if (admin()) {
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="hoverhand filter-label" for="missingRanking" [appTooltip]="missingTip()">
+                            <i class="fa fa-exclamation-triangle"></i> Missing Ranking Data
+                        </label>
+                        <select #choice id="missingRanking" class="form-control" (change)="pickMissing(choice.value)">
+                            <option value="" [selected]="!filters().missing">Not filtered</option>
+                            @for (one of missing; track one.key) {<option [value]="one.key" [selected]="filters().missing?.key === one.key">{{ one.label }}</option>}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

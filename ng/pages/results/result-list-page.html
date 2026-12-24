@@ -1,0 +1,143 @@
+<div class="jumbotron race-results-page">
+<div class="individual-results">
+
+    <div class="results-filter-bar">
+        <div appResultsSearch [text]="search()" [delay]="150" [placeholder]="'Runner, race, place, date...'" (searched)="find($event)"></div>
+        <button type="button" class="btn btn-sm btn-primary results-advanced-toggle" [attr.aria-expanded]="panel()" (click)="panel.set(!panel())">
+            <i class="fa fa-filter"></i>
+            <span>{{ panel() ? 'Hide' : 'Show' }} Advanced Filters</span>
+            @if (count()) { <span class="results-advanced-count">{{ count() }}</span>}
+        </button>
+        @if (clearable()) {
+            <a class="ir-clear hoverhand" (click)="clearAll()">
+                <i class="fa fa-times"></i> Clear
+            </a>
+        }
+        <!-- The same results: by race, a row each here, or by race series -->
+        <div class="results-view-toggle results-filter-bar-end" role="tablist">
+            <a role="tab" aria-selected="false" siteLink href="/results"
+                track="view_switch" [trackParams]="{from: 'individual_results', to: 'race_results', via: 'switch'}"><i class="fa fa-flag-checkered"></i> Race Results</a>
+            <a class="active" role="tab" aria-selected="true" siteLink href="/individualresults"><i class="fa fa-user"></i> Individual Results</a>
+            <a role="tab" aria-selected="false" siteLink href="/series"
+                track="view_switch" [trackParams]="{from: 'individual_results', to: 'race_series', via: 'switch'}"><i class="fa fa-calendar-check-o"></i> Race Series</a>
+        </div>
+    </div>
+
+    @if (panel()) {
+        <app-filter-panel [filters]="filters()" [options]="options()" [members]="members()" [counts]="counts" [admin]="admin()"
+            membersTip="Show the results of any of the selected members" missingTip="Only show results missing this ranking field"
+            (changed)="change($event)" (cleared)="clearAll()" />
+    }
+
+    <!-- From the panel or from a link, whether the panel is open or not; then
+         the result a link points at -->
+    @if (tags().length || pointed()) {
+        <div class="active-filters-bar">
+            <div class="active-filters">
+                <div class="active-filters-label">
+                    <i class="fa fa-tags"></i> Active Filters:
+                </div>
+                <div class="filter-tags">
+                    <div class="selected-items">
+                        @for (tag of tags(); track tag.key) {<span class="selected-item">{{ tag.label }} <i class="fa fa-times" title="Remove this filter" (click)="remove(tag)"></i></span>}
+                        @if (pointed(); as result) {
+                            <span class="selected-item selected-item-highlight">
+                                <a [class.hoverhand]="pointedAt()" (click)="showPointed()" [title]="pointedAt() ? 'Show this result in the list' : 'Not in the list with these filters'"
+                                    >{{ result.names }} at {{ result.race.name }}@if (pointedAt()) {<span> · #{{ pointedAt() | number }}</span>}</a>
+                                <i class="fa fa-times" title="Stop highlighting this result" (click)="highlight.set(null)"></i>
+                            </span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="member-card race-results-card">
+    @if (failed()) {
+        <div class="text-center ir-message">
+            <i class="fa fa-exclamation-triangle fa-2x"></i>
+            <p>Could not load the results.</p>
+        </div>
+    } @else if (!ready()) {
+        <div class="text-center ir-message">
+            <i class="fa fa-spinner fa-spin fa-2x"></i>
+            <p>Loading results...</p>
+        </div>
+    } @else {
+    <ul #list class="results-list list-group ir-list" appCellTips [class.ir-list-admin]="admin()" [style.--ir-num-w]="numberWidth()">
+        <!-- Click a heading to sort; again to reverse -->
+        <li class="list-group-item resultlistheader ir-row ir-head">
+            <span class="ir-num ir-h-count" title="Position in this list, of {{ rows().length | number }} results"># ({{ rows().length | number }})</span>
+            <span class="hoverhand" (click)="sortOn('date')">DATE <i class="fa" [class]="icon('date')"></i></span>
+            <span class="hoverhand" (click)="sortOn('name')">RUNNER <i class="fa" [class]="icon('name')"></i></span>
+            <span class="ir-num hoverhand" (click)="sortOn('age')" title="Age on race day">AGE <i class="fa" [class]="icon('age')"></i></span>
+            <span class="hoverhand" (click)="sortOn('race')">RACE <i class="fa" [class]="icon('race')"></i></span>
+            <span class="ir-h-distance">DISTANCE</span>
+            <span class="ir-num hoverhand" (click)="sortOn('time')">TIME <i class="fa" [class]="icon('time')"></i></span>
+            <span class="ir-num hoverhand" (click)="sortOn('pace')">PACE <i class="fa" [class]="icon('pace')"></i></span>
+            <span class="ir-num hoverhand" (click)="sortOn('agegrade')" title="Age grade">AG <i class="fa" [class]="icon('agegrade')"></i></span>
+            <span class="ir-num hoverhand" (click)="sortOn('place')" title="Overall place; for women, the gender place where there is one">PLACE <i class="fa" [class]="icon('place')"></i></span>
+            <span></span>
+            @if (admin()) {<span></span>}
+        </li>
+
+        @if (!rows().length) {
+            <li class="list-group-item ir-message-row">
+                No results match these filters.
+            </li>
+        }
+
+        @for (row of paging.rows(); track row._id) {
+        <li class="list-group-item resultlistrow ir-row" [class.ir-highlight]="row._id === highlight()" [class.ir-mine]="isMine(row)" (click)="open(row)" title="Open this result">
+            <span class="ir-num ir-position">{{ first() + $index }}</span>
+            <span class="ir-date">{{ row.race.date | date:'MMM d, y':'UTC' }}</span>
+            <span class="ir-name">
+                @for (runner of row.runners; track $index) {<a siteLink [href]="'/members/' + runner.username" (click)="$event.stopPropagation()">{{ runner.firstname }} {{ runner.lastname }}@if (!$last) {<span>, </span>}</a>}
+            </span>
+            <span class="ir-num ir-age">{{ row.age }}</span>
+            <span class="ir-race">
+                <a siteLink [href]="'/races/' + row.race._id" (click)="$event.stopPropagation()" title="Open race">{{ row.race.name }}</a>
+                @if (row.race.place) { <small>{{ row.race.place }}</small>}
+            </span>
+            <span class="ir-distance">{{ row.race.distance }}
+                @if (row.race.surface && row.race.surface !== 'road') { <small>{{ row.race.surface }}</small>}</span>
+            <span class="ir-num ir-time">{{ row.timeText }}</span>
+            <span class="ir-num ir-pace">{{ row.paceText }}</span>
+            <span class="ir-num ir-ag">{{ row.agegrade ? (row.agegrade | number:'1.2-2') + '%' : '' }}</span>
+            <!-- For a woman, among women where it is known; every place in the tooltip -->
+            <span class="ir-num ir-place" [attr.data-tip-html]="row.places">
+                @if (row.place) {<span>{{ row.place }}@if (row.placeOf) {<small>/{{ row.placeOf }}</small>}</span>}
+            </span>
+            <span class="ir-flags">
+                @if (row.best) {<span data-tip="Personal best">🧨</span>}@if (row.record) {<span data-tip="Team record">🔥</span>}@if (row.bestAgeGrade) {<span data-tip="Age grade best">🎖️</span>}
+            </span>
+            @if (admin()) {
+                <span class="ir-admin dropdown" [class.open]="menu() === row._id" (click)="$event.stopPropagation()">
+                    <button type="button" class="btn btn-xs btn-default dropdown-toggle" aria-haspopup="true" [attr.aria-expanded]="menu() === row._id" (click)="toggleMenu($event, row)" title="Edit or delete">
+                        <i class="fa fa-ellipsis-v"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-right">
+                        <li><a class="hoverhand" (click)="menu.set(null); edit(row)"><i class="fa fa-pencil fa-fw"></i> Edit result</a></li>
+                        <li><a class="hoverhand ir-admin-delete" (click)="menu.set(null); delete(row)"><i class="fa fa-trash fa-fw"></i> Delete result</a></li>
+                    </ul>
+                </span>
+            }
+        </li>
+        }
+    </ul>
+
+    <!-- The count, with the pages when there is more than one -->
+    @if (rows().length) {
+        <div class="records-pager">
+            <span class="records-pager-count">
+                @if (rows().length > PAGE) {{{ first() | number }}–{{ last() | number }} of {{ rows().length | number }} results}
+                @else {{{ rows().length | number }} result{{ rows().length === 1 ? '' : 's' }}}
+            </span>
+            <app-pages [paging]="paging" (turned)="toTop()" />
+        </div>
+    }
+    }
+    </div>
+</div>
+</div>

@@ -7,6 +7,8 @@ interface LibraryFile { script?: string; style?: string; integrity?: string }
 const LIBRARIES = {
     // The editor of bios
     tinymce: { loaded: () => 'tinymce' in window, files: [{ script: '/libs/tinymce/tinymce.min.js' }] as LibraryFile[] },
+    // The sliders of the Advanced Filters
+    nouislider: { loaded: () => 'noUiSlider' in window, files: [{ script: '/libs/nouislider/dist/nouislider.min.js' }] as LibraryFile[] },
     // The US and world maps, which are drawn with d3
     datamaps: { loaded: () => 'Datamap' in window, files: [
         {

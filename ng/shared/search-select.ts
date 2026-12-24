@@ -80,6 +80,8 @@ let ids = 0;
 export class SearchSelect<T> implements ControlValueAccessor, OnDestroy {
     readonly options = input.required<readonly T[]>();
     readonly text = input<(option: T) => string>(String);
+    // What a search finds, where that is not the text shown
+    readonly matches = input<(option: T, term: string) => boolean>((option, term) => this.text()(option).toLowerCase().includes(term));
     // What makes two options the same one: an id, for things from the server
     readonly key = input<(option: T) => unknown>(option => option);
     readonly placeholder = input('');
@@ -119,7 +121,7 @@ export class SearchSelect<T> implements ControlValueAccessor, OnDestroy {
     protected readonly upwards = signal(0);
     protected readonly shown = computed(() => {
         const term = this.term().toLowerCase();
-        const found = this.keepAll() || !term ? this.options() : this.options().filter(option => this.text()(option).toLowerCase().includes(term));
+        const found = this.keepAll() || !term ? this.options() : this.options().filter(option => this.matches()(option, term));
         return found.length > this.limit() ? found.slice(0, this.limit()) : found;
     });
 

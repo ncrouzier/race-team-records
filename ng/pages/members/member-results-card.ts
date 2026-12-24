@@ -5,6 +5,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Dialogs } from '../../shared/dialogs';
 import { placesHtml, timeText } from '../../shared/format';
 import { Highlight } from '../../shared/highlight';
+import { LegsDialog } from '../../shared/legs-dialog';
 import { ageAt, nameOf } from '../../shared/members';
 import { Ordinal } from '../../shared/ordinal';
 import { Pages, Paging } from '../../shared/paging';
@@ -80,7 +81,7 @@ export class MemberResultsCard {
     }
     protected showLegs(event: Event, result: Result): void {
         event.stopPropagation();
-        this.site.showLegs(result);
+        void this.dialogs.open(LegsDialog, { race: result.race, result });
     }
 
     protected async edit(event: Event, result: Result): Promise<void> {

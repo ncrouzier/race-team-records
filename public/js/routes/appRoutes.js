@@ -107,13 +107,21 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             redirectTo: '/members'
         })
         .state('/results', {
-            // Filters live in the URL (see ResultsCtrl processStateParams)
+            // The filters are in the URL (ng/pages/results/race-list.ts):
+            //   q            search words
+            //   types        race types, name|surface: types=5k|road,1 mile|track
+            //   distance     from links: 5k (also 5000m), or "other" (odd
+            //                distances and what is not run); becomes types
+            //   from, to     YYYY-MM-DD, both included
+            //   minmi, maxmi  agmin, agmax  agemin, agemax   ranges of miles,
+            //                age grades and ages on race day
+            //   country, state   codes, comma separated
+            //   runner       usernames, each optionally :place (nicolas:1-3)
+            //   month, day   one day of every year
+            //   missing      (admin) which ranking is missing
             url: "/results?q&types&from&to&minmi&maxmi&agmin&agmax&agemin&agemax&missing&distance&country&state&runner&month&day",
-            templateUrl: "views/results.html",
-            controller: 'ResultsController',
+            template: '<ng-page page="races"></ng-page>',
             params: {
-                // Older links: the filters as JSON, not in the URL
-                search: { value: null, dynamic: true },
                 q: { dynamic: true, squash: true, value: null },
                 types: { dynamic: true, squash: true, value: null },
                 from: { dynamic: true, squash: true, value: null },
@@ -166,7 +174,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             //   highlight result id: opens on its page and marks the row
             // All dynamic: changing them updates the URL without a reload.
             url: "/individualresults?q&types&from&to&minmi&maxmi&missing&distance&surface&year&month&day&state&country&sex&division&race&runner&age&agemin&agemax&under&atleast&agmin&agmax&variable&eligible&win&club&sort&dir&page&highlight",
-            templateUrl: "views/individualResultsPage.html",
+            template: '<ng-page page="results"></ng-page>',
             params: {
                 q: { value: null, squash: true, dynamic: true },
                 types: { value: null, squash: true, dynamic: true },

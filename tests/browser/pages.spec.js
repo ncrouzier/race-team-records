@@ -2733,3 +2733,230 @@ test('admin: the records, all of them', async ({ page, loginAs }) => {
     await expect(dialogOf(page)).toBeVisible();
     await picture(page, 'team-records-remove');
 });
+
+// ---- The results, by race and by result ----
+
+const allRaces = (page, change) => patched(page, url => url.pathname === '/api/raceinfos' && !url.searchParams.get('raceId'), change);
+// The first few races, each with something of its own
+const oddRaces = races => {
+    const [one, two, three, four, five] = races;
+    const legs = races.find(race => race.isMultisport).results[0].legs;
+    one.racename = 'The Forty-Third Annual Midsummer Memorial Mile and Relay for Everybody';
+    one.photoLinks = [{ url: 'https://example.com/a', label: 'By the finish' }];
+    one.customOptions = [{ name: 'raceIcon', value: DOT, text: 'A purple race' }, { name: 'raceText', value: '★', text: 'A star' }];
+    one.achievements = [{ name: 'newLocation', text: 'First team race in MD!', value: { state: 'MD' } }];
+    one.racedate = '2027-07-04T00:00:00.000Z';
+    const model = one.results[0];
+    one.results = [0, 1, 2, 3].map(n => ({ ...model, ...one.results[n], _id: id('d4', n + 1), time: 30000 + n * 1234, ranking: { ...model.ranking }, achievements: [], customOptions: [], comments: undefined, resultlink: undefined }));
+    const [first, second, third, fourth] = one.results;
+    first.ranking = { overallrank: 1, overalltotal: 200, genderrank: 1, gendertotal: 90, agerank: 1, agetotal: 9 };
+    first.achievements = [{ name: 'raceCount', text: "Somebody's 175th race!", value: { raceCount: 175 } }, { name: 'teamRecord', text: 'New team record: 1 mile!' }, { name: 'pb', text: 'A personal best' },
+        { name: 'agegrade', text: 'Best age grade' }, { name: 'birthday', text: 'Raced on their birthday!' }];
+    first.agegrade = 91.2;
+    second.ranking = { overallrank: 2, overalltotal: 200, genderrank: 3 };
+    second.members = TEAM.slice(0, 4);
+    second.agegrade = null;
+    second.resultlink = 'https://example.com/second';
+    third.ranking = {};
+    third.comments = 'Lost a <b>shoe</b>';
+    third.agegrade = 81;
+    fourth.agegrade = 72.5;
+    fourth.customOptions = [{ name: 'resultIcon', value: DOT, text: 'A purple result', width: '20px', height: '20px' }];
+    two.photoLinks = [{ url: 'https://example.com/b', label: 'Start' }, { url: ' ' }, { url: 'https://example.com/c' }];
+    two.achievements = [{ name: 'newLocation', text: 'First team race in Germany!', value: { country: 'DEU' } }];
+    three.isMultisport = true;
+    three.racetype = { ...races.find(race => race.racetype.name === 'Multisport').racetype };
+    three.results.forEach(result => { result.legs = [...legs, { order: 3, legName: 'T1', isTransition: true, legType: 'transition', time: 4500 }]; });
+    four.racetype = { ...four.racetype, name: 'Swim', surface: 'swim', meters: 1500, miles: 0.93 };
+    four.results = four.results.slice(0, 1);
+    five.racetype = { ...five.racetype, name: 'Odd road distance', isVariable: true };
+    five.distanceName = '7.3 miles';
+};
+const rowOf = (page, n) => page.locator('.resultlistrow:has(> div > .race-list-row)').nth(n);
+const lit = async (page, target, name) => {
+    await target.hover();
+    await page.waitForTimeout(600);
+    await expect(page).toHaveScreenshot('state-' + name + '.png', { mask: jumpy(page) });
+    await page.mouse.move(0, 0);
+};
+
+test('results by race: every case', async ({ page, loginAs, isMobile }) => {
+    await loginAs('member');
+    await allRaces(page, oddRaces);
+    await open(page, '/results');
+    await picture(page, 'by-race');
+    for (const n of [0, 2, 3]) await rowOf(page, n).locator('.race-expand-toggle').click();
+    await picture(page, 'by-race-opened');
+    if (!isMobile) {
+        await lit(page, rowOf(page, 0).locator('.resultlistrow').nth(1).locator('.resultTime'), 'by-race-lit');
+        const first = rowOf(page, 0);
+        await tooltip(page, first.locator('.rl-ach').getByText('🏆'), 'by-race-winner');
+        await tooltip(page, first.locator('.rl-ach img'), 'by-race-place-new');
+        await tooltip(page, first.locator('.rl-ach i').first(), 'by-race-world-class');
+        await tooltip(page, first.locator('.race-photos-icon'), 'by-race-photo');
+        await tooltip(page, first.locator('.rr-place .hoverhand').nth(1), 'by-race-rank');
+        await tooltip(page, first.locator('.resultPace .hoverhand').first(), 'by-race-pace');
+        await tooltip(page, first.locator('.fa-comment-o:visible'), 'by-race-comment');
+    }
+    await rowOf(page, 1).locator('.race-photos-icon').click();
+    await picture(page, 'by-race-albums');
+    await page.keyboard.press('Escape');
+    await rowOf(page, 0).locator('.agesort').first().click({ force: true });
+    await picture(page, 'by-race-by-age-grade');
+    await rowOf(page, 2).getByText('View details').first().click();
+    await expect(dialogOf(page)).toBeVisible();
+    await picture(page, 'by-race-legs');
+});
+test('results by race: sorted, opened, a page and its size', async ({ page, isMobile }) => {
+    await open(page, '/results');
+    if (!isMobile) {
+        for (const column of ['DISTANCE', '# RACERS', 'EVENT']) {
+            await page.locator('.race-list-head').getByText(column).click();
+            await picture(page, 'by-race-on-' + column.replace(/\W/g, '').toLowerCase());
+        }
+        await page.locator('.race-list-head').getByText('EVENT').click();
+        await page.getByTitle('Expand/Collapse all races').click();
+        await picture(page, 'by-race-all-opened');
+        await page.getByTitle('Expand/Collapse all races').click();
+    }
+    await page.locator('.results-pager .pagination a', { hasText: /^3$/ }).click();
+    await picture(page, 'by-race-page-3');
+    await page.locator('.results-page-size select').selectOption({ label: '25' });
+    await picture(page, 'by-race-25');
+    await open(page, '/results');
+    await picture(page, 'by-race-25-again');
+});
+const EVERY_FILTER = '?q=a&types=5k|road,10k|road&from=2023-01-01&to=2027-12-31&minmi=1&maxmi=20&agmin=60.5&agmax=95&agemin=30&agemax=60&country=DEU&state=MD,DC&runner=robinashdown:1-90,marcobellweather';
+test('results by race: the filters', async ({ page, isMobile }) => {
+    await open(page, '/results' + EVERY_FILTER);
+    await picture(page, 'by-race-filtered');
+    await page.locator('.results-advanced-toggle').first().click();
+    await picture(page, 'by-race-panel');
+    await page.locator('.filter-controls button').last().click();
+    await picture(page, 'by-race-panel-folded');
+    await page.locator('.filter-controls button').last().click();
+    await page.locator('.filter-controls button').first().click();
+    await picture(page, 'by-race-cleared');
+    const lists = page.locator('.filter-content .select2-container');
+    for (const [n, name, text] of [[0, 'types', 'road'], [1, 'countries', 'ger'], [2, 'states', 'v'], [3, 'members', 'ash']]) {
+        await lists.nth(n).locator('.select2-choice').click();
+        await picture(page, 'by-race-pick-' + name);
+        await page.locator('.select2-drop-active:visible input.select2-input').fill(text);
+        await picture(page, 'by-race-pick-' + name + '-search');
+        await page.locator('.select2-drop-active:visible .ui-select-choices-row').first().click();
+        await picture(page, 'by-race-picked-' + name);
+        await page.waitForTimeout(1500);
+    }
+    if (!isMobile) await tooltip(page, page.locator('.filter-label', { hasText: 'Members' }), 'by-race-members-tip');
+    await open(page, '/results?month=7&day=4');
+    await picture(page, 'by-race-a-day');
+    await open(page, '/results?q=nothing+like+it');
+    await picture(page, 'by-race-none');
+});
+test('results by race: as an admin', async ({ page, loginAs, isMobile }) => {
+    await loginAs('admin');
+    await allRaces(page, oddRaces);
+    await open(page, '/results?missing=any');
+    await page.locator('.results-advanced-toggle').first().click();
+    await picture(page, 'by-race-admin-missing');
+    await rowOf(page, 0).locator('.race-expand-toggle').click();
+    await rowOf(page, 0).locator('.result-checkbox').nth(1).check();
+    await picture(page, 'by-race-admin-ticked');
+    // (the heading of an opened race, which a phone does not show)
+    if (!isMobile) {
+        await rowOf(page, 0).getByTitle('Select/Unselect all').click();
+        await picture(page, 'by-race-admin-all-ticked');
+        await rowOf(page, 0).getByTitle('Delete selected results').click();
+        await expect(dialogOf(page)).toBeVisible();
+        await picture(page, 'by-race-admin-delete');
+        await cancel(page, 'No');
+    }
+    await rowOf(page, 0).getByTitle('Remove race').click();
+    await expect(dialogOf(page)).toBeVisible();
+    await picture(page, 'by-race-admin-remove-race');
+    await cancel(page, 'No');
+    await rowOf(page, 0).getByTitle('Remove result').first().click();
+    await expect(dialogOf(page)).toBeVisible();
+    await picture(page, 'by-race-admin-remove-result');
+});
+test('results by race and by result: loading, and out of reach', async ({ page, problems }) => {
+    let answer;
+    const answered = new Promise(resolve => { answer = resolve; });
+    await page.route(url => url.pathname === '/api/raceinfos', async route => { await answered; await route.fulfill({ status: 500, json: { error: 'No' } }); });
+    for (const [path, name] of [['/results', 'by-race'], ['/individualresults', 'by-result']]) {
+        await page.goto(path);
+        if (name === 'by-race') {
+            await expect(page.locator('.race-results-card .fa-spinner')).toBeVisible();
+            await page.waitForTimeout(700);
+            await page.addStyleTag({ content: '#loading-bar, #loading-bar-spinner { display: none !important; }' });
+            await expect(page).toHaveScreenshot('state-' + name + '-loading.png');
+            answer();
+        }
+        await expect(page.locator('.fa-exclamation-triangle:visible').first()).toBeVisible();
+        await picture(page, name + '-failed');
+    }
+    problems.splice(0);
+});
+
+test('results by result: every case', async ({ page, loginAs, isMobile }) => {
+    await loginAs('member');
+    await allRaces(page, oddRaces);
+    await open(page, '/individualresults');
+    await expect(page).toHaveScreenshot('state-by-result.png', { mask: jumpy(page) });
+    await open(page, '/individualresults?q=forty-third');
+    await picture(page, 'by-result-odd');
+    if (!isMobile) {
+        const row = page.locator('.ir-list .resultlistrow').first();
+        await tooltip(page, row.locator('.ir-place'), 'by-result-place');
+        await tooltip(page, row.locator('.ir-race'), 'by-result-cut-off');
+        await tooltip(page, row.locator('.ir-flags [data-tip]').first(), 'by-result-flag');
+        await lit(page, row.locator('.ir-time'), 'by-result-lit');
+        for (const column of ['RUNNER', 'AGE', 'RACE', 'TIME', 'PACE', 'AG ', 'PLACE', 'DATE']) {
+            await page.locator('.ir-head > span', { hasText: new RegExp('^\\s*' + column.trim() + '\\s*$') }).click();
+            await picture(page, 'by-result-on-' + column.trim().toLowerCase());
+        }
+        await page.locator('.ir-head > span', { hasText: 'DATE' }).click();
+        await picture(page, 'by-result-on-date-up');
+    }
+});
+test('results by result: the filters', async ({ page }) => {
+    await open(page, '/individualresults' + EVERY_FILTER.replace('&from', '&missing=any&from'));
+    await picture(page, 'by-result-filtered');
+    await page.locator('.results-advanced-toggle').first().click();
+    await picture(page, 'by-result-panel');
+    await page.locator('.ir-clear').click();
+    await expect(page).toHaveScreenshot('state-by-result-cleared.png', { mask: jumpy(page) });
+    for (const [name, query] of [
+        ['link', 'race=' + id('c1', 6) + '&sex=f&division=master&eligible=1&under=1:30:00&atleast=16:00&agmin=60'], ['day', 'year=2026&month=4&day=25&club=0&win=1'], ['month', 'month=4&club=1'],
+        ['every-day', 'month=6&day=5&division=open'], ['year', 'year=2025&variable=1'], ['some-day', 'day=5&sex=m&age=42'], ['month-year', 'year=2026&month=9&agemin=40'], ['up-to', 'agemax=30&agmax=70&sort=time&dir=desc'],
+        ['none', 'q=nothing+like+it']
+    ]) {
+        await open(page, '/individualresults?' + query);
+        await picture(page, 'by-result-from-' + name);
+    }
+});
+test('results by result: a result pointed at, and the pages', async ({ page }) => {
+    await open(page, '/individualresults?highlight=' + RESULT);
+    await page.waitForTimeout(300);
+    await expect(page).toHaveScreenshot('state-by-result-pointed.png', { mask: jumpy(page) });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('.records-pager .pagination a', { hasText: /^1$/ }).click();
+    await page.waitForTimeout(600);
+    await expect(page).toHaveScreenshot('state-by-result-pointed-page-1.png', { mask: jumpy(page) });
+    await page.locator('.selected-item-highlight a').click();
+    await page.waitForTimeout(600);
+    await expect(page).toHaveScreenshot('state-by-result-pointed-again.png', { mask: jumpy(page) });
+    await open(page, '/individualresults?q=tidewater&highlight=' + RESULT);
+    await picture(page, 'by-result-pointed-left-out');
+});
+test('results by result: as an admin', async ({ page, loginAs }) => {
+    await loginAs('admin');
+    await open(page, '/individualresults?q=cherry');
+    await page.locator('.results-advanced-toggle').first().click();
+    await picture(page, 'by-result-admin');
+    await page.locator('.ir-admin button').nth(1).click();
+    await picture(page, 'by-result-admin-menu');
+    await page.locator('.ir-admin.open .ir-admin-delete, .ir-admin .open .ir-admin-delete').first().click();
+    await expect(dialogOf(page)).toBeVisible();
+    await picture(page, 'by-result-admin-delete');
+});

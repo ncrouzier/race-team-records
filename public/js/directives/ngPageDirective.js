@@ -15,7 +15,16 @@ angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$e
 
     // A form of AngularJS's, opened from outside it: what was saved, or null
     function form(open) {
-        return $q.when().then(open).then(function(saved) { return saved && saved._id ? { _id: saved._id } : null; }, function() { return null; });
+        return $q.when().then(open).then(function(saved) { return idsOf(saved); }, function() { return null; });
+    }
+    function idsOf(saved) {
+        return saved && saved._id ? { _id: saved._id, race: saved.race && (saved.race._id || saved.race) } : null;
+    }
+
+    // Not in the middle of a move to another page, which it would stop
+    function changeParams(params, options, page) {
+        if ($state.transition) return $state.transition.promise.finally(function() { changeParams(params, options, page); }).catch(angular.noop);
+        if ($state.current.name === page) $state.go('.', params, options);
     }
 
     // A directive drawn in an element of Angular's
@@ -57,7 +66,13 @@ angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$e
             $rootScope.$evalAsync(function() { $location.url(path).replace(); });
         },
         setParams: function(params, replace) {
-            $rootScope.$evalAsync(function() { $state.go('.', params, replace ? { location: 'replace' } : {}); });
+            var page = $state.current.name;
+            $rootScope.$evalAsync(function() { changeParams(params, { location: replace ? 'replace' : true, custom: { byPage: true } }, page); });
+        },
+        watchParams: function(callback) {
+            return $transitions.onSuccess({}, function(transition) {
+                if (transition.to().name === transition.from().name && !transition.options().custom.byPage) callback();
+            });
         },
         cached: function(list) {
             return cachedLists[list]().then(function(rows) { return list === 'races' ? rows : rows.plain(); });
@@ -87,7 +102,10 @@ angular.module('mcrrcApp').directive('ngPage', ['$http', '$q', '$rootScope', '$e
         suggestCorrection: function(status) {
             return $q.when().then(function() { return CorrectionService.openRequestModal(status); }).catch(function() { return null; });
         },
-        showLegs: function(result) { $rootScope.$evalAsync(function() { ResultsService.showResultDetailsModal(result, result.race); }); },
+        addResults: function(likeId, added) {
+            function tell(saved) { if (saved) added(idsOf(saved)); }
+            return $q.when().then(function() { return ResultsService.showAddResultModal(likeId ? { _id: likeId } : null, tell); }).then(tell, angular.noop);
+        },
         race: function(id, fresh) { return ResultsService.getRaceInfoById(id, { fresh: fresh }); },
         resultDetail: function(id) { return ResultDetailService.getDetail(id); },
         seriesOfRace: function(id) { return SeriesService.getForRace(id); },

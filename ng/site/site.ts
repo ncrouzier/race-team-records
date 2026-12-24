@@ -14,6 +14,8 @@ export interface User {
 
 export interface SavedThing {
     _id: string;
+    // Of a result: its race, maybe another one now
+    race?: string;
 }
 
 export interface RequestOptions {
@@ -48,6 +50,9 @@ export interface SiteBridge {
     // Changes the page's own address (?tab=done) and nothing else. replace: Back
     // does not return to the address before
     setParams(params: Record<string, string | null>, replace?: boolean): void;
+    // Called when a link or Back changes them while the page stays (not when
+    // setParams does), until the function it gives back is called
+    watchParams(callback: () => void): () => void;
     // The lists this browser keeps (DataCacheService.js), as copies: whatever
     // is done to them stays in the page. Except the races, every one with its
     // results: too many to copy, so never change anything in them.
@@ -65,12 +70,13 @@ export interface SiteBridge {
     addResult(submission: object): PromiseLike<SavedThing | null>;
     // Another result of the same race, or several: whether any was added
     addResultLike(id: string): PromiseLike<boolean>;
+    // A result of any race, or of the same race as this one, or several of them:
+    // added is called for each
+    addResults(likeId: string | null, added: (saved: SavedThing) => void): PromiseLike<void>;
     // The form to suggest a correction, from what GET /api/results/:id/correction
     // answered: 'sent', 'withdrawn', 'stale' when the result changed meanwhile,
     // or nothing when cancelled
     suggestCorrection(status: object): PromiseLike<string | null>;
-    // The legs of a triathlon
-    showLegs(result: object): void;
     // One race with its results (fresh: not as this browser keeps it, after a
     // change), and one result with where it stands; null when there is none.
     // Never change anything in them.

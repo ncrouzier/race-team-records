@@ -1,0 +1,85 @@
+<div class="jumbotron race-results-page">
+    <div class="results-filter-bar">
+        <div appResultsSearch [text]="search()" [placeholder]="'Race, racer, date, time...'" (searched)="find($event)"></div>
+        <button type="button" class="btn btn-sm btn-primary results-advanced-toggle" [attr.aria-expanded]="panel()" (click)="panel.set(!panel())">
+            <i class="fa fa-filter"></i>
+            <span>{{ panel() ? 'Hide' : 'Show' }} Advanced Filters</span>
+            @if (count()) { <span class="results-advanced-count">{{ count() }}</span>}
+        </button>
+        @if (admin()) {
+            <button type="button" class="btn btn-sm btn-primary results-advanced-toggle" (click)="add()" title="Add a result">
+                <i class="fa fa-plus-square" style="color:#03C03C;"></i>
+            </button>
+        }
+        <!-- The same results: by race here, a row each, or by race series -->
+        <div class="results-view-toggle results-filter-bar-end" role="tablist">
+            <a class="active" role="tab" aria-selected="true" siteLink href="/results"><i class="fa fa-flag-checkered"></i> Race Results</a>
+            <a role="tab" aria-selected="false" siteLink href="/individualresults"
+                track="view_switch" [trackParams]="{from: 'race_results', to: 'individual_results', via: 'switch'}"><i class="fa fa-user"></i> Individual Results</a>
+            <a role="tab" aria-selected="false" siteLink href="/series"
+                track="view_switch" [trackParams]="{from: 'race_results', to: 'race_series', via: 'switch'}"><i class="fa fa-calendar-check-o"></i> Race Series</a>
+        </div>
+    </div>
+
+    @if (panel()) {
+        <app-filter-panel [filters]="filters()" [options]="options()" [members]="members()" [counts]="counts" [admin]="admin()" [count]="count()"
+            membersTip="Only show races where ALL selected members participated" missingTip="Only show races that still have at least one result missing this ranking field"
+            (changed)="change($event)" (cleared)="clearAll()" />
+    }
+
+    <!-- Whether the panel is open or not -->
+    @if (count() || search()) {
+        <div class="active-filters-bar">
+            <div class="active-filters">
+                <div class="active-filters-label">
+                    <i class="fa fa-tags"></i> Active Filters:
+                </div>
+                <div class="filter-tags">
+                    @for (line of tags(); track $index) {
+                    <div class="selected-items">
+                        @if ($first && search()) {<span class="selected-item">Search: "{{ search() }}" <i class="fa fa-times" title="Remove this filter" (click)="clearSearch()"></i></span>{{ ' ' }}}
+                        @for (group of line; track group[0].type) {@for (tag of group; track tag.key) {<span class="selected-item">{{ tag.label }} @if (tag.ranking) {<span class="ranking-info">{{ tag.ranking }} </span>}<i class="fa fa-times" title="Remove this filter" (click)="remove(tag)"></i></span>}{{ ' ' }}}
+                    </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="member-card race-results-card">
+        <div class="row">
+            <div class="col-md-12">
+                @if (failed()) {
+                    <div class="text-center" style="padding: 40px;">
+                        <i class="fa fa-exclamation-triangle fa-3x" style="color: #dc3545;"></i>
+                        <p style="margin-top: 15px; color: #666;">Failed to load race results</p>
+                        <button type="button" class="btn btn-primary" (click)="load()" style="margin-top: 10px;">
+                            <i class="fa fa-refresh"></i> Try Again
+                        </button>
+                    </div>
+                } @else if (!ready()) {
+                    <div class="text-center" style="padding: 40px;">
+                        <i class="fa fa-spinner fa-spin fa-3x" style="color: #006687;"></i>
+                        <p style="margin-top: 15px; color: #666;">Loading race results...</p>
+                    </div>
+                } @else {
+                    <app-race-rows [races]="shown()" [pageSize]="size()" list="race_results" (changed)="refresh($event)" />
+                }
+            </div>
+        </div>
+
+        @if (ready() && shown().length) {
+            <div class="records-pager results-pager">
+                <span class="records-pager-count">{{ shown().length | number }} race{{ shown().length === 1 ? '' : 's' }}</span>
+                @if (list(); as rows) {<app-pages [paging]="rows.paging" />}
+                <label class="results-page-size">
+                    Show
+                    <select #choice class="form-control input-sm" (change)="resize(+choice.value)">
+                        @for (one of sizes; track one) {<option [value]="one" [selected]="one === size()">{{ one }}</option>}
+                    </select>
+                    per page
+                </label>
+            </div>
+        }
+    </div>
+</div>

@@ -998,6 +998,17 @@ test('requirements: states', async ({ page, loginAs, isMobile }) => {
     await picture(page, 'requirements-none');
 });
 
+test('requirements: ready for 2028', async ({ page, loginAs }) => {
+    await loginAs('captain');
+    await open(page, '/stats/requirements');
+    await page.getByRole('tab', { name: 'Ready for 2028?' }).click();
+    await expect(page.locator('.req-ready-table tbody tr').first()).toBeVisible();
+    await picture(page, 'requirements-ready');
+    await page.locator('.req-group:enabled').last().click();
+    await page.mouse.move(0, 0);
+    await picture(page, 'requirements-ready-group');
+});
+
 test('comp race forms: states', async ({ page, loginAs, problems, isMobile }) => {
     const race = { racename: 'Lakeside Half Marathon', racedate: '2027-09-19T00:00:00.000Z' };
     const form = { title: 'Lakeside Half comp entries', race, uniqueId: 'lakeside', isOpen: true, createdAt: '2027-06-01T16:00:00.000Z', responseCount: 4 };

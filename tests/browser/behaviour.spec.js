@@ -1773,6 +1773,34 @@ test.describe('changes', () => {
         await expect(page.locator('body')).toContainText(name);
     });
 
+    test('who is ready for 2028: the totals filter, and Back finds the tab as it was', async ({ page, loginAs }) => {
+        await loginAs('captain');
+        await open(page, '/stats/requirements');
+        await page.getByRole('tab', { name: 'Ready for 2028?' }).click();
+        const rows = page.locator('.req-ready-table tbody tr');
+        await expect(rows.first()).toBeVisible();
+        const all = await rows.count(), counts = (await page.locator('.req-group-count').allInnerTexts()).map(Number);
+        expect(counts.reduce((sum, count) => sum + count, 0)).toBe(all);
+        const at = counts.findIndex((count, i) => i && count), group = page.locator('.req-group').nth(at);
+        await group.click();
+        await expect(rows).toHaveCount(counts[at]);
+        await expect(page).toHaveURL(/tab=ready&missing=/);
+        const address = page.url();
+        await rows.first().locator('[data-label="72%+ results"] .hoverhand').click();
+        await expect(page).toHaveURL(/\/individualresults\?.*agmin=72/);
+        await expect(rows).toHaveCount(0);
+        await page.goBack();
+        await expect(page).toHaveURL(address);
+        await expect(rows).toHaveCount(counts[at]);
+        await group.click();
+        await expect(rows).toHaveCount(all);
+        await page.locator('.requirements-page select').selectOption({ label: '2026' });
+        await expect(page).toHaveURL(/tab=ready&year=2026$/);
+        await page.getByRole('tab', { name: 'Status' }).click();
+        await expect(page.locator('.requirements-summary')).toBeVisible();
+        await expect(page).toHaveURL(/requirements\?year=2026$/);
+    });
+
     test('a visitor sends a message, and it arrives', async ({ page, request }) => {
         await open(page, '/contact');
         await expect(page.getByRole('button', { name: 'Send' })).toBeDisabled();

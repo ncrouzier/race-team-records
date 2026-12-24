@@ -10,16 +10,35 @@
             <div class="col-md-4 text-right">
                 <div class="form-group">
                     <label for="requirementsYear">Select Year:</label>
-                    <select #select id="requirementsYear" class="form-control" (change)="year.set(+select.value)">
+                    <select #select id="requirementsYear" class="form-control" (change)="chooseYear(+select.value)">
                         @for (option of years; track option) {<option [value]="option" [selected]="option === year()">{{ option }}</option>}
                     </select>
                 </div>
             </div>
         </div>
+        @if (hasReady) {
+            <div class="req-tabs" role="tablist">
+                <a role="tab" href="" [class.active]="tab() === 'status'" [attr.aria-selected]="tab() === 'status'" (click)="show($event, 'status')"><i class="fa fa-list"></i> Status</a>
+                <a role="tab" href="" [class.active]="tab() === 'ready'" [attr.aria-selected]="tab() === 'ready'" (click)="show($event, 'ready')"><i class="fa fa-flag-checkered"></i> Ready for {{ goal.year }}?</a>
+            </div>
+        }
     </div>
 
+    @if (tab() === 'ready') {
+        <!-- What each still needs: a click on one shows only them -->
+        <div class="req-groups">
+            @for (one of groups(); track one.group) {
+                <button type="button" class="req-group req-group-{{ one.group }}" [class.is-on]="group() === one.group" [attr.aria-pressed]="group() === one.group"
+                    [disabled]="!one.count && group() !== one.group" (click)="choose(one.group)">
+                    <span class="req-group-count">{{ loading() ? '–' : one.count }}</span>
+                    <span class="req-group-label">{{ one.label }}</span>
+                </button>
+            }
+        </div>
+    }
+
     <!-- Summary Stats -->
-    @if (summary(); as totals) {
+    @if (tab() === 'status' ? summary() : null; as totals) {
         <div class="requirements-summary">
             <div class="row">
                 <div class="col-md-3">
@@ -63,7 +82,8 @@
     <div class="requirements-content">
         <div class="panel panel-default">
             <div class="panel-heading">
-                <h4><i class="fa fa-list"></i> Member Requirements Status - {{ year() }}</h4>
+                @if (tab() === 'ready') {<h4><i class="fa fa-flag-checkered"></i> Ready for {{ goal.year }}? - {{ year() }} results</h4>}
+                @else {<h4><i class="fa fa-list"></i> Member Requirements Status - {{ year() }}</h4>}
             </div>
             <div class="panel-body no-padding">
                 @if (loading()) {
@@ -73,13 +93,60 @@
                     </div>
                 }
 
-                @if (requirements()?.length === 0) {
+                @if (tab() === 'ready') {
+                    <p class="req-goal">
+                        How today's members would do with their {{ year() }} results{{ year() === thisYear ? ' so far' : '' }}. From {{ goal.year }}, everyone needs
+                        {{ minRaceCount }}+ races and {{ describe(goal.standard) }}.
+                    </p>
+                }
+
+                @if (tab() === 'ready' ? !loading() && !readyRows().length : requirements()?.length === 0) {
                     <div class="text-center text-muted empty-container">
                         <i class="fa fa-info-circle"></i> No active members found for {{ year() }}.
                     </div>
                 }
 
-                @if (rows().length) {
+                @if (tab() === 'ready' && readyRows().length) {
+                    <table class="table member-table pc-table pc-ranked req-ready-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px; text-align: center;">#</th>
+                                @for (column of readyColumns; track column.by) {
+                                    <th (click)="sortReadyOn(column.by)" class="sortable pc-sortable">
+                                        {{ column.title }}
+                                        <i class="fa" [class]="readyArrow(column.by)"></i>
+                                    </th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (one of readyRows(); track one.member._id) {
+                                <tr [class]="tints[one.group]">
+                                    <td style="text-align: center; color: #888; font-weight: 600;">{{ $index + 1 }}</td>
+                                    <td class="pc-main"><a siteLink [href]="'/members/' + one.member.username">{{ one.member.firstname }} {{ one.member.lastname }}</a></td>
+                                    <td class="pc-detail" data-label="Races">
+                                        <span (click)="showResults(one)" class="hoverhand" [class]="one.meetsRaces ? 'text-success' : 'text-danger'">
+                                            <i class="fa" [class]="one.meetsRaces ? 'fa-check-circle' : 'fa-times-circle'"></i>
+                                            {{ one.raceCount }}
+                                        </span>
+                                    </td>
+                                    <td class="pc-detail" [attr.data-label]="readyColumns[2].title">
+                                        <span (click)="showQualifying(one, goal.standard, true)" class="hoverhand" [class]="one.meetsAgeGrade ? 'text-success' : 'text-danger'">
+                                            <i class="fa" [class]="one.meetsAgeGrade ? 'fa-check-circle' : 'fa-times-circle'"></i>
+                                            {{ one.qualifyingCount }}/{{ goal.standard.minQualifying }}
+                                            <span class="req-long">&middot; 5k+ <i class="fa" [class]="one.meetsLong ? 'fa-check' : 'fa-times'"></i></span>
+                                        </span>
+                                    </td>
+                                    <td class="req-missing pc-detail" [attr.data-label]="one.missing.length ? 'Missing' : null">
+                                        @for (what of one.missing; track what) {<div>{{ what }}</div>} @empty {<strong>Ready</strong>}
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+
+                @if (tab() === 'status' && rows().length) {
                     <table class="table member-table pc-table pc-ranked">
                         <thead>
                             <tr>

@@ -16732,6 +16732,79 @@ h2 .club-mark {
         }
     }
 
+    // Status / Ready for 2028?
+    .req-tabs {
+        .site-menu-tabs-row();
+        margin-top: 12px;
+
+        > a {
+            .site-menu-tab();
+
+            &.active {
+                .site-menu-tab-on();
+                cursor: default;
+            }
+        }
+    }
+
+    // What members still need for the new standard: totals that filter
+    .req-groups {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 18px;
+
+        @media @{phone} {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+    }
+
+    .req-group {
+        .site-card-surface();
+        padding: 14px 10px;
+        border: 0;
+        border-bottom: 4px solid #ffc107;
+        text-align: center;
+
+        &.req-group-ready { border-bottom-color: #43ac6a; }
+        &.req-group-both { border-bottom-color: #dc3545; }
+
+        &:disabled { cursor: default; opacity: 0.65; }
+
+        &.is-on {
+            background: @brand-primary;
+
+            .req-group-count,
+            .req-group-label { color: #fff; }
+        }
+    }
+
+    .req-group-count {
+        display: block;
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: @brand-primary-dark;
+    }
+
+    .req-group-label { .site-label(); }
+
+    // On a phone, on one line after its label
+    @media @{phone} {
+        .req-missing div {
+            display: inline;
+
+            + div::before { content: ' · '; }
+        }
+    }
+
+    .req-goal {
+        margin: 0 0 12px;
+        color: #5b707a;
+        font-size: 14px;
+    }
+
     .requirements-summary .stat-box {
         .site-card-surface();
         border: 0;

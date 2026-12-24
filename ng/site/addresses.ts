@@ -113,7 +113,7 @@ export const ADDRESSES: Routes = [
     at('records/age', 'age-records'),
     at('records/year', 'year-records'),
 
-    at('stats/requirements', 'requirements'),
+    at('stats/requirements', 'requirements', { query: words('tab year missing'), tab: 'status' }),
     { path: 'stats', pathMatch: 'full', redirectTo: '/stats/team' },
     {
         path: 'stats',

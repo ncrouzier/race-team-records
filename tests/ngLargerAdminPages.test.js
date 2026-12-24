@@ -98,6 +98,49 @@ describe('requirements', () => {
     });
 });
 
+describe('ready for the 2028 standard', () => {
+    const rules = require('../config/teamRequirements');
+    const { requirementsOf } = load('pages/requirements/requirements.ts');
+    const { FIRST_READY_SORT, goalOf, readinessOf, sortReady, sortedReady } = load('pages/requirements/readiness.ts');
+    const MILE = 1609.34, FIVE = 5000;
+    // Each runner's 2026: how many races, and the age grade and length of the good ones
+    const runners = {
+        ready: [8, [72, FIVE], [80, MILE]], races: [6, [75, FIVE], [75, FIVE]], long: [8, [75, MILE], [75, MILE]], mile: [9, [75, FIVE]],
+        short: [8, [75, 1500], [75, FIVE]], none: [0], almost: [7, [71.99, FIVE], [75, FIVE]], gone: [8, [75, FIVE], [75, FIVE]]
+    };
+    const members = Object.keys(runners).map(name => ({
+        _id: name, firstname: 'A', lastname: name, username: name, memberStatus: name === 'gone' ? 'past' : 'current', membershipDates: [{ start: '2020-01-01T00:00:00.000Z' }]
+    }));
+    const races = Object.entries(runners).flatMap(([name, [count, ...good]]) => Array.from({ length: count }, (_, i) => ({
+        racedate: '2026-03-0' + (i + 1) + 'T00:00:00.000Z', racetype: { meters: good[i]?.[1] ?? FIVE }, results: [{ members: [{ _id: name }], agegrade: good[i]?.[0] ?? 60 }]
+    })));
+    const list = readinessOf(rules, requirementsOf(rules, members, races, [], 2026), races, 2026);
+    const of = name => list.find(({ member }) => member._id === name);
+
+    test('is about the first year everyone is on it', () => {
+        expect(goalOf(rules)).toMatchObject({ year: 2028, standard: { minAgeGrade: 72, minQualifying: 2, minLong: 1 } });
+    });
+    test('says what is missing, for current members only', () => {
+        expect(Object.fromEntries(list.map(({ member, group, missing }) => [member._id, [group, ...missing]]))).toEqual({
+            ready: ['ready'],
+            races: ['races', '2 more races'],
+            long: ['agegrade', '1 more result at 72%+, 5k or longer'],
+            mile: ['agegrade', '1 more result at 72%+'],
+            short: ['agegrade', '1 more result at 72%+'],
+            none: ['both', '8 more races', '2 more results at 72%+ (one 5k or longer)'],
+            almost: ['both', '1 more race', '1 more result at 72%+']
+        });
+        expect(of('long')).toMatchObject({ raceCount: 8, qualifyingCount: 2, meetsAgeGrade: false, meetsLong: false });
+    });
+    test('the closest first, and by a column either way', () => {
+        const names = sort => sortedReady(list, sort).map(({ member }) => member._id);
+        expect(names(FIRST_READY_SORT)).toEqual(['ready', 'races', 'long', 'mile', 'short', 'almost', 'none']);
+        const byRaces = sortReady(FIRST_READY_SORT, 'raceCount');
+        expect(names(byRaces)).toEqual(['mile', 'long', 'ready', 'short', 'almost', 'races', 'none']);
+        expect(names(sortReady(byRaces, 'raceCount'))[0]).toBe('none');
+    });
+});
+
 describe('applications', () => {
     const { ageOf, clockText, decisionEmail, hasLongRace } = load('pages/applications/application.ts');
 

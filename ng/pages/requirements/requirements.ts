@@ -22,8 +22,15 @@ interface Evaluation {
     next: { firstYear: number; standardRules: Standard; qualifyingCount: number; meetsAgeGrade: boolean; meetsLong: boolean } | null;
 }
 
+// Results good enough for a standard, and how many of them are long enough
+export interface Counts { qualifyingCount: number; longQualifyingCount: number }
+
 export interface Rules {
     minRaceCount: number;
+    legacyLastYearForExisting: number;
+    standardFor(year: number, member: TeamMember | null): Standard;
+    countFor(results: object[], standard: Standard): Counts;
+    meetsStandard(counts: Counts, standard: Standard): boolean;
     describe(standard: Standard): string;
     standardsInYear(year: number): { who: string | null; standard: Standard }[];
     evaluate(results: object[], member: TeamMember, year: number): Evaluation;
@@ -60,8 +67,8 @@ export function inYear(date: string, year: number): boolean {
     return new Date(date).getUTCFullYear() === year;
 }
 
-// Everyone on the team at some time that year, and how they do
-export function requirementsOf(rules: Rules, members: readonly TeamMember[], races: readonly RaceWithResults[], jobs: readonly Job[], year: number): Requirement[] {
+// What the rules look at in each runner's results of a year
+export function factsByRunner(rules: Rules, races: readonly RaceWithResults[], year: number): Map<string, object[]> {
     const results = new Map<string, object[]>();
     for (const race of races) {
         if (!inYear(race.racedate, year)) continue;
@@ -72,6 +79,12 @@ export function requirementsOf(rules: Rules, members: readonly TeamMember[], rac
             }
         }
     }
+    return results;
+}
+
+// Everyone on the team at some time that year, and how they do
+export function requirementsOf(rules: Rules, members: readonly TeamMember[], races: readonly RaceWithResults[], jobs: readonly Job[], year: number): Requirement[] {
+    const results = factsByRunner(rules, races, year);
     const jobCounts = new Map<string, number>();
     for (const { jobDate, member } of jobs) {
         if (member?._id && inYear(jobDate, year)) jobCounts.set(member._id, (jobCounts.get(member._id) ?? 0) + 1);

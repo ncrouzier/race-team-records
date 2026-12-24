@@ -497,68 +497,6 @@ footer {
     }
 }
 
-.logo-title-bottom {
-    // height: 80px;
-    margin-top: 0px;
-    margin-left: 350px;
-    margin-right: 0px;
-    padding-left: 15px;
-
-    >span {
-        font-size: 57px;
-        margin-top: 10px;
-        font-family: BebasNeueRegular, Arial;
-    }
-
-    >span>a,
-    >span>a:hover {
-        text-decoration: none;
-        color: #2d5185;
-    }
-}
-
-.navimgbis {
-    height: 150px;
-    background-color: #fff; //#008cba;
-    margin-left: 0px;
-    margin-right: 0px;
-}
-
-.titleContainer {
-    @media (min-width: @screen-md-min) {
-        height: 250px;
-    }
-
-    @media (min-width: @screen-lg-min) {
-        height: 250px;
-    }
-
-    height: 200px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    color: @brand-primary-dark;
-    font-weight: 800;
-
-    .titleBox {
-
-        // background-image: linear-gradient(to right, rgba(255,0,0,0), rgba(255,0,0,1));
-        // padding: 10px;
-        // background-color: white;
-        .titleTop {
-            font-size: 40px;
-
-        }
-
-        .titleBottom {
-            font-size: 60px;
-        }
-    }
-
-}
-
 .time {
     letter-spacing: -0.09em;
     font-family: 'Courier New', monospace;
@@ -825,10 +763,6 @@ footer {
     }
 }
 
-.navbar-toggle {
-    float: left;
-}
-
 .navbar {
     margin-bottom: 10px;
 }
@@ -846,12 +780,6 @@ footer {
 .navbar-inverse .navbar-nav>li>a {
     @media (max-width: @screen-md-min) {
         padding: 12.5px 10px;
-    }
-
-    &.submitmenu {
-        font-size: 20px;
-        font-weight: 700;
-        // color: @orange;
     }
 }
 
@@ -927,11 +855,6 @@ footer {
     .resultlistrow.my-result-row {
         border-left: 3px solid #f0ad4e !important;
         background-color: #fff8e1 !important;
-    }
-
-    .my-result-row.modern-result-row {
-        background-color: #fff8e1 !important;
-        border-left: 3px solid #f0ad4e !important;
     }
 
     .resultlistrow {
@@ -1567,16 +1490,6 @@ footer {
     // max-height:500px;
 }
 
-.member-ui-select {
-    @media (max-width: @screen-md-min) {
-        min-width: 150px;
-    }
-
-    @media (min-width: @screen-md-min) {
-        min-width: 200px;
-    }
-}
-
 .btn-member {
     @media (max-width: @screen-lg-min) {
         padding: 6px 8px;
@@ -1595,10 +1508,6 @@ footer {
     }
 
     padding: 6px 8px;
-}
-
-.btn-row {
-    margin-bottom: 15px;
 }
 
 .btn-col-member {
@@ -1641,58 +1550,6 @@ footer {
     background: #008cba;
 }
 
-.member-list {
-    font-size: 14px;
-
-    >.list-group {
-        &-item {
-            color: #606568;
-
-            &-male {
-                background-color: @male-bg;
-                color: @male-color;
-
-                &.selected-class-name,
-                &:hover.selected-class-name {
-                    border-width: 2px;
-                    border-color: #FFF;
-                    margin-bottom: 0px;
-                    background-color: darken(@male-bg, 58%);
-                    font-size: 18px;
-                    color: #FFF;
-                }
-
-                &:hover:not(.selected-class-name) {
-                    background-color: darken(@male-bg, 58%);
-                    font-size: 16px;
-                    color: #FFF;
-                }
-            }
-
-            &-female {
-                background-color: @female-bg;
-                color: @female-color;
-
-                &.selected-class-name,
-                &:hover.selected-class-name {
-                    border-width: 2px;
-                    border-color: #FFF;
-                    margin-bottom: 0px;
-                    background-color: darken(@female-bg, 58%);
-                    font-size: 18px;
-                    color: #FFF;
-                }
-
-                &:hover:not(.selected-class-name) {
-                    background-color: darken(@female-bg, 58%);
-                    font-size: 16px;
-                    color: #FFF;
-                }
-            }
-        }
-    }
-}
-
 .track-col {
     color: @racetype-track;
 }
@@ -1719,30 +1576,6 @@ footer {
 
 .multiple-col {
     color: @racetype-multiple;
-}
-
-.tracksurface-bg {
-    background: @racetype-track;
-}
-
-.trailsurface-bg {
-    background: @racetype-crosscountry;
-}
-
-.roadsurface-bg {
-    background: @racetype-road;
-}
-
-.ultrasurface-bg {
-    background: @racetype-ultra;
-}
-
-.othersurface-bg {
-    background: @racetype-other;
-}
-
-.multiplesurface-bg {
-    background: @racetype-multiple;
 }
 
 .gold {
@@ -1775,7 +1608,7 @@ footer {
     background: linear-gradient(to right, @bronze 0%, #ffffff 55);
 }
 
-.goldhover {
+.goldhover() {
     background: @gold;
     background: -moz-linear-gradient(left, @gold 0%, @brand-primary-very-light 95%);
     background: -webkit-gradient(linear, left top, right top, color-stop(0%, @gold), color-stop(95%, @brand-primary-very-light));
@@ -1785,7 +1618,7 @@ footer {
     background: linear-gradient(to right, @gold 0%, @brand-primary-very-light 95);
 }
 
-.silverhover {
+.silverhover() {
     background: @silver;
     background: -moz-linear-gradient(left, @silver 0%, @brand-primary-very-light 75%);
     background: -webkit-gradient(linear, left top, right top, color-stop(0%, @silver), color-stop(75%, @brand-primary-very-light));
@@ -1795,7 +1628,7 @@ footer {
     background: linear-gradient(to right, @silver 0%, @brand-primary-very-light 75);
 }
 
-.bronzehover {
+.bronzehover() {
     background: @bronze;
     background: -moz-linear-gradient(left, @bronze 0%, @brand-primary-very-light 55%);
     background: -webkit-gradient(linear, left top, right top, color-stop(0%, @bronze), color-stop(55%, @brand-primary-very-light));
@@ -1803,10 +1636,6 @@ footer {
     background: -o-linear-gradient(left, @bronze 0%, @brand-primary-very-light 55);
     background: -ms-linear-gradient(left, @bronze 0%, @brand-primary-very-light 55);
     background: linear-gradient(to right, @bronze 0%, @brand-primary-very-light 55);
-}
-
-.notAchieved {
-    color: grey;
 }
 
 .ageworld {
@@ -1829,30 +1658,8 @@ footer {
     font-weight: bold;
 }
 
-.italic {
-    font-style: italic;
-}
-
-.black {
-    color: #4D5153;
-
-    p {
-        margin: 0 0 5px 0;
-        font-size: inherit;
-        line-height: inherit;
-    }
-}
-
 .red {
     color: #FF0010;
-}
-
-.orange {
-    color: #FF8300;
-}
-
-.green {
-    color: @green-bg;
 }
 
 .center {
@@ -2081,16 +1888,6 @@ footer {
     }
 }
 
-.row-no {
-    &-right-margin {
-        margin-right: 0px;
-    }
-
-    &-left-margin {
-        margin-left: 0px;
-    }
-}
-
 .redbg {
     background-color: @red-bg;
 }
@@ -2150,20 +1947,8 @@ footer {
 
 }
 
-.greenbg {
-    background-color: @green-bg;
-}
-
 .lightbluebg {
     background-color: @lightblue-bg;
-}
-
-.lightyellowbg {
-    background-color: @lightyellow-bg;
-}
-
-.lightpurplebg {
-    background-color: @lightpurple-bg;
 }
 
 .hoverlistbg {
@@ -2245,10 +2030,6 @@ footer {
     }
 }
 
-.lightergraybg {
-    background-color: @gray-lighter;
-}
-
 .resultIcons {
     margin-right: 5px;
 }
@@ -2258,72 +2039,6 @@ footer {
     /* Golden yellow that provides excellent contrast with blue backgrounds */
 }
 
-.separator-item {
-    background-color: #f8f9fa;
-    border-top: 1px solid #dee2e6;
-    border-bottom: 1px solid #dee2e6;
-    padding: 8px 12px;
-    margin: 0;
-    font-weight: 600;
-    color: #6c757d;
-    text-align: center;
-    cursor: default;
-    pointer-events: none;
-
-    .separator-text {
-        font-size: 12px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-}
-
-
-.memberListTable {
-    background-color: white;
-    table-layout: fixed;
-    width: 100%;
-    border: rgb(221, 221, 221);
-    border-width: 1px;
-    border-collapse: collapse;
-}
-
-.memberListHeader {
-    padding: 0.5em;
-    color: @blue-dark;
-    border: 1px;
-    border-bottom: 5px;
-    border-color: rgb(221, 221, 221);
-    border-bottom-color: @blue-dark;
-    border-style: solid;
-
-}
-
-.memberListCell {
-    padding: 0.5em;
-    border: 1px;
-    border-style: solid;
-    border-color: rgb(221, 221, 221);
-    font-size: 16px;
-    font-weight: 300;
-
-    &:hover {
-
-        background-color: @brand-primary-dark;
-        font-size: 18;
-        color: #FFF;
-        font-weight: bold;
-    }
-
-    &.my-member-cell:hover {
-        background-color: #fff0c0 !important;
-        color: inherit;
-    }
-
-}
-
-.memberListCell:empty {
-    background-color: red
-}
 
 .raceCountBox {
     display: inline-block;
@@ -2342,20 +2057,6 @@ footer {
     margin-right: 2px;
 }
 
-
-.showMoreButton {
-    display: inline-block;
-    border: 1px solid @brand-primary-dark;
-    padding: 1px;
-    text-align: center;
-    font-weight: bold;
-    color: white;
-    background-color: @brand-primary-dark;
-    margin: 2px;
-    cursor: pointer;
-    font-size: 10px;
-    float: right;
-}
 
 .activePbTab .nav>li>a {
     padding: 5px 5px;
@@ -2403,86 +2104,10 @@ footer {
     overflow: hidden;
     position: relative;
 
-    i {
-        position: absolute;
-        right: 10px;
-        top: 50%;
-        transform: translateY(-50%);
-    }
-
-    .ageGradedRequirementMetStar {
-        -webkit-text-stroke-width: 1px;
-        -webkit-text-stroke-color: black;
-    }
-}
-
-.progress-bar-fill {
-    height: 100%;
-
-    &.full {
-        background-color: #caf5ad;
-
-        &.complete {
-            background-color: #66FF00
-        }
-    }
-
-    &.filling {
-        background-color: @gray-darkish;
-    }
 }
 
 
 
-
-.agegradeAgeInput {
-    -moz-appearance: textfield;
-    width: 70px;
-    display: inline;
-
-    &::-webkit-outer-spin-button,
-    &::-webkit-inner-spin-button {
-        -webkit-appearance: none;
-        margin: 0;
-    }
-}
-
-.agegradeGenderInput {
-    .select2-container .select2-choice {
-        height: 39px;
-        line-height: 33px;
-    }
-}
-
-.agegradeTable {
-    background-color: white;
-    table-layout: fixed;
-    width: 100%;
-    border: rgb(221, 221, 221);
-    border-width: 1px;
-    border-collapse: collapse;
-}
-
-.agegradeHeader {
-    padding: 0.5em;
-    color: @blue-dark;
-    border: 1px;
-
-    &.top {
-        border-bottom: 1px;
-        border-color: rgb(221, 221, 221);
-        border-bottom-color: @blue-dark;
-        border-style: solid;
-    }
-
-    &.bottom {
-        border-bottom: 5px;
-        border-color: rgb(221, 221, 221);
-        border-bottom-color: @blue-dark;
-        border-style: solid;
-    }
-
-}
 
 .nowrap {
     white-space: nowrap;
@@ -2526,51 +2151,6 @@ footer {
         }
     }
 
-    &.custompace {
-        color: black;
-        border-left: 0px;
-    }
-
-    &.distanceName {
-
-        @media (min-width: @screen-sm-min) {
-            font-size: 13px;
-        }
-
-        @media (min-width: @screen-md-min) {
-            font-size: 16px;
-        }
-
-
-
-    }
-
-    &.time {
-        font-size: 16px;
-        font-weight: 300;
-        color: black;
-        border-right: 0px;
-    }
-
-    &.pace {
-        font-size: 16px;
-        font-weight: 300;
-        color: black;
-        border-left: 0px;
-        text-align: center;
-    }
-}
-
-.agegradeRow {
-    &:hover td {
-        background-color: @brand-primary-dark;
-        font-size: 18;
-        color: #FFF;
-
-        & input {
-            color: black;
-        }
-    }
 }
 
 .notify-message {
@@ -2658,43 +2238,12 @@ footer {
 
 // Race List Styles
 .race-list {
-    &-item {
-        padding-right: 0;
-        padding-left: 0;
-        padding-bottom: 0;
-        cursor: pointer;
-
-        &.expanded {
-            background-color: #f8f9fa;
-        }
-
-        &.collapsed {
-            background-color: white;
-        }
-    }
-
-    &-content {
-        cursor: pointer;
-        padding-left: 15px;
-    }
-
     // The race's own row: the list item has no side padding, so the row's
     // negative right margin would push the admin buttons past the edge
     &-row {
         margin-right: 0;
     }
 
-    &-name {
-        line-height: 2;
-    }
-
-    &-icon {
-        margin-right: 5px;
-    }
-
-    &-link {
-        margin-left: 5px;
-    }
 }
 
 // Results Section Styles
@@ -2704,36 +2253,6 @@ footer {
     border-radius: 0;
     padding: 15px;
 
-    &-list {
-        padding-left: 0;
-        margin-bottom: 0;
-    }
-
-    &-header {
-        background-color: #e9ecef;
-        border: none;
-        border-radius: 6px 6px 0 0;
-        padding: 12px 15px;
-        font-size: 0.9em;
-        color: #495057;
-    }
-
-    &-row {
-        border: none;
-        border-bottom: 1px solid #e9ecef;
-        background-color: white;
-        transition: background-color 0.2s ease;
-
-        &:hover {
-            background-color: #f0f7fa;
-        }
-
-        .row {
-            display: flex;
-            align-items: center;
-            font-size: 0.95em;
-        }
-    }
 }
 
 // Member Statistics Styles
@@ -2828,132 +2347,6 @@ footer {
     .stat-carousel-page {
         flex: 0 0 100%;
         max-width: 100%;
-    }
-}
-
-.race-type-stats {
-    .race-type-item {
-        margin-bottom: 15px;
-        padding: 10px;
-        border-radius: 6px;
-        background-color: #f8f9fa;
-
-        .race-type-label {
-            display: flex;
-            align-items: center;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: @gray-dark;
-
-            .race-type-color {
-                width: 12px;
-                height: 12px;
-                border-radius: 50%;
-                margin-right: 8px;
-                display: inline-block;
-
-                &.race-type-1mile {
-                    background-color: #007bff;
-                }
-
-                &.race-type-5k {
-                    background-color: #28a745;
-                }
-
-                &.race-type-10k {
-                    background-color: #ffc107;
-                }
-
-                &.race-type-10mile {
-                    background-color: #fd7e14;
-                }
-
-                &.race-type-half {
-                    background-color: #e83e8c;
-                }
-
-                &.race-type-marathon {
-                    background-color: #dc3545;
-                }
-
-                &.race-type-ultra {
-                    background-color: #6f42c1;
-                }
-
-                &.race-type-other {
-                    background-color: #6c757d;
-                }
-            }
-        }
-
-        .race-type-bar {
-            height: 8px;
-            background-color: #e9ecef;
-            border-radius: 4px;
-            overflow: hidden;
-            margin-bottom: 5px;
-
-            .race-type-fill {
-                height: 100%;
-                background: linear-gradient(90deg, @brand-primary 0%, lighten(@brand-primary, 20%) 100%);
-                border-radius: 4px;
-                transition: width 0.8s ease;
-            }
-        }
-
-        .race-type-count {
-            font-size: 0.85em;
-            color: @gray;
-            text-align: right;
-        }
-    }
-}
-
-.pie-chart-container {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding: 15px 0;
-
-    .pie-chart {
-        position: relative;
-        width: 150px;
-        height: 150px;
-        border-radius: 50%;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        flex-shrink: 0;
-    }
-
-    .pie-legend {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.9em;
-
-            .legend-color {
-                width: 12px;
-                height: 12px;
-                border-radius: 50%;
-                flex-shrink: 0;
-            }
-
-            .legend-label {
-                font-weight: 600;
-                color: @gray-dark;
-                min-width: 80px;
-            }
-
-            .legend-count {
-                color: @gray;
-                font-size: 0.85em;
-            }
-        }
     }
 }
 
@@ -3056,36 +2449,6 @@ footer {
     }
 }
 
-.trend-stat {
-    text-align: center;
-    padding: 20px;
-    border-radius: 8px;
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    border: 1px solid #dee2e6;
-    margin-bottom: 15px;
-
-    .trend-label {
-        font-size: 0.9em;
-        color: @gray;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 8px;
-    }
-
-    .trend-value {
-        font-size: 2em;
-        font-weight: bold;
-        color: @brand-primary;
-        margin-bottom: 5px;
-    }
-
-    .trend-detail {
-        font-size: 0.8em;
-        color: @gray;
-        font-style: italic;
-    }
-}
-
 // Panel enhancements for statistics
 .panel {
     border-radius: 8px;
@@ -3136,10 +2499,6 @@ footer {
         }
 
 
-
-        &.modal-xl {
-            max-width: 1400px !important;
-        }
     }
 
 
@@ -3214,86 +2573,6 @@ footer {
                         display: inline-block;
                     }
 
-                    // Make surface type stand out with better typography and colors
-                    .surface-track {
-                        font-weight: 700;
-                        text-transform: uppercase;
-                        font-size: 12px;
-                        letter-spacing: 1px;
-                        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-                        color: @racetype-track;
-                        opacity: 1;
-                    }
-
-                    .surface-trail {
-                        font-weight: 700;
-                        text-transform: uppercase;
-                        font-size: 12px;
-                        letter-spacing: 1px;
-                        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-                        color: @racetype-crosscountry;
-                        opacity: 1;
-                    }
-
-                    .surface-road {
-                        font-weight: 700;
-                        text-transform: uppercase;
-                        font-size: 12px;
-                        letter-spacing: 1px;
-                        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-                        color: @racetype-road;
-                        opacity: 1;
-                    }
-
-                    .surface-ultra {
-                        font-weight: 700;
-                        text-transform: uppercase;
-                        font-size: 12px;
-                        letter-spacing: 1px;
-                        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-                        color: @racetype-ultra;
-                        opacity: 1;
-                    }
-
-                    .surface-other {
-                        font-weight: 700;
-                        text-transform: uppercase;
-                        font-size: 12px;
-                        letter-spacing: 1px;
-                        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-                        color: @racetype-other;
-                        opacity: 1;
-                    }
-
-                    .surface-multiple {
-                        font-weight: 700;
-                        text-transform: uppercase;
-                        font-size: 12px;
-                        letter-spacing: 1px;
-                        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-                        color: @racetype-multiple;
-                        opacity: 1;
-                    }
-
-                    .surface-open-water {
-                        font-weight: 700;
-                        text-transform: uppercase;
-                        font-size: 12px;
-                        letter-spacing: 1px;
-                        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-                        color: @racetype-open-water;
-                        opacity: 1;
-                    }
-
-                    .surface-pool {
-                        font-weight: 700;
-                        text-transform: uppercase;
-                        font-size: 12px;
-                        letter-spacing: 1px;
-                        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-                        color: @racetype-pool;
-                        opacity: 1;
-                    }
                 }
 
                 .race-meta-info {
@@ -3316,19 +2595,6 @@ footer {
                             opacity: 0.8;
                         }
 
-                        .location-flag {
-                            width: 14px;
-                            height: 10px;
-                            border-radius: 2px;
-                            margin-left: 4px;
-                            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-                        }
-
-                        .location-flag-emoji {
-                            font-size: 14px;
-                            margin-left: 4px;
-                            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
-                        }
                     }
                 }
             }
@@ -3395,74 +2661,6 @@ footer {
         }
     }
 
-    .action-buttons {
-        display: flex;
-        gap: 6px;
-
-        .btn {
-            padding: 4px 8px;
-            font-size: 11px;
-            border-radius: 4px;
-
-            &.btn-outline-primary {
-                border-color: #007bff;
-                color: #007bff;
-
-                &:hover {
-                    background: #007bff;
-                    color: white;
-                }
-            }
-
-            &.btn-outline-danger {
-                border-color: #dc3545;
-                color: #dc3545;
-
-                &:hover {
-                    background: #dc3545;
-                    color: white;
-                }
-            }
-        }
-    }
-
-    // Ensure tooltips work properly in modal context
-    .modal .tooltip {
-        z-index: 99999 !important;
-        position: absolute !important;
-        pointer-events: none;
-    }
-
-    .modal .tooltip-inner {
-        background-color: rgba(0, 0, 0, 0.95);
-        color: white;
-        font-size: 12px;
-        padding: 8px 12px;
-        border-radius: 6px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-        white-space: nowrap;
-        max-width: 200px;
-    }
-
-    // Global tooltip override for modals
-    body .tooltip {
-        z-index: 99999 !important;
-    }
-
-    // Ensure achievement icons are properly styled for tooltips
-    .stat-achievements span,
-    .stat-achievements i,
-    .stat-achievements img {
-        cursor: pointer;
-        transition: transform 0.2s ease;
-    }
-
-    .stat-achievements span:hover,
-    .stat-achievements i:hover,
-    .stat-achievements img:hover {
-        transform: scale(1.1);
-    }
-
 
 
     // Modern Modal Body
@@ -3493,12 +2691,6 @@ footer {
                         min-height: 16px;
                         flex: 1;
                         min-width: 0;
-
-                        &.racer-cell {
-                            flex: 2;
-                            justify-content: flex-start;
-                            min-width: 150px;
-                        }
 
                         &.leg-cell {
                             flex: 2;
@@ -3532,17 +2724,6 @@ footer {
 
                             &:hover {
                                 color: @brand-primary;
-                            }
-                        }
-
-                        .agesort {
-                            margin-left: 5px;
-                            color: #ffc107;
-                            cursor: pointer;
-                            transition: transform 0.2s ease;
-
-                            &:hover {
-                                transform: scale(1.1);
                             }
                         }
                     }
@@ -3582,12 +2763,6 @@ footer {
                             flex: 1;
                             min-width: 0;
 
-                            &.racer-cell {
-                                flex: 2;
-                                justify-content: flex-start;
-                                min-width: 150px;
-                            }
-
                             &.leg-cell {
                                 flex: 2;
                                 justify-content: flex-start;
@@ -3609,19 +2784,6 @@ footer {
                                 min-width: 80px;
                             }
 
-                            .racer-link {
-                                color: @brand-primary;
-                                font-weight: 600;
-                                text-decoration: none;
-                                transition: color 0.2s ease;
-                                font-size: 13px;
-
-                                &:hover {
-                                    color: darken(@brand-primary, 15%);
-                                    text-decoration: underline;
-                                }
-                            }
-
                             .rank-text {
                                 font-weight: 600;
                                 color: @gray-dark;
@@ -3633,33 +2795,6 @@ footer {
                                 color: @brand-primary;
                                 font-size: 13px;
                                 font-family: 'Courier New', monospace;
-                            }
-
-                            .view-details-link {
-                                color: @brand-primary;
-                                font-weight: 600;
-                                cursor: pointer;
-                                transition: color 0.2s ease;
-                                font-size: 12px;
-
-                                &:hover {
-                                    color: darken(@brand-primary, 15%);
-                                    text-decoration: underline;
-                                }
-                            }
-
-                            .result-link {
-                                margin-left: 5px;
-                                color: @gray;
-                                transition: color 0.2s ease;
-
-                                &:hover {
-                                    color: @brand-primary;
-                                }
-
-                                i {
-                                    font-size: 11px;
-                                }
                             }
                         }
                     }
@@ -3688,17 +2823,6 @@ footer {
                 font-weight: 600;
                 transition: all 0.2s ease;
                 border: none;
-
-                &.btn-primary {
-                    background: linear-gradient(135deg, @brand-primary 0%, darken(@brand-primary, 10%) 100%);
-                    color: white;
-
-                    &:hover {
-                        background: linear-gradient(135deg, darken(@brand-primary, 10%) 0%, darken(@brand-primary, 20%) 100%);
-                        transform: translateY(-1px);
-                        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-                    }
-                }
 
                 &.btn-secondary {
                     background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
@@ -3766,25 +2890,6 @@ footer {
                     gap: 10px;
                 }
             }
-
-            .race-stats-summary {
-                gap: 15px;
-                flex-wrap: wrap;
-                position: relative;
-
-                .stat-item {
-                    padding: 10px 15px;
-                    min-width: 120px;
-
-                    .stat-number {
-                        font-size: 18px;
-                    }
-
-                    .stat-label {
-                        font-size: 12px;
-                    }
-                }
-            }
         }
 
         .modern-modal-body {
@@ -3792,27 +2897,6 @@ footer {
             // Remove unnecessary overflow that causes bottom scrollbar
             // overflow-y: auto;
             flex: 1;
-
-            // Mobile scroll indicator
-            .mobile-scroll-indicator {
-                background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-                border: 1px solid #dee2e6;
-                border-radius: 6px;
-                padding: 8px 12px;
-                margin-bottom: 15px;
-                text-align: center;
-                font-size: 12px;
-                color: #6c757d;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 8px;
-
-                i {
-                    color: #007bff;
-                    font-size: 14px;
-                }
-            }
 
             .results-table-container {
                 // Maintain table structure with horizontal scroll
@@ -3869,36 +2953,6 @@ footer {
                     }
                 }
 
-                &.rank-cell {
-                    min-width: 60px;
-                    flex: 0.5;
-                    width: 100%;
-                }
-
-                &.pace-cell {
-                    min-width: 80px;
-                    flex: 1;
-                    width: 100%;
-                }
-
-                &.time-cell {
-                    min-width: 100px;
-                    flex: 1;
-                    width: 100%;
-                }
-
-                &.leg-cell {
-                    min-width: 200px;
-                    flex: 2;
-                    width: 100%;
-                }
-
-                &.distance-cell {
-                    min-width: 100px;
-                    flex: 1;
-                    width: 100%;
-                }
-
 
             }
         }
@@ -3940,34 +2994,10 @@ footer {
                     font-size: 18px;
                 }
             }
-
-            .race-stats-summary {
-                .stat-item {
-                    padding: 8px 12px;
-                    min-width: 100px;
-
-                    .stat-number {
-                        font-size: 16px;
-                    }
-
-                    .stat-label {
-                        font-size: 11px;
-                    }
-                }
-            }
         }
 
         .modern-modal-body {
             padding: 10px;
-
-            .mobile-scroll-indicator {
-                padding: 6px 10px;
-                font-size: 11px;
-
-                i {
-                    font-size: 12px;
-                }
-            }
 
             .results-table-container {
                 min-width: 500px;
@@ -4022,37 +3052,10 @@ footer {
                     font-size: 16px;
                 }
             }
-
-            .race-stats-summary {
-                gap: 10px;
-
-                .stat-item {
-                    padding: 6px 10px;
-                    min-width: 90px;
-
-                    .stat-number {
-                        font-size: 14px;
-                    }
-
-                    .stat-label {
-                        font-size: 10px;
-                    }
-                }
-            }
         }
 
         .modern-modal-body {
             padding: 8px;
-
-            .mobile-scroll-indicator {
-                padding: 5px 8px;
-                font-size: 10px;
-                margin-bottom: 10px;
-
-                i {
-                    font-size: 11px;
-                }
-            }
 
             .results-table-container {
                 min-width: 450px;
@@ -4075,14 +3078,6 @@ footer {
                 .result-cell {
                     min-width: 60px;
 
-                    &.racer-cell {
-                        min-width: 100px;
-                    }
-
-                    &.rank-cell {
-                        min-width: 45px;
-                    }
-
                     &.pace-cell {
                         min-width: 60px;
                     }
@@ -4102,144 +3097,6 @@ footer {
                     font-size: 14px;
                     padding: 8px 12px;
                 }
-            }
-        }
-    }
-}
-
-// Modern Year Selector Panel
-.year-selector-panel {
-    margin-bottom: 20px;
-
-    .panel-heading {
-        background: linear-gradient(135deg, @brand-primary 0%, darken(@brand-primary, 10%) 100%);
-        color: white;
-        border-radius: 8px 8px 0 0;
-        border: none;
-        padding: 15px 20px;
-
-        h4 {
-            margin: 0;
-            font-weight: 600;
-            font-size: 16px;
-
-            i {
-                margin-right: 8px;
-            }
-        }
-    }
-
-    .panel-body {
-        padding: 20px;
-        background-color: white;
-        border-radius: 0 0 8px 8px;
-        border: 1px solid #dee2e6;
-        border-top: none;
-    }
-
-    .year-selector-container {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        flex-wrap: wrap;
-
-        .year-selector-label {
-            font-weight: 600;
-            color: @gray-dark;
-            margin: 0;
-            font-size: 14px;
-            min-width: 80px;
-        }
-
-        .modern-year-select {
-            min-width: 120px;
-            max-width: 200px;
-
-            .ui-select-match {
-                background: white;
-                border: 2px solid #e9ecef;
-                border-radius: 6px;
-                padding: 8px 12px;
-                font-weight: 500;
-                color: @gray-dark;
-                transition: all 0.2s ease;
-                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-
-                &:hover {
-                    border-color: @brand-primary;
-                    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-                }
-
-                &:focus {
-                    border-color: @brand-primary;
-                    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
-                    outline: none;
-                }
-
-                .ui-select-match-text {
-                    color: @gray-dark;
-                }
-
-                .ui-select-toggle {
-                    color: @gray;
-                    transition: color 0.2s ease;
-
-                    &:hover {
-                        color: @brand-primary;
-                    }
-                }
-            }
-
-            .ui-select-choices {
-                border: 2px solid @brand-primary;
-                border-radius: 6px;
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-                background: white;
-                margin-top: 2px;
-
-                .ui-select-choices-row {
-                    padding: 8px 12px;
-                    transition: background-color 0.2s ease;
-
-                    &:hover {
-                        background-color: #f8f9fa;
-                    }
-
-                    &.ui-select-choices-row-selected {
-                        background-color: @brand-primary;
-                        color: white;
-                    }
-
-                    .ui-select-choices-row-inner {
-                        color: @gray-dark;
-                        font-weight: 500;
-
-                        &:hover {
-                            color: @brand-primary;
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-// Responsive adjustments for year selector
-@media (max-width: @screen-sm-max) {
-    .year-selector-panel {
-        .year-selector-container {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 10px;
-
-            .year-selector-label {
-                text-align: center;
-                min-width: auto;
-            }
-
-            .modern-year-select {
-                max-width: none;
-                width: 100%;
             }
         }
     }
@@ -4277,24 +3134,6 @@ footer {
             transform: scale(1.05);
         }
     }
-
-    .legend {
-        .legend-item {
-            transition: all 0.2s ease;
-
-            &:hover {
-                opacity: 0.7;
-            }
-
-            text {
-                cursor: pointer;
-
-                &:hover {
-                    font-weight: bold;
-                }
-            }
-        }
-    }
 }
 
 // Responsive adjustments for D3 pie chart
@@ -4330,175 +3169,6 @@ footer {
     background-color: white;
     max-width: 16px;
     max-height: 12px;
-}
-
-// Save Progress Modal Styles
-.save-progress-modal {
-    .modal-body {
-        padding: 20px;
-    }
-
-    .progress-container {
-        margin: 20px 0;
-
-        .progress {
-            height: 25px;
-            border-radius: 6px;
-            background-color: #f8f9fa;
-            border: 1px solid #dee2e6;
-            overflow: hidden;
-
-            .progress-bar {
-                background: linear-gradient(45deg, @brand-primary, lighten(@brand-primary, 15%));
-                border-radius: 6px;
-                font-weight: 600;
-                font-size: 12px;
-                line-height: 25px;
-                text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.3);
-            }
-        }
-
-        .progress-text {
-            text-align: center;
-            margin-top: 10px;
-            font-weight: 600;
-            color: @gray-dark;
-
-            .current-item {
-                color: @brand-primary;
-                font-size: 1.1em;
-            }
-
-            .total-items {
-                color: @gray;
-            }
-        }
-    }
-
-    .status-container {
-        margin: 20px 0;
-        padding: 15px;
-        background-color: #f8f9fa;
-        border-radius: 6px;
-        border-left: 4px solid @brand-primary;
-
-        h5 {
-            margin: 0 0 10px 0;
-            color: @gray-dark;
-            font-weight: 600;
-        }
-
-        .current-result-info {
-            color: @gray;
-
-            strong {
-                color: @gray-dark;
-                font-size: 1.1em;
-            }
-        }
-    }
-
-    .saved-results,
-    .error-results {
-        margin: 20px 0;
-
-        h5 {
-            margin: 0 0 10px 0;
-            color: @gray-dark;
-            font-weight: 600;
-        }
-
-        .list-group {
-            max-height: 200px;
-            overflow-y: auto;
-            border-radius: 6px;
-
-            .list-group-item {
-                border: 1px solid #dee2e6;
-                border-radius: 4px;
-                margin-bottom: 5px;
-                padding: 8px 12px;
-                font-size: 13px;
-
-                &.list-group-item-success {
-                    background-color: #d4edda;
-                    border-color: #c3e6cb;
-                    color: #155724;
-                }
-
-                &.list-group-item-danger {
-                    background-color: #f8d7da;
-                    border-color: #f5c6cb;
-                    color: #721c24;
-                }
-
-                i {
-                    margin-right: 8px;
-                    font-weight: bold;
-                }
-            }
-        }
-    }
-
-    .alert {
-        border-radius: 6px;
-        border: none;
-        padding: 15px 20px;
-
-        &.alert-info {
-            background-color: #d1ecf1;
-            color: #0c5460;
-            border-left: 4px solid #17a2b8;
-        }
-    }
-
-    .modal-footer {
-        border-top: 1px solid #dee2e6;
-        padding: 15px 20px;
-
-        .btn {
-            border-radius: 6px;
-            font-weight: 600;
-            padding: 8px 20px;
-
-            i {
-                margin-right: 5px;
-            }
-        }
-    }
-}
-
-// Responsive adjustments for save progress modal
-@media (max-width: @screen-sm-max) {
-    .save-progress-modal {
-        .modal-body {
-            padding: 15px;
-        }
-
-        .progress-container {
-            margin: 15px 0;
-
-            .progress {
-                height: 20px;
-
-                .progress-bar {
-                    font-size: 11px;
-                    line-height: 20px;
-                }
-            }
-        }
-
-        .status-container,
-        .saved-results,
-        .error-results {
-            margin: 15px 0;
-        }
-
-        .saved-results .list-group,
-        .error-results .list-group {
-            max-height: 150px;
-        }
-    }
 }
 
 // Comprehensive Bootstrap Modal Override
@@ -4867,12 +3537,6 @@ footer {
                         &.past-member-link {
                             color: #dc3545;
                         }
-
-                        i {
-                            margin-right: 6px;
-                            color: @brand-primary;
-                            font-size: 13px;
-                        }
                     }
                 }
 
@@ -4969,59 +3633,6 @@ footer {
                     line-height: 20px;
                     font-size: 11px;
                 }
-            }
-        }
-    }
-}
-
-.race-stats-summary {
-    display: flex;
-    gap: 30px;
-    margin-top: 10px;
-
-    .stat-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        background: rgba(255, 255, 255, 0.15);
-        padding: 12px 20px;
-        border-radius: 8px;
-        backdrop-filter: blur(10px);
-
-        .stat-number {
-            font-size: 24px;
-            font-weight: 700;
-            color: white;
-            line-height: 1;
-        }
-
-        .stat-label {
-            font-size: 12px;
-            opacity: 0.8;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-top: 4px;
-            margin-bottom: 5px;
-        }
-
-        .stat-detail {
-            font-size: 11px;
-            opacity: 0.8;
-            font-style: italic;
-            line-height: 1.2;
-            text-align: center;
-        }
-
-        .stat-achievements {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 5px;
-            margin-top: 5px;
-
-            .achievement-icon {
-                font-size: 16px;
-                opacity: 0.9;
             }
         }
     }
@@ -5882,57 +4493,6 @@ footer {
     bottom: 10px;
     right: 10px;
 
-    .race-modal-gf {
-        display: flex;
-    }
-
-    .btn-group {
-        .btn {
-            border-radius: 4px;
-            padding: 4px 8px;
-            font-size: 11px;
-            font-weight: 500;
-            transition: all 0.2s ease;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-
-            &.btn-primary {
-                background: rgba(255, 255, 255, 0.9);
-                border-color: rgba(255, 255, 255, 0.5);
-                color: #333;
-
-                &:hover {
-                    background: rgba(255, 255, 255, 1);
-                    transform: translateY(-1px);
-                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-                }
-            }
-
-            &.btn-outline-primary {
-                background: transparent;
-                border-color: rgba(255, 255, 255, 0.3);
-                color: white;
-
-                &:hover {
-                    background: rgba(255, 255, 255, 0.2);
-                    color: white;
-                    transform: translateY(-1px);
-                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-                }
-            }
-
-            i {
-                margin-right: 3px;
-                font-size: 10px;
-            }
-        }
-    }
-
-    .filter-count {
-        font-size: 10px;
-        color: rgba(255, 255, 255, 0.8);
-        font-weight: 500;
-        white-space: nowrap;
-    }
 }
 
 // Race Edit Modal Styles
@@ -6254,121 +4814,6 @@ footer {
 
 
 
-.custom-dropdown {
-    position: relative;
-    display: inline-block;
-    min-width: 250px;
-
-    .dropdown-toggle {
-        padding: 8px 12px;
-        border: 1px solid #ced4da;
-        border-radius: 4px;
-        background: white;
-        cursor: pointer;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-size: 14px;
-        min-height: 20px;
-
-        &:hover {
-            border-color: #80bdff;
-            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-        }
-
-        i {
-            margin-left: 8px;
-            transition: transform 0.2s ease;
-        }
-    }
-
-    .dropdown-menu {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        background: white;
-        border: 1px solid #ced4da;
-        border-top: none;
-        border-radius: 0 0 4px 4px;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        z-index: 1000;
-        max-height: 200px;
-        overflow-y: auto;
-
-        .dropdown-item {
-            padding: 8px 12px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-            border-bottom: 1px solid #f8f9fa;
-
-            &:hover {
-                background-color: #f8f9fa;
-            }
-
-            &:last-child {
-                border-bottom: none;
-            }
-        }
-    }
-}
-
-.racetype-selector select:focus {
-    outline: none;
-    border-color: #80bdff;
-    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-}
-
-.age-grade-toggle {
-    margin-top: 10px;
-    text-align: center;
-}
-
-.age-grade-toggle label {
-    font-weight: 500;
-    color: #495057;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.age-grade-toggle input[type="checkbox"] {
-    margin: 0;
-    cursor: pointer;
-}
-
-.chart-controls {
-    margin-top: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-}
-
-.performance-mode-toggle {
-    display: flex;
-    gap: 15px;
-    align-items: center;
-}
-
-.performance-mode-toggle label {
-    font-weight: 500;
-    color: #495057;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    margin: 0;
-}
-
-.performance-mode-toggle input[type="radio"] {
-    margin: 0;
-    cursor: pointer;
-}
-
 // Result Extractor Save Spinner
 .save-section {
     display: flex;
@@ -6399,54 +4844,7 @@ footer {
     }
 }
 
-.race-edit-header-content {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-
-    .race-edit-title-section {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-
-        .race-edit-title {
-            margin: 0;
-            font-size: 20px;
-            font-weight: 600;
-            color: white;
-
-            i {
-                color: #ffc107;
-                margin-right: 8px;
-            }
-        }
-    }
-}
-
-.edit-race-btn {
-    margin-left: 12px;
-    padding: 4px 8px;
-    font-size: 11px;
-    border-radius: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    background: transparent;
-    color: white;
-    transition: all 0.2s ease;
-
-    &:hover {
-        background: rgba(255, 255, 255, 0.2);
-        transform: translateY(-1px);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-    }
-
-    i {
-        font-size: 10px;
-    }
-}
-
 // Race Edit Form Styles
-.race-type-section,
 .achievements-section {
     margin-top: 25px;
     padding-top: 20px;
@@ -6786,27 +5184,6 @@ footer {
             }
         }
 
-        // Filter select styling
-        .filter-select {
-            .ui-select-match {
-                border-radius: 8px;
-                border: 2px solid #e9ecef;
-                padding: 10px 15px;
-                font-size: 14px;
-                transition: all 0.2s ease;
-
-                &:hover {
-                    border-color: #006687;
-                }
-            }
-
-            .ui-select-choices {
-                border-radius: 8px;
-                border: 2px solid #006687;
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            }
-        }
-
         // Help text styling
         .help-text {
             display: block;
@@ -6849,196 +5226,7 @@ footer {
 
 
 
-        // Button group styling
-        .surface-buttons,
-        .category-buttons,
-        .gender-buttons {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-
-            .btn {
-                border-radius: 20px;
-                padding: 8px 16px;
-                font-size: 12px;
-                font-weight: 500;
-                transition: all 0.2s ease;
-                border: 2px solid;
-
-                &:hover {
-                    transform: translateY(-1px);
-                    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-                }
-
-                &.btn-outline-primary {
-                    border-color: #006687;
-                    color: #006687;
-
-                    &:hover {
-                        background: #006687;
-                        color: white;
-                    }
-                }
-
-                &.btn-primary {
-                    background: #006687;
-                    border-color: #006687;
-                    color: white;
-
-                    &:hover {
-                        background: #005a73;
-                        border-color: #005a73;
-                    }
-                }
-            }
-        }
-
-        // Location filters styling
-        .location-filters {
-            display: flex;
-            gap: 10px;
-
-            .filter-select {
-                flex: 1;
-            }
-        }
-
-        // Performance filters styling
-        .performance-filters {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-
-            .checkbox-wrapper {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-
-                input[type="checkbox"] {
-                    width: 18px;
-                    height: 18px;
-                    accent-color: #006687;
-                    cursor: pointer;
-                }
-
-                label {
-                    font-size: 14px;
-                    color: #333;
-                    cursor: pointer;
-                    margin: 0;
-                }
-            }
-        }
-
         // Active filters styling
-    }
-}
-
-// Advanced filters toggle button
-.advanced-filters-toggle {
-    text-align: center;
-    margin: 20px 0;
-
-    .btn {
-        border-radius: 25px;
-        padding: 10px 20px;
-        font-weight: 500;
-        transition: all 0.2s ease;
-        border: 2px solid #006687;
-        color: #006687;
-        background: transparent;
-
-        &:hover {
-            background: #006687;
-            color: white;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-        }
-
-        i {
-            margin-right: 8px;
-        }
-    }
-}
-
-// Page controls styling
-.page-controls {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px 0;
-    margin-bottom: 20px;
-
-    .page-controls-left {
-        .btn {
-            border-radius: 25px;
-            padding: 10px 20px;
-            font-weight: 500;
-            transition: all 0.2s ease;
-
-            &:hover {
-                transform: translateY(-1px);
-                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            }
-        }
-    }
-
-    .page-controls-center {
-        .results-count {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
-            background: #f8f9fa;
-            border-radius: 20px;
-            border: 1px solid #e9ecef;
-
-            .count-number {
-                font-size: 18px;
-                font-weight: 700;
-                color: #006687;
-            }
-
-            .count-label {
-                font-size: 14px;
-                color: #666;
-                font-weight: 500;
-            }
-
-            .count-total {
-                font-size: 12px;
-                color: #999;
-                font-style: italic;
-            }
-        }
-    }
-
-    .page-controls-right {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-
-        .page-size-label {
-            font-size: 14px;
-            font-weight: 500;
-            color: #666;
-        }
-
-        .page-size-select {
-            min-width: 80px;
-
-            .ui-select-match {
-                border-radius: 8px;
-                border: 2px solid #e9ecef;
-                padding: 8px 12px;
-                font-size: 14px;
-                transition: all 0.2s ease;
-
-                &:hover {
-                    border-color: #006687;
-                }
-            }
-        }
     }
 }
 
@@ -7067,59 +5255,6 @@ footer {
                 margin-bottom: 15px;
             }
 
-            .surface-buttons,
-            .category-buttons,
-            .gender-buttons {
-                .btn {
-                    padding: 6px 12px;
-                    font-size: 11px;
-                }
-            }
-
-            .location-filters {
-                flex-direction: column;
-                gap: 8px;
-            }
-
-            .active-filters {
-                .filter-tags {
-                    .filter-tag {
-                        font-size: 11px;
-                        padding: 4px 8px;
-                    }
-                }
-            }
-        }
-    }
-
-    .page-controls {
-        flex-direction: column;
-        gap: 15px;
-        align-items: stretch;
-
-        .page-controls-left,
-        .page-controls-center,
-        .page-controls-right {
-            display: flex;
-            justify-content: center;
-        }
-
-        .page-controls-center {
-            .results-count {
-                padding: 6px 12px;
-
-                .count-number {
-                    font-size: 16px;
-                }
-
-                .count-label {
-                    font-size: 12px;
-                }
-
-                .count-total {
-                    font-size: 11px;
-                }
-            }
         }
     }
 }
@@ -7189,76 +5324,6 @@ footer {
 @h2h-tie-color: grey;
 
 .head-to-head-page {
-    .page-header {
-        margin-bottom: 30px;
-
-        h1 {
-            color: @brand-primary;
-            margin-bottom: 10px;
-        }
-
-        .lead {
-            color: @gray;
-            font-size: 18px;
-        }
-    }
-
-    .member-card {
-        .panel-heading {
-            h3 {
-                margin: 0;
-                font-size: 18px;
-            }
-        }
-
-        .panel-body {
-            p {
-                margin-bottom: 8px;
-            }
-
-            .label {
-                font-size: 11px;
-            }
-        }
-    }
-
-    .head-to-head-record {
-        .well {
-            margin-bottom: 0;
-            text-align: center;
-
-            h3 {
-                margin: 0 0 5px 0;
-                font-size: 32px;
-                font-weight: bold;
-            }
-
-            p {
-                margin: 0;
-                font-size: 14px;
-                color: @gray;
-            }
-        }
-
-        .well-primary {
-            background-color: @brand-primary;
-            border-color: @brand-primary;
-            color: white;
-        }
-
-        .well-info {
-            background-color: @brand-info;
-            border-color: @brand-info;
-            color: white;
-        }
-
-        .well-warning {
-            background-color: @brand-warning;
-            border-color: @brand-warning;
-            color: white;
-        }
-    }
-
     .comparison-table {
         .table {
             th {
@@ -7270,20 +5335,6 @@ footer {
                 vertical-align: middle;
             }
 
-            .text-primary {
-                color: @brand-primary;
-                font-weight: 600;
-            }
-
-            .text-info {
-                color: @brand-info;
-                font-weight: 600;
-            }
-
-            .text-muted {
-                color: @gray;
-                font-weight: 600;
-            }
         }
     }
 
@@ -7294,61 +5345,6 @@ footer {
                 font-weight: 600;
             }
 
-            tbody tr.success {
-                background-color: lighten(@brand-success, 45%);
-            }
-
-            tbody tr.info {
-                background-color: lighten(@brand-info, 45%);
-            }
-
-            tbody tr.warning {
-                background-color: lighten(@brand-warning, 45%);
-            }
-
-            .time-difference {
-                font-weight: 600;
-            }
-
-            .age-grade {
-                font-size: 11px;
-                color: @gray;
-            }
-        }
-    }
-
-    .team-member-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 8px 0;
-        border-bottom: 1px solid @gray-lighter;
-
-        &:last-child {
-            border-bottom: none;
-        }
-
-        .team-member-name {
-            flex: 1;
-
-            a {
-                color: @brand-primary;
-                text-decoration: none;
-
-                &:hover {
-                    text-decoration: underline;
-                }
-            }
-        }
-
-        .team-member-count {
-            text-align: right;
-
-            .btn-xs {
-                margin-top: 5px;
-                font-size: 10px;
-                padding: 2px 6px;
-            }
         }
     }
 
@@ -7515,46 +5511,6 @@ footer {
         .gender-filter-container {
             flex-shrink: 0;
             display: contents;
-
-            .btn-group {
-                .btn {
-                    border-radius: 20px;
-
-                    font-size: 12px;
-                    font-weight: 500;
-                    transition: all 0.2s ease;
-                    border: 2px solid;
-                    margin-right: 5px;
-
-                    &:hover {
-                        transform: translateY(-1px);
-                        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-                    }
-
-                    &.btn-outline-primary {
-                        border-color: #005a73;
-                        background: #005a73;
-                        color: white;
-
-                        &:hover {
-                            background: #005a73;
-                            color: white;
-                        }
-                    }
-
-                    &.btn-primary {
-                        background: #005a73;
-                        border-color: white;
-                        color: white;
-
-                        &:hover {
-                            background: #005a73;
-                            border-color: white;
-                            ;
-                        }
-                    }
-                }
-            }
         }
     }
 
@@ -7609,12 +5565,6 @@ footer {
 
                     &:nth-child(8) {
                         width: 100px;
-                    }
-
-                    // Statistics comparison table columns (4 columns)
-                    &:only-child {
-                        text-align: left;
-                        min-width: 200px;
                     }
 
                     &:nth-last-child(3) {
@@ -7687,12 +5637,6 @@ footer {
                         background-color: rgba(0, 0, 0, 0.02);
                         transform: translateY(-1px);
                         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-                    }
-
-                    // Tie background styling
-                    &.warning {
-                        background-color: rgba(255, 193, 7, 0.1) !important;
-                        border-left: 4px solid #ffc107 !important;
                     }
 
                     td {
@@ -7769,21 +5713,6 @@ footer {
                                     margin-right: 5px;
                                 }
                             }
-
-                            .text-warning {
-                                font-weight: 600;
-
-                                i {
-                                    margin-right: 5px;
-                                }
-                            }
-                        }
-
-                        // Statistics comparison table cells (4 columns)
-                        &:only-child {
-                            text-align: left;
-                            color: #6f6f6f;
-                            font-weight: 500;
                         }
 
                         &:nth-last-child(3) {
@@ -7802,14 +5731,6 @@ footer {
 
                             .member-1-color,
                             .member-2-color {
-                                font-weight: 600;
-
-                                i {
-                                    margin-right: 5px;
-                                }
-                            }
-
-                            .text-muted {
                                 font-weight: 600;
 
                                 i {
@@ -7956,10 +5877,6 @@ footer {
             font-size: 14px;
             margin: 0;
         }
-
-        .text-muted-custom {
-            color: #999;
-        }
     }
 }
 
@@ -7984,10 +5901,6 @@ footer {
             .status-icon {
                 margin-left: 5px;
             }
-
-            .text-muted-custom {
-                color: #999;
-            }
         }
     }
 }
@@ -8007,12 +5920,6 @@ footer {
 
 // Bio edit modal
 .bio-edit-form {
-    .form-group label {
-        font-weight: 700;
-        font-size: 14px;
-        margin-bottom: 2px;
-    }
-
     .tox-tinymce {
         font-size: 12px;
     }
@@ -8223,26 +6130,6 @@ footer {
             padding: 3px 0;
             font-size: 13px;
             color: @gray-dark;
-        }
-
-        .feed-sub-icon {
-            margin-right: 6px;
-
-            &.feed-sub-icon-pb {
-                color: #f5a623;
-            }
-
-            &.feed-sub-icon-racecount {
-                color: #4a90e2;
-            }
-
-            &.feed-sub-icon-agegrade {
-                color: #7b61ff;
-            }
-
-            &.feed-sub-icon-teamrecord {
-                color: #ef4444;
-            }
         }
     }
 
@@ -8464,10 +6351,6 @@ footer {
         font-weight: 700;
         color: @gray-darker;
         line-height: 1.2;
-
-        &.requirement-value-muted {
-            color: @gray-light;
-        }
     }
 
     .requirement-target {
@@ -10536,12 +8419,6 @@ footer {
 
 
 
-    .ag-result-standard {
-        margin-top: 3px;
-        font-size: 12px;
-        color: @gray-light;
-    }
-
     // Threshold breakdown under the headline number
     .ag-targets {
         width: 100%;
@@ -11469,10 +9346,6 @@ footer {
         color: @brand-primary-dark;
     }
 
-    .about-ag-subtitle {
-        color: #6b7f88 !important;
-    }
-
     .about-ag-table-wrap {
         margin: 12px 0 0;
     }
@@ -11662,10 +9535,6 @@ footer {
         li + li {
             margin-top: 8px;
         }
-    }
-
-    .about-ag-site .site-tag {
-        font-size: 11px;
     }
 
     .about-ag-sources {
@@ -12553,17 +10422,6 @@ footer {
         color: @gray;
     }
 
-    .rd-breadcrumb {
-        margin-bottom: 8px;
-
-        a {
-            color: @gray;
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-    }
-
     // Name, meta and figures are one block. A white card on the page frame,
     // the same as the home page's feed cards. Shared by the race, result and
     // race series pages: the title and its lines on top, the figures in a row
@@ -13103,21 +10961,6 @@ footer {
         margin-top: 4px;
         font-size: 12px;
         color: @gray;
-    }
-
-    .rd-pb-banner {
-        margin-bottom: 12px;
-        padding: 8px 12px;
-        border-left: 3px solid @gold;
-        border-radius: 4px;
-        background: lighten(@gold, 38%);
-        color: @gray-darker;
-        font-weight: 600;
-
-        i {
-            margin-right: 6px;
-            color: darken(@gold, 22%);
-        }
     }
 
     .rd-standings {
@@ -13736,14 +11579,6 @@ footer {
     position: relative;
     text-align: left;
 
-    // Placed over the hovered cell for the shared tooltip; never in the way
-    .ir-tip-anchor {
-        position: absolute;
-        display: block;
-        pointer-events: none;
-        visibility: hidden;
-    }
-
 
 
 
@@ -13786,10 +11621,6 @@ footer {
 
     .ir-clear {
         font-size: 13px;
-    }
-
-    advanced-filter-panel {
-        margin-bottom: 10px;
     }
 
     .ir-message {
@@ -13930,12 +11761,6 @@ footer {
     }
 }
 
-// Wrapper of the shared Advanced Filters panel (Team Results "By race" and
-// "By result"); a custom element is inline by default
-advanced-filter-panel {
-    display: block;
-}
-
 // =====================================
 // TEAM RESULTS: SEARCH BAR AND ACTIVE FILTERS
 // =====================================
@@ -14055,38 +11880,6 @@ advanced-filter-panel {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
-
-            .filter-tag {
-                display: inline-flex;
-                align-items: center;
-                gap: 8px;
-                background: #e3f2fd;
-                color: #006687;
-                padding: 6px 12px;
-                border-radius: 20px;
-                font-size: 12px;
-                font-weight: 500;
-                border: 1px solid #bbdefb;
-                transition: all 0.2s ease;
-
-                &:hover {
-                    background: #bbdefb;
-                    transform: translateY(-1px);
-                    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-                }
-
-                i {
-                    cursor: pointer;
-                    padding: 2px;
-                    border-radius: 50%;
-                    transition: all 0.2s ease;
-
-                    &:hover {
-                        background: #006687;
-                        color: white;
-                    }
-                }
-            }
         }
     }
 
@@ -14456,12 +12249,6 @@ advanced-filter-panel {
 
         > tbody > tr > td {
             border-top-color: darken(@brand-primary-very-light, 6%);
-        }
-
-        .label {
-            margin-left: 4px;
-            font-size: 9px;
-            vertical-align: middle;
         }
 
         small {
@@ -18498,53 +16285,6 @@ h2 .club-mark {
         margin-left: auto;
     }
 
-    // Images on disk with no banner entry yet
-    .banner-new-images {
-        margin-bottom: 16px;
-        padding: 14px 16px;
-        background: @brand-primary-very-light;
-        border: 1px solid fade(@brand-primary, 25%);
-        border-radius: 10px;
-
-        strong {
-            color: @brand-primary-dark;
-        }
-    }
-
-    .banner-new-head {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-    }
-
-    .banner-new-help {
-        font-size: 12px;
-        color: #5b707a;
-    }
-
-    .banner-new-list {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: 10px;
-        margin-top: 10px;
-    }
-
-    .banner-new-item {
-        font-size: 11px;
-        color: #5b707a;
-
-        img {
-            display: block;
-            width: 100%;
-            aspect-ratio: 4 / 1;
-            object-fit: cover;
-            border-radius: 6px;
-            margin-bottom: 3px;
-        }
-    }
-
     .banner-missing-files {
         font-size: 13px;
         border-radius: 8px;
@@ -19549,7 +17289,6 @@ h2 .club-mark {
     .checkbox label,
     .radio label,
     .checkbox-inline,
-    .radio-inline,
     label.text-left[style*="font-weight: normal"] {
         font-size: 13px;
         font-weight: 600;
@@ -20224,10 +17963,6 @@ app-banner-stage {
         font-weight: 400;
         color: #8aa0aa;
     }
-
-    .user-member-select {
-        width: 100%;
-    }
 }
 
 // ============================================================
@@ -20719,13 +18454,6 @@ app-banner-stage {
         justify-content: center;
         gap: 8px;
         margin-top: 18px;
-    }
-
-    .srf-help {
-        margin-top: 4px;
-        text-align: center;
-        font-size: 13px;
-        color: #6b7f88;
     }
 
     @media (max-width: 767px) {
@@ -23697,12 +21425,6 @@ app-banner-stage {
             width: auto;
             border-radius: 8px;
         }
-
-        .mcrrc-btn {
-            background: transparent;
-            color: #fff;
-            border-color: fade(#fff, 50%);
-        }
     }
 
     .yir-empty {
@@ -23984,13 +21706,6 @@ app-banner-stage {
 
             .yir-year {
                 flex: 0 0 auto;
-            }
-
-            > button {
-                flex: 1 1 35%;
-                padding-left: 8px;
-                padding-right: 8px;
-                white-space: nowrap;
             }
         }
 
@@ -24478,49 +22193,11 @@ app-banner-stage {
         color: @gray;
     }
 
-    .member-records-block {
-        margin-top: 14px;
-    }
-
-    // The small blue all-caps label of the style guide
-    .member-records-label {
-        display: flex;
-        align-items: baseline;
-        gap: 10px;
-        margin-bottom: 6px;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: @brand-primary;
-    }
-
     .member-records-more {
         font-size: 12px;
         letter-spacing: 0;
         text-transform: none;
         color: @brand-primary-dark;
-    }
-
-    .member-records-list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-
-        > li {
-            display: flex;
-            align-items: baseline;
-            gap: 8px;
-            padding: 4px 0;
-            font-size: 14px;
-            line-height: 1.45;
-        }
-
-        a {
-            color: @brand-primary-dark;
-            font-weight: 600;
-        }
-
     }
 
     // Team records since beaten: the header opens and closes the list
@@ -24540,38 +22217,8 @@ app-banner-stage {
         }
     }
 
-    .member-records-where {
-        margin-left: 4px;
-        color: @gray-light;
-        font-size: 13px;
-    }
-
     .member-records-h3icon {
         font-size: .85em;
-    }
-
-    // A kind of record, as a small tag: Open (team) or Masters
-    .member-records-kind {
-        display: inline-block;
-        margin-left: 4px;
-        padding: 0 6px;
-        border-radius: 4px;
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: .04em;
-        line-height: 1.6;
-        text-transform: uppercase;
-        vertical-align: 1px;
-
-        &.mr-k-team {
-            background: fade(@mr-team, 12%);
-            color: darken(@mr-team, 8%);
-        }
-
-        &.mr-k-masters {
-            background: fade(@mr-masters, 14%);
-            color: darken(@mr-masters, 10%);
-        }
     }
 
     .member-records-formertable {
@@ -24881,11 +22528,6 @@ app-banner-stage {
         font-variant-numeric: tabular-nums;
     }
 
-    .member-records-ahead {
-        color: #1e7b3c;
-        font-weight: 600;
-    }
-
     .member-records-notyet {
         .member-records-who {
             margin-left: 6px;
@@ -24963,10 +22605,6 @@ app-banner-stage {
         .member-records-intro {
             margin: 6px 0 10px;
             font-size: 13px;
-        }
-
-        .member-records-desktop {
-            display: none;
         }
 
         // Goals: each record on a line of its own, its label on the left

@@ -5,7 +5,7 @@ const node = 'process console Buffer global setTimeout clearTimeout setInterval 
 const rules = { 'no-undef': 'error', 'no-dupe-keys': 'error', 'no-unreachable': 'error', 'no-const-assign': 'error' };
 
 export default [
-    { ignores: ['node_modules/', 'public/', 'ng/', 'src/', 'uploads/', 'backups-local/', '.angular/', 'tests/browser/output*/', 'tests/browser/report*/'] },
+    { ignores: ['node_modules/', 'public/', 'ng/', 'uploads/', 'backups-local/', '.angular/', 'tests/browser/output*/', 'tests/browser/report*/'] },
     {
         files: ['**/*.js'],
         languageOptions: { ecmaVersion: 2024, sourceType: 'commonjs', globals: known('require module exports __dirname __filename ' + node) },

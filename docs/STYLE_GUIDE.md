@@ -11,6 +11,11 @@ the file, labelled with a comment). The SPA is **Bootstrap 3** — never use
 Bootstrap 5 classes. Rebuild with `npm run build:css`; `public/dist/css/*` is
 tracked, so commit it with the change.
 
+Bootstrap comes in through `public/less/bootstrap/bootswatch.less`, part by part:
+badges, breadcrumbs, carousel, media, pager, popovers, responsive-embed,
+thumbnails and all but four glyphicons are left out. Add a part's `@import` (or
+the icon) there before using it.
+
 ## Colors
 
 | Use | Value |

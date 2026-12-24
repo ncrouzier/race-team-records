@@ -5,7 +5,7 @@ import { cpSync, rmSync } from 'fs';
 
 const files = {
     'font-awesome/fonts/fontawesome-webfont.{eot,ttf,woff,woff2}': 'fonts',
-    'bootstrap/dist/fonts/glyphicons-halflings-regular.{eot,ttf,woff,woff2}': 'fonts',
+    'bootstrap/dist/fonts/glyphicons-halflings-regular.{woff,woff2}': 'fonts',
     'nouislider/dist/nouislider.min.{css,js}': 'libs/nouislider',
     'datamaps/dist/datamaps.all.hires.min.js': 'libs/datamaps',
     // The editor, and what rich-text.ts has it load: it finds the rest from its base_url

@@ -8,7 +8,8 @@ import { Application } from './application';
     selector: 'app-reject-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DecimalPipe],
-    templateUrl: './reject-dialog.html'
+    templateUrl: './reject-dialog.html',
+    styleUrl: './reject-dialog.scss'
 })
 export class RejectDialog implements DialogContent<boolean> {
     readonly application = input.required<Application>();

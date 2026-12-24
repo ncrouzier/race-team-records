@@ -1,0 +1,50 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.jumbotron.race-series-page .race-series {
+    .rs-intro {
+        padding-bottom: 0;
+    }
+
+    .rs-help {
+        color: #5b707a;
+    }
+
+    // To review / All series / Ungrouped / Possible merges as a menu
+    .rs-tabs {
+        @include site-menu-tabs-row;
+        margin-top: 12px
+    }
+
+    .rs-toolbar {
+        .checkbox-inline {
+            padding-top: 0;
+            color: #333;
+        }
+    }
+
+    .rs-club-cell .rs-meta {
+        white-space: nowrap;
+    }
+
+    .rs-names {
+        font-size: 12px;
+    }
+
+    .rs-arrow {
+        width: 24px;
+        text-align: center;
+    }
+
+    .rs-btn-sm {
+        padding: 4px 10px;
+        font-size: 12px;
+    }
+}
+
+// pc-table whose .pc-main takes its whole line (no .pc-side beside it)
+@media #{$phone} {
+    table.pc-table.pc-stack .pc-main {
+        flex-basis: 100%;
+    }
+}

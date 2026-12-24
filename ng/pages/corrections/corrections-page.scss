@@ -1,0 +1,36 @@
+@use 'tokens' as *;
+
+// The admin's correction requests page: a title card with Open / Done as
+// menu tabs, then one white card per request
+.jumbotron.corrections-page {
+    .crq-race-wide {
+        margin-left: 6px;
+        font-size: 10px;
+        padding: 0 5px;
+    }
+
+    .crq-change-values {
+        i {
+            margin: 0 8px;
+            color: $brand-primary;
+        }
+    }
+
+    .crq-old {
+        color: #8a9aa1;
+        text-decoration: line-through;
+    }
+
+    .crq-new {
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: #fff8e1;
+        font-weight: 600;
+    }
+
+    .crq-card-saved {
+        margin-top: 8px;
+        color: $brand-success;
+        font-size: 12px;
+    }
+}

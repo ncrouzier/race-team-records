@@ -18,7 +18,8 @@ const PER_PAGE = 50;
     selector: 'app-activity-log-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, DecimalPipe, Pager, SearchBox, SiteLink],
-    templateUrl: './activity-log-page.html'
+    templateUrl: './activity-log-page.html',
+    styleUrl: './activity-log-page.scss'
 })
 export class ActivityLogPage {
     private readonly api = inject(Api);

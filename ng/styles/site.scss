@@ -68,17 +68,6 @@
         border-color: rgba($brand-primary, 0.3);
         color: $brand-primary-dark;
     }
-
-    &.site-tag-toggle {
-        cursor: pointer;
-        transition: filter 0.15s;
-
-        &:hover,
-        &:focus {
-            outline: 0;
-            filter: brightness(0.95);
-        }
-    }
 }
 
 // Square icon-only button (edit, delete, copy link...) in a table row
@@ -161,16 +150,7 @@
         font-weight: 600;
         color: $brand-primary-dark;
     }
-
-    // Filters that go to a new line together, never split (the search, a
-    // checkbox and Clear): the row breaks before the group or not at all
     .site-filters-tail {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        flex: 1 1 460px;
-        min-width: 0;
-
         .site-search {
             min-width: 140px;
         }
@@ -186,12 +166,7 @@
         align-self: center;
         flex-shrink: 0;
     }
-
-    // A checkbox filter: the box before its text ("Hide automatic")
     label.site-filters-check {
-        cursor: pointer;
-        white-space: nowrap;
-
         input[type=checkbox] {
             margin: 0;
             width: 16px;
@@ -251,7 +226,6 @@ member-avatar {
     line-height: 0;
     vertical-align: middle;
 }
-
 
 .temp-adjustment-tool {
   table {
@@ -369,7 +343,6 @@ member-avatar {
   .weather-locate-btn {
     @include mcrrc-btn-look;
   }
-
 
   .weather-locate-note {
     margin-left: 10px;
@@ -572,7 +545,6 @@ footer {
     // it scales with the banner exactly as the photo does: the slanted fade
     // in banners made in the editor (app/bannerRender.js) stays lined up with
     // the stripes at every width.
-    $bpx: math.div(100cqw, 1140);
     container-type: inline-size;
     @include banner-title-styles;
 
@@ -778,7 +750,6 @@ footer {
     font-size: 14px;
     color: $gray;
 
-
     .resultlistheader {
         font-size: 12px;
         border: 0px solid white;
@@ -872,14 +843,11 @@ footer {
             border-bottom: 1px solid #ddd;
         }
 
-
         // :hover{
         //   background-color: $brand-primary-very-light;
         // }
     }
 }
-
-
 
 // Team stats: "Most Races Completed" title with its race type picker
 // Racing Stats: one wrapping row of half-width panels (stats/team.html). A
@@ -1032,7 +1000,6 @@ footer {
     border-left: 3px solid #f0ad4e !important;
 
     &:hover {
-
         background-color: $brand-primary-dark;
         font-size: 18;
         color: #FFF;
@@ -1620,12 +1587,6 @@ footer {
     text-decoration: line-through;
 }
 
-// Unseen activity log row — cleared the moment the entry is opened
-.crf-row-unseen {
-    font-weight: 600;
-    background: #f0f7fa;
-}
-
 // Unseen-activity indicator in the nav — a small red dot next to "Admin
 // tools" so it's noticeable even without opening the dropdown.
 .crf-nav-dot {
@@ -1784,9 +1745,6 @@ footer {
     }
 }
 
-
-
-
 .raceTypeClear {
     cursor: pointer;
     color: #ccc;
@@ -1867,7 +1825,6 @@ footer {
             min-width: 195px;
         }
     }
-
 
 }
 
@@ -1963,7 +1920,6 @@ footer {
     /* Golden yellow that provides excellent contrast with blue backgrounds */
 }
 
-
 .raceCountBox {
     display: inline-block;
     border: 1px solid $brand-primary-dark;
@@ -1980,7 +1936,6 @@ footer {
     display: inline-block;
     margin-right: 2px;
 }
-
 
 .activePbTab .nav>li>a {
     padding: 5px 5px;
@@ -2020,7 +1975,6 @@ footer {
     }
 }
 
-
 .progress-bar {
     width: 100%;
     // height: 15px;
@@ -2030,15 +1984,11 @@ footer {
 
 }
 
-
-
-
 .nowrap {
     white-space: nowrap;
 }
 
 .time-entry {
-
     input[type="number"]::-webkit-outer-spin-button,
     input[type="number"]::-webkit-inner-spin-button {
         -webkit-appearance: none;
@@ -2400,11 +2350,8 @@ footer {
     }
 }
 
-
-
 // Modern Modal Styles
 .modal {
-
     &.result-modal-class .modal-dialog {
         max-width: 950px !important;
     }
@@ -2418,9 +2365,7 @@ footer {
             max-width: 1200px !important;
         }
 
-
     }
-
 
     .modal-content {
         border-radius: 12px;
@@ -2478,8 +2423,6 @@ footer {
                 align-items: center;
                 gap: 20px;
 
-
-
                 .race-type-info {
                     display: flex;
                     align-items: center;
@@ -2503,8 +2446,6 @@ footer {
                     color: white;
                     opacity: 0.9;
 
-
-
                     .meta-item {
                         display: flex;
                         align-items: center;
@@ -2520,7 +2461,6 @@ footer {
             }
         }
     }
-
 
     // Result Details Modal specific styles
     .result-link {
@@ -2580,8 +2520,6 @@ footer {
             }
         }
     }
-
-
 
     // Modern Modal Body
     .modern-modal-body {
@@ -2873,7 +2811,6 @@ footer {
                     }
                 }
 
-
             }
         }
     }
@@ -2892,7 +2829,6 @@ footer {
         }
     }
 }
-
 
 // Extra small screens (phones)
 @media #{$phone} {
@@ -3095,7 +3031,6 @@ footer {
 // Ensure modal can be larger than Bootstrap's default constraints
 .modal {
     .modal-dialog {
-
         // Override Bootstrap's default width constraints
         @media (min-width: 768px) {
             width: auto !important;
@@ -4075,73 +4010,6 @@ footer {
 }
 
 .jumbotron.racetypes-page {
-    .member-card-header h3 .fa {
-        color: $brand-primary;
-        font-size: 0.85em;
-        margin-right: 4px;
-    }
-
-    .rt-title {
-        display: inline-block;
-        margin: 0 0 8px;
-        padding-bottom: 8px;
-        border-bottom: 2px solid $brand-primary;
-        font-weight: 700;
-        color: $brand-primary-dark;
-    }
-
-    .rt-subtitle {
-        margin-bottom: 14px;
-        color: #6b7f88;
-        font-size: 14px;
-    }
-
-    .rt-tiles {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    .rt-tile {
-        display: flex;
-        align-items: baseline;
-        gap: 8px;
-        padding: 9px 14px;
-        background: $brand-primary-very-light;
-        border: 1px solid rgba($brand-primary, 0.15);
-        border-radius: 10px;
-    }
-
-    .rt-tile-value {
-        font-size: 20px;
-        font-weight: 700;
-        line-height: 1;
-        color: $brand-primary-dark;
-    }
-
-    .rt-tile-label {
-        @include site-label;
-    }
-
-    .rt-table-wrap {
-        margin-top: 14px;
-    }
-
-    .rt-table {
-        font-size: 13px;
-
-        .rt-name {
-            font-weight: 600;
-            color: $brand-primary-dark;
-        }
-
-        .rt-distance {
-            white-space: nowrap;
-            color: #5b707a;
-            font-variant-numeric: tabular-nums;
-        }
-    }
-
     // Surface: the surface's own colour, as a flat tag
     .rt-surface {
         display: inline-block;
@@ -4156,24 +4024,6 @@ footer {
         @include rt-surface-colors;
     }
 
-    .rt-surfaces {
-        margin: 12px 0 0;
-        padding: 0;
-        list-style: none;
-
-        li {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 0;
-            border-top: 1px solid #edf1f3;
-
-            &:first-child {
-                border-top: 0;
-            }
-        }
-    }
-
     .rt-surface-dot {
         width: 12px;
         height: 12px;
@@ -4181,14 +4031,6 @@ footer {
         background: #8a9aa1;
         flex: none;
         @include rt-surface-colors;
-    }
-
-    .rt-surface-name {
-        flex: 1;
-        color: #333;
-        font-size: 14px;
-        font-weight: 600;
-        text-transform: capitalize;
     }
 }
 
@@ -4354,7 +4196,6 @@ footer {
 
 // Animations
 @keyframes pulse {
-
     0%,
     100% {
         opacity: 1;
@@ -4719,17 +4560,7 @@ footer {
     border: 1px solid rgba(0, 0, 0, 0.1);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
-
-
-
-// Result Extractor Save Spinner
 .save-section {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    justify-content: flex-end;
-    width: 100%;
-
     .saving-indicator {
         display: flex;
         align-items: center;
@@ -5131,9 +4962,6 @@ footer {
             }
         }
 
-
-
-
         // Active filters styling
     }
 }
@@ -5305,7 +5133,6 @@ footer {
             }
 
             .text {
-
                 color: $gray;
                 margin: 5px 0;
                 text-transform: uppercase;
@@ -5384,10 +5211,8 @@ footer {
     // Statistics comparison table styling
     .comparison-table {
         .table {
-
             // Highlight winning data cells
             tbody tr {
-
                 td:nth-child(2),
                 td:nth-child(3) {
                     &.winning-cell {
@@ -5702,8 +5527,6 @@ footer {
         }
     }
 
-
-
 }
 
 .member-navigation-buttons {
@@ -5725,9 +5548,7 @@ footer {
     }
 }
 
-
 .age-grade-mode-toggle {
-
     .btn {
         &.activated {
             color: #fff;
@@ -5760,95 +5581,10 @@ footer {
 // REQUIREMENTS PAGE STYLES ============
 // =====================================
 
-.requirements-summary {
-    margin-bottom: 20px;
-
-    .row {
-        display: flex;
-        flex-wrap: wrap;
-    }
-
-    .col-md-3 {
-        display: flex;
-    }
-
-    .stat-box {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-
-        p.requirements-text {
-            font-size: 14px;
-            margin: 0;
-        }
-    }
-}
-
-.requirements-content {
-    .panel-body {
-        &.no-padding {
-            padding: 0;
-        }
-
-        .loading-container,
-        .empty-container {
-            padding: 40px;
-        }
-    }
-
-    table {
-        th.sortable {
-            cursor: pointer;
-        }
-
-        td {
-            .status-icon {
-                margin-left: 5px;
-            }
-        }
-    }
-}
-
-// Status row backgrounds
-.status-complete {
-    background-color: #d4edda !important;
-}
-
-.status-partial {
-    background-color: #fff3cd !important;
-}
-
-.status-incomplete {
-    background-color: #f8d7da !important;
-}
-
 // Bio edit modal
 .bio-edit-form {
     .tox-tinymce {
         font-size: 12px;
-    }
-}
-
-// Status badges
-.status-badge {
-    padding: 4px 12px;
-    border-radius: 12px;
-    font-weight: bold;
-
-    &.status-complete {
-        background-color: #43ac6a;
-        color: #43ac6a;
-    }
-
-    &.status-partial {
-        background-color: #ffc107;
-        color: #000;
-    }
-
-    &.status-incomplete {
-        background-color: #dc3545;
-        color: #f04124;
     }
 }
 
@@ -6544,7 +6280,6 @@ footer {
     overflow: hidden;
 }
 
-
 .age-records-scroll {
     overflow-x: auto;
     overflow-y: visible;
@@ -6575,7 +6310,6 @@ footer {
 }
 
 .year-records-table {
-
     th.year-col-header,
     td.age-col {
         width: 80px;
@@ -7015,221 +6749,12 @@ footer {
     flex-wrap: wrap;
     justify-content: flex-end;
 }
-
-// Status chips specific to applications
 .crf-chip {
-    &.ta-chip-pending {
-        background: #fff8e1;
-        border-color: #ffe082;
-        color: #b8860b;
-        text-transform: capitalize;
-    }
-
-    &.ta-chip-rejected {
-        background: #fdecea;
-        border-color: #f5c2bd;
-        color: #b3261e;
-        text-transform: capitalize;
-    }
-
     &.ta-chip-warn {
         background: #fdf1e3;
         border-color: #f2d5ae;
         color: #8a5216;
     }
-}
-
-.ta-detail {
-    padding: 14px 18px 4px 26px;
-    border-top: 1px dashed #e9ecef;
-    margin-top: 10px;
-    font-size: 13px;
-}
-
-.ta-detail-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 12px 20px;
-}
-
-.ta-label {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #868e96;
-    margin-bottom: 2px;
-}
-
-// The application's sections, as white cards like the sent email
-.ta-card {
-    background: #fff;
-    border: 1px solid #dfe3e8;
-    border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-    padding: 12px 16px 14px;
-    margin-bottom: 12px;
-    color: #222;
-}
-
-.ta-card-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 13px;
-    font-weight: 700;
-    color: #1f2328;
-    margin-bottom: 10px;
-}
-
-.ta-card-aside {
-    font-size: 11.5px;
-    font-weight: 500;
-    color: #868e96;
-}
-
-.ta-value {
-    font-size: 14px;
-    color: #222;
-    word-break: break-word;
-}
-
-// Yes / no requirements as pills
-.ta-checks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 12px;
-}
-
-.ta-check {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 10px;
-    border-radius: 14px;
-    border: 1px solid;
-    font-size: 12.5px;
-    font-weight: 600;
-}
-
-.ta-check-ok {
-    background: #edf7f1;
-    border-color: #a3d6b8;
-    color: #2a7a4b;
-}
-
-.ta-check-no {
-    background: #fff4e5;
-    border-color: #f2c27d;
-    color: #8a5216;
-}
-
-.ta-races {
-    font-size: 13px;
-    margin-bottom: 0;
-    color: #222;
-
-    th {
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #868e96;
-        font-weight: 600;
-        border-top: none !important;
-        border-bottom: 1px solid #e3e7eb !important;
-        padding: 4px 8px !important;
-    }
-
-    td {
-        border-top: 1px solid #f0f2f4 !important;
-        padding: 7px 8px !important;
-        vertical-align: middle !important;
-    }
-
-    .ta-race-name {
-        font-weight: 600;
-    }
-
-    .ta-race-time {
-        font-variant-numeric: tabular-nums;
-    }
-
-    .ta-result-link {
-        margin-left: 5px;
-        color: $brand-primary;
-        opacity: 0.75;
-
-        &:hover {
-            opacity: 1;
-        }
-    }
-
-    .ta-ag {
-        display: inline-block;
-        min-width: 56px;
-        text-align: center;
-        padding: 1px 8px;
-        border-radius: 12px;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .ta-ag-good {
-        background: #edf7f1;
-        color: #2a7a4b;
-    }
-
-    .ta-ag-low {
-        background: #fff4e5;
-        color: #8a5216;
-    }
-}
-
-// Their motivation, as a letter: their words, kept as typed, in black
-.ta-letter-body {
-    max-width: 720px;
-    white-space: pre-wrap;
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: 15px;
-    line-height: 1.65;
-    color: #222;
-}
-
-.ta-letter-sign {
-    margin-top: 10px;
-    font-size: 12.5px;
-    color: #57606a;
-    font-style: italic;
-}
-
-.ta-review-notes {
-    background: #fff8e1;
-    border: 1px solid #f5d98a;
-    border-radius: 8px;
-    padding: 10px 14px;
-    margin-bottom: 12px;
-}
-
-.ta-review-notes-body {
-    white-space: pre-wrap;
-    color: #3d3423;
-    font-size: 13.5px;
-    line-height: 1.5;
-}
-
-.ta-notified-note {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 14px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    background: #edf7f1;
-    border: 1px solid #a3d6b8;
-    color: #2a7a4b;
-    font-size: 12px;
 }
 
 // Approve dialog
@@ -7249,78 +6774,6 @@ footer {
     margin-bottom: 14px;
 }
 
-.ta-match-warning {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 13px;
-}
-
-.ta-reject-summary {
-    margin-bottom: 18px;
-}
-
-.ta-reject-applicant {
-    border: 1px solid #dee2e6;
-    border-left: 3px solid $brand-danger;
-    border-radius: 8px;
-    padding: 12px 14px;
-    background: #fcfcfd;
-}
-
-.ta-approve-final {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 13px;
-    line-height: 1.5;
-
-    >i {
-        font-size: 15px;
-        margin-top: 1px;
-        flex-shrink: 0;
-    }
-}
-
-.ta-match-options {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 16px;
-}
-
-.ta-match-option {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    border: 1.5px solid #dee2e6;
-    border-radius: 10px;
-    padding: 12px 14px;
-    margin: 0;
-    cursor: pointer;
-    font-weight: 400;
-    transition: border-color 0.15s ease, background 0.15s ease;
-
-    &:hover {
-        border-color: $brand-primary;
-        background: #f7fbfd;
-    }
-
-    &.ta-match-option-on {
-        border-color: $brand-primary;
-        background: #f0f7fa;
-    }
-
-    input[type="radio"] {
-        margin: 3px 0 0 0;
-        flex-shrink: 0;
-    }
-}
-
-.ta-match-body {
-    min-width: 0;
-}
-
 .ta-match-name {
     font-weight: 600;
     font-size: 13.5px;
@@ -7331,15 +6784,6 @@ footer {
     font-size: 12px;
     color: #6c757d;
     line-height: 1.5;
-}
-
-.ta-match-why {
-    margin-top: 3px;
-    color: $brand-primary-dark;
-
-    i {
-        margin-right: 3px;
-    }
 }
 
 .ta-match-badge {
@@ -7383,124 +6827,7 @@ footer {
     }
 }
 
-// Email template editor — reuses .ta-email-body / .ta-email-preview for the
-// source box and the rendered pane, and adds the bits specific to editing the
-// template itself rather than one outgoing message.
-.et-tabs {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 10px;
-    flex-wrap: wrap;
-}
-
-.et-custom-dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: $brand-primary;
-    margin-left: 5px;
-    vertical-align: middle;
-}
-
-.et-origin {
-    font-size: 12px;
-    margin-bottom: 12px;
-    color: $gray;
-}
-
-.et-source {
-    // Placeholders and tags are easier to spot with the lines a little apart
-    white-space: pre;
-    overflow-x: auto;
-}
-
-.et-preview-meta {
-    font-size: 12px;
-    color: $gray;
-    margin-bottom: 6px;
-}
-
-.et-preview-subject {
-    border: 1px solid #dee2e6;
-    border-bottom: none;
-    border-radius: 6px 6px 0 0;
-    background: #f8f9fa;
-    padding: 8px 12px;
-    font-size: 13px;
-
-    + .ta-email-preview {
-        border-radius: 0 0 6px 6px;
-    }
-}
-
-.et-placeholders {
-    margin: 12px 0;
-    padding: 10px 12px;
-    background: #f8f9fa;
-    border: 1px solid #e9ecef;
-    border-radius: 6px;
-
-    .et-placeholders-title {
-        font-size: 12px;
-        font-weight: 600;
-        color: $gray-dark;
-        margin-bottom: 8px;
-    }
-
-    .crf-chip {
-        font-family: Menlo, Consolas, monospace;
-        font-size: 11.5px;
-        margin: 0 4px 4px 0;
-    }
-}
-
-// A sent email, shown as the applicant got it: a white message with a
-// header (subject, recipient, when), then the body in plain black type.
-.ta-email-sent {
-    background: #fff;
-    border: 1px solid #dfe3e8;
-    border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-    overflow: hidden;
-}
-
-.ta-email-head {
-    padding: 12px 18px 10px;
-    border-bottom: 1px solid #eceff2;
-    background: #fafbfc;
-}
-
-.ta-email-subject {
-    font-size: 16px;
-    font-weight: 600;
-    color: #1f2328;
-    margin-bottom: 4px;
-}
-
-.ta-email-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 18px;
-    font-size: 12px;
-    color: #57606a;
-}
-
-.ta-email-meta-label {
-    font-weight: 600;
-    color: #8c959f;
-    margin-right: 3px;
-}
-
 .ta-email-preview-inline {
-    padding: 16px 18px 18px;
-    max-width: 720px;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 14px;
-    line-height: 1.55;
-    color: #222;
-    white-space: normal;
-
     // The page is inside a .jumbotron, which enlarges every <p> and colours
     // text: keep the whole email at one size and colour, as in an inbox
     p,
@@ -7539,27 +6866,7 @@ footer {
         margin-bottom: 0;
     }
 }
-
-@media (max-width: 767px) {
-    .ta-detail {
-        padding-left: 14px;
-    }
-
-    .ta-races {
-        display: block;
-        overflow-x: auto;
-    }
-}
-
-// Comp Race Form detail table
 .crf-detail-table {
-    margin-bottom: 0;
-    font-size: 12px;
-
-    thead tr {
-        background: linear-gradient(180deg, #fafbfc 0%, #fff 100%);
-    }
-
     th {
         border-top: none;
         border-bottom: 2px solid #e6e9ec;
@@ -7573,9 +6880,6 @@ footer {
     }
 
     .crf-th-sortable {
-        cursor: pointer;
-        user-select: none;
-
         .fa {
             margin-left: 4px;
             color: $gray-light;
@@ -7586,11 +6890,6 @@ footer {
         .fa-sort-desc {
             color: $brand-primary;
         }
-
-        &:hover {
-            color: $brand-primary;
-            background-color: #f5f8fa;
-        }
     }
 
     td {
@@ -7599,168 +6898,13 @@ footer {
         border-top: 1px solid #f1f3f5;
         line-height: 1.3;
     }
-
-    tbody tr:hover td {
-        background-color: #fafbfc;
-    }
-
-    .crf-td-name {
-        white-space: nowrap;
-        font-weight: 500;
-    }
-
-    .crf-td-race {
-        max-width: 160px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        cursor: default;
-    }
-
-    .crf-td-num {
-        white-space: nowrap;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .crf-td-comments {
-        width: 32px;
-    }
-
-    .crf-td-submitted {
-        white-space: nowrap;
-        line-height: 1.2;
-    }
-
-    .crf-submitted-time {
-        font-size: 10px;
-        color: $gray-light;
-    }
-
-    .crf-td-action {
-        width: 1px;
-        white-space: nowrap;
-    }
-
-    .crf-comment-icon {
-        color: $brand-primary;
-        font-size: 14px;
-        cursor: pointer;
-        opacity: 0.75;
-
-        &:hover {
-            opacity: 1;
-        }
-    }
-
-    .crf-ag-value {
-        font-weight: 600;
-        color: $brand-primary-dark;
-    }
-
-    .crf-ag-proj {
-        color: $brand-primary;
-    }
-
-    // Row number column
-    .crf-td-rownum {
-        width: 42px;
-        white-space: nowrap;
-        color: $gray-light;
-        font-size: 11px;
-        text-align: center;
-        padding-left: 8px !important;
-        padding-right: 4px !important;
-    }
-
-    .crf-rownum {
-        display: block;
-        font-variant-numeric: tabular-nums;
-        line-height: 1;
-    }
-
-    .crf-slot-icon {
-        display: block;
-        font-size: 11px;
-        line-height: 1.2;
-    }
-
-    .crf-drag-handle {
-        display: block;
-        font-size: 11px;
-        line-height: 1.2;
-        color: $gray-light;
-        cursor: grab;
-
-        &:active {
-            cursor: grabbing;
-        }
-    }
-
-    // Row slot colours
     tbody tr {
-        &.crf-row-comp {
-            background-color: #f0faf4 !important;
-
-            .crf-slot-icon {
-                color: $brand-success;
-            }
-        }
-
-        &.crf-row-discount {
-            background-color: #fff8f0 !important;
-
-            .crf-slot-icon {
-                color: #e07b00;
-            }
-        }
-
         &.crf-row-cut {
-            opacity: 0.7;
-
-            .crf-slot-icon {
-                color: $brand-danger;
-            }
-
-            td {
-                color: $gray-light;
-            }
-
             td.crf-td-name a {
                 color: $gray-light;
             }
         }
-
-        // Divider between comp and discount sections
-        &.crf-row-discountline td {
-            border-top: 2px solid #e07b00 !important;
-        }
-
-        // Bold red top border on the first cut row
-        &.crf-row-cutline td {
-            border-top: 2px solid $brand-danger !important;
-        }
-
-        &.crf-row-draggable {
-            cursor: grab;
-        }
-
-        &.crf-row-dragging {
-            opacity: 0.4;
-        }
-
-        &.crf-row-drag-over td {
-            border-top: 2px solid $brand-primary !important;
-        }
     }
-}
-
-// Responses toolbar (search + sort method)
-.crf-responses-toolbar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-left: auto;
-    flex-wrap: wrap;
 }
 
 .crf-toolbar-search {
@@ -7769,214 +6913,12 @@ footer {
     font-size: 13px;
 }
 
-.crf-toolbar-sort {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.crf-sort-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: $gray;
-    white-space: nowrap;
-    margin: 0;
-}
-
 .crf-sort-select {
     font-size: 12px;
     font-weight: 400;
     width: auto;
     min-width: 200px;
     cursor: pointer;
-}
-
-.crf-reroll-btn {
-    flex-shrink: 0;
-}
-
-// Allocation editors in the header card
-.crf-allocation-row {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-}
-
-.crf-allocation-field {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.crf-allocation-label {
-    margin: 0;
-    font-size: 12px;
-    font-weight: 600;
-    color: $gray-dark;
-    white-space: nowrap;
-}
-
-.crf-allocation-value {
-    width: 60px;
-    font-size: 13px;
-    font-weight: 600;
-    text-align: center;
-    color: $gray-darker;
-}
-
-.crf-allocation-input {
-    width: 60px;
-    padding: 3px 7px;
-    font-size: 13px;
-    border: 1.5px solid #dee2e6;
-    border-radius: 6px;
-    text-align: center;
-    color: $gray-darker;
-    -moz-appearance: textfield;
-    appearance: textfield;
-
-    &:focus {
-        outline: none;
-        border-color: $brand-primary;
-        box-shadow: 0 0 0 2px rgba(0, 140, 186, 0.15);
-    }
-
-    // hide spinner arrows
-    &::-webkit-inner-spin-button,
-    &::-webkit-outer-spin-button {
-        -webkit-appearance: none;
-        appearance: none;
-        margin: 0;
-    }
-}
-
-.crf-edit-form {
-    padding: 12px 0 4px;
-    border-top: 1px solid #eef1f4;
-    margin-bottom: 4px;
-
-    .crf-edit-label {
-        font-size: 11px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: $gray-light;
-        margin-bottom: 3px;
-    }
-
-    .form-group {
-        margin-bottom: 10px;
-    }
-}
-
-// Discount email copy button — orange tint matching the discount slot colour
-.crf-chip-discount-email {
-    background: #fff4e5;
-    border-color: #f5c97a;
-    color: #c06800;
-
-    &:hover {
-        background: #ffe8c4;
-        border-color: #e07b00;
-        color: #c06800;
-        text-decoration: none;
-    }
-}
-
-// Comp emails dropdown
-.crf-email-dropdown {
-    position: relative;
-
-    .crf-email-dropdown-menu {
-        display: none;
-        position: absolute;
-        top: calc(100% + 4px);
-        right: 0;
-        background: #edf7f1;
-        border: 1px solid #a3d6b8;
-        border-radius: 6px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        min-width: 160px;
-        z-index: 100;
-        flex-direction: column;
-        overflow: hidden;
-    }
-
-    &.crf-email-dropdown-open .crf-email-dropdown-menu {
-        display: flex;
-    }
-
-    .crf-email-dropdown-item {
-        background: none;
-        border: none;
-        padding: 7px 12px;
-        text-align: left;
-        font-size: 12px;
-        color: #2a7a4b;
-        cursor: pointer;
-        white-space: nowrap;
-
-        &:hover {
-            background: #d4eedd;
-        }
-
-        .fa {
-            margin-right: 4px;
-        }
-    }
-}
-
-.crf-slot-comp-icon {
-    color: $brand-success !important;
-}
-
-.crf-slot-discount-icon {
-    color: #e07b00 !important;
-}
-
-.crf-slot-cut-icon {
-    color: $brand-danger !important;
-}
-
-.crf-axe-icon {
-    width: 14px;
-    height: 14px;
-    display: inline-block;
-    vertical-align: middle;
-    position: relative;
-    top: -1px;
-}
-
-.crf-allocation-legend {
-    display: flex;
-    gap: 10px;
-    margin-left: auto;
-}
-
-.crf-slot-legend {
-    font-size: 11px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 2px 8px;
-    border-radius: 10px;
-
-    &.crf-slot-legend-comp {
-        background: #e3f5eb;
-        color: $brand-success;
-    }
-
-    &.crf-slot-legend-discount {
-        background: #fff0d9;
-        color: #e07b00;
-    }
-
-    &.crf-slot-legend-cut {
-        background: #fdecea;
-        color: $brand-danger;
-    }
 }
 
 // =====================================================================
@@ -8321,8 +7263,6 @@ footer {
         transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.64, 1);
     }
 
-
-
     // Threshold breakdown under the headline number
     .ag-targets {
         width: 100%;
@@ -8548,7 +7488,6 @@ footer {
     }
 }
 
-
 // =====================================================================
 // RUNNER STYLE PICKER (age grade podium)
 // =====================================================================
@@ -8730,7 +7669,6 @@ footer {
     }
 }
 
-
 // =====================================================================
 // RUNNER FIGURE (age grade podium + style picker)
 // Deliberately global, not nested under .ag-tool: ui-bootstrap appends the
@@ -8756,8 +7694,6 @@ footer {
     stroke-width: 7;
     stroke-linecap: round;
 }
-
-
 
 .ag-runner-sole {
     fill: #f2f4f6;
@@ -8835,7 +7771,6 @@ footer {
     stroke-width: 0.55;
     stroke-linecap: round;
 }
-
 
 // The figure is a stack of separately filled shapes, so a stroke on each
 // one would draw every internal seam. A tight dark halo on the group traces
@@ -8945,7 +7880,6 @@ footer {
     animation: agFlameInner 0.13s ease-in-out infinite alternate;
 }
 
-
 // Small, fast displacement reads as vibrating energy; a slow ease reads as
 // a campfire.
 @keyframes agFlameOuter {
@@ -8968,180 +7902,8 @@ footer {
     }
 
 }
-
-// =====================================================================
-// AGE GRADING TABLES (admin) — the raw standards, as stored.
-// Shares the .mcrrc-btn / caption-label vocabulary with the age grade
-// tool above, so the two age-grading pages read as one family.
-// =====================================================================
 .jumbotron.agt-tool {
-
-    .agt-card {
-        overflow: visible;
-    }
-
-    .agt-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 20px;
-        flex-wrap: wrap;
-    }
-
-    // Page-level title: underline fitted to the text, like the tools
-    .agt-title {
-        display: inline-block;
-        margin: 0 0 8px;
-        padding-bottom: 8px;
-        border-bottom: 2px solid $brand-primary;
-        font-weight: 700;
-        color: $brand-primary-dark;
-    }
-
-    .agt-subtitle {
-        max-width: 640px;
-        margin-bottom: 0;
-        font-size: 14px;
-        color: #6b7f88;
-
-        code {
-            white-space: nowrap;
-            color: $brand-primary-dark;
-            background: $brand-primary-very-light;
-        }
-    }
-
-    .agt-header-actions {
-        display: flex;
-        gap: 4px;
-        flex-wrap: wrap;
-    }
-
-    .agt-controls {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        gap: 16px 22px;
-        margin-top: 20px;
-        padding-top: 16px;
-        border-top: 1px solid #edf1f3;
-    }
-
-    .agt-field {
-        display: flex;
-        flex-direction: column;
-
-        // Direct child only, so the toggle buttons nested below do not pick
-        // up the caption styling
-        > label {
-            margin-bottom: 6px;
-            @include site-label;
-        }
-    }
-
-    .agt-toggle {
-        display: flex;
-        gap: 4px;
-    }
-
-    .agt-toggle .mcrrc-btn {
-        height: 36px;
-        text-transform: capitalize;
-    }
-
-    // Stat tiles (style guide: light-blue tile, dark number, blue caption)
-    .agt-summary {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 18px;
-    }
-
-    .agt-stat {
-        display: flex;
-        align-items: baseline;
-        gap: 8px;
-        padding: 9px 14px;
-        background: $brand-primary-very-light;
-        border: 1px solid rgba($brand-primary, 0.15);
-        border-radius: 10px;
-    }
-
-    .agt-stat-value {
-        font-size: 20px;
-        font-weight: 700;
-        line-height: 1;
-        color: $brand-primary-dark;
-    }
-
-    .agt-stat-label {
-        @include site-label;
-    }
-
-    .agt-note {
-        margin-top: 14px;
-        font-size: 13px;
-        color: #5b707a;
-
-        i {
-            color: $brand-primary;
-            margin-right: 5px;
-        }
-    }
-
-    .agt-empty {
-        @include site-card-surface;
-        margin-bottom: 20px;
-        padding: 26px;
-        text-align: center;
-        font-size: 15px;
-        color: #6b7f88;
-
-        i {
-            margin-right: 6px;
-            color: $brand-primary;
-        }
-    }
-
-    // The grid card: title row, then the scrolling table
-    .agt-table-card {
-        .member-card-header {
-            margin-bottom: 14px;
-
-            h3 .fa {
-                color: $brand-primary;
-                font-size: 0.85em;
-                margin-right: 4px;
-            }
-        }
-
-        .agt-table-what {
-            margin-left: 8px;
-            color: #6b7f88;
-            font-size: 14px;
-            font-weight: 400;
-            text-transform: capitalize;
-        }
-    }
-
-    // The grid runs to 106 rows by 22 columns, so it scrolls inside its own
-    // framed box with the header row and the age column pinned — otherwise
-    // you lose track of which cell you are reading
-    .agt-table-wrap {
-        max-height: 70vh;
-        overflow: auto;
-        @include site-framed-box;
-        background: #fff;
-    }
-
     .agt-table {
-        width: 100%;
-        margin: 0;
-        border-collapse: separate;
-        border-spacing: 0;
-        font-size: 13px;
-        white-space: nowrap;
-
         th,
         td {
             padding: 6px 14px;
@@ -9160,47 +7922,6 @@ footer {
             // A real border would scroll away from a sticky cell, so the rule
             // under the header is drawn as a shadow instead
             box-shadow: inset 0 -2px 0 $brand-primary;
-        }
-
-        tbody td {
-            text-align: right;
-            font-variant-numeric: tabular-nums;
-            font-feature-settings: "tnum";
-            color: #333;
-            box-shadow: inset 0 1px 0 #edf1f3;
-        }
-
-        // Every tenth year: a stronger rule above it and a tinted age — at
-        // ~100 rows the eye needs decade anchors to stay on the right line
-        tbody tr.agt-decade td {
-            box-shadow: inset 0 1px 0 rgba($brand-primary, 0.35);
-        }
-
-        tbody tr.agt-decade .agt-age-col {
-            color: $brand-primary;
-            box-shadow: inset -1px 0 0 #d5e1e6, inset 0 1px 0 rgba($brand-primary, 0.35);
-        }
-
-        .agt-age-col {
-            position: sticky;
-            left: 0;
-            z-index: 1;
-            background: #fff;
-            text-align: left;
-            font-weight: 700;
-            color: $brand-primary-dark;
-            box-shadow: inset -1px 0 0 #d5e1e6, inset 0 1px 0 #edf1f3;
-        }
-
-        thead .agt-age-col {
-            z-index: 3;
-            background: $brand-primary-very-light;
-            box-shadow: inset -1px 0 0 #d5e1e6, inset 0 -2px 0 $brand-primary;
-        }
-
-        tbody tr:hover td,
-        tbody tr:hover .agt-age-col {
-            background: $brand-primary-very-light;
         }
 
         // A distance the table does not carry, rather than a zero
@@ -9920,7 +8641,6 @@ footer {
 // busiest bands still separate from each other at the top of the scale.
 
 .cal-panel {
-
     .cal-headline {
         display: flex;
         align-items: center;
@@ -10146,7 +8866,6 @@ footer {
 }
 
 .ms-panel {
-
     .ms-head {
         display: flex;
         justify-content: space-between;
@@ -10297,7 +9016,6 @@ footer {
         margin-bottom: 8px;
     }
 }
-
 
 // =====================================
 // SINGLE RESULT PAGE ==================
@@ -11016,7 +9734,6 @@ footer {
     }
 }
 
-
 // =====================================
 // SINGLE RACE PAGE ====================
 // =====================================
@@ -11157,8 +9874,6 @@ footer {
     }
 }
 
-
-
 // Achievements on the race page run to twenty-odd rows. Two columns on a
 // wide screen halve the height, which is the difference between the results
 // table being on screen and being a scroll away.
@@ -11192,7 +9907,6 @@ footer {
     }
 }
 
-
 // A three-digit race count fills the fixed-width badge edge to edge. Smaller
 // type restores a margin either side without changing the badge itself.
 // The selector has to out-specify .feed-card's own
@@ -11201,7 +9915,6 @@ footer {
     font-size: 10px !important;
     letter-spacing: -0.03em;
 }
-
 
 // =====================================
 // VOLUNTEERING STATS ==================
@@ -11377,25 +10090,6 @@ footer {
     }
 }
 
-// Volunteer job modals: race-or-event picker (volunteerEventFields directive)
-.vj-event-fields {
-    .vj-event-type {
-        margin-bottom: 12px;
-
-        .btn.active {
-            border-color: $brand-primary-dark;
-            background: $brand-primary-dark;
-            color: #fff;
-        }
-    }
-
-    .vj-help {
-        margin: 4px 0 0;
-        font-size: 12px;
-    }
-}
-
-
 // =====================================
 // TEAM RESULTS: BY RACE / BY RESULT ===
 // =====================================
@@ -11472,13 +10166,6 @@ footer {
     position: relative;
     text-align: left;
 
-
-
-
-
-
-
-
     .ir-age {
         color: $gray;
     }
@@ -11509,8 +10196,6 @@ footer {
             background-color: color.adjust($brand-success, $lightness: 38%);
         }
     }
-
-
 
     .ir-clear {
         font-size: 13px;
@@ -11826,20 +10511,7 @@ footer {
     .form-control {
         border-radius: 8px;
     }
-
-    .rs-intro {
-        padding-bottom: 0;
-    }
-
-    .rs-help {
-        color: #5b707a;
-    }
-
-    // To review / All series / Ungrouped / Possible merges as a menu
     .rs-tabs {
-        @include site-menu-tabs-row;
-        margin-top: 12px;
-
         > li {
             float: none;
             margin-bottom: -1px;
@@ -11856,42 +10528,13 @@ footer {
         }
     }
 
-    .rs-back {
-        margin-right: 4px;
-    }
-
-    // Series name / usual distance, in a light framed box
-    .rs-details {
-        margin: 16px 20px 0;
-        padding: 14px 16px 6px;
-        background: $brand-primary-very-light;
-        border: 1px solid rgba($brand-primary, 0.18);
-        border-radius: 10px;
-    }
-
-    .rs-field > label {
-        display: block;
-        margin-bottom: 6px;
-        @include site-label;
-    }
-
-    .rs-save-btn {
-        width: 100%;
-        height: 39px;
-    }
-
     .rs-toolbar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 6px 12px;
         margin-bottom: 12px;
-        font-size: 13px;
-
-        .checkbox-inline {
-            padding-top: 0;
-            color: #333;
-        }
+        font-size: 13px
     }
 
     .rs-toolbar-end {
@@ -11936,14 +10579,6 @@ footer {
         margin-bottom: 0;
     }
 
-    .rs-club-actions {
-        margin-left: 12px;
-    }
-
-    .rs-club-cell .rs-meta {
-        white-space: nowrap;
-    }
-
     .rs-table {
         font-size: 13px;
         margin-bottom: 8px;
@@ -11961,10 +10596,6 @@ footer {
         font-size: 12px;
     }
 
-    .rs-names {
-        font-size: 12px;
-    }
-
     .rs-check {
         width: 24px;
     }
@@ -11974,20 +10605,6 @@ footer {
         color: #5b707a;
     }
 
-    .rs-arrow {
-        width: 24px;
-        text-align: center;
-    }
-
-    .rs-offdistance {
-        margin-left: 4px;
-    }
-
-    .rs-btn-sm {
-        padding: 4px 10px;
-        font-size: 12px;
-    }
-
     .rs-actions {
         white-space: nowrap;
 
@@ -11995,23 +10612,6 @@ footer {
         > .member-primary-btn {
             margin-left: 4px;
         }
-    }
-
-    .rs-section {
-        margin: 0 20px;
-        padding: 16px 0;
-        border-top: 1px solid #edf1f3;
-    }
-
-    .rs-section-title {
-        margin: 0 0 12px;
-        color: $brand-primary-dark;
-        font-size: 16px;
-        font-weight: 600;
-    }
-
-    .rs-delete {
-        margin-top: 16px;
     }
 
     // dirPagination's pager: the site's square buttons
@@ -12041,7 +10641,6 @@ footer {
     .sl-row {
         grid-template-columns: 30px minmax(180px, 1fr) 130px 96px 80px 80px;
     }
-
 
     // Phones: rows become cards (Race Series list, in the Phones section)
 }
@@ -12148,7 +10747,6 @@ footer {
             color: $gray-light;
         }
     }
-
 
     .sd-num {
         font-variant-numeric: tabular-nums;
@@ -12309,10 +10907,6 @@ h2 .club-mark {
         }
     }
 }
-
-
-// ---- Correction requests: the member's form and the result page notes ----
-// Changed fields in the site's "yours" amber; the old value under them
 .crq-form {
     // Rows as flex rows: a field that grows a "was ..." line makes its row
     // taller instead of snagging the floats around it
@@ -12326,73 +10920,7 @@ h2 .club-mark {
         }
     }
 
-    .crq-label {
-        font-size: 11px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: $gray-light;
-        margin-bottom: 4px;
-    }
-
-    .crq-aside {
-        text-transform: none;
-        letter-spacing: 0;
-        font-weight: 400;
-    }
-
-    .crq-readonly {
-        padding: 6px 10px;
-        background: $gray-lighter;
-        border-radius: 4px;
-        margin-bottom: 8px;
-    }
-
-    .crq-section {
-        margin: 18px 0 8px;
-        font-size: 16px;
-
-        small {
-            margin-left: 6px;
-            font-size: 12px;
-        }
-    }
-
-    .crq-box {
-        border: 1px solid $gray-lighter;
-        border-radius: 6px;
-        padding: 8px 12px;
-        margin-top: 6px;
-    }
-
-    .crq-table {
-        width: 100%;
-
-        th {
-            font-size: 11px;
-            font-weight: 400;
-            color: $gray-light;
-            padding-bottom: 2px;
-        }
-
-        td {
-            padding: 3px 8px 3px 0;
-            vertical-align: top;
-        }
-
-        td:first-child {
-            width: 90px;
-            padding-top: 8px;
-        }
-    }
-
     .crq-time {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        max-width: 280px;
-        border-radius: 4px;
-
         input {
             width: 64px;
         }
@@ -12416,16 +10944,6 @@ h2 .club-mark {
         abbr {
             color: $text-color !important;
         }
-    }
-
-    .crq-was {
-        font-size: 11px;
-        color: color.adjust(#f0ad4e, $lightness: -30%);
-        margin-top: 2px;
-    }
-
-    .crq-error {
-        margin: 12px 0 0;
     }
 }
 
@@ -12516,9 +11034,6 @@ h2 .club-mark {
         margin: 4px 0 0;
     }
 }
-
-// The admin's correction requests page: a title card with Open / Done as
-// menu tabs, then one white card per request
 .jumbotron.corrections-page {
     .member-card-header h3 .fa {
         color: $brand-primary;
@@ -12669,31 +11184,6 @@ h2 .club-mark {
         color: $brand-primary-dark;
     }
 
-    .crq-race-wide {
-        margin-left: 6px;
-        font-size: 10px;
-        padding: 0 5px;
-    }
-
-    .crq-change-values {
-        i {
-            margin: 0 8px;
-            color: $brand-primary;
-        }
-    }
-
-    .crq-old {
-        color: #8a9aa1;
-        text-decoration: line-through;
-    }
-
-    .crq-new {
-        padding: 1px 6px;
-        border-radius: 4px;
-        background: #fff8e1;
-        font-weight: 600;
-    }
-
     // The member's note (and an admin's dismiss reason): a light quote box
     .crq-card-note {
         margin-top: 10px;
@@ -12715,12 +11205,6 @@ h2 .club-mark {
         i {
             color: $brand-danger;
         }
-    }
-
-    .crq-card-saved {
-        margin-top: 8px;
-        color: $brand-success;
-        font-size: 12px;
     }
 
     .crq-dismiss {
@@ -12774,37 +11258,11 @@ h2 .club-mark {
         color: #333;
     }
 }
-
-// The admin's result submissions page: the correction requests page's cards
-// (.corrections-page), with the submission's details and that day's races
 .jumbotron.result-submissions-page {
     .rsb-tag {
         margin-left: 6px;
         font-size: 10px;
         padding: 0 5px;
-    }
-
-    .rsb-details td {
-        vertical-align: top;
-    }
-
-    .rsb-time {
-        font-size: 15px;
-        color: $brand-primary-dark;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .rsb-splits {
-        margin-left: 10px;
-        color: #5b707a;
-    }
-
-    .rsb-place + .rsb-place {
-        margin-left: 16px;
-    }
-
-    .rsb-link {
-        word-break: break-all;
     }
 
     .rsb-outcome-actions {
@@ -12830,50 +11288,11 @@ h2 .club-mark {
         }
     }
 
-    .rsb-races {
-        margin-top: 12px;
-    }
-
-    .rsb-races-title {
-        @include site-label;
-        margin-bottom: 6px;
-    }
-
     .rsb-race {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 4px 10px;
-        padding: 6px 0;
-        border-top: 1px solid #edf1f3;
-
         &:first-of-type {
             border-top: 0;
         }
     }
-
-    .rsb-race-name {
-        font-weight: 600;
-        color: #333;
-    }
-
-    .rsb-race-meta {
-        color: #5b707a;
-        font-size: 12px;
-    }
-
-    .rsb-race-btn {
-        margin-left: auto;
-        padding: 3px 10px;
-        font-size: 12px;
-    }
-}
-
-// How much of a field's 500 characters are used
-.crq-form .crq-count {
-    font-weight: 400;
-    font-size: 11px;
-    color: $gray-light;
 }
 
 // Member Statistics tab: same white cards and headings as the bio page
@@ -14375,177 +12794,6 @@ h2 .club-mark {
     }
 }
 
-// Team Requirements dashboard: header card, stat tiles, framed table
-.jumbotron.racing-stats-page.requirements-page {
-    .requirements-header {
-        @include site-card-surface;
-        padding: 18px 24px 16px;
-        margin-bottom: 18px;
-
-        h2 {
-            display: inline-block;
-            margin: 4px 0 0;
-            padding-bottom: 8px;
-            border-bottom: 2px solid $brand-primary;
-            font-size: 24px;
-            font-weight: 700;
-            color: $brand-primary-dark;
-
-            .fa {
-                color: $brand-primary;
-            }
-        }
-
-        .form-group {
-            margin: 0;
-        }
-
-        label {
-            display: block;
-            @include site-label;
-        }
-
-        select {
-            display: inline-block;
-            width: 140px;
-            border-radius: 8px;
-        }
-    }
-
-    // Status / Ready for 2028?
-    .req-tabs {
-        @include site-menu-tabs-row;
-        margin-top: 12px;
-
-        > a {
-            @include site-menu-tab;
-
-            &.active {
-                @include site-menu-tab-on;
-                cursor: default;
-            }
-        }
-    }
-
-    // What members still need for the new standard: totals that filter
-    .req-groups {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 18px;
-        margin-bottom: 18px;
-
-        @media #{$phone} {
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-    }
-
-    .req-group {
-        @include site-card-surface;
-        padding: 14px 10px;
-        border: 0;
-        border-bottom: 4px solid #ffc107;
-        text-align: center;
-
-        &.req-group-ready { border-bottom-color: #43ac6a; }
-        &.req-group-both { border-bottom-color: #dc3545; }
-
-        &:disabled { cursor: default; opacity: 0.65; }
-
-        &.is-on {
-            background: $brand-primary;
-
-            .req-group-count,
-            .req-group-label { color: #fff; }
-        }
-    }
-
-    .req-group-count {
-        display: block;
-        font-size: 26px;
-        font-weight: 700;
-        line-height: 1.2;
-        color: $brand-primary-dark;
-    }
-
-    .req-group-label { @include site-label; }
-
-    // On a phone, on one line after its label
-    @media #{$phone} {
-        .req-missing div {
-            display: inline;
-
-            + div::before { content: ' · '; }
-        }
-    }
-
-    .req-goal {
-        margin: 0 0 12px;
-        color: #5b707a;
-        font-size: 14px;
-    }
-
-    .requirements-summary .stat-box {
-        @include site-card-surface;
-        border: 0;
-        text-align: center;
-
-        &:hover {
-            transform: none;
-        }
-
-        h3,
-        h4 {
-            margin: 0 0 4px;
-            font-weight: 700;
-            color: $brand-primary-dark;
-        }
-
-        > p:not(.requirements-text) {
-            margin: 0;
-            @include site-label;
-        }
-
-        p.requirements-text {
-            color: #333;
-        }
-
-        // "Joined before 2027:" in a transition year, when two standards apply
-        .requirements-who {
-            font-weight: 600;
-            color: $brand-primary-dark;
-        }
-    }
-
-    .requirements-content .panel-body.no-padding {
-        padding: 14px 15px 16px;
-    }
-
-    .req-transition-tag {
-        margin-left: 6px;
-        vertical-align: 1px;
-    }
-
-    // "· 5k+ ✓" after the qualifying count
-    .req-long {
-        margin-left: 2px;
-        font-size: 12px;
-        white-space: nowrap;
-    }
-
-    // Transition year: the count on next year's standard, under this year's
-    .req-next {
-        margin-top: 2px;
-        font-size: 12px;
-        color: #b3541e;
-        white-space: nowrap;
-
-        &.req-next-met {
-            color: #3c763d;
-        }
-    }
-}
-
 // Comp Race Signup Forms list (captains/admins): card with an underlined
 // title, square buttons, framed list of forms
 .jumbotron.crf-list-page {
@@ -14598,115 +12846,13 @@ h2 .club-mark {
         }
     }
 }
-
-// Comp form detail (responses): same card look as the forms list, plus a
-// framed responses table
-.jumbotron.crf-list-page.crf-detail-page {
-    .feed-card {
-        padding-bottom: 0;
-
-        > .feed-card-header .feed-card-header-row {
-            font-size: 20px;
-            font-weight: 600;
-            color: $brand-primary-dark;
-
-            .fa-table {
-                color: $brand-primary;
-            }
-        }
-
-        > .feed-card-body {
-            padding: 14px 20px 18px !important;
-        }
-
-        // the table's scroll wrapper: inset like the other framed tables
-        > .crf-responses-frame {
-            margin: 16px 20px 20px;
-            @include site-framed-box;
-        }
-    }
-
-    .crf-detail-table {
-        thead tr {
-            background: $brand-primary-very-light;
-        }
-
-        th {
-            border-bottom: 2px solid $brand-primary;
-            color: $brand-primary-dark;
-            letter-spacing: 0.08em;
-        }
-
-        > tbody > tr > td {
-            border-top: 1px solid #edf1f3;
-        }
-    }
-
-    .form-control {
-        border-radius: 8px;
-    }
-}
-
-// Comps / Discounts counts, the Comp-Discount-Cut legend and the email
-// buttons: one line, even when comps are split by gender (two email buttons)
-.jumbotron.crf-detail-page .crf-allocation-row {
-    flex-wrap: nowrap;
-    gap: 14px;
-
-    .crf-allocation-value {
-        width: auto;
-        min-width: 28px;
-        white-space: nowrap;
-    }
-
-    .crf-allocation-legend {
-        margin-left: auto;
-        gap: 6px;
-        flex: none;
-    }
-
-    .crf-email-buttons {
-        display: flex;
-        gap: 6px;
-        flex: none;
-
-        @media (max-width: 767px) {
-            flex: 0 1 auto;
-            flex-wrap: wrap;
-        }
-    }
-
-    .crf-chip {
-        padding: 5px 10px;
-        font-size: 12px;
-        white-space: nowrap;
-    }
-}
-
-// Activity Log (admin): card with underlined title, filter row, framed table
 .jumbotron.activity-log-page {
     .member-card-header h3 .fa {
         color: $brand-primary;
         font-size: 0.85em;
         margin-right: 4px;
     }
-
-    .member-card-header .activity-log-header-actions {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    // One line on desktop down to the narrowest page (992px), Clear
-    // included: the search gives way to make room for it, nothing wraps
     .activity-log-filters {
-        flex-wrap: nowrap;
-        gap: 10px;
-
-        select.activity-log-action {
-            width: 170px;
-        }
-
         input[type=date] {
             width: 128px;
         }
@@ -14728,9 +12874,6 @@ h2 .club-mark {
         }
     }
 }
-
-// Email Log (captains and admins): the Activity Log's card, filters and
-// pager, a row per email; the email itself opens in .email-log-modal
 .jumbotron.email-log-page {
     .member-card-header h3 .fa {
         color: $brand-primary;
@@ -14738,52 +12881,9 @@ h2 .club-mark {
         margin-right: 4px;
     }
 
-    .email-log-intro {
-        color: #5b707a;
-        font-size: 14px;
-        margin: -4px 0 12px;
-    }
-
     .email-log-filters {
-        flex-wrap: wrap;
-
-        select.email-log-type {
-            width: 230px;
-        }
-
         input[type=date] {
             width: 140px;
-        }
-    }
-
-    .email-log-table {
-        td {
-            vertical-align: top;
-        }
-
-        .email-log-date {
-            width: 150px;
-            white-space: nowrap;
-            color: #5b707a;
-        }
-
-        .email-log-subject {
-            color: #333;
-            font-weight: 600;
-        }
-
-        .email-log-type-label {
-            color: #6b7f88;
-            font-size: 12px;
-        }
-
-        .email-log-to {
-            max-width: 240px;
-            overflow-wrap: anywhere;
-        }
-
-        .email-log-empty {
-            padding: 40px;
         }
     }
 
@@ -15425,15 +13525,8 @@ h2 .club-mark {
         }
     }
 }
-
-// Result Extractor (admin tool): source, column mapping and processed
-// results as white cards with underlined titles, square buttons, rounded
-// pickers and framed tables
 .jumbotron.result-extractor-tool {
     .rx-card {
-        // the race type / country pickers open over the card's edge
-        overflow: visible;
-
         .member-card-header h3 .fa {
             color: $brand-primary;
             font-size: 0.85em;
@@ -15441,35 +13534,8 @@ h2 .club-mark {
         }
     }
 
-    .rx-header-right {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .rx-subtitle {
-        margin: 10px 0 16px;
-        color: #6b7f88;
-        font-size: 14px;
-    }
-
-    // The parkrun check: a panel behind the header's "Parkrun check" button,
-    // whose chevron says whether it opens or closes it
-    .rx-parkrun-chevron {
-        margin-left: 6px;
-        font-size: 0.8em;
-    }
-
     .rx-parkrun-total {
         margin-left: auto;
-    }
-
-    .rx-parkrun {
-        margin: 0 0 18px;
-        padding: 12px 14px;
-        border: 1px solid #d5e1e6;
-        border-radius: 8px;
-        background: $brand-primary-very-light;
     }
 
     .rx-parkrun-bar {
@@ -15549,18 +13615,7 @@ h2 .club-mark {
         }
     }
 
-    .rx-section-title {
-        margin: 24px 0 14px;
-        padding-bottom: 8px;
-        border-bottom: 1px solid #edf1f3;
-        color: $brand-primary-dark;
-        font-size: 16px;
-        font-weight: 600;
-    }
-
     .rx-field {
-        margin-bottom: 16px;
-
         > label:not(.rx-check) {
             display: block;
             margin-bottom: 6px;
@@ -15606,55 +13661,24 @@ h2 .club-mark {
                 color: #fff;
             }
         }
-
-        .rx-today {
-            padding: 6px 10px;
-            font-size: 12px;
-            font-weight: 600;
-        }
     }
-
-    // The race type picker, with the guessed distances beside it
     .rx-racetype-row {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px 12px;
-
         .ui-select-container.rx-select-wide {
             flex: 1 1 260px;
         }
     }
 
-    .rx-suggest {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px;
-    }
-
     .rx-suggest-label {
-        @include site-label;
-        color: #6b7f88;
-
         .fa {
             color: #e0a800;
         }
     }
 
     .mcrrc-btn.rx-suggest-btn {
-        padding: 4px 10px;
-        font-size: 13px;
-
         &.is-on span {
             color: inherit;
             opacity: 0.85;
         }
-    }
-
-    // A required field's label ("Result web link *")
-    .rx-required {
-        color: #c9302c;
     }
 
     .rx-hint {
@@ -15664,66 +13688,13 @@ h2 .club-mark {
         font-size: 12px;
     }
 
-    .rx-hint-ok {
-        color: #3c763d;
-    }
-
     .rx-static {
-        margin: 0;
-        padding-top: 7px;
-        color: #333;
-        font-size: 15px;
-        font-weight: 600;
-
         .rx-hint {
             margin-top: 0;
             font-weight: 400;
         }
     }
-
-    // Clear, beside the paste box's label
-    // On the label's line, out of the flow: showing it moves nothing (as a
-    // float it pushed the box down, out of line with the URL beside it).
-    // The column (.col-md-6, position: relative) is what it sits in.
-    // A matched row whose age group or sex does not fit the member
-    .rx-suspicious {
-        display: inline-block;
-        margin-left: 6px;
-        padding: 0 6px;
-        border: 1px solid $brand-warning;
-        border-radius: 8px;
-        color: color.adjust($brand-warning, $lightness: -20%);
-        font-size: 11px;
-        line-height: 16px;
-        white-space: nowrap;
-        cursor: help;
-    }
-
-    .mcrrc-btn.rx-clear-source {
-        position: absolute;
-        top: -3px;
-        right: 15px; // the column's gutter
-        padding: 1px 8px;
-        line-height: 1.5;
-    }
-
-    // The results bookmarklet, to drag to the bookmarks bar
-    .rx-bookmarklet {
-        display: inline-block;
-        padding: 0 6px;
-        border: 1px dashed currentColor;
-        border-radius: 4px;
-        cursor: grab;
-        white-space: nowrap;
-    }
-
-    // RunSignUp result sets to pick from
     .rx-result-sets {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin: 4px 0 12px;
-
         p {
             flex-basis: 100%;
             margin: 0;
@@ -15736,41 +13707,14 @@ h2 .club-mark {
     }
 
     .rx-actions {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-top: 4px;
-
         .rx-hint {
             margin-top: 0;
         }
     }
 
-    .rx-btn-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px;
-    }
-
     .rx-check {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin: 0;
-        padding-top: 7px;
-        font-weight: 600;
-        color: $brand-primary-dark;
-        cursor: pointer;
-
         input {
             margin: 0;
-        }
-
-        // Under a field ("No result link online"): lighter than a field's own
-        &.rx-check-sub {
-            padding-top: 6px;
-            font-weight: normal;
-            color: #4a5a62;
         }
 
         // Why it is ticked, on the same line (no margin, unlike .rx-hint)
@@ -15799,18 +13743,7 @@ h2 .club-mark {
         border-radius: 8px;
         margin: 4px 0 14px;
     }
-
-    // Wide source tables scroll inside the card instead of pushing it out
-    .rx-table-scroll {
-        overflow-x: auto;
-        margin-bottom: 8px;
-    }
-
-    // Column mapping preview: framed, light header band, no zebra stripes
     .rx-map-table {
-        margin-bottom: 0;
-        @include site-table-frame;
-
         > thead > tr > th,
         > tbody > tr > td {
             text-align: center;
@@ -15829,41 +13762,6 @@ h2 .club-mark {
             padding: 8px;
         }
 
-        // the source table's own column names: click to hide the column
-        .rx-col-name {
-            color: $brand-primary-dark;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background-color 0.15s, color 0.15s;
-
-            &:hover {
-                background: rgba(#d9534f, 0.12);
-                color: #a94442;
-                text-decoration: line-through;
-            }
-        }
-
-        .rx-col-map {
-            border-bottom: 2px solid $brand-primary !important;
-
-            select {
-                min-width: 90px;
-                height: 28px;
-                padding: 2px 6px;
-                border-radius: 6px;
-                text-align: center;
-                text-align-last: center;
-                color: #6b7f88;
-
-                &.is-mapped {
-                    border-color: $brand-primary;
-                    color: $brand-primary-dark;
-                    font-weight: 600;
-                }
-            }
-        }
-
         > tbody > tr > td {
             border-top: 1px solid #edf1f3;
             padding: 7px 10px;
@@ -15875,71 +13773,13 @@ h2 .club-mark {
             background: $brand-primary-very-light;
         }
     }
-
-    // Processed results
     .rx-results-table {
         > tbody > tr.rx-unselected > td {
             color: #9aa9b0;
         }
-
-        .rx-name {
-            font-weight: 600;
-        }
-    }
-
-    .rx-num {
-        width: 48px;
-        height: 26px;
-        padding: 2px 4px;
-        border: 1px solid #c8dbe4;
-        border-radius: 5px;
-        text-align: center;
-        color: #333;
-        // no spinner arrows: they swallow the whole box at this width
-        -moz-appearance: textfield;
-
-        &:focus {
-            outline: 0;
-            border-color: $brand-primary;
-            box-shadow: 0 0 0 2px rgba($brand-primary, 0.2);
-        }
-
-        &::-webkit-outer-spin-button,
-        &::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-    }
-
-    .rx-num-xs {
-        width: 32px;
-    }
-
-    .rx-time,
-    .rx-rank {
-        display: inline-flex;
-        align-items: center;
-        gap: 3px;
-        color: #6b7f88;
-    }
-
-    .rx-btn-sm {
-        padding: 4px 10px;
-        font-size: 12px;
     }
 
     .rx-footer {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        margin-top: 14px;
-
-        .save-section {
-            width: auto;
-        }
-
         .saving-indicator {
             background: $brand-primary-very-light;
             border-color: rgba($brand-primary, 0.25);
@@ -15955,59 +13795,13 @@ h2 .club-mark {
         }
     }
 }
-
-// Users (admin): card with underlined title, filter row, framed table
 .jumbotron.users-page {
     .member-card-header h3 .fa {
         color: $brand-primary;
         font-size: 0.85em;
         margin-right: 4px;
     }
-
-    .users-header-actions {
-        display: flex;
-        gap: 4px;
-    }
-
-    .users-filters select {
-        width: 130px;
-    }
-
-    // nine columns: tighter cells than the default framed table so the
-    // row actions stay on screen at 1280px
-    .users-table {
-        font-size: 13px;
-
-        > thead > tr > th,
-        > tbody > tr > td {
-            padding-left: 8px;
-            padding-right: 8px;
-        }
-
-        > thead > tr > th {
-            cursor: pointer;
-            white-space: nowrap;
-
-            &.users-actions-col {
-                cursor: default;
-            }
-        }
-
-        .users-name {
-            font-weight: 600;
-            color: $brand-primary-dark;
-        }
-
-        .users-time {
-            display: block;
-            font-size: 11px;
-            color: #8a9aa1;
-        }
-    }
 }
-
-// Hosted Pages (admin): card with underlined title, the upload / edit form
-// in a light framed box, framed list of pages
 .jumbotron.hosted-pages-page {
     .hosted-pages {
         text-align: left;
@@ -16110,100 +13904,14 @@ h2 .club-mark {
         font-size: 13px;
         border-radius: 8px;
     }
-
-    .hp-list {
-        margin-top: 16px;
-    }
-
-    .hp-empty {
-        padding: 24px 0 8px;
-        text-align: center;
-    }
-
-    .hp-table {
-        font-size: 13px;
-    }
-
-    .hp-address {
-        font-size: 12px;
-        color: #6b7f88;
-    }
-
-    .hp-access-icon {
-        color: $brand-primary;
-    }
 }
-
-// Banner Management (admin): the page tools in one card, then a card per
-// banner. Was an inline <style> in banners.html.
 .jumbotron.banners-page {
-    @include crf-chip-square;
-
-    .banner-header-card {
-        overflow: visible;
-
-        .member-card-header h3 .fa {
-            color: $brand-primary;
-            font-size: 0.85em;
-            margin-right: 4px;
-        }
-    }
-
-    .banner-subtitle {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin: 12px 0 16px;
-        color: #6b7f88;
-        font-size: 14px;
-    }
-
     .crf-chip[disabled] {
         opacity: 0.5;
         cursor: default;
     }
 
-    .crf-chip.banner-chip-on {
-        font-style: normal;
-        box-shadow: 0 0 0 2px #ffe08288;
-    }
-
-    .banner-chip-row {
-        display: flex;
-        gap: 4px;
-    }
-
-    .banner-chip-row + .banner-chip-row {
-        margin-left: auto;
-    }
-
-    .banner-missing-files {
-        font-size: 13px;
-        border-radius: 8px;
-    }
-
-    // Search and filters
-    .banner-search {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 14px;
-    }
-
     .banner-search-field {
-        position: relative;
-        flex: 0 1 340px;
-        min-width: 220px;
-
-        .fa-search {
-            position: absolute;
-            left: 11px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #999;
-        }
-
         input {
             padding-left: 30px;
             padding-right: 30px;
@@ -16216,185 +13924,21 @@ h2 .club-mark {
         }
     }
 
-    .banner-search-clear {
-        position: absolute;
-        right: 6px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 22px;
-        height: 22px;
-        padding: 0;
-        border: 0;
-        border-radius: 50%;
-        background: #e3e9ee;
-        color: #556;
-        font-size: 11px;
-        line-height: 22px;
-        cursor: pointer;
-
-        &:hover {
-            background: #cfd8df;
-            color: #222;
-        }
-    }
-
-    .banner-search-count {
-        font-size: 12px;
-        color: #5b707a;
-        white-space: nowrap;
-    }
-
-    // Current members the homepage never shows
-    .banner-missing {
-        margin-bottom: 4px;
-    }
-
-    .banner-missing-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 10px;
-        padding: 10px 12px;
-        @include site-framed-box;
-    }
-
     .banner-missing-name {
-        font-size: 12px;
-        padding: 2px 9px;
-        border-radius: 4px;
-        background: $brand-primary-very-light;
-
         &.is-disabled-only {
             background: #fff8e1;
             color: #8a6100;
         }
     }
 
-    .banner-no-match {
-        padding: 8px 2px 0;
-    }
-
-    // The banners
-    .banner-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 16px;
-    }
-
-    .banner-card {
-        @include site-card-surface;
-        border: 1px solid transparent;
-        overflow: hidden;
-        transition: box-shadow 0.15s, border-color 0.15s;
-
-        &:hover {
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
-        }
-
-        &.is-active {
-            border-color: $brand-primary;
-            box-shadow: 0 0 0 2px rgba($brand-primary, 0.2), 0 4px 14px rgba(0, 0, 0, 0.08);
-        }
-
-        &.has-former {
-            border-color: #f0c36d;
-            box-shadow: 0 0 0 2px #f0c36d55, 0 4px 14px rgba(0, 0, 0, 0.08);
-        }
-
-        &.is-disabled {
-            .banner-preview img {
-                opacity: 0.35;
-                filter: grayscale(1);
-            }
-
-            .banner-filename::after {
-                content: ' — disabled';
-            }
-        }
-    }
-
-    .banner-preview {
-        position: relative;
-        height: 80px;
-        background: #222;
-        overflow: hidden;
-        cursor: pointer;
-
-        img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: opacity 0.15s;
-        }
-
-        &:hover img {
-            opacity: 0.85;
-        }
-
-        &:hover .banner-preview-overlay {
-            opacity: 1;
-        }
-    }
-
-    .banner-preview-overlay {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: rgba($brand-primary, 0.25);
-        opacity: 0;
-        transition: opacity 0.15s;
-
-        i {
-            color: #fff;
-            font-size: 22px;
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-        }
-    }
-
-    .banner-filename {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        padding: 2px 6px;
-        background: rgba(0, 0, 0, 0.55);
-        color: #fff;
-        font-family: monospace;
-        font-size: 10px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
     .banner-card-body {
-        padding: 12px 14px 14px;
-
-        .form-control {
-            border-radius: 6px;
-        }
-
         input[type="text"] + input[type="text"],
         .banner-color-row {
             margin-top: 4px;
         }
     }
 
-    .banner-field-label {
-        margin: 10px 0 4px;
-        @include site-label;
-        font-size: 10px;
-
-        &:first-child {
-            margin-top: 0;
-        }
-    }
-
     .ui-select-container.banner-members-select {
-        width: 100%;
-
         .select2-choices {
             border-color: #ccc;
             border-radius: 6px;
@@ -16402,34 +13946,7 @@ h2 .club-mark {
         }
     }
 
-    .banner-segment {
-        display: flex;
-        gap: 4px;
-
-        .crf-chip {
-            flex: 1;
-            justify-content: center;
-        }
-    }
-
-    .banner-former-note {
-        margin-top: 6px;
-        padding: 5px 8px;
-        border-radius: 6px;
-        background: #fff8e1;
-        color: #8a6100;
-        font-size: 12px;
-    }
-
-    .banner-credit-note {
-        margin: 0 0 6px;
-    }
-
     .banner-color-row {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-
         input[type="color"] {
             flex-shrink: 0;
             width: 28px;
@@ -16444,180 +13961,12 @@ h2 .club-mark {
             flex: 1;
         }
     }
-
-    .banner-card-footer {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        // a row that doesn't fit wraps (delete and save stay right-aligned)
-        gap: 6px;
-        padding: 8px 12px;
-        border-top: 1px solid #edf1f3;
-        background: $brand-primary-very-light;
-
-        .crf-chip {
-            padding: 4px 8px;
-        }
-    }
 }
-
-// All Volunteer Jobs (admin): card with underlined title, filter row,
-// framed table
 .jumbotron.volunteer-jobs-page {
     .member-card-header h3 .fa {
         color: $brand-primary;
         font-size: 0.85em;
         margin-right: 4px;
-    }
-
-    .vj-filters select {
-        width: 100px;
-    }
-
-    .vj-table {
-        font-size: 13px;
-
-        .vj-member {
-            font-weight: 600;
-        }
-
-        .vj-sex {
-            margin-left: 5px;
-            color: #8a9aa1;
-        }
-    }
-}
-
-// Team Applications (captains/admins): the Comp Race Forms card look
-// (.crf-list-page), the status filters as menu items, and the expanded
-// application in the site's labels and framed tables
-.jumbotron.ta-list-page {
-    .feed-card > .feed-card-header h4 .ta-header-first {
-        margin-left: auto;
-    }
-
-    // Pending / Approved / Rejected / All as a menu, like the stats tabs
-    .ta-tabs {
-        @include site-menu-tabs-row;
-        margin: 14px 20px 0;
-    }
-
-    .ta-tab {
-        @include site-menu-tab;
-
-        &.is-on {
-            @include site-menu-tab-on;
-        }
-    }
-
-    .ta-tab-count {
-        min-width: 22px;
-        padding: 0 7px;
-        border-radius: 999px;
-        background: $brand-primary-very-light;
-        border: 1px solid rgba($brand-primary, 0.25);
-        color: $brand-primary-dark;
-        font-size: 12px;
-        line-height: 18px;
-        text-align: center;
-    }
-
-    .ta-state {
-        padding: 40px 20px !important;
-        text-align: center;
-        color: #8a9aa1;
-
-        .fa {
-            display: block;
-            margin-bottom: 12px;
-            color: rgba($brand-primary, 0.6);
-        }
-
-        p {
-            margin: 0;
-            font-size: 14px;
-        }
-    }
-
-    // One application row
-    .ta-row-main {
-        flex: 1;
-        min-width: 0;
-        cursor: pointer;
-    }
-
-    .ta-caret {
-        width: 10px;
-        color: $brand-primary;
-    }
-
-    .ta-who {
-        color: #6b7f88;
-        font-weight: 400;
-    }
-
-    .ta-status-tag {
-        margin-left: 8px;
-        vertical-align: 1px;
-    }
-
-    .ta-meta {
-        margin-top: 3px;
-    }
-
-    // The expanded application
-    .ta-detail {
-        border-top: 1px solid #edf1f3;
-    }
-
-    .ta-card {
-        border-color: #d5e1e6;
-        border-radius: 10px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    }
-
-    .ta-card-head {
-        padding-bottom: 8px;
-        border-bottom: 1px solid #edf1f3;
-        color: $brand-primary-dark;
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-    .ta-label {
-        @include site-label;
-    }
-
-    .ta-label-spaced {
-        margin-top: 14px;
-    }
-
-    .ta-capitalize {
-        text-transform: capitalize;
-    }
-
-    .ta-check {
-        border-radius: 4px;
-    }
-
-    .ta-races {
-        th {
-            background: $brand-primary-very-light;
-            color: $brand-primary-dark;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            border-bottom: 2px solid $brand-primary !important;
-            padding: 8px !important;
-        }
-
-        td {
-            border-top: 1px solid #edf1f3 !important;
-        }
-
-        > tbody > tr:hover {
-            background: $brand-primary-very-light;
-        }
     }
 }
 
@@ -17341,21 +14690,8 @@ h2 .club-mark {
         border-top: 1px solid #edf1f3;
     }
 }
-
-// Create Report (admin): period picker, then one card per export, each with
-// its own copy button
 .jumbotron.report-tool {
     .report-card .member-card-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-
-        &::before,
-        &::after {
-            display: none;
-        }
-
         h3 .fa {
             color: $brand-primary;
             font-size: 0.85em;
@@ -17363,54 +14699,10 @@ h2 .club-mark {
         }
     }
 
-    .report-subtitle {
-        margin: 10px 0 16px;
-        color: #6b7f88;
-        font-size: 14px;
-    }
-
-    .report-period {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        gap: 16px;
-
-        .report-field {
-            margin-bottom: 0;
-        }
-    }
-
-    .report-field {
-        margin-bottom: 16px;
-
-        label {
-            display: block;
-            margin-bottom: 6px;
-            @include site-label;
-        }
-    }
-
-    .report-field-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 6px;
-
-        label {
-            margin-bottom: 0;
-        }
-    }
-
     .form-control {
         border-radius: 8px;
     }
-
-    // flex, so the calendar button stretches to the input's height
     .report-date {
-        display: flex;
-        align-items: stretch;
-        width: 190px;
-
         .form-control {
             flex: 1;
             border-radius: 8px 0 0 8px;
@@ -17436,71 +14728,6 @@ h2 .club-mark {
             }
         }
     }
-
-    .report-code {
-        font-family: Menlo, Consolas, monospace;
-        font-size: 12px;
-        line-height: 1.45;
-        background: #fbfcfd;
-        resize: vertical;
-    }
-
-    .report-box {
-        height: 260px;
-    }
-
-    .row > .report-field {
-        margin-bottom: 0;
-    }
-
-    .report-rendered {
-        overflow: auto;
-        padding: 10px;
-        border: 1px solid #c8dbe4;
-        border-radius: 8px;
-        background: #fff;
-    }
-
-    .report-empty {
-        padding: 24px;
-        text-align: center;
-        color: #6b7f88;
-        @include site-card-surface;
-    }
-}
-
-// ---- Banners page: renaming and the banner editor ----
-.banners-page {
-    .banner-name-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        padding: 8px 12px 0;
-    }
-
-    .banner-rename {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px;
-        padding: 8px 12px 0;
-
-        .form-control {
-            flex: 1 1 140px;
-            border-radius: 6px;
-        }
-    }
-
-    .banner-rename-ext {
-        color: #6b7f88;
-        font-size: 12px;
-    }
-
-    .banner-rename-error {
-        flex-basis: 100%;
-        color: $brand-danger;
-        font-size: 12px;
-    }
 }
 
 // The editor pop-up: wide enough for the stage
@@ -17510,58 +14737,7 @@ h2 .club-mark {
 }
 
 .banner-editor-modal {
-    @include site-modal-chrome;
-
-    .bio-edit-subtitle {
-        margin: 6px 0 0;
-        color: #6b7f88;
-        font-size: 13px;
-    }
-
-    .modal-footer .mcrrc-btn,
-    .modal-footer .member-primary-btn {
-        margin-left: 6px;
-    }
-
-    .bed-label {
-        @include site-label;
-    }
-
-    // Step 1: where the photo goes
-    .bed-drop {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        padding: 36px 20px;
-        border: 2px dashed #9fc6d6;
-        border-radius: 12px;
-        background: #fff;
-        text-align: center;
-
-        > .fa {
-            font-size: 38px;
-            color: $brand-primary;
-        }
-
-        &.is-over {
-            border-color: $brand-primary;
-            background: $brand-primary-very-light;
-        }
-    }
-
-    .bed-drop-title {
-        color: $brand-primary-dark;
-        font-size: 17px;
-        font-weight: 600;
-    }
-
     .bed-pick {
-        position: relative;
-        overflow: hidden;
-        margin: 0;
-        cursor: pointer;
-
         input[type=file] {
             position: absolute;
             inset: 0;
@@ -17570,114 +14746,7 @@ h2 .club-mark {
         }
     }
 
-    .photo-error {
-        margin-top: 12px;
-        padding: 8px 12px;
-        border-radius: 8px;
-        background: #fdecea;
-        color: $brand-danger;
-        font-size: 13px;
-    }
-
-    .photo-tip-card {
-        margin-top: 16px;
-        padding: 12px 16px;
-        border-radius: 10px;
-        background: $brand-primary-very-light;
-        color: #333;
-        font-size: 13px;
-
-        > strong .fa {
-            color: #e0a800;
-        }
-
-        ul {
-            margin: 8px 0 0;
-            padding-left: 18px;
-        }
-
-        li {
-            margin-bottom: 4px;
-            line-height: 1.5;
-        }
-    }
-
-    // Step 2
-    .bed-name-row {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px 12px;
-        margin-bottom: 12px;
-    }
-
-    .bed-name-field {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px 12px;
-        flex: 1 1 320px;
-
-        .form-control {
-            flex: 0 1 320px;
-            border-radius: 8px;
-        }
-    }
-
-    .bed-name-status {
-        color: #6b7f88;
-        font-size: 13px;
-
-        &.is-ok {
-            color: #3c763d;
-        }
-
-        &.is-bad {
-            color: $brand-danger;
-        }
-    }
-
-    .bed-notice {
-        margin-bottom: 10px;
-        padding: 8px 12px;
-        border-radius: 8px;
-        background: #fff8e1;
-        color: #8a6100;
-        font-size: 13px;
-    }
-
-    .bed-hint {
-        margin: 0 0 10px;
-        color: #6b7f88;
-        font-size: 12.5px;
-    }
-
-    .bed-controls {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px 12px;
-        margin-top: 12px;
-    }
-
-    .bed-segment {
-        display: inline-flex;
-        gap: 4px;
-    }
-
-    .bed-check {
-        margin: 0;
-        font-weight: 400;
-        font-size: 13px;
-    }
-
-    .bed-spacer {
-        flex: 1;
-    }
-
     .bed-preview {
-        margin-top: 14px;
-
         img {
             display: block;
             width: 100%;
@@ -17687,51 +14756,11 @@ h2 .club-mark {
             background: #fff;
         }
     }
-
-    .bed-preview-stale {
-        margin-left: 6px;
-        color: #a05a00;
-        font-weight: 600;
-        text-transform: none;
-        letter-spacing: 0;
-    }
 }
 
 // The stage: the photo, dimmed outside the banner's window
 app-banner-stage {
     display: block;
-}
-
-.bstage {
-    position: relative;
-    overflow: hidden;
-    max-width: 100%;
-    border-radius: 8px;
-    background: #2b3036;
-    cursor: grab;
-    user-select: none;
-    touch-action: none;
-
-    &.is-dragging {
-        cursor: grabbing;
-    }
-
-    &.is-title-hidden .banner-title {
-        display: none;
-    }
-}
-
-.bstage-photo {
-    position: absolute;
-    max-width: none;
-    pointer-events: none;
-}
-
-.bstage-mask {
-    position: absolute;
-    pointer-events: none;
-    box-shadow: 0 0 0 9999px rgba(20, 24, 28, 0.62);
-    outline: 2px solid #fff;
 }
 
 // The window is a container, like the site's banner: the badge inside is
@@ -17742,62 +14771,6 @@ app-banner-stage {
     pointer-events: none;
     container-type: inline-size;
     @include banner-title-styles;
-}
-
-.bstage-fade {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-}
-
-.bstage-past {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    background: #fff;
-}
-
-.bstage-wide-line {
-    position: absolute;
-    left: 0;
-    right: 0;
-    border-top: 1px dashed rgba(255, 255, 255, 0.9);
-
-    span {
-        position: absolute;
-        left: 6px;
-        top: 2px;
-        padding: 0 5px;
-        border-radius: 3px;
-        background: rgba(0, 0, 0, 0.45);
-        color: #fff;
-        font-size: 10px;
-    }
-}
-
-.bstage-zoom {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 10px 0 0;
-    font-weight: 400;
-
-    input[type=range] {
-        width: 260px;
-        max-width: 50vw;
-    }
-}
-
-.bstage-label {
-    @include site-label;
-}
-
-.bstage-zoom-value {
-    color: #333;
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
 }
 
 // ---- Add / edit user pop-ups (Users page) ----
@@ -18475,31 +15448,6 @@ app-banner-stage {
         margin-top: 6px;
         color: #6b7f88;
         font-style: italic;
-    }
-}
-
-// The same warnings on a Result Submissions card
-.jumbotron.result-submissions-page .rsb-checks {
-    margin-top: 10px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    background: #fff8e1;
-    border: 1px solid #f0d58a;
-    font-size: 13px;
-
-    .rsb-checks-title {
-        font-weight: 700;
-        color: #8a5a00;
-    }
-
-    ul {
-        margin: 3px 0 0;
-        padding-left: 18px;
-    }
-
-    li.is-danger {
-        color: $brand-danger;
-        font-weight: 600;
     }
 }
 
@@ -20150,108 +17098,15 @@ app-banner-stage {
 // =====================================================================
 // Same pattern as the public pages: tables as cards (pc-table), headers and
 // filter rows that wrap. Desktop is untouched.
-
-// ---------- Users (users.html) ----------
-// A user, always laid out the same: name with role and status tags, then
-// the email, the member (when not the same name), and when they joined and
-// were last active; the buttons on the right. The last login and the times
-// are left to a desktop.
 @media #{$phone} {
     .jumbotron.users-page .users-table.pc-table > tbody > tr:not(:has(> .member-table-empty)) {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas:
-            "name    tags"
-            "email   actions"
-            "member  actions"
-            "dates   actions";
-        align-items: center;
-        column-gap: 10px;
-        row-gap: 2px;
-
-        > td {
-            order: 0 !important;
-        }
-
-        > .users-name {
-            grid-area: name;
-            font-size: 15px;
-        }
-
-        > .u-email {
-            grid-area: email;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            font-size: 12px;
-            color: #5f7680;
-        }
-
-        // Role and status side by side, top right; the status as its icon
-        // alone (a tick, or a ban for a disabled account)
-        > .u-role,
-        > .u-status {
-            grid-area: tags;
-            align-self: start;
-            justify-self: end;
-        }
-
-        > .u-role {
-            margin-right: 30px;
-        }
-
         > .u-status .site-tag {
-            width: 24px;
-            padding: 2px 0;
-            overflow: hidden;
-            white-space: nowrap;
-            text-align: center;
-            font-size: 0;
-
             .fa {
                 font-size: 11px;
             }
         }
-
-        > .u-member {
-            grid-area: member;
-            font-size: 12px;
-
-            &.u-same-name {
-                display: none;
-            }
-        }
-
-        // Joined · Active, on one line
-        > .u-created,
-        > .u-active {
-            grid-area: dates;
-            font-size: 11px;
-        }
-
-        > .u-active {
-            margin-left: 108px;
-        }
-
-        // No join date: Active starts the line
-        > .u-created.pc-empty + .u-login + .u-active {
-            margin-left: 0;
-        }
-
-        > .u-login,
-        .users-time {
-            display: none;
-        }
-
-        > .pc-actions {
-            grid-area: actions;
-            align-self: end;
-        }
     }
 }
-
-// ---------- Activity log (activitylogs.html) ----------
-// The action and its date, then what happened, then who and on what
 @media #{$phone} {
     // Email Log: filters one per line, full width; each email a card (subject
     // and kind, the date beside them, then to, status, by and about)
@@ -20264,11 +17119,6 @@ app-banner-stage {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 10px 12px;
-
-        // Its filters take their places in the grid like the others
-        > .site-filters-tail {
-            display: contents;
-        }
 
         > label,
         > .site-filters-tail > label {
@@ -20294,11 +17144,6 @@ app-banner-stage {
             min-width: 0;
         }
 
-        // A search that shares its row (with Clear)
-        .site-search.site-filters-half {
-            grid-column: auto;
-        }
-
         // Clear takes the half-row beside the last filter, never a row of
         // its own: at the foot of the label column, so it lines up with the
         // field beside it
@@ -20307,15 +17152,7 @@ app-banner-stage {
             align-self: end;
             height: 38px;
         }
-
-        // A checkbox keeps its box beside its text, in its half of the row
         label.site-filters-check {
-            flex-direction: row;
-            align-items: center;
-            align-self: center;
-            gap: 8px;
-            font-size: 14px;
-
             input[type=checkbox] {
                 width: 20px !important;
                 height: 20px;
@@ -20336,44 +17173,9 @@ app-banner-stage {
             font-size: 15px;
         }
     }
-
-    // Activity Log: the count and "Mark all as seen" under the title
     .jumbotron.activity-log-page .member-card-header {
-        flex-wrap: wrap;
-        row-gap: 10px;
-
-        .activity-log-header-actions {
-            flex: 1 0 100%;
-            justify-content: space-between;
-        }
-
         .mcrrc-btn {
             white-space: nowrap;
-        }
-    }
-
-    .jumbotron.email-log-page {
-        // Each email: the date on a quiet line on top, then the subject and
-        // its type, then to, status, by and about, wrapping as needed
-        .email-log-table.pc-table {
-            .email-log-date {
-                order: -1;
-                flex: 0 0 100%;
-                width: auto;
-                margin-left: 0;
-                text-align: left !important;
-                font-size: 12px;
-            }
-
-            .pc-main {
-                flex-basis: 100%;
-            }
-
-            .email-log-to {
-                max-width: none;
-                white-space: normal;
-                flex-basis: 100%;
-            }
         }
     }
 
@@ -20382,28 +17184,10 @@ app-banner-stage {
     }
 
     .activity-log-table.pc-table {
-        // The action tag is short: the date fits beside it
-        .pc-main {
-            flex-basis: auto;
-        }
-
-        > tbody > tr > .al-desc {
-            order: 1;
-            font-size: 13px;
-        }
-
         .pc-actions .fa {
             padding: 6px;
             font-size: 16px;
         }
-    }
-}
-
-// ---------- Volunteer jobs (volunteerJobs.html) ----------
-@media #{$phone} {
-    .vj-table.pc-table .vj-event {
-        font-size: 13px;
-        font-weight: 600;
     }
 }
 
@@ -20412,98 +17196,6 @@ app-banner-stage {
     .hp-table.pc-table .hp-updated > div {
         display: inline;
         margin-left: 4px;
-    }
-}
-
-// ---------- Comp race forms: one form (compRaceFormDetail.html) ----------
-@media #{$phone} {
-    .jumbotron.crf-detail-page {
-        // Comps, discounts, the legend and the email buttons wrap
-        .crf-allocation-row {
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .crf-allocation-legend {
-            flex-wrap: wrap;
-            margin-left: 0;
-        }
-
-        // Search, then the sort picker, full width
-        .crf-responses-toolbar {
-            flex-wrap: wrap;
-            width: 100%;
-
-            .crf-toolbar-search,
-            .crf-toolbar-sort {
-                flex: 1 1 100%;
-                width: 100%;
-                max-width: none;
-            }
-
-            .crf-sort-select {
-                flex: 1 1 auto;
-                width: auto;
-                min-width: 0;
-            }
-        }
-
-        .feed-card-header-row {
-            flex-wrap: wrap;
-        }
-    }
-
-    // A response: rank, member and projected AG; the recent race; the rest
-    .crf-detail-table.pc-table {
-        .crf-td-rownum {
-            white-space: nowrap;
-        }
-
-        // The recent race, whole, right under the member
-        > tbody > tr > td.crf-td-race {
-            order: 1;
-            max-width: none;
-            white-space: normal;
-        }
-
-        > tbody > tr > td.crf-td-action {
-            width: auto;
-        }
-
-        .crf-td-proj-ag br,
-        .pc-detail br {
-            display: none;
-        }
-
-        .crf-td-proj-ag .crf-td-num,
-        .pc-detail .crf-td-num {
-            margin-left: 4px;
-        }
-
-        .crf-submitted-time {
-            margin-left: 4px;
-        }
-    }
-}
-
-// ---------- Banners (banners.html) ----------
-@media #{$phone} {
-    // The title, then New / Reset / Save all on a row of their own
-    .banner-header-card .member-card-header {
-        flex-wrap: wrap;
-        row-gap: 8px;
-
-        > .banner-chip-row {
-            flex: 1 1 100%;
-            flex-wrap: wrap;
-        }
-    }
-}
-
-// pc-table whose .pc-main takes its whole line (no .pc-side beside it)
-@media #{$phone} {
-    table.pc-table.pc-stack .pc-main {
-        flex-basis: 100%;
     }
 }
 
@@ -21054,9 +17746,6 @@ app-banner-stage {
         line-height: 1.7;
     }
 }
-
-
-
 
 // ---------- The Stats pages' shared frame (ng/frame/stats-frame.ts) ----------
 // The top of a page's box (.container .jumbotron): its ground and padding,
@@ -22055,7 +18744,6 @@ app-banner-stage {
 }
 
 // ---------- A member's Records tab (member-records-page.html) ----------
-
 
 .member-records-loading {
     padding: 40px 0;

@@ -20,7 +20,8 @@ const yearOf = (job: VolunteerJob) => (dayOf(job.jobDate) ?? '').slice(0, 4);
     selector: 'app-volunteer-jobs-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, Pages, SearchBox, SiteLink],
-    templateUrl: './volunteer-jobs-page.html'
+    templateUrl: './volunteer-jobs-page.html',
+    styleUrl: './volunteer-jobs-page.scss'
 })
 export class VolunteerJobsPage {
     private readonly api = inject(Api);

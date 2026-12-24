@@ -31,7 +31,8 @@ const NONE: Filters = { kind: '', status: '', from: '', to: '', manual: '', q: '
     selector: 'app-email-log-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, DecimalPipe, Pager, SearchBox, SiteLink, Tooltip],
-    templateUrl: './email-log-page.html'
+    templateUrl: './email-log-page.html',
+    styleUrl: './email-log-page.scss'
 })
 export class EmailLogPage {
     private readonly api = inject(Api);

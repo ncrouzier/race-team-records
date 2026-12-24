@@ -1,0 +1,341 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.crf-chip {
+    &.ta-chip-rejected {
+        background: #fdecea;
+        border-color: #f5c2bd;
+        color: #b3261e;
+        text-transform: capitalize;
+    }
+}
+
+// Banner Management (admin): the page tools in one card, then a card per
+// banner. Was an inline <style> in banners.html.
+.jumbotron.banners-page {
+    @include crf-chip-square;
+
+    .banner-header-card {
+        overflow: visible;
+
+        .member-card-header h3 .fa {
+            color: $brand-primary;
+            font-size: 0.85em;
+            margin-right: 4px;
+        }
+    }
+
+    .banner-subtitle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 12px 0 16px;
+        color: #6b7f88;
+        font-size: 14px;
+    }
+
+    .crf-chip.banner-chip-on {
+        font-style: normal;
+        box-shadow: 0 0 0 2px #ffe08288;
+    }
+
+    .banner-chip-row {
+        display: flex;
+        gap: 4px;
+    }
+
+    .banner-chip-row + .banner-chip-row {
+        margin-left: auto;
+    }
+
+    .banner-missing-files {
+        font-size: 13px;
+        border-radius: 8px;
+    }
+
+    // Search and filters
+    .banner-search {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .banner-search-field {
+        position: relative;
+        flex: 0 1 340px;
+        min-width: 220px;
+
+        .fa-search {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+    }
+
+    .banner-search-clear {
+        position: absolute;
+        right: 6px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: #e3e9ee;
+        color: #556;
+        font-size: 11px;
+        line-height: 22px;
+        cursor: pointer;
+
+        &:hover {
+            background: #cfd8df;
+            color: #222;
+        }
+    }
+
+    .banner-search-count {
+        font-size: 12px;
+        color: #5b707a;
+        white-space: nowrap;
+    }
+
+    // Current members the homepage never shows
+    .banner-missing {
+        margin-bottom: 4px;
+    }
+
+    .banner-missing-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+        padding: 10px 12px;
+        @include site-framed-box;
+    }
+
+    .banner-missing-name {
+        font-size: 12px;
+        padding: 2px 9px;
+        border-radius: 4px;
+        background: $brand-primary-very-light
+    }
+
+    .banner-no-match {
+        padding: 8px 2px 0;
+    }
+
+    // The banners
+    .banner-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+    }
+
+    .banner-card {
+        @include site-card-surface;
+        border: 1px solid transparent;
+        overflow: hidden;
+        transition: box-shadow 0.15s, border-color 0.15s;
+
+        &:hover {
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+        }
+
+        &.is-active {
+            border-color: $brand-primary;
+            box-shadow: 0 0 0 2px rgba($brand-primary, 0.2), 0 4px 14px rgba(0, 0, 0, 0.08);
+        }
+
+        &.has-former {
+            border-color: #f0c36d;
+            box-shadow: 0 0 0 2px #f0c36d55, 0 4px 14px rgba(0, 0, 0, 0.08);
+        }
+
+        &.is-disabled {
+            .banner-preview img {
+                opacity: 0.35;
+                filter: grayscale(1);
+            }
+
+            .banner-filename::after {
+                content: ' — disabled';
+            }
+        }
+    }
+
+    .banner-preview {
+        position: relative;
+        height: 80px;
+        background: #222;
+        overflow: hidden;
+        cursor: pointer;
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.15s;
+        }
+
+        &:hover img {
+            opacity: 0.85;
+        }
+
+        &:hover .banner-preview-overlay {
+            opacity: 1;
+        }
+    }
+
+    .banner-preview-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba($brand-primary, 0.25);
+        opacity: 0;
+        transition: opacity 0.15s;
+
+        i {
+            color: #fff;
+            font-size: 22px;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+        }
+    }
+
+    .banner-filename {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 2px 6px;
+        background: rgba(0, 0, 0, 0.55);
+        color: #fff;
+        font-family: monospace;
+        font-size: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .banner-card-body {
+        padding: 12px 14px 14px;
+
+        .form-control {
+            border-radius: 6px;
+        }
+    }
+
+    .banner-field-label {
+        margin: 10px 0 4px;
+        @include site-label;
+        font-size: 10px;
+
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+
+    .ui-select-container.banner-members-select {
+        width: 100%
+    }
+
+    .banner-segment {
+        display: flex;
+        gap: 4px;
+
+        .crf-chip {
+            flex: 1;
+            justify-content: center;
+        }
+    }
+
+    .banner-former-note {
+        margin-top: 6px;
+        padding: 5px 8px;
+        border-radius: 6px;
+        background: #fff8e1;
+        color: #8a6100;
+        font-size: 12px;
+    }
+
+    .banner-credit-note {
+        margin: 0 0 6px;
+    }
+
+    .banner-color-row {
+        display: flex;
+        align-items: center;
+        gap: 5px
+    }
+
+    .banner-card-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        // a row that doesn't fit wraps (delete and save stay right-aligned)
+        gap: 6px;
+        padding: 8px 12px;
+        border-top: 1px solid #edf1f3;
+        background: $brand-primary-very-light;
+
+        .crf-chip {
+            padding: 4px 8px;
+        }
+    }
+}
+
+// ---- Banners page: renaming and the banner editor ----
+.banners-page {
+    .banner-name-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px 12px 0;
+    }
+
+    .banner-rename {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px 0;
+
+        .form-control {
+            flex: 1 1 140px;
+            border-radius: 6px;
+        }
+    }
+
+    .banner-rename-ext {
+        color: #6b7f88;
+        font-size: 12px;
+    }
+
+    .banner-rename-error {
+        flex-basis: 100%;
+        color: $brand-danger;
+        font-size: 12px;
+    }
+}
+
+// ---------- Banners (banners.html) ----------
+@media #{$phone} {
+    // The title, then New / Reset / Save all on a row of their own
+    .banner-header-card .member-card-header {
+        flex-wrap: wrap;
+        row-gap: 8px;
+
+        > .banner-chip-row {
+            flex: 1 1 100%;
+            flex-wrap: wrap;
+        }
+    }
+}

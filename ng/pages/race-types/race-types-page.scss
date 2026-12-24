@@ -1,0 +1,97 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.jumbotron.racetypes-page {
+    .member-card-header h3 .fa {
+        color: $brand-primary;
+        font-size: 0.85em;
+        margin-right: 4px;
+    }
+
+    .rt-title {
+        display: inline-block;
+        margin: 0 0 8px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid $brand-primary;
+        font-weight: 700;
+        color: $brand-primary-dark;
+    }
+
+    .rt-subtitle {
+        margin-bottom: 14px;
+        color: #6b7f88;
+        font-size: 14px;
+    }
+
+    .rt-tiles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .rt-tile {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        padding: 9px 14px;
+        background: $brand-primary-very-light;
+        border: 1px solid rgba($brand-primary, 0.15);
+        border-radius: 10px;
+    }
+
+    .rt-tile-value {
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1;
+        color: $brand-primary-dark;
+    }
+
+    .rt-tile-label {
+        @include site-label;
+    }
+
+    .rt-table-wrap {
+        margin-top: 14px;
+    }
+
+    .rt-table {
+        font-size: 13px;
+
+        .rt-name {
+            font-weight: 600;
+            color: $brand-primary-dark;
+        }
+
+        .rt-distance {
+            white-space: nowrap;
+            color: #5b707a;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    .rt-surfaces {
+        margin: 12px 0 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-top: 1px solid #edf1f3;
+
+            &:first-child {
+                border-top: 0;
+            }
+        }
+    }
+
+    .rt-surface-name {
+        flex: 1;
+        color: #333;
+        font-size: 14px;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+}

@@ -1,0 +1,395 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// Status chips specific to applications
+.crf-chip {
+    &.ta-chip-pending {
+        background: #fff8e1;
+        border-color: #ffe082;
+        color: #b8860b;
+        text-transform: capitalize;
+    }
+}
+
+.ta-detail {
+    padding: 14px 18px 4px 26px;
+    border-top: 1px dashed #e9ecef;
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+.ta-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px 20px;
+}
+
+.ta-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #868e96;
+    margin-bottom: 2px;
+}
+
+// The application's sections, as white cards like the sent email
+.ta-card {
+    background: #fff;
+    border: 1px solid #dfe3e8;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    padding: 12px 16px 14px;
+    margin-bottom: 12px;
+    color: #222;
+}
+
+.ta-card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f2328;
+    margin-bottom: 10px;
+}
+
+.ta-card-aside {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #868e96;
+}
+
+.ta-value {
+    font-size: 14px;
+    color: #222;
+    word-break: break-word;
+}
+
+// Yes / no requirements as pills
+.ta-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.ta-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 14px;
+    border: 1px solid;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.ta-check-ok {
+    background: #edf7f1;
+    border-color: #a3d6b8;
+    color: #2a7a4b;
+}
+
+.ta-check-no {
+    background: #fff4e5;
+    border-color: #f2c27d;
+    color: #8a5216;
+}
+
+.ta-races {
+    font-size: 13px;
+    margin-bottom: 0;
+    color: #222;
+
+    th {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #868e96;
+        font-weight: 600;
+        border-top: none !important;
+        border-bottom: 1px solid #e3e7eb !important;
+        padding: 4px 8px !important;
+    }
+
+    td {
+        border-top: 1px solid #f0f2f4 !important;
+        padding: 7px 8px !important;
+        vertical-align: middle !important;
+    }
+
+    .ta-race-name {
+        font-weight: 600;
+    }
+
+    .ta-race-time {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ta-result-link {
+        margin-left: 5px;
+        color: $brand-primary;
+        opacity: 0.75;
+
+        &:hover {
+            opacity: 1;
+        }
+    }
+
+    .ta-ag {
+        display: inline-block;
+        min-width: 56px;
+        text-align: center;
+        padding: 1px 8px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ta-ag-good {
+        background: #edf7f1;
+        color: #2a7a4b;
+    }
+
+    .ta-ag-low {
+        background: #fff4e5;
+        color: #8a5216;
+    }
+}
+
+// Their motivation, as a letter: their words, kept as typed, in black
+.ta-letter-body {
+    max-width: 720px;
+    white-space: pre-wrap;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #222;
+}
+
+.ta-letter-sign {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: #57606a;
+    font-style: italic;
+}
+
+.ta-review-notes {
+    background: #fff8e1;
+    border: 1px solid #f5d98a;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+}
+
+.ta-review-notes-body {
+    white-space: pre-wrap;
+    color: #3d3423;
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+.ta-notified-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #edf7f1;
+    border: 1px solid #a3d6b8;
+    color: #2a7a4b;
+    font-size: 12px;
+}
+
+// A sent email, shown as the applicant got it: a white message with a
+// header (subject, recipient, when), then the body in plain black type.
+.ta-email-sent {
+    background: #fff;
+    border: 1px solid #dfe3e8;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+}
+
+.ta-email-head {
+    padding: 12px 18px 10px;
+    border-bottom: 1px solid #eceff2;
+    background: #fafbfc;
+}
+
+.ta-email-subject {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1f2328;
+    margin-bottom: 4px;
+}
+
+.ta-email-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+    font-size: 12px;
+    color: #57606a;
+}
+
+.ta-email-meta-label {
+    font-weight: 600;
+    color: #8c959f;
+    margin-right: 3px;
+}
+
+.ta-email-preview-inline {
+    padding: 16px 18px 18px;
+    max-width: 720px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #222;
+    white-space: normal
+}
+
+@media (max-width: 767px) {
+    .ta-detail {
+        padding-left: 14px;
+    }
+
+    .ta-races {
+        display: block;
+        overflow-x: auto;
+    }
+}
+
+// Team Applications (captains/admins): the Comp Race Forms card look
+// (.crf-list-page), the status filters as menu items, and the expanded
+// application in the site's labels and framed tables
+.jumbotron.ta-list-page {
+    .feed-card > .feed-card-header h4 .ta-header-first {
+        margin-left: auto;
+    }
+
+    // Pending / Approved / Rejected / All as a menu, like the stats tabs
+    .ta-tabs {
+        @include site-menu-tabs-row;
+        margin: 14px 20px 0;
+    }
+
+    .ta-tab {
+        @include site-menu-tab;
+
+        &.is-on {
+            @include site-menu-tab-on;
+        }
+    }
+
+    .ta-tab-count {
+        min-width: 22px;
+        padding: 0 7px;
+        border-radius: 999px;
+        background: $brand-primary-very-light;
+        border: 1px solid rgba($brand-primary, 0.25);
+        color: $brand-primary-dark;
+        font-size: 12px;
+        line-height: 18px;
+        text-align: center;
+    }
+
+    .ta-state {
+        padding: 40px 20px !important;
+        text-align: center;
+        color: #8a9aa1;
+
+        .fa {
+            display: block;
+            margin-bottom: 12px;
+            color: rgba($brand-primary, 0.6);
+        }
+
+        p {
+            margin: 0;
+            font-size: 14px;
+        }
+    }
+
+    // One application row
+    .ta-row-main {
+        flex: 1;
+        min-width: 0;
+        cursor: pointer;
+    }
+
+    .ta-caret {
+        width: 10px;
+        color: $brand-primary;
+    }
+
+    .ta-who {
+        color: #6b7f88;
+        font-weight: 400;
+    }
+
+    .ta-status-tag {
+        margin-left: 8px;
+        vertical-align: 1px;
+    }
+
+    .ta-meta {
+        margin-top: 3px;
+    }
+
+    // The expanded application
+    .ta-detail {
+        border-top: 1px solid #edf1f3;
+    }
+
+    .ta-card {
+        border-color: #d5e1e6;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .ta-card-head {
+        padding-bottom: 8px;
+        border-bottom: 1px solid #edf1f3;
+        color: $brand-primary-dark;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .ta-label {
+        @include site-label;
+    }
+
+    .ta-label-spaced {
+        margin-top: 14px;
+    }
+
+    .ta-capitalize {
+        text-transform: capitalize;
+    }
+
+    .ta-check {
+        border-radius: 4px;
+    }
+
+    .ta-races {
+        th {
+            background: $brand-primary-very-light;
+            color: $brand-primary-dark;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            border-bottom: 2px solid $brand-primary !important;
+            padding: 8px !important;
+        }
+
+        td {
+            border-top: 1px solid #edf1f3 !important;
+        }
+
+        > tbody > tr:hover {
+            background: $brand-primary-very-light;
+        }
+    }
+}

@@ -10,7 +10,8 @@ type Choice = Pick<TableInfo, 'sex' | 'type' | 'version'>;
 @Component({
     selector: 'app-age-grading-tables-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    templateUrl: './age-grading-tables-page.html'
+    templateUrl: './age-grading-tables-page.html',
+    styleUrl: './age-grading-tables-page.scss'
 })
 export class AgeGradingTablesPage {
     private readonly api = inject(Api);

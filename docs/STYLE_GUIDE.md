@@ -6,13 +6,14 @@ admin pages (users, volunteer jobs, applications, hosted pages, banners,
 result extractor, activity log, email log). Use it for any
 page you restyle or add so the site stays consistent.
 
-The styles are Sass, in `ng/styles/`:
+The styles are Sass. What only one component draws is in a file beside it
+(`users-page.ts`, `users-page.html`, `users-page.scss`); the rest is in `ng/styles/`:
 
 | File | What is in it |
 |---|---|
 | `_tokens.scss` | Colours, sizes, `$phone` |
 | `_mixins.scss` | Looks several pages share (buttons, cards, tabs, labels...) |
-| `site.scss` | Every page's styles; each page's block has a comment |
+| `site.scss` | What several components draw: cards, tables, tabs, dialogs, the parts of a page that has several components |
 | `vendor/` | Bootstrap 3 and the searchable lists, as plain CSS: do not add to it |
 
 `ng build` makes one `public/dist/ng/styles.css` of them, in the order of `styles` in
@@ -23,6 +24,21 @@ plain CSS in `public/css/`.
 The site is **Bootstrap 3**: never use Bootstrap 5 classes in it. Left out of `vendor/bootstrap.css`,
 as nothing uses them: badges, breadcrumbs, carousel, media, pager, popovers,
 responsive-embed, thumbnails and all but four glyphicons.
+
+### Styles beside a component
+
+Its file is named in `styleUrl`, comes with the page's own code, and starts with
+`@use 'tokens' as *;` or `@use 'mixins' as *;` if it needs them. Angular marks its selectors
+with the component's own attribute, so:
+
+- **They only reach what that component's own template writes.** Not a component inside it, not
+  `[innerHTML]`, not what code makes with `createElement`. Those styles go in `site.scss`.
+- **Every part of a selector must be in that template.** `.modal .my-class` never matches in a
+  dialog's file (`dialogs.ts` draws `.modal`), nor `.my-page .part` in a part's file.
+- **They win over `site.scss`.** They come after it, and the mark counts as one more class
+  for each part of the selector. To override one on a phone, write the phone rule in the same file.
+- **`@keyframes` get the mark too**: one that several components use goes in `site.scss`.
+- They stay in the page after it is left (`ng/main.ts`): the Stats swipe shows copies of pages.
 
 In a rule, write the declarations **before** the nested blocks: Sass keeps the order, so a
 declaration after a nested `@media` would win over it.

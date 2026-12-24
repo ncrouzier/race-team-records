@@ -50,7 +50,8 @@ import { EventForm } from './volunteer-job';
                 </div>
             </div>
         </div>
-    `
+    `,
+    styleUrl: './event-fields.scss'
 })
 export class EventFields {
     readonly form = input.required<EventForm>();

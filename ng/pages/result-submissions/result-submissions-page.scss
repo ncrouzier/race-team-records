@@ -1,0 +1,88 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// The admin's result submissions page: the correction requests page's cards
+// (.corrections-page), with the submission's details and that day's races
+.jumbotron.result-submissions-page {
+    .rsb-details td {
+        vertical-align: top;
+    }
+
+    .rsb-time {
+        font-size: 15px;
+        color: $brand-primary-dark;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .rsb-splits {
+        margin-left: 10px;
+        color: #5b707a;
+    }
+
+    .rsb-place + .rsb-place {
+        margin-left: 16px;
+    }
+
+    .rsb-link {
+        word-break: break-all;
+    }
+
+    .rsb-races {
+        margin-top: 12px;
+    }
+
+    .rsb-races-title {
+        @include site-label;
+        margin-bottom: 6px;
+    }
+
+    .rsb-race {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
+        padding: 6px 0;
+        border-top: 1px solid #edf1f3
+    }
+
+    .rsb-race-name {
+        font-weight: 600;
+        color: #333;
+    }
+
+    .rsb-race-meta {
+        color: #5b707a;
+        font-size: 12px;
+    }
+
+    .rsb-race-btn {
+        margin-left: auto;
+        padding: 3px 10px;
+        font-size: 12px;
+    }
+}
+
+// The same warnings on a Result Submissions card
+.jumbotron.result-submissions-page .rsb-checks {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #fff8e1;
+    border: 1px solid #f0d58a;
+    font-size: 13px;
+
+    .rsb-checks-title {
+        font-weight: 700;
+        color: #8a5a00;
+    }
+
+    ul {
+        margin: 3px 0 0;
+        padding-left: 18px;
+    }
+
+    li.is-danger {
+        color: $brand-danger;
+        font-weight: 600;
+    }
+}

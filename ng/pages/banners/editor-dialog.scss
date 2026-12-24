@@ -1,0 +1,174 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.banner-editor-modal {
+    @include site-modal-chrome;
+
+    .bio-edit-subtitle {
+        margin: 6px 0 0;
+        color: #6b7f88;
+        font-size: 13px;
+    }
+
+    .modal-footer .mcrrc-btn,
+    .modal-footer .member-primary-btn {
+        margin-left: 6px;
+    }
+
+    .bed-label {
+        @include site-label;
+    }
+
+    // Step 1: where the photo goes
+    .bed-drop {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 36px 20px;
+        border: 2px dashed #9fc6d6;
+        border-radius: 12px;
+        background: #fff;
+        text-align: center;
+
+        > .fa {
+            font-size: 38px;
+            color: $brand-primary;
+        }
+
+        &.is-over {
+            border-color: $brand-primary;
+            background: $brand-primary-very-light;
+        }
+    }
+
+    .bed-drop-title {
+        color: $brand-primary-dark;
+        font-size: 17px;
+        font-weight: 600;
+    }
+
+    .bed-pick {
+        position: relative;
+        overflow: hidden;
+        margin: 0;
+        cursor: pointer
+    }
+
+    .photo-error {
+        margin-top: 12px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #fdecea;
+        color: $brand-danger;
+        font-size: 13px;
+    }
+
+    .photo-tip-card {
+        margin-top: 16px;
+        padding: 12px 16px;
+        border-radius: 10px;
+        background: $brand-primary-very-light;
+        color: #333;
+        font-size: 13px;
+
+        > strong .fa {
+            color: #e0a800;
+        }
+
+        ul {
+            margin: 8px 0 0;
+            padding-left: 18px;
+        }
+
+        li {
+            margin-bottom: 4px;
+            line-height: 1.5;
+        }
+    }
+
+    // Step 2
+    .bed-name-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 12px;
+        margin-bottom: 12px;
+    }
+
+    .bed-name-field {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 12px;
+        flex: 1 1 320px;
+
+        .form-control {
+            flex: 0 1 320px;
+            border-radius: 8px;
+        }
+    }
+
+    .bed-name-status {
+        color: #6b7f88;
+        font-size: 13px;
+
+        &.is-ok {
+            color: #3c763d;
+        }
+
+        &.is-bad {
+            color: $brand-danger;
+        }
+    }
+
+    .bed-notice {
+        margin-bottom: 10px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #fff8e1;
+        color: #8a6100;
+        font-size: 13px;
+    }
+
+    .bed-hint {
+        margin: 0 0 10px;
+        color: #6b7f88;
+        font-size: 12.5px;
+    }
+
+    .bed-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        margin-top: 12px;
+    }
+
+    .bed-segment {
+        display: inline-flex;
+        gap: 4px;
+    }
+
+    .bed-check {
+        margin: 0;
+        font-weight: 400;
+        font-size: 13px;
+    }
+
+    .bed-spacer {
+        flex: 1;
+    }
+
+    .bed-preview {
+        margin-top: 14px
+    }
+
+    .bed-preview-stale {
+        margin-left: 6px;
+        color: #a05a00;
+        font-weight: 600;
+        text-transform: none;
+        letter-spacing: 0;
+    }
+}

@@ -29,7 +29,7 @@ instead of staying blank (`#not-loaded`).
 | `ng/site/api.ts`, `requests.ts` | Requests to the server. Every answer's headers say what changed last, and how much waits for an admin |
 | `ng/site/data/` | The lists this browser keeps (races, members...) and when to ask for them again |
 | `app/`, `config/` | A few rules are shared with the server and imported by the pages: requirements, series, standings, corrections, submissions, places |
-| `ng/styles/` | The styles, in Sass (`docs/STYLE_GUIDE.md`): `_tokens`, `_mixins`, `site`, and in `vendor/` what came from libraries |
+| `ng/styles/` | The styles shared by several components, in Sass (`docs/STYLE_GUIDE.md`): `_tokens`, `_mixins`, `site`, and in `vendor/` what came from libraries |
 | `angular.json`, `ng/tsconfig.json` | The build. Its `styles` list, in that order, makes `styles.css`. Output: `public/dist/ng/` (not in git) |
 
 ### Decisions, and why
@@ -60,8 +60,8 @@ instead of staying blank (`#not-loaded`).
   later by a promise.
 - **`preserveWhitespaces` is on.** Angular normally drops the blank space
   between elements, and buttons and labels would move by a few pixels.
-- **Bootstrap 3 and the site's own classes.** No component styles;
-  `docs/STYLE_GUIDE.md` rules. A newer Bootstrap would be a separate project.
+- **Bootstrap 3 and the site's own classes.** What one component draws is styled in a
+  `.scss` beside it, the rest in `ng/styles/`: `docs/STYLE_GUIDE.md` has the rules.
 - **The libraries come from npm**, at exact versions: those the site had with
   bower for Bootstrap 3, FontAwesome, noUiSlider and datamaps, and TinyMCE 8. `scripts/copy-libs.mjs`
   copies what the browser asks for to `public/dist/`; add a TinyMCE plugin there too.

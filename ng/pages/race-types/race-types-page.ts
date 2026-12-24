@@ -10,7 +10,8 @@ import { RaceTypeDialog } from './race-type-dialog';
     selector: 'app-race-types-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DecimalPipe],
-    templateUrl: './race-types-page.html'
+    templateUrl: './race-types-page.html',
+    styleUrl: './race-types-page.scss'
 })
 export class RaceTypesPage {
     private readonly api = inject(Api);

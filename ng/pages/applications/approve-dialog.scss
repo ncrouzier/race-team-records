@@ -1,0 +1,70 @@
+@use 'tokens' as *;
+
+.ta-match-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+}
+
+.ta-approve-final {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+
+    >i {
+        font-size: 15px;
+        margin-top: 1px;
+        flex-shrink: 0;
+    }
+}
+
+.ta-match-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.ta-match-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    border: 1.5px solid #dee2e6;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 0;
+    cursor: pointer;
+    font-weight: 400;
+    transition: border-color 0.15s ease, background 0.15s ease;
+
+    &:hover {
+        border-color: $brand-primary;
+        background: #f7fbfd;
+    }
+
+    &.ta-match-option-on {
+        border-color: $brand-primary;
+        background: #f0f7fa;
+    }
+
+    input[type="radio"] {
+        margin: 3px 0 0 0;
+        flex-shrink: 0;
+    }
+}
+
+.ta-match-body {
+    min-width: 0;
+}
+
+.ta-match-why {
+    margin-top: 3px;
+    color: $brand-primary-dark;
+
+    i {
+        margin-right: 3px;
+    }
+}

@@ -1,0 +1,258 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.requirements-summary {
+    margin-bottom: 20px;
+
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .col-md-3 {
+        display: flex;
+    }
+
+    .stat-box {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+
+        p.requirements-text {
+            font-size: 14px;
+            margin: 0;
+        }
+    }
+}
+
+.requirements-content {
+    .panel-body {
+        &.no-padding {
+            padding: 0;
+        }
+
+        .loading-container,
+        .empty-container {
+            padding: 40px;
+        }
+    }
+
+    table {
+        th.sortable {
+            cursor: pointer;
+        }
+
+        td {
+            .status-icon {
+                margin-left: 5px;
+            }
+        }
+    }
+}
+
+// Status row backgrounds
+.status-complete {
+    background-color: #d4edda !important;
+}
+
+.status-partial {
+    background-color: #fff3cd !important;
+}
+
+.status-incomplete {
+    background-color: #f8d7da !important;
+}
+
+// Status badges
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-weight: bold;
+
+    &.status-complete {
+        background-color: #43ac6a;
+        color: #43ac6a;
+    }
+
+    &.status-partial {
+        background-color: #ffc107;
+        color: #000;
+    }
+
+    &.status-incomplete {
+        background-color: #dc3545;
+        color: #f04124;
+    }
+}
+
+// Team Requirements dashboard: header card, stat tiles, framed table
+.jumbotron.racing-stats-page.requirements-page {
+    .requirements-header {
+        @include site-card-surface;
+        padding: 18px 24px 16px;
+        margin-bottom: 18px;
+
+        h2 {
+            display: inline-block;
+            margin: 4px 0 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid $brand-primary;
+            font-size: 24px;
+            font-weight: 700;
+            color: $brand-primary-dark;
+
+            .fa {
+                color: $brand-primary;
+            }
+        }
+
+        .form-group {
+            margin: 0;
+        }
+
+        label {
+            display: block;
+            @include site-label;
+        }
+
+        select {
+            display: inline-block;
+            width: 140px;
+            border-radius: 8px;
+        }
+    }
+
+    // Status / Ready for 2028?
+    .req-tabs {
+        @include site-menu-tabs-row;
+        margin-top: 12px;
+
+        > a {
+            @include site-menu-tab;
+
+            &.active {
+                @include site-menu-tab-on;
+                cursor: default;
+            }
+        }
+    }
+
+    // What members still need for the new standard: totals that filter
+    .req-groups {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 18px;
+
+        @media #{$phone} {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+    }
+
+    .req-group {
+        @include site-card-surface;
+        padding: 14px 10px;
+        border: 0;
+        border-bottom: 4px solid #ffc107;
+        text-align: center;
+
+        &.req-group-ready { border-bottom-color: #43ac6a; }
+        &.req-group-both { border-bottom-color: #dc3545; }
+
+        &:disabled { cursor: default; opacity: 0.65; }
+
+        &.is-on {
+            background: $brand-primary;
+
+            .req-group-count,
+            .req-group-label { color: #fff; }
+        }
+    }
+
+    .req-group-count {
+        display: block;
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: $brand-primary-dark;
+    }
+
+    .req-group-label { @include site-label; }
+
+    // On a phone, on one line after its label
+    @media #{$phone} {
+        .req-missing div {
+            display: inline;
+
+            + div::before { content: ' · '; }
+        }
+    }
+
+    .req-goal {
+        margin: 0 0 12px;
+        color: #5b707a;
+        font-size: 14px;
+    }
+
+    .requirements-summary .stat-box {
+        @include site-card-surface;
+        border: 0;
+        text-align: center;
+
+        &:hover {
+            transform: none;
+        }
+
+        h3,
+        h4 {
+            margin: 0 0 4px;
+            font-weight: 700;
+            color: $brand-primary-dark;
+        }
+
+        > p:not(.requirements-text) {
+            margin: 0;
+            @include site-label;
+        }
+
+        p.requirements-text {
+            color: #333;
+        }
+
+        // "Joined before 2027:" in a transition year, when two standards apply
+        .requirements-who {
+            font-weight: 600;
+            color: $brand-primary-dark;
+        }
+    }
+
+    .requirements-content .panel-body.no-padding {
+        padding: 14px 15px 16px;
+    }
+
+    .req-transition-tag {
+        margin-left: 6px;
+        vertical-align: 1px;
+    }
+
+    // "· 5k+ ✓" after the qualifying count
+    .req-long {
+        margin-left: 2px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    // Transition year: the count on next year's standard, under this year's
+    .req-next {
+        margin-top: 2px;
+        font-size: 12px;
+        color: #b3541e;
+        white-space: nowrap;
+
+        &.req-next-met {
+            color: #3c763d;
+        }
+    }
+}

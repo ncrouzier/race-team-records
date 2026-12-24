@@ -30,7 +30,8 @@ function lastMode(): 'narrow' | 'wide' {
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [BannerStage],
     host: { '(document:paste)': 'pasted($event)' },
-    templateUrl: './editor-dialog.html'
+    templateUrl: './editor-dialog.html',
+    styleUrl: './editor-dialog.scss'
 })
 export class EditorDialog implements DialogContent<Banner>, OnDestroy {
     // The banner whose photo is replaced, or none for a new one

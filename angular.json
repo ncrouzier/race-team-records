@@ -23,6 +23,9 @@
               "ng/styles/site.scss",
               "node_modules/nouislider/dist/nouislider.min.css"
             ],
+            "stylePreprocessorOptions": {
+              "includePaths": ["ng/styles"]
+            },
             "outputPath": { "base": "public/dist/ng", "browser": "" },
             "outputHashing": "none"
           },

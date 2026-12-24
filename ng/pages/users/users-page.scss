@@ -1,0 +1,140 @@
+@use 'tokens' as *;
+
+// Users (admin): card with underlined title, filter row, framed table
+.jumbotron.users-page {
+    .users-header-actions {
+        display: flex;
+        gap: 4px;
+    }
+
+    .users-filters select {
+        width: 130px;
+    }
+
+    // nine columns: tighter cells than the default framed table so the
+    // row actions stay on screen at 1280px
+    .users-table {
+        font-size: 13px;
+
+        > thead > tr > th,
+        > tbody > tr > td {
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+
+        > thead > tr > th {
+            cursor: pointer;
+            white-space: nowrap;
+
+            &.users-actions-col {
+                cursor: default;
+            }
+        }
+
+        .users-name {
+            font-weight: 600;
+            color: $brand-primary-dark;
+        }
+
+        .users-time {
+            display: block;
+            font-size: 11px;
+            color: #8a9aa1;
+        }
+    }
+}
+
+// ---------- Users (users.html) ----------
+// A user, always laid out the same: name with role and status tags, then
+// the email, the member (when not the same name), and when they joined and
+// were last active; the buttons on the right. The last login and the times
+// are left to a desktop.
+@media #{$phone} {
+    .jumbotron.users-page .users-table.pc-table > tbody > tr:not(:has(> .member-table-empty)) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "name    tags"
+            "email   actions"
+            "member  actions"
+            "dates   actions";
+        align-items: center;
+        column-gap: 10px;
+        row-gap: 2px;
+
+        > td {
+            order: 0 !important;
+        }
+
+        > .users-name {
+            grid-area: name;
+            font-size: 15px;
+        }
+
+        > .u-email {
+            grid-area: email;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 12px;
+            color: #5f7680;
+        }
+
+        // Role and status side by side, top right; the status as its icon
+        // alone (a tick, or a ban for a disabled account)
+        > .u-role,
+        > .u-status {
+            grid-area: tags;
+            align-self: start;
+            justify-self: end;
+        }
+
+        > .u-role {
+            margin-right: 30px;
+        }
+
+        > .u-status .site-tag {
+            width: 24px;
+            padding: 2px 0;
+            overflow: hidden;
+            white-space: nowrap;
+            text-align: center;
+            font-size: 0
+        }
+
+        > .u-member {
+            grid-area: member;
+            font-size: 12px;
+
+            &.u-same-name {
+                display: none;
+            }
+        }
+
+        // Joined · Active, on one line
+        > .u-created,
+        > .u-active {
+            grid-area: dates;
+            font-size: 11px;
+        }
+
+        > .u-active {
+            margin-left: 108px;
+        }
+
+        // No join date: Active starts the line
+        > .u-created.pc-empty + .u-login + .u-active {
+            margin-left: 0;
+        }
+
+        > .u-login,
+        .users-time {
+            display: none;
+        }
+
+        > .pc-actions {
+            grid-area: actions;
+            align-self: end;
+        }
+    }
+}

@@ -1,0 +1,113 @@
+@use 'tokens' as *;
+
+.site-filters {
+    // Filters that go to a new line together, never split (the search, a
+    // checkbox and Clear): the row breaks before the group or not at all
+    .site-filters-tail {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex: 1 1 460px;
+        min-width: 0
+    }
+
+    // A checkbox filter: the box before its text ("Hide automatic")
+    label.site-filters-check {
+        cursor: pointer;
+        white-space: nowrap
+    }
+}
+
+// Email Log (captains and admins): the Activity Log's card, filters and
+// pager, a row per email; the email itself opens in .email-log-modal
+.jumbotron.email-log-page {
+    .email-log-intro {
+        color: #5b707a;
+        font-size: 14px;
+        margin: -4px 0 12px;
+    }
+
+    .email-log-filters {
+        flex-wrap: wrap;
+
+        select.email-log-type {
+            width: 230px;
+        }
+    }
+
+    .email-log-table {
+        td {
+            vertical-align: top;
+        }
+
+        .email-log-date {
+            width: 150px;
+            white-space: nowrap;
+            color: #5b707a;
+        }
+
+        .email-log-subject {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .email-log-type-label {
+            color: #6b7f88;
+            font-size: 12px;
+        }
+
+        .email-log-to {
+            max-width: 240px;
+            overflow-wrap: anywhere;
+        }
+
+        .email-log-empty {
+            padding: 40px;
+        }
+    }
+}
+
+// ---------- Activity log (activitylogs.html) ----------
+// The action and its date, then what happened, then who and on what
+@media #{$phone} {
+    .site-filters.site-filters-stack {
+        // Its filters take their places in the grid like the others
+        > .site-filters-tail {
+            display: contents;
+        }
+
+        // A checkbox keeps its box beside its text, in its half of the row
+        label.site-filters-check {
+            flex-direction: row;
+            align-items: center;
+            align-self: center;
+            gap: 8px;
+            font-size: 14px
+        }
+    }
+
+    .jumbotron.email-log-page {
+        // Each email: the date on a quiet line on top, then the subject and
+        // its type, then to, status, by and about, wrapping as needed
+        .email-log-table.pc-table {
+            .email-log-date {
+                order: -1;
+                flex: 0 0 100%;
+                width: auto;
+                margin-left: 0;
+                text-align: left !important;
+                font-size: 12px;
+            }
+
+            .pc-main {
+                flex-basis: 100%;
+            }
+
+            .email-log-to {
+                max-width: none;
+                white-space: normal;
+                flex-basis: 100%;
+            }
+        }
+    }
+}

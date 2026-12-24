@@ -28,7 +28,8 @@ interface Preview {
     selector: 'app-templates-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, EmailHtml, Tooltip],
-    templateUrl: './templates-dialog.html'
+    templateUrl: './templates-dialog.html',
+    styleUrl: './templates-dialog.scss'
 })
 export class TemplatesDialog implements DialogContent<void> {
     close!: () => void;

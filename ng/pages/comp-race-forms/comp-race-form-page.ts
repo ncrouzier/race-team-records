@@ -23,7 +23,8 @@ const COPIED_MS = 2500, LATEST_RACES = 20, SEARCH_FROM = 3;
     selector: 'app-comp-race-form-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, Highlight, NgTemplateOutlet, ReactiveFormsModule, SearchSelect, SiteLink, Tooltip],
-    templateUrl: './comp-race-form-page.html'
+    templateUrl: './comp-race-form-page.html',
+    styleUrl: './comp-race-form-page.scss'
 })
 export class CompRaceFormPage implements OnDestroy {
     private readonly api = inject(Api);

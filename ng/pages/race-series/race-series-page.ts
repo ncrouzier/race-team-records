@@ -23,7 +23,8 @@ const SEARCH_DELAY_MS = 300;
     selector: 'app-race-series-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, Pages, ReactiveFormsModule, SeriesSelect, SiteLink, Tooltip],
-    templateUrl: './race-series-page.html'
+    templateUrl: './race-series-page.html',
+    styleUrl: './race-series-page.scss'
 })
 export class RaceSeriesPage implements OnDestroy {
     private readonly api = inject(Api);

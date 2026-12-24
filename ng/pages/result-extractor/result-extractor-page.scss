@@ -1,0 +1,294 @@
+@use 'sass:color';
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// Result Extractor Save Spinner
+.save-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: flex-end;
+    width: 100%
+}
+
+// Result Extractor (admin tool): source, column mapping and processed
+// results as white cards with underlined titles, square buttons, rounded
+// pickers and framed tables
+.jumbotron.result-extractor-tool {
+    .rx-card {
+        // the race type / country pickers open over the card's edge
+        overflow: visible
+    }
+
+    .rx-header-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .rx-subtitle {
+        margin: 10px 0 16px;
+        color: #6b7f88;
+        font-size: 14px;
+    }
+
+    // The parkrun check: a panel behind the header's "Parkrun check" button,
+    // whose chevron says whether it opens or closes it
+    .rx-parkrun-chevron {
+        margin-left: 6px;
+        font-size: 0.8em;
+    }
+
+    .rx-parkrun {
+        margin: 0 0 18px;
+        padding: 12px 14px;
+        border: 1px solid #d5e1e6;
+        border-radius: 8px;
+        background: $brand-primary-very-light;
+    }
+
+    .rx-section-title {
+        margin: 24px 0 14px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #edf1f3;
+        color: $brand-primary-dark;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .rx-field {
+        margin-bottom: 16px
+    }
+    .rx-date {
+        .rx-today {
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+    }
+
+    // The race type picker, with the guessed distances beside it
+    .rx-racetype-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px
+    }
+
+    .rx-suggest {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .rx-suggest-label {
+        @include site-label;
+        color: #6b7f88
+    }
+
+    .mcrrc-btn.rx-suggest-btn {
+        padding: 4px 10px;
+        font-size: 13px
+    }
+
+    // A required field's label ("Result web link *")
+    .rx-required {
+        color: #c9302c;
+    }
+
+    .rx-hint-ok {
+        color: #3c763d;
+    }
+
+    .rx-static {
+        margin: 0;
+        padding-top: 7px;
+        color: #333;
+        font-size: 15px;
+        font-weight: 600
+    }
+
+    // Clear, beside the paste box's label
+    // On the label's line, out of the flow: showing it moves nothing (as a
+    // float it pushed the box down, out of line with the URL beside it).
+    // The column (.col-md-6, position: relative) is what it sits in.
+    // A matched row whose age group or sex does not fit the member
+    .rx-suspicious {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 0 6px;
+        border: 1px solid $brand-warning;
+        border-radius: 8px;
+        color: color.adjust($brand-warning, $lightness: -20%);
+        font-size: 11px;
+        line-height: 16px;
+        white-space: nowrap;
+        cursor: help;
+    }
+
+    .mcrrc-btn.rx-clear-source {
+        position: absolute;
+        top: -3px;
+        right: 15px; // the column's gutter
+        padding: 1px 8px;
+        line-height: 1.5;
+    }
+
+    // The results bookmarklet, to drag to the bookmarks bar
+    .rx-bookmarklet {
+        display: inline-block;
+        padding: 0 6px;
+        border: 1px dashed currentColor;
+        border-radius: 4px;
+        cursor: grab;
+        white-space: nowrap;
+    }
+
+    // RunSignUp result sets to pick from
+    .rx-result-sets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 4px 0 12px
+    }
+
+    .rx-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 4px
+    }
+
+    .rx-btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .rx-check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        padding-top: 7px;
+        font-weight: 600;
+        color: $brand-primary-dark;
+        cursor: pointer;
+
+        // Under a field ("No result link online"): lighter than a field's own
+        &.rx-check-sub {
+            padding-top: 6px;
+            font-weight: normal;
+            color: #4a5a62;
+        }
+    }
+
+    // Wide source tables scroll inside the card instead of pushing it out
+    .rx-table-scroll {
+        overflow-x: auto;
+        margin-bottom: 8px;
+    }
+
+    // Column mapping preview: framed, light header band, no zebra stripes
+    .rx-map-table {
+        margin-bottom: 0;
+        @include site-table-frame;
+
+        // the source table's own column names: click to hide the column
+        .rx-col-name {
+            color: $brand-primary-dark;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.15s, color 0.15s;
+
+            &:hover {
+                background: rgba(#d9534f, 0.12);
+                color: #a94442;
+                text-decoration: line-through;
+            }
+        }
+
+        .rx-col-map {
+            border-bottom: 2px solid $brand-primary !important;
+
+            select {
+                min-width: 90px;
+                height: 28px;
+                padding: 2px 6px;
+                border-radius: 6px;
+                text-align: center;
+                text-align-last: center;
+                color: #6b7f88;
+
+                &.is-mapped {
+                    border-color: $brand-primary;
+                    color: $brand-primary-dark;
+                    font-weight: 600;
+                }
+            }
+        }
+    }
+
+    // Processed results
+    .rx-results-table {
+        .rx-name {
+            font-weight: 600;
+        }
+    }
+
+    .rx-num {
+        width: 48px;
+        height: 26px;
+        padding: 2px 4px;
+        border: 1px solid #c8dbe4;
+        border-radius: 5px;
+        text-align: center;
+        color: #333;
+        // no spinner arrows: they swallow the whole box at this width
+        -moz-appearance: textfield;
+
+        &:focus {
+            outline: 0;
+            border-color: $brand-primary;
+            box-shadow: 0 0 0 2px rgba($brand-primary, 0.2);
+        }
+
+        &::-webkit-outer-spin-button,
+        &::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    }
+
+    .rx-num-xs {
+        width: 32px;
+    }
+
+    .rx-time,
+    .rx-rank {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        color: #6b7f88;
+    }
+
+    .rx-btn-sm {
+        padding: 4px 10px;
+        font-size: 12px;
+    }
+
+    .rx-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 14px;
+
+        .save-section {
+            width: auto;
+        }
+    }
+}

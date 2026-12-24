@@ -54,7 +54,8 @@ class Line {
     selector: 'app-result-extractor-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Bookmark, DatePicker, DatePipe, Digits, ParkrunCheck, PlaceSelect, RaceTypeSelect, ReactiveFormsModule, SeriesPicker, Tooltip],
-    templateUrl: './result-extractor-page.html'
+    templateUrl: './result-extractor-page.html',
+    styleUrl: './result-extractor-page.scss'
 })
 export class ResultExtractorPage {
     // ---- Where the results come from ----

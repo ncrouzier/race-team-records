@@ -1,0 +1,13 @@
+@use 'tokens' as *;
+
+.ta-reject-summary {
+    margin-bottom: 18px;
+}
+
+.ta-reject-applicant {
+    border: 1px solid #dee2e6;
+    border-left: 3px solid $brand-danger;
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: #fcfcfd;
+}

@@ -1,0 +1,58 @@
+@use 'tokens' as *;
+
+// Unseen activity log row — cleared the moment the entry is opened
+.crf-row-unseen {
+    font-weight: 600;
+    background: #f0f7fa;
+}
+
+// Activity Log (admin): card with underlined title, filter row, framed table
+.jumbotron.activity-log-page {
+    .member-card-header .activity-log-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    // One line on desktop down to the narrowest page (992px), Clear
+    // included: the search gives way to make room for it, nothing wraps
+    .activity-log-filters {
+        flex-wrap: nowrap;
+        gap: 10px;
+
+        select.activity-log-action {
+            width: 170px;
+        }
+    }
+}
+@media #{$phone} {
+    .site-filters.site-filters-stack {
+        // A search that shares its row (with Clear)
+        .site-search.site-filters-half {
+            grid-column: auto;
+        }
+    }
+
+    // Activity Log: the count and "Mark all as seen" under the title
+    .jumbotron.activity-log-page .member-card-header {
+        flex-wrap: wrap;
+        row-gap: 10px;
+
+        .activity-log-header-actions {
+            flex: 1 0 100%;
+            justify-content: space-between;
+        }
+    }
+
+    .activity-log-table.pc-table {
+        // The action tag is short: the date fits beside it
+        .pc-main {
+            flex-basis: auto;
+        }
+
+        > tbody > tr > .al-desc {
+            order: 1;
+            font-size: 13px;
+        }
+    }
+}

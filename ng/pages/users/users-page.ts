@@ -18,7 +18,8 @@ const DIALOG = { size: null, className: 'user-modal-window', keepOpen: true };
     selector: 'app-users-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, SearchBox, SiteLink],
-    templateUrl: './users-page.html'
+    templateUrl: './users-page.html',
+    styleUrl: './users-page.scss'
 })
 export class UsersPage {
     private readonly api = inject(Api);

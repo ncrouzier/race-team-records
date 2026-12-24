@@ -18,7 +18,8 @@ const FIRST_DAY: Day = '2013-01-01';
     selector: 'app-report-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [CopyButton, DatePicker, DatePipe, ReactiveFormsModule],
-    templateUrl: './report-page.html'
+    templateUrl: './report-page.html',
+    styleUrl: './report-page.scss'
 })
 export class ReportPage {
     private readonly api = inject(Api);

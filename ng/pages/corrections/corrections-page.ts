@@ -16,7 +16,8 @@ type Tab = 'open' | 'done';
     selector: 'app-corrections-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, SiteLink],
-    templateUrl: './corrections-page.html'
+    templateUrl: './corrections-page.html',
+    styleUrl: './corrections-page.scss'
 })
 export class CorrectionsPage {
     private readonly api = inject(Api);

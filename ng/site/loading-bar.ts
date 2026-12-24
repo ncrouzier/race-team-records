@@ -7,7 +7,7 @@ const element = (html: string): HTMLElement => {
 };
 
 // The thin bar at the top of the window, and the small wheel, while the server
-// is asked something for more than a moment. Their styles: css/libs/small-parts.css.
+// is asked something for more than a moment. Their styles: ng/styles/vendor/small-parts.css.
 @Injectable({ providedIn: 'root' })
 export class LoadingBar {
     private readonly bar = element('<div id="loading-bar"><div class="bar"><div class="peg"></div></div></div>');

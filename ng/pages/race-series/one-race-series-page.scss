@@ -1,0 +1,65 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.site-tag {
+    &.site-tag-toggle {
+        cursor: pointer;
+        transition: filter 0.15s;
+
+        &:hover,
+        &:focus {
+            outline: 0;
+            filter: brightness(0.95);
+        }
+    }
+}
+.jumbotron.race-series-page .race-series {
+    .rs-back {
+        margin-right: 4px;
+    }
+
+    // Series name / usual distance, in a light framed box
+    .rs-details {
+        margin: 16px 20px 0;
+        padding: 14px 16px 6px;
+        background: $brand-primary-very-light;
+        border: 1px solid rgba($brand-primary, 0.18);
+        border-radius: 10px;
+    }
+
+    .rs-field > label {
+        display: block;
+        margin-bottom: 6px;
+        @include site-label;
+    }
+
+    .rs-save-btn {
+        width: 100%;
+        height: 39px;
+    }
+
+    .rs-club-actions {
+        margin-left: 12px;
+    }
+
+    .rs-offdistance {
+        margin-left: 4px;
+    }
+
+    .rs-section {
+        margin: 0 20px;
+        padding: 16px 0;
+        border-top: 1px solid #edf1f3;
+    }
+
+    .rs-section-title {
+        margin: 0 0 12px;
+        color: $brand-primary-dark;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .rs-delete {
+        margin-top: 16px;
+    }
+}

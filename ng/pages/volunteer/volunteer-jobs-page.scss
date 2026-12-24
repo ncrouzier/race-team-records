@@ -1,0 +1,30 @@
+@use 'tokens' as *;
+
+// All Volunteer Jobs (admin): card with underlined title, filter row,
+// framed table
+.jumbotron.volunteer-jobs-page {
+    .vj-filters select {
+        width: 100px;
+    }
+
+    .vj-table {
+        font-size: 13px;
+
+        .vj-member {
+            font-weight: 600;
+        }
+
+        .vj-sex {
+            margin-left: 5px;
+            color: #8a9aa1;
+        }
+    }
+}
+
+// ---------- Volunteer jobs (volunteerJobs.html) ----------
+@media #{$phone} {
+    .vj-table.pc-table .vj-event {
+        font-size: 13px;
+        font-weight: 600;
+    }
+}

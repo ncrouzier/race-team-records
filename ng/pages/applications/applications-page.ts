@@ -35,7 +35,8 @@ interface Answer {
     selector: 'app-applications-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, DecimalPipe, EmailHtml, SiteLink, Tooltip],
-    templateUrl: './applications-page.html'
+    templateUrl: './applications-page.html',
+    styleUrl: './applications-page.scss'
 })
 export class ApplicationsPage {
     private readonly api = inject(Api);

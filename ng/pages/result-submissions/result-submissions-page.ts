@@ -17,7 +17,8 @@ type Tab = 'pending' | 'done';
     selector: 'app-result-submissions-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, SiteLink, Tooltip],
-    templateUrl: './result-submissions-page.html'
+    templateUrl: './result-submissions-page.html',
+    styleUrl: './result-submissions-page.scss'
 })
 export class ResultSubmissionsPage {
     private readonly api = inject(Api);

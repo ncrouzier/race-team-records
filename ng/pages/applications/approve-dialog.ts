@@ -24,7 +24,8 @@ interface Match {
     selector: 'app-approve-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe],
-    templateUrl: './approve-dialog.html'
+    templateUrl: './approve-dialog.html',
+    styleUrl: './approve-dialog.scss'
 })
 export class ApproveDialog implements DialogContent<boolean>, OnInit {
     readonly application = input.required<Application>();

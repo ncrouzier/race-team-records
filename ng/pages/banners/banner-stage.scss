@@ -1,0 +1,89 @@
+@use 'mixins' as *;
+
+.bstage {
+    position: relative;
+    overflow: hidden;
+    max-width: 100%;
+    border-radius: 8px;
+    background: #2b3036;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+
+    &.is-dragging {
+        cursor: grabbing;
+    }
+
+    &.is-title-hidden .banner-title {
+        display: none;
+    }
+}
+
+.bstage-photo {
+    position: absolute;
+    max-width: none;
+    pointer-events: none;
+}
+
+.bstage-mask {
+    position: absolute;
+    pointer-events: none;
+    box-shadow: 0 0 0 9999px rgba(20, 24, 28, 0.62);
+    outline: 2px solid #fff;
+}
+
+.bstage-fade {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+}
+
+.bstage-past {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background: #fff;
+}
+
+.bstage-wide-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px dashed rgba(255, 255, 255, 0.9);
+
+    span {
+        position: absolute;
+        left: 6px;
+        top: 2px;
+        padding: 0 5px;
+        border-radius: 3px;
+        background: rgba(0, 0, 0, 0.45);
+        color: #fff;
+        font-size: 10px;
+    }
+}
+
+.bstage-zoom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0 0;
+    font-weight: 400;
+
+    input[type=range] {
+        width: 260px;
+        max-width: 50vw;
+    }
+}
+
+.bstage-label {
+    @include site-label;
+}
+
+.bstage-zoom-value {
+    color: #333;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}

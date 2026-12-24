@@ -1,0 +1,19 @@
+@use 'tokens' as *;
+
+// Volunteer job modals: race-or-event picker (volunteerEventFields directive)
+.vj-event-fields {
+    .vj-event-type {
+        margin-bottom: 12px;
+
+        .btn.active {
+            border-color: $brand-primary-dark;
+            background: $brand-primary-dark;
+            color: #fff;
+        }
+    }
+
+    .vj-help {
+        margin: 4px 0 0;
+        font-size: 12px;
+    }
+}

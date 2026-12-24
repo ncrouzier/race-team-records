@@ -18,7 +18,8 @@ const SEARCH_DELAY_MS = 300, MOST_FOUND = 30;
     selector: 'app-one-race-series-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, ReactiveFormsModule, SeriesSelect, SiteLink, Tooltip],
-    templateUrl: './one-race-series-page.html'
+    templateUrl: './one-race-series-page.html',
+    styleUrl: './one-race-series-page.scss'
 })
 export class OneRaceSeriesPage implements OnDestroy {
     private readonly api = inject(Api);

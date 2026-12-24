@@ -16,7 +16,8 @@ const COPIED_MS = 1500;
     selector: 'app-hosted-pages-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, HostedPageEditor, Tooltip],
-    templateUrl: './hosted-pages-page.html'
+    templateUrl: './hosted-pages-page.html',
+    styleUrl: './hosted-pages-page.scss'
 })
 export class HostedPagesPage {
     private readonly api = inject(Api);

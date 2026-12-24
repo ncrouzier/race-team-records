@@ -23,7 +23,8 @@ const legForm = () => new FormGroup({ distance: text(), time: clockForm() });
     selector: 'app-suggestion-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [NgTemplateOutlet, PlaceSelect, ReactiveFormsModule],
-    templateUrl: './suggestion-dialog.html'
+    templateUrl: './suggestion-dialog.html',
+    styleUrl: './suggestion-dialog.scss'
 })
 export class SuggestionDialog implements DialogContent<Outcome>, OnInit {
     readonly status = input.required<CorrectionStatus & Suggestion>();

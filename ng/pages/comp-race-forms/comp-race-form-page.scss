@@ -1,0 +1,537 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// Comp Race Form detail table
+.crf-detail-table {
+    margin-bottom: 0;
+    font-size: 12px;
+
+    thead tr {
+        background: linear-gradient(180deg, #fafbfc 0%, #fff 100%);
+    }
+
+    .crf-th-sortable {
+        cursor: pointer;
+        user-select: none;
+
+        &:hover {
+            color: $brand-primary;
+            background-color: #f5f8fa;
+        }
+    }
+
+    tbody tr:hover td {
+        background-color: #fafbfc;
+    }
+
+    .crf-td-name {
+        white-space: nowrap;
+        font-weight: 500;
+    }
+
+    .crf-td-race {
+        max-width: 160px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: default;
+    }
+
+    .crf-td-num {
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .crf-td-comments {
+        width: 32px;
+    }
+
+    .crf-td-submitted {
+        white-space: nowrap;
+        line-height: 1.2;
+    }
+
+    .crf-submitted-time {
+        font-size: 10px;
+        color: $gray-light;
+    }
+
+    .crf-td-action {
+        width: 1px;
+        white-space: nowrap;
+    }
+
+    .crf-comment-icon {
+        color: $brand-primary;
+        font-size: 14px;
+        cursor: pointer;
+        opacity: 0.75;
+
+        &:hover {
+            opacity: 1;
+        }
+    }
+
+    .crf-ag-value {
+        font-weight: 600;
+        color: $brand-primary-dark;
+    }
+
+    .crf-ag-proj {
+        color: $brand-primary;
+    }
+
+    // Row number column
+    .crf-td-rownum {
+        width: 42px;
+        white-space: nowrap;
+        color: $gray-light;
+        font-size: 11px;
+        text-align: center;
+        padding-left: 8px !important;
+        padding-right: 4px !important;
+    }
+
+    .crf-rownum {
+        display: block;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+    }
+
+    .crf-slot-icon {
+        display: block;
+        font-size: 11px;
+        line-height: 1.2;
+    }
+
+    .crf-drag-handle {
+        display: block;
+        font-size: 11px;
+        line-height: 1.2;
+        color: $gray-light;
+        cursor: grab;
+
+        &:active {
+            cursor: grabbing;
+        }
+    }
+
+    // Row slot colours
+    tbody tr {
+        &.crf-row-comp {
+            background-color: #f0faf4 !important;
+
+            .crf-slot-icon {
+                color: $brand-success;
+            }
+        }
+
+        &.crf-row-discount {
+            background-color: #fff8f0 !important;
+
+            .crf-slot-icon {
+                color: #e07b00;
+            }
+        }
+
+        &.crf-row-cut {
+            opacity: 0.7;
+
+            .crf-slot-icon {
+                color: $brand-danger;
+            }
+
+            td {
+                color: $gray-light;
+            }
+        }
+
+        // Divider between comp and discount sections
+        &.crf-row-discountline td {
+            border-top: 2px solid #e07b00 !important;
+        }
+
+        // Bold red top border on the first cut row
+        &.crf-row-cutline td {
+            border-top: 2px solid $brand-danger !important;
+        }
+
+        &.crf-row-draggable {
+            cursor: grab;
+        }
+
+        &.crf-row-dragging {
+            opacity: 0.4;
+        }
+
+        &.crf-row-drag-over td {
+            border-top: 2px solid $brand-primary !important;
+        }
+    }
+}
+
+// Responses toolbar (search + sort method)
+.crf-responses-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    flex-wrap: wrap;
+}
+
+.crf-toolbar-sort {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.crf-sort-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: $gray;
+    white-space: nowrap;
+    margin: 0;
+}
+
+.crf-reroll-btn {
+    flex-shrink: 0;
+}
+
+// Allocation editors in the header card
+.crf-allocation-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.crf-allocation-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.crf-allocation-label {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: $gray-dark;
+    white-space: nowrap;
+}
+
+.crf-allocation-value {
+    width: 60px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    color: $gray-darker;
+}
+
+.crf-allocation-input {
+    width: 60px;
+    padding: 3px 7px;
+    font-size: 13px;
+    border: 1.5px solid #dee2e6;
+    border-radius: 6px;
+    text-align: center;
+    color: $gray-darker;
+    -moz-appearance: textfield;
+    appearance: textfield;
+
+    &:focus {
+        outline: none;
+        border-color: $brand-primary;
+        box-shadow: 0 0 0 2px rgba(0, 140, 186, 0.15);
+    }
+
+    // hide spinner arrows
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        appearance: none;
+        margin: 0;
+    }
+}
+
+.crf-edit-form {
+    padding: 12px 0 4px;
+    border-top: 1px solid #eef1f4;
+    margin-bottom: 4px;
+
+    .crf-edit-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: $gray-light;
+        margin-bottom: 3px;
+    }
+
+    .form-group {
+        margin-bottom: 10px;
+    }
+}
+
+// Discount email copy button — orange tint matching the discount slot colour
+.crf-chip-discount-email {
+    background: #fff4e5;
+    border-color: #f5c97a;
+    color: #c06800;
+
+    &:hover {
+        background: #ffe8c4;
+        border-color: #e07b00;
+        color: #c06800;
+        text-decoration: none;
+    }
+}
+
+// Comp emails dropdown
+.crf-email-dropdown {
+    position: relative;
+
+    .crf-email-dropdown-menu {
+        display: none;
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 0;
+        background: #edf7f1;
+        border: 1px solid #a3d6b8;
+        border-radius: 6px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        min-width: 160px;
+        z-index: 100;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    &.crf-email-dropdown-open .crf-email-dropdown-menu {
+        display: flex;
+    }
+
+    .crf-email-dropdown-item {
+        background: none;
+        border: none;
+        padding: 7px 12px;
+        text-align: left;
+        font-size: 12px;
+        color: #2a7a4b;
+        cursor: pointer;
+        white-space: nowrap;
+
+        &:hover {
+            background: #d4eedd;
+        }
+
+        .fa {
+            margin-right: 4px;
+        }
+    }
+}
+
+.crf-slot-comp-icon {
+    color: $brand-success !important;
+}
+
+.crf-slot-discount-icon {
+    color: #e07b00 !important;
+}
+
+.crf-slot-cut-icon {
+    color: $brand-danger !important;
+}
+
+.crf-axe-icon {
+    width: 14px;
+    height: 14px;
+    display: inline-block;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+}
+
+.crf-allocation-legend {
+    display: flex;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.crf-slot-legend {
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 10px;
+
+    &.crf-slot-legend-comp {
+        background: #e3f5eb;
+        color: $brand-success;
+    }
+
+    &.crf-slot-legend-discount {
+        background: #fff0d9;
+        color: #e07b00;
+    }
+
+    &.crf-slot-legend-cut {
+        background: #fdecea;
+        color: $brand-danger;
+    }
+}
+
+// Comp form detail (responses): same card look as the forms list, plus a
+// framed responses table
+.jumbotron.crf-list-page.crf-detail-page {
+    .feed-card {
+        padding-bottom: 0;
+
+        > .feed-card-header .feed-card-header-row {
+            font-size: 20px;
+            font-weight: 600;
+            color: $brand-primary-dark;
+
+            .fa-table {
+                color: $brand-primary;
+            }
+        }
+
+        > .feed-card-body {
+            padding: 14px 20px 18px !important;
+        }
+
+        // the table's scroll wrapper: inset like the other framed tables
+        > .crf-responses-frame {
+            margin: 16px 20px 20px;
+            @include site-framed-box;
+        }
+    }
+
+    .crf-detail-table {
+        thead tr {
+            background: $brand-primary-very-light;
+        }
+
+        th {
+            border-bottom: 2px solid $brand-primary;
+            color: $brand-primary-dark;
+            letter-spacing: 0.08em;
+        }
+
+        > tbody > tr > td {
+            border-top: 1px solid #edf1f3;
+        }
+    }
+
+    .form-control {
+        border-radius: 8px;
+    }
+}
+
+// Comps / Discounts counts, the Comp-Discount-Cut legend and the email
+// buttons: one line, even when comps are split by gender (two email buttons)
+.jumbotron.crf-detail-page .crf-allocation-row {
+    flex-wrap: nowrap;
+    gap: 14px;
+
+    .crf-allocation-value {
+        width: auto;
+        min-width: 28px;
+        white-space: nowrap;
+    }
+
+    .crf-allocation-legend {
+        margin-left: auto;
+        gap: 6px;
+        flex: none;
+    }
+
+    .crf-email-buttons {
+        display: flex;
+        gap: 6px;
+        flex: none;
+
+        @media (max-width: 767px) {
+            flex: 0 1 auto;
+            flex-wrap: wrap;
+        }
+    }
+
+    .crf-chip {
+        padding: 5px 10px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+}
+
+// ---------- Comp race forms: one form (compRaceFormDetail.html) ----------
+@media #{$phone} {
+    .jumbotron.crf-detail-page {
+        // Comps, discounts, the legend and the email buttons wrap
+        .crf-allocation-row {
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .crf-allocation-legend {
+            flex-wrap: wrap;
+            margin-left: 0;
+        }
+
+        // Search, then the sort picker, full width
+        .crf-responses-toolbar {
+            flex-wrap: wrap;
+            width: 100%;
+
+            .crf-toolbar-search,
+            .crf-toolbar-sort {
+                flex: 1 1 100%;
+                width: 100%;
+                max-width: none;
+            }
+
+            .crf-sort-select {
+                flex: 1 1 auto;
+                width: auto;
+                min-width: 0;
+            }
+        }
+
+        .feed-card-header-row {
+            flex-wrap: wrap;
+        }
+    }
+
+    // A response: rank, member and projected AG; the recent race; the rest
+    .crf-detail-table.pc-table {
+        .crf-td-rownum {
+            white-space: nowrap;
+        }
+
+        // The recent race, whole, right under the member
+        > tbody > tr > td.crf-td-race {
+            order: 1;
+            max-width: none;
+            white-space: normal;
+        }
+
+        > tbody > tr > td.crf-td-action {
+            width: auto;
+        }
+
+        .crf-td-proj-ag br,
+        .pc-detail br {
+            display: none;
+        }
+
+        .crf-td-proj-ag .crf-td-num,
+        .pc-detail .crf-td-num {
+            margin-left: 4px;
+        }
+
+        .crf-submitted-time {
+            margin-left: 4px;
+        }
+    }
+}

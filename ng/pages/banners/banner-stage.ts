@@ -38,7 +38,8 @@ const PAD = 0.18; // dimmed context around the window, as a share of its width
                 <span class="bstage-zoom-value">{{ zoomLabel() }}</span>
             </label>
         </div>
-    `
+    `,
+    styleUrl: './banner-stage.scss'
 })
 export class BannerStage {
     readonly draft = input.required<Draft>();

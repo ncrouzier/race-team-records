@@ -20,7 +20,8 @@ interface Rename {
     selector: 'app-banners-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MultiSelect],
-    templateUrl: './banners-page.html'
+    templateUrl: './banners-page.html',
+    styleUrl: './banners-page.scss'
 })
 export class BannersPage implements OnDestroy {
     private readonly api = inject(Api);

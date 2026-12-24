@@ -21,7 +21,8 @@ const rules: Rules = teamRequirements;
     selector: 'app-requirements-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DecimalPipe, SiteLink, Tooltip],
-    templateUrl: './requirements-page.html'
+    templateUrl: './requirements-page.html',
+    styleUrl: './requirements-page.scss'
 })
 export class RequirementsPage {
     private readonly site = inject(SITE);

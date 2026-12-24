@@ -1,0 +1,91 @@
+@use 'sass:color';
+@use 'tokens' as *;
+
+// ---- Correction requests: the member's form and the result page notes ----
+// Changed fields in the site's "yours" amber; the old value under them
+.crq-form {
+    .crq-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: $gray-light;
+        margin-bottom: 4px;
+    }
+
+    .crq-aside {
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 400;
+    }
+
+    .crq-readonly {
+        padding: 6px 10px;
+        background: $gray-lighter;
+        border-radius: 4px;
+        margin-bottom: 8px;
+    }
+
+    .crq-section {
+        margin: 18px 0 8px;
+        font-size: 16px;
+
+        small {
+            margin-left: 6px;
+            font-size: 12px;
+        }
+    }
+
+    .crq-box {
+        border: 1px solid $gray-lighter;
+        border-radius: 6px;
+        padding: 8px 12px;
+        margin-top: 6px;
+    }
+
+    .crq-table {
+        width: 100%;
+
+        th {
+            font-size: 11px;
+            font-weight: 400;
+            color: $gray-light;
+            padding-bottom: 2px;
+        }
+
+        td {
+            padding: 3px 8px 3px 0;
+            vertical-align: top;
+        }
+
+        td:first-child {
+            width: 90px;
+            padding-top: 8px;
+        }
+    }
+
+    .crq-time {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        max-width: 280px;
+        border-radius: 4px
+    }
+
+    .crq-was {
+        font-size: 11px;
+        color: color.adjust(#f0ad4e, $lightness: -30%);
+        margin-top: 2px;
+    }
+
+    .crq-error {
+        margin: 12px 0 0;
+    }
+}
+
+// How much of a field's 500 characters are used
+.crq-form .crq-count {
+    font-weight: 400;
+    font-size: 11px;
+    color: $gray-light;
+}

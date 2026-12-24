@@ -412,8 +412,10 @@ After that, 8.3 cannot read the data files: the way back is `restore.sh` with
 the archive from the first step, into an 8.3 container.
 
 Note the driver matters too: each MongoDB release needs a driver that knows
-it. Since this upgrade the app runs mongoose 9.12 with the mongodb driver 7.8
-(also used by connect-mongo, which takes the app's), tested up to 9.0.
+it. The app runs mongoose 9.13 with the mongodb driver 7.9 (also used by
+connect-mongo, which takes the app's), tested up to 9.0. When mongoose moves to
+a newer driver, move `mongodb` in `package.json` with it, so there is one copy:
+`npm ls mongodb` shows them.
 
 ### Restoring an archive
 

@@ -30,7 +30,7 @@
     "@tensorflow/tfjs-backend-wasm": "^4.22.0",
     "@tensorflow/tfjs-core": "^4.22.0",
     "@vladmandic/face-api": "^1.7.15",
-    "axios": "^1.21.1",
+    "axios": "^1.23.0",
     "bcryptjs": "^2.4.3",
     "cheerio": "^1.0.0",
     "compression": "^1.8.2",
@@ -41,15 +41,15 @@
     "express": "^4.22.3",
     "express-rate-limit": "^7.1.5",
     "express-session": "^1.19.0",
-    "mongodb": "~7.8.0",
-    "mongoose": "^9.12.2",
+    "mongodb": "~7.9.1",
+    "mongoose": "^9.13.6",
     "morgan": "~1.12.1",
     "node-schedule": "^2.1.1",
     "passport": "~0.6.0",
     "passport-local": "~1.0.0",
-    "sanitize-html": "^2.18.2",
+    "sanitize-html": "^2.19.0",
     "serve-favicon": "^2.5.0",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@angular/build": "^22.3.2",

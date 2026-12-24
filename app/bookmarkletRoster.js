@@ -9,7 +9,7 @@
 
 // On the team that day: one of the member's periods covers it, a period with
 // no end running to now. The same rule as the extractor's wasActiveOn
-// (public/js/services/ResultExtractionService.js).
+// (ng/shared/extraction.ts).
 function wasActiveOn(member, day) {
     const when = day.getTime();
     return (member.membershipDates || []).some(period => {

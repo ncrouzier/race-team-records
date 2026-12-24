@@ -8,7 +8,7 @@ const { id } = require('./seed');
 const RACE = id('c1', 6), MULTISPORT = id('c1', 51), RESULT = id('d1', 4), SERIES = id('f2', 1), FORM = id('f8', 1);
 
 // Menus whose text Chrome draws a pixel higher or lower, by chance
-const jumpy = page => [page.locator('.rs-details select, .requirements-page select, .crf-sort-select, .member-volunteer-filters select, .yir-page select, .most-races-heading select, .age-bucket-selector select')];
+const jumpy = page => [page.locator('.rs-details select, .requirements-page select, .crf-sort-select, .member-volunteer-filters select, .yir-page select, .most-races-heading select, .age-bucket-selector select, .submit-page select')];
 
 const PAGES = {
     visitor: {
@@ -3189,4 +3189,377 @@ test('race form: the states of its series', async ({ page, loginAs, isMobile }) 
     await expect(page.locator('.crq-reference')).toBeVisible();
     await lookedUp(page);
     await formPicture(page, 'race-form-correction');
+});
+
+// ---- What members send, and the results read from a page ----
+
+const pageOf = page => page.locator('.submit-page');
+const submitShot = async (page, name) => {
+    await page.mouse.move(0, 0);
+    await still(page);
+    await expect(pageOf(page)).toHaveScreenshot('state-' + name + '.png', { animations: 'disabled', mask: jumpy(page) });
+};
+const tall = async (page, isMobile, url, height = 2800) => {
+    await page.setViewportSize({ width: isMobile ? 390 : 1280, height });
+    await open(page, url);
+};
+const pickRunner = async (page, text = 'rob ash') => {
+    await page.locator('#runner-search').fill(text);
+    await page.locator('#runner-list li').first().click();
+};
+const found = (page, what, more) => answer(page, '**/api/' + what + '-submissions/check*', 200, more);
+const OFF_TEAM = { firstname: 'Robin', on: 'April 10, 2026', membership: 'since May 1, 2026' };
+
+test('submit a result: who and where', async ({ page, isMobile }) => {
+    await tall(page, isMobile, '/submit-result');
+    await submitShot(page, 'submit-result');
+    await page.locator('#runner-search').fill('a');
+    await submitShot(page, 'submit-result-names');
+    await page.locator('#runner-search').press('ArrowDown');
+    await page.locator('#runner-search').fill('zzz');
+    await submitShot(page, 'submit-result-nobody');
+    await page.locator('#runner-search').fill('');
+    await page.getByRole('button', { name: 'I\'m not on the list' }).click();
+    await submitShot(page, 'submit-result-past');
+    await pickRunner(page, 'f');
+    await submitShot(page, 'submit-result-past-picked');
+    await page.getByRole('button', { name: 'Change' }).click();
+    await page.getByRole('button', { name: 'Not on this list either?' }).click();
+    await submitShot(page, 'submit-result-typed-name');
+    await page.getByRole('button', { name: 'Pick my name' }).click();
+    await pickRunner(page);
+    await page.locator('#racename').click();
+    await submitShot(page, 'submit-result-recent-races');
+    await page.locator('#racename').fill('pit che');
+    await page.locator('#racename').press('ArrowDown');
+    await submitShot(page, 'submit-result-races');
+    await page.locator('#racename').press('Escape');
+    await page.locator('#country').selectOption({ label: 'Germany' });
+    await submitShot(page, 'submit-result-abroad');
+    await page.locator('#country').selectOption({ label: 'United States' });
+    await page.locator('.srf-quick-btn', { hasText: 'VA' }).click();
+    await page.getByRole('button', { name: 'Today' }).click();
+    await page.locator('#distance').click();
+    await page.waitForTimeout(200);
+    await submitShot(page, 'submit-result-distances');
+    await page.locator('.srf-dist-search').fill('half');
+    await submitShot(page, 'submit-result-distance-search');
+    await page.locator('.srf-dist-search').fill('zzz');
+    await submitShot(page, 'submit-result-no-distance');
+    await page.locator('.srf-dist-search').press('Enter');
+    await page.locator('#distance-text').fill('Sprint triathlon');
+    await page.locator('#time').pressSequentially('12500');
+    await submitShot(page, 'submit-result-other');
+});
+test('submit a result: what is wrong with it', async ({ page, isMobile, problems }) => {
+    await found(page, 'result', { results: [], inRace: [], pending: 0 });
+    await tall(page, isMobile, '/submit-result');
+    await page.getByRole('button', { name: 'Submit Result' }).click();
+    await page.waitForTimeout(800);
+    await submitShot(page, 'submit-result-errors');
+    await pickRunner(page);
+    await page.locator('#racename').fill('Browser Test 5K');
+    await page.locator('#racedate').fill('2012-05-05');
+    await page.locator('#distance').click();
+    await page.locator('#distance-list li', { hasText: 'Other' }).click();
+    await expect(page.locator('#distance-text')).toBeFocused();
+    await page.locator('#time').fill('1:75');
+    await page.getByLabel('Gender place').fill('12');
+    await page.getByLabel('Gender finishers').fill('5');
+    await page.getByLabel('Overall place').fill('0');
+    await page.locator('#resultlink').fill('nope');
+    await page.locator('#photolink').fill('ftp://x.y');
+    await page.getByRole('button', { name: 'Submit Result' }).click();
+    await page.waitForTimeout(800);
+    await submitShot(page, 'submit-result-more-errors');
+    await page.getByLabel('No results online').check();
+    await page.locator('#racedate').fill('2027-06-01');
+    await page.locator('#distance-text').fill('5 miles');
+    await page.locator('#time').fill('3554');
+    await page.getByLabel('Gender finishers').fill('50');
+    await page.getByLabel('Overall place').fill('');
+    await page.locator('#photolink').fill('');
+    await answer(page, '**/api/result-submissions', 409, { error: 'This result was already sent. It is waiting for an admin to add it.' });
+    await page.getByRole('button', { name: 'Submit Result' }).click();
+    await expect(page.locator('.srf-alert')).toBeVisible();
+    await submitShot(page, 'submit-result-refused');
+    await page.unroute('**/api/result-submissions');
+    await answer(page, '**/api/result-submissions', 400, { error: 'Please pick the state the race was in.', field: 'state' });
+    await page.getByRole('button', { name: 'Submit Result' }).click();
+    await page.waitForTimeout(800);
+    await submitShot(page, 'submit-result-refused-field');
+    await page.unroute('**/api/result-submissions');
+    await answer(page, '**/api/result-submissions', 201, { success: true });
+    await page.getByRole('button', { name: 'Submit Result' }).click();
+    await expect(page.locator('.srf-success')).toBeVisible();
+    await page.waitForTimeout(600);
+    await submitShot(page, 'submit-result-sent');
+    await page.getByRole('button', { name: 'Submit another result' }).click();
+    await page.waitForTimeout(600);
+    await submitShot(page, 'submit-result-another');
+    expect(problems.splice(0)).toEqual(['409 POST /api/result-submissions', '400 POST /api/result-submissions']);
+});
+test('submit a result: there already', async ({ page, isMobile }) => {
+    const RESULTS = [{ _id: RESULT, raceId: RACE, racename: 'Riverbend 5K', distance: '5k', time: '20:00' }, { _id: id('d1', 5), racename: 'Oak Mile', distance: '', time: '5:10' }];
+    const states = { 'in-race': { results: RESULTS, inRace: RESULTS.slice(0, 1), pending: 0 }, 'same-day': { results: RESULTS, inRace: [], pending: 1, offTeam: OFF_TEAM }, 'waiting': { results: [], inRace: [], pending: 2 }, 'off-team': { results: [], inRace: [], pending: 0, offTeam: OFF_TEAM } };
+    await tall(page, isMobile, '/submit-result');
+    await pickRunner(page);
+    await page.locator('#racename').click();
+    await page.locator('#race-list li.srf-event-row').first().click();
+    await page.locator('#time').fill('2000');
+    await page.getByLabel('No results online').check();
+    for (const [name, state] of Object.entries(states)) {
+        await page.unroute('**/api/result-submissions/check*');
+        await found(page, 'result', state);
+        await page.getByRole('button', { name: 'Submit Result' }).click();
+        await expect(dialogOf(page)).toBeVisible();
+        await formPicture(page, 'submit-result-ask-' + name);
+        await cancel(page, 'Don\'t send');
+        await submitShot(page, 'submit-result-note-' + name);
+    }
+});
+test('submit a result: a mistake in the one there', async ({ page, loginAs, isMobile }) => {
+    const there = { results: [], inRace: [{ _id: RESULT, racename: 'Riverbend 5K', distance: '5k', time: '20:00' }], pending: 0 };
+    await loginAs('member');
+    await found(page, 'result', there);
+    await tall(page, isMobile, '/submit-result');
+    await page.locator('#racename').click();
+    for (const role of ['can-send', 'own-pending', 'other-pending', 'none']) {
+        await page.unroute(/api\/results\/\w+\/correction/);
+        await answer(page, /api\/results\/\w+\/correction/, 200, { role });
+        await page.locator('#racedate').fill(role === 'can-send' ? '2027-06-02' : role === 'own-pending' ? '2027-06-03' : role === 'none' ? '2027-06-05' : '2027-06-04');
+        await page.waitForTimeout(300);
+        await submitShot(page, 'submit-result-correct-' + role);
+    }
+    await page.locator('#racename').fill('Riverbend 5K');
+    await page.locator('#distance').click();
+    await page.locator('.srf-dist-search').fill('5k');
+    await page.locator('.srf-dist-search').press('Enter');
+    await page.locator('#time').fill('2000');
+    await page.getByLabel('No results online').check();
+    await page.getByRole('button', { name: 'Submit Result' }).click();
+    await formPicture(page, 'submit-result-ask-none');
+    await cancel(page, 'Don\'t send');
+    for (const role of ['can-send', 'own-pending', 'other-pending']) {
+        await page.unroute(/api\/results\/\w+\/correction/);
+        await answer(page, /api\/results\/\w+\/correction/, 200, { role });
+        await page.locator('#racedate').fill(role === 'can-send' ? '2027-06-02' : role === 'own-pending' ? '2027-06-03' : '2027-06-04');
+        await page.waitForTimeout(300);
+        await page.getByRole('button', { name: 'Submit Result' }).click();
+        await formPicture(page, 'submit-result-ask-' + role);
+        await cancel(page, 'Don\'t send');
+    }
+});
+test('report a volunteer job', async ({ page, isMobile, problems }) => {
+    await found(page, 'volunteer', { jobs: [], pending: 0 });
+    await tall(page, isMobile, '/submit-volunteer', 2000);
+    await submitShot(page, 'submit-volunteer');
+    await page.getByRole('button', { name: 'Submit Volunteer Job' }).click();
+    await page.waitForTimeout(800);
+    await submitShot(page, 'submit-volunteer-errors');
+    await pickRunner(page);
+    await page.locator('#event').click();
+    await submitShot(page, 'submit-volunteer-recent');
+    await page.locator('#event-list li.srf-event-row').nth(1).click();
+    await page.locator('#jobdate').fill('2027-06-01');
+    if (await page.locator('.srf-chip').count()) await page.locator('.srf-chip').first().click();
+    await page.locator('#description').fill('Course marshal, Timing');
+    await submitShot(page, 'submit-volunteer-filled');
+    for (const [name, state] of Object.entries({ jobs: { jobs: [{ eventName: 'Riverbend 5K', description: 'Timing' }], pending: 0 }, pending: { jobs: [], pending: 1 }, 'off-team': { jobs: [], pending: 0, offTeam: OFF_TEAM } })) {
+        await page.unroute('**/api/volunteer-submissions/check*');
+        await found(page, 'volunteer', state);
+        await page.locator('#jobdate').fill(name === 'jobs' ? '2027-06-02' : name === 'pending' ? '2027-06-03' : '2027-06-04');
+        await page.waitForTimeout(300);
+        await submitShot(page, 'submit-volunteer-' + name);
+    }
+    await page.getByRole('button', { name: 'Submit Volunteer Job' }).click();
+    await formPicture(page, 'submit-volunteer-ask');
+    await answer(page, '**/api/volunteer-submissions', 500, {});
+    await dialogOf(page).getByRole('button', { name: 'Send anyway' }).click();
+    await expect(page.locator('.srf-alert')).toBeVisible();
+    await submitShot(page, 'submit-volunteer-refused');
+    await page.unroute('**/api/volunteer-submissions');
+    await answer(page, '**/api/volunteer-submissions', 201, { success: true });
+    await page.getByRole('button', { name: 'Submit Volunteer Job' }).click();
+    await dialogOf(page).getByRole('button', { name: 'Send anyway' }).click();
+    await expect(page.locator('.srf-success')).toBeVisible();
+    await page.waitForTimeout(600);
+    await submitShot(page, 'submit-volunteer-sent');
+    await page.getByRole('button', { name: 'Report another job' }).click();
+    await page.waitForTimeout(600);
+    await submitShot(page, 'submit-volunteer-another');
+    expect(problems.splice(0)).toEqual(['500 POST /api/volunteer-submissions']);
+});
+for (const [name, url] of [['result', '/submit-result'], ['volunteer', '/submit-volunteer']]) {
+    test('submit a ' + name + ': the form cannot be loaded', async ({ page, isMobile, problems }) => {
+        await answer(page, '**/api/' + name + '-submissions/form', 500, {});
+        await tall(page, isMobile, url, 900);
+        await submitShot(page, 'submit-' + name + '-failed');
+        problems.splice(0);
+    });
+}
+
+const VALUES = {
+    racename: 'Bay Tri', racedate: '2027-05-01', country: 'USA', state: 'MD', distance: 'Sprint', surface: 'road', time: 372345, resultlink: 'https://example.com/results', comments: 'Windy',
+    overallrank: 10, overalltotal: 200, genderrank: 8, gendertotal: null, agerank: null, agetotal: null,
+    legs: [{ order: 0, legName: 'Swim', isTransition: false, distance: '750 m', time: 80000 }, { order: 1, legName: 'Transition 1', isTransition: true, distance: null, time: 9000 }, { order: 2, legName: 'Run', isTransition: false, distance: '5k', time: 130000 }]
+};
+const openCorrection = async (page, isMobile, status) => {
+    await page.unroute(/api\/results\/\w+\/correction/);
+    await answer(page, /api\/results\/\w+\/correction/, 200, status);
+    await bigWindow(page, isMobile, 2400);
+    await open(page, '/results/' + RESULT);
+    await page.locator('.crq-actions a, a.crq-actions').locator('visible=true').first().click();
+    await expect(dialogOf(page)).toBeVisible();
+};
+test('correction form', async ({ page, loginAs, isMobile, problems }) => {
+    const person = (firstname, lastname) => ({ firstname, lastname });
+    await loginAs('member');
+    await openCorrection(page, isMobile, { role: 'can-send', request: null, values: { ...VALUES, legs: [] }, runners: [person('Robin', 'Ashdown')], isMultisport: false });
+    await formPicture(page, 'correction-form');
+    const form = dialogOf(page), inputs = form.locator('.modal-body');
+    await inputs.locator('.crq-time input').nth(1).fill('75');
+    await formPicture(page, 'correction-form-invalid');
+    await inputs.locator('.crq-time input').nth(1).fill('3');
+    await inputs.locator('input[type=text].input-sm').first().fill('Bay Triathlon');
+    await inputs.locator('input[type=date]').fill('2027-05-02');
+    await inputs.locator('.select2-container').first().locator('.select2-choice').click();
+    await inputs.locator('.select2-container').first().locator('.select2-input').fill('germ');
+    await formPicture(page, 'correction-form-countries');
+    await inputs.locator('.ui-select-choices-row').first().click();
+    await inputs.locator('select').selectOption({ label: 'trail' });
+    await inputs.locator('.crq-table input').nth(3).fill('150');
+    await inputs.locator('textarea').fill('See the official page');
+    await formPicture(page, 'correction-form-changed');
+    await page.unroute(/api\/results\/\w+\/correction/);
+    await answer(page, /api\/results\/\w+\/correction/, 500, {});
+    await form.getByRole('button', { name: /Send suggestion/ }).click();
+    await expect(form.locator('.alert-danger')).toBeVisible();
+    await formPicture(page, 'correction-form-failed');
+    await page.unroute(/api\/results\/\w+\/correction/);
+    await answer(page, /api\/results\/\w+\/correction/, 409, { by: 'Tess Calloway' });
+    await form.getByRole('button', { name: /Send suggestion/ }).click();
+    await expect(form.locator('.alert-info')).toBeVisible();
+    await formPicture(page, 'correction-form-blocked');
+    expect(problems.splice(0)).toEqual([expect.stringMatching(/^500 POST/), expect.stringMatching(/^409 POST/)]);
+    // One sent already, of several sports and runners
+    await openCorrection(page, isMobile, {
+        role: 'own-pending', values: VALUES, runners: [person('Robin', 'Ashdown'), person('Tess', 'Calloway')], isMultisport: true,
+        request: { _id: 'q1', note: 'My watch says so', changes: [
+            { field: 'time', label: 'Time', from: 372345, to: 372000, raceWide: false }, { field: 'legTime', legOrder: 2, part: 'time', label: 'Run time', from: 130000, to: 129000, raceWide: false }
+        ].slice(0, 1) }
+    });
+    await inputs.locator('.crq-table').last().locator('input[type=text]').first().fill('800 m');
+    await inputs.locator('.crq-table').last().locator('.crq-time input').nth(1).fill('14');
+    await formPicture(page, 'correction-form-pending');
+});
+
+// ---- The result extractor ----
+
+const EXTRACTED = {
+    success: true, fetchedVia: 'direct', source: 'generic', sourceUrl: 'https://www.mcrrc.org/results/', pageTitle: '2027 Lakeside 10K Results', wholeField: true, headers: ['Place', 'Bib', 'Name', 'Net Time', 'Pace', 'Sex', 'Sex/Tot', 'Div/Tot', 'Age Group'],
+    data: [
+        { Place: '1', Bib: '12', Name: 'Someone Else', 'Net Time': '31:01', Pace: '5:00', Sex: 'M', 'Sex/Tot': '1/200', 'Div/Tot': '1/30', 'Age Group': 'M20-24' },
+        { Place: '4', Bib: '7', Name: 'Marco Bellweather', 'Net Time': '33:20', Pace: '5:22', Sex: 'M', 'Sex/Tot': '4/200', 'Div/Tot': '2/30', 'Age Group': 'M45-49' },
+        { Place: '9', Bib: '22', Name: 'Tess Calloway', 'Net Time': '38:33', Pace: '6:12', Sex: 'M', 'Sex/Tot': '2/180', 'Div/Tot': '1/25', 'Age Group': 'M20-24' },
+        { Place: '31', Bib: '9', Name: 'Ivo Drummond', 'Net Time': '40:45.6', Pace: '6:34', Sex: 'M', 'Sex/Tot': '25/200', 'Div/Tot': '3/28', 'Age Group': 'M50-54' },
+        { Place: '32', Bib: '10', Name: 'No Body', 'Net Time': '40:46', Pace: '6:34', Sex: 'F', 'Sex/Tot': '26/180', 'Div/Tot': '3/28', 'Age Group': 'F50-54' },
+        { Place: '33', Bib: '11', Name: 'Robin Ashdown', 'Net Time': '40:50', Pace: '6:35', Sex: 'M', 'Sex/Tot': '27/200', 'Div/Tot': '4/28', 'Age Group': 'M35-39' }
+    ]
+};
+const extractorShot = async (page, name) => {
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(700);
+    await still(page);
+    await expect(page.locator('.result-extractor-tool')).toHaveScreenshot('state-' + name + '.png', { animations: 'disabled', mask: jumpy(page) });
+};
+// (it scrolls to what it loads, and says what it did above everything)
+const quiet = page => page.addStyleTag({ content: '.cg-notify-message { display: none !important; }' });
+test('result extractor: from a page to the results', async ({ page, loginAs, isMobile, problems }) => {
+    await loginAs('admin');
+    await tall(page, isMobile, '/tools/result-extractor', 3400);
+    await quiet(page);
+    await page.locator('#urlInput').fill('https://example.com/results');
+    await answer(page, '**/api/extract-table', 200, { success: false, needsChoice: true, pageTitle: 'Lakeside', resultSets: [{ id: 1, year: 2027, name: '10K' }, { id: 2, year: 2026, name: '5K' }] });
+    await page.getByRole('button', { name: 'Load Table' }).click();
+    await expect(page.locator('.rx-result-sets')).toBeVisible();
+    await extractorShot(page, 'extractor-sets');
+    await page.unroute('**/api/extract-table');
+    await answer(page, '**/api/extract-table', 200, EXTRACTED);
+    await page.locator('.rx-result-sets button').first().click();
+    await expect(page.locator('#rx-map-card')).toBeVisible();
+    await extractorShot(page, 'extractor-loaded');
+    await page.getByRole('button', { name: 'Today' }).click();
+    await page.locator('.rx-col-name').nth(1).click();
+    await page.locator('.rx-suggest-btn').first().click();
+    await page.locator('#rx-map-card').getByRole('button', { name: 'VA', exact: true }).click();
+    await page.locator('#rx-map-card .rx-check input').last().check();
+    await expect(page.locator('.rx-results-table')).toBeVisible();
+    await lookedUp(page);
+    await extractorShot(page, 'extractor-results');
+    await page.locator('.rx-results-table input[type=checkbox]').first().uncheck();
+    await page.locator('.rx-num-xs').nth(1).fill('99');
+    await page.locator('#rxResultLink').fill('');
+    await extractorShot(page, 'extractor-missing-link');
+    await page.getByLabel('No result link online').check();
+    await page.locator('.rx-col-map select').nth(3).selectOption({ label: '??' });
+    await extractorShot(page, 'extractor-no-time');
+    await page.locator('.rx-col-map select').nth(3).selectOption({ label: 'Time' });
+    await formOdd(page);
+    await lookedUp(page);
+    await extractorShot(page, 'extractor-odd');
+    await page.locator('#urlInput').fill('');
+    await page.locator('#htmlSourceInput').fill('<html></html>');
+    await page.unroute('**/api/extract-table');
+    await answer(page, '**/api/extract-table', 500, { error: 'No table on that page.' });
+    await page.getByRole('button', { name: 'Load Table' }).click();
+    await extractorShot(page, 'extractor-failed');
+    expect(problems.splice(0)).toEqual(['500 POST /api/extract-table']);
+});
+const formOdd = async page => {
+    const list = page.locator('.rx-racetype-row .select2-container');
+    await list.locator('.select2-choice').click();
+    await list.locator('.select2-input').fill('odd');
+    await list.locator('.ui-select-choices-row').first().click();
+    const distance = page.locator('#rx-map-card .row', { hasText: 'Distance display name' }).locator('input');
+    await distance.nth(0).fill('6 miles');
+    await distance.nth(2).fill('6');
+};
+test('result extractor: the parkrun check', async ({ page, loginAs, isMobile, problems }) => {
+    await loginAs('admin');
+    await answer(page, '**/api/parkrun-check', 200, { minRuns: 10, recentDays: 180, parkruns: ['Oakridge', 'Elm Creek', 'Pinewood', 'Mapleton', 'Far Away'].map((name, i) => ({
+        name: name + ' parkrun', runs: i ? 5 * i : 1, latestUrl: i === 4 ? null : 'https://www.parkrun.us/' + i + '/results/latestresults/', location: { country: 'USA', state: 'MD' },
+        lastEvent: i === 4 ? null : { eventNumber: 100 + i }, lastDate: '2027-05-0' + (i + 1) + 'T00:00:00.000Z'
+    })) });
+    const event = { success: true, source: 'parkrun', fetchedVia: 'parkrun-proxy', headers: ['Position', 'parkrunner', 'Time', 'Gender', 'Age Group'], raceDay: '2027-06-12', eventNumber: 388, requests: 1, pageTitle: 'Oakridge parkrun #388' };
+    const data = names => names.map((name, i) => ({ Position: String(i + 1), parkrunner: name, Time: '2' + i + ':10', Gender: 'Male', 'Age Group': 'VM35-39' }));
+    await page.route('**/api/parkrun-check/latest', route => {
+        const n = Number(/us\/(\d)/.exec(route.request().postDataJSON().url)[1]), resultUrl = 'https://www.parkrun.us/' + n + '/results/388/';
+        if (route.request().postDataJSON().date) return route.fulfill({ json: { success: true, noEvent: true, requests: 1 } });
+        if (n === 3) return route.fulfill({ status: 502, json: { success: false, requests: 2, error: 'The page is not a parkrun results page' } });
+        return route.fulfill({ json: { ...event, resultUrl, data: data(n === 1 ? ['No Body'] : ['Marco Bellweather', 'No Body', 'Tess Calloway']), alreadyAdded: n === 2, fetchedVia: n === 1 ? 'parkrun-direct' : 'parkrun-proxy' } });
+    });
+    await tall(page, isMobile, '/tools/result-extractor', 3400);
+    await quiet(page);
+    await page.locator('.rx-parkrun-toggle').click();
+    await expect(page.locator('.rx-parkrun-table tr')).toHaveCount(5);
+    await extractorShot(page, 'extractor-parkruns');
+    await page.getByRole('button', { name: 'Check all' }).click();
+    await expect(page.locator('.rx-parkrun-total')).toBeVisible();
+    await extractorShot(page, 'extractor-parkruns-checked');
+    await page.locator('.rx-parkrun-actions .is-on').first().click();
+    await expect(page.locator('.rx-results-table')).toBeVisible();
+    await lookedUp(page);
+    await extractorShot(page, 'extractor-parkrun-open');
+    await page.locator('#rxParkrunDate, .rx-parkrun-date input').first().fill('2027-06-05');
+    await page.locator('.rx-parkrun-bar label').click();
+    await page.locator('.rx-parkrun-actions button').first().click();
+    await expect(page.locator('.rx-parkrun-status', { hasText: 'No event on' })).toHaveCount(1);
+    await extractorShot(page, 'extractor-parkrun-day');
+    expect(problems.splice(0)).toEqual(['502 POST /api/parkrun-check/latest']);
+});
+test('results for an email', async ({ page }) => {
+    await open(page, '/mcrrcreport?from=2027-04-01&to=2027-06-30');
+    await expect(page.getByText('Finish Place').first()).toBeVisible();
+    await picture(page, 'mcrrcreport');
 });

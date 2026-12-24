@@ -25,8 +25,8 @@ export class Api {
         return this.send<T>('GET', path, { params });
     }
 
-    post<T>(path: string, data: unknown): Promise<T> {
-        return this.send<T>('POST', path, { data });
+    post<T>(path: string, data: unknown, options: Pick<RequestOptions, 'headers' | 'timeout'> = {}): Promise<T> {
+        return this.send<T>('POST', path, { data, ...options });
     }
 
     put<T>(path: string, data: unknown): Promise<T> {

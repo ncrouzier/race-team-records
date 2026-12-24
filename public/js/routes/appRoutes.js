@@ -351,13 +351,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             template: '<ng-page page="pace-adjustment"></ng-page>'
         }).state('/tools/resultExtractor', {
             url: "/tools/result-extractor",
-            templateUrl: "views/resultExtractor.html",
-            controller: 'ResultExtractorController',
-            resolve: {
-                auth: function (AuthService) {
-                    return AuthService.isLoggedIn();
-                }
-            }
+            template: '<ng-page page="result-extractor"></ng-page>'
         }).state('/moist', {
             url: "/moist",
             redirectTo: '/tools/paceAdjustment'
@@ -372,8 +366,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
             template: '<ng-page page="contact"></ng-page>'
         }).state('/mcrrcreport', {
             url: "/mcrrcreport?from&to",
-            templateUrl: "views/mcrrcreport.html",
-            controller: 'TableReportController'
+            template: '<ng-page page="email-report"></ng-page>'
         })
         .state('/instagram', {
             url: "https://www.instagram.com/mcrrc_racing"
@@ -427,13 +420,11 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
         // the Result / Volunteer Submissions pages below
         .state('/submit-result', {
             url: "/submit-result",
-            templateUrl: "views/submitResult.html",
-            controller: 'SubmitResultController'
+            template: '<ng-page page="submit-result"></ng-page>'
         })
         .state('/submit-volunteer', {
             url: "/submit-volunteer",
-            templateUrl: "views/submitVolunteer.html",
-            controller: 'SubmitVolunteerController'
+            template: '<ng-page page="submit-volunteer"></ng-page>'
         })
         // Admin: results runners submitted (app/resultSubmissionRoutes.js)
         .state('/result-submissions', {

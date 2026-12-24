@@ -1,0 +1,352 @@
+<div class="result-extractor-tool jumbotron">
+    <div class="racetypes-content">
+
+        <!-- 1. Where the results come from -->
+        <div class="member-card rx-card">
+            <div class="member-card-header">
+                <h3><i class="fa fa-table"></i> Result Extractor</h3>
+                <span class="rx-header-right">
+                    <button type="button" class="mcrrc-btn rx-parkrun-toggle" [class.is-on]="parkruns()" (click)="toggleParkruns()" aria-controls="rx-parkrun" [attr.aria-expanded]="parkruns()"
+                        [appTooltip]="parkruns() ? 'Close the parkrun check' : 'Find team members in the results of the usual parkruns'">
+                        <i class="fa fa-search"></i> Parkrun check
+                        <i [class]="'fa rx-parkrun-chevron ' + (parkruns() ? 'fa-chevron-up' : 'fa-chevron-down')"></i>
+                    </button>
+                </span>
+            </div>
+            <p class="rx-subtitle">
+                Load a results page, map its columns, then pick which team results to save.
+            </p>
+
+            @if (parkrunsSeen()) {
+                <div class="rx-parkrun" id="rx-parkrun" [class.ng-hide]="!parkruns()">
+                    <app-parkrun-check [members]="members" (opened)="openParkrun($event)" />
+                </div>
+            }
+
+            <form (submit)="$event.preventDefault(); load()" novalidate>
+                <div class="row" [formGroup]="race">
+                    <div class="col-md-4 rx-field">
+                        <label for="rxRaceDate">Race date</label>
+                        <div appDatePicker class="rx-date" fieldId="rxRaceDate" label="Race date" formControlName="racedate">
+                            <button type="button" class="btn btn-default rx-today" (click)="setToday()" appTooltip="Set to today's date">Today</button>
+                        </div>
+                        @if (date()) {
+                            <small class="rx-hint rx-hint-ok">
+                                <i class="fa fa-users"></i> {{ teamThen().length }} members on
+                                the team on {{ date() | date:'M/d/y':'UTC' }}
+                            </small>
+                        } @else {
+                            <small class="rx-hint">
+                                Taken from the results when they give it (parkrun, RunSignUp,
+                                Athlinks). Results are matched against the team as it was that day.
+                            </small>
+                        }
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 rx-field">
+                        <label for="urlInput">URL of results page</label>
+                        <input #address type="url" class="form-control" id="urlInput" [value]="url()" (input)="url.set(address.value.trim())"
+                            placeholder="Enter URL of the results page" [disabled]="!!source()">
+                    </div>
+                    <div class="col-md-6 rx-field">
+                        <label for="htmlSourceInput">Page source code</label>
+                        <button type="button" class="mcrrc-btn rx-btn-sm rx-clear-source" [class.ng-hide]="!source()" (click)="source.set('')" title="Empty the box">
+                            <i class="fa fa-times"></i> Clear
+                        </button>
+                        <textarea #box rows="2" class="form-control" id="htmlSourceInput" [value]="source()" (input)="source.set(box.value.trim())" (paste)="paste($event)"
+                            placeholder="Paste the page source here — parkrun, or any results page that cannot be fetched by URL"
+                            [disabled]="!!url()"></textarea>
+                        <small class="rx-hint">
+                            For any site that blocks us: open the page, view source and paste it
+                            all here.
+                        </small>
+                        {{ ' ' }}
+                        <small class="rx-hint">
+                            Quicker: drag
+                            <a class="rx-bookmarklet" appBookmark title="Drag to your bookmarks bar">Results → clipboard</a>
+                            to your bookmarks bar. Click it on a race's results page (mcrrc.org,
+                            Athlinks, RunSignUp or a race's own RunSignUp site, parkrun, the Boston,
+                            Chicago, Berlin or London marathon or another mika:timing site, any other),
+                            then paste here. On mika:timing sites it asks for the race date and searches
+                            for the members on the team that day, as this site has them.
+                        </small>
+                    </div>
+                </div>
+
+                <!-- A RunSignUp race with several result sets, none in the address -->
+                @if (choice(); as choice) {
+                    <div class="rx-result-sets">
+                        <p><strong>{{ choice.pageTitle }}</strong> has several result sets. Which one?</p>
+                        @for (set of choice.sets; track set.id) {
+                            <button type="button" class="mcrrc-btn" (click)="pickSet(set)">
+                                {{ set.year }} · {{ set.name }}
+                            </button>
+                            {{ ' ' }}
+                        }
+                    </div>
+                }
+
+                <div class="rx-actions">
+                    <button type="submit" class="member-primary-btn" [disabled]="!canLoad()">
+                        <i class="fa fa-download"></i> Load Table
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 2. Column mapping and race details -->
+        @if (table(); as table) {
+            <div class="member-card rx-card" id="rx-map-card" [formGroup]="race">
+                @let is = values();
+                <div class="member-card-header">
+                    <h3><i class="fa fa-columns"></i> Map Table Columns</h3>
+                    <span class="rx-header-right">
+                        <button type="button" class="mcrrc-btn" [class.ng-hide]="!hidden().size" (click)="showAll()">
+                            <i class="fa fa-undo"></i> Restore hidden columns
+                        </button>
+                        <span class="member-results-count">{{ table.rows.length }} rows</span>
+                    </span>
+                </div>
+                <p class="rx-subtitle">
+                    Pick what each column holds. Click a column's name to hide it. First 5 rows shown.
+                </p>
+
+                <div class="rx-table-scroll">
+                    <table class="table rx-map-table">
+                        <thead>
+                            <tr>
+                                @for (header of table.headers; track $index) {
+                                    <th class="rx-col-name" [class.ng-hide]="hidden().has(header)" (click)="hide(header)" title="Click to hide this column">
+                                        {{ header }}
+                                    </th>
+                                }
+                            </tr>
+                            <tr>
+                                @for (header of table.headers; track $index) {
+                                    <th class="rx-col-map" [class.ng-hide]="hidden().has(header)">
+                                        <select #field class="form-control input-sm" [class.is-mapped]="mapping()[header]" [attr.aria-label]="header + ' holds'" (change)="map(header, field.value)">
+                                            <option value="" [selected]="!mapping()[header]">??</option>
+                                            @for (one of FIELDS; track one.value) {<option [value]="one.value" [selected]="mapping()[header] === one.value">{{ one.label }}</option>}
+                                        </select>
+                                    </th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (row of firstRows(); track $index) {
+                                <tr>
+                                    @for (header of table.headers; track $index) {<td [class.ng-hide]="hidden().has(header)">{{ row[header] }}</td>}
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4 class="rx-section-title">Race details</h4>
+
+                <div class="row">
+                    <div class="col-md-6 rx-field">
+                        <label for="rxRaceName">Race name</label>
+                        <input type="text" id="rxRaceName" class="form-control" formControlName="racename">
+                    </div>
+                    <div class="col-md-6 rx-field">
+                        <label>Race date</label>
+                        @if (date()) {
+                            <p class="rx-static">
+                                {{ date() | date:'MMMM d, y':'UTC' }}
+                                <small class="rx-hint">— {{ teamThen().length }} members on the
+                                    team that day. Change it at the top of the page.</small>
+                            </p>
+                        } @else {
+                            <p class="rx-static text-danger">
+                                Not set: the page gave none. Set it at the top of the page to match the
+                                results to the team.
+                            </p>
+                        }
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12 rx-field">
+                        <label>Race type</label>
+                        <div class="rx-racetype-row">
+                            <app-race-type-select style="display: contents" minWidth="" [control]="race.controls.racetype" [types]="types()" selectClass="stats-year-select rx-select-wide" />
+
+                            <!-- Guessed from the table (time ÷ pace) and the page title or link -->
+                            @if (suggestions().length) {
+                                <div class="rx-suggest">
+                                    <span class="rx-suggest-label"><i class="fa fa-lightbulb-o"></i> Suggested</span>
+                                    @for (one of suggestions(); track one.racetype._id) {
+                                        <button type="button" class="mcrrc-btn rx-suggest-btn" [class.is-on]="applied(one)" (click)="apply(one)" [appTooltip]="'From the ' + one.reason">
+                                            <i [class]="'fa ' + (applied(one) ? 'fa-check' : 'fa-magic')"></i>
+                                            {{ one.racetype.name }}
+                                            <span [class]="surfaceClass(one.racetype)">({{ one.racetype.surface }})</span>
+                                            @if (one.miles) {<span>&middot; {{ one.miles }} mi</span>}
+                                        </button>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row" [class.ng-hide]="!odd()">
+                    <div class="col-md-4 rx-field">
+                        <label for="rxDistance">Distance display name: {{ is.distanceName }}</label>
+                        <input type="text" id="rxDistance" class="form-control" formControlName="distanceName">
+                    </div>
+                    <div class="col-md-4 rx-field">
+                        <label for="rxMeters">Distance in meters</label>
+                        <input type="text" id="rxMeters" class="form-control" formControlName="meters">
+                    </div>
+                    <div class="col-md-4 rx-field">
+                        <label for="rxMiles">Distance in miles</label>
+                        <input type="text" id="rxMiles" class="form-control" formControlName="miles">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-5 rx-field">
+                        <label>Country</label>
+                        <app-place-select kind="countries" minWidth="" selectClass="stats-year-select rx-select" [control]="race.controls.country" />
+                    </div>
+                    <div class="col-md-3 rx-field">
+                        <label>State</label>
+                        <app-place-select kind="states" minWidth="" selectClass="stats-year-select rx-select" [control]="race.controls.state" />
+                    </div>
+                    <div class="col-md-4 rx-field">
+                        <label>Shortcuts</label>
+                        <div class="rx-btn-row">
+                            @for (state of QUICK_STATES; track state) {
+                                <button type="button" class="mcrrc-btn" [class.is-on]="is.country === 'USA' && is.state === state" (click)="goTo(state)">{{ state }}</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-8 rx-field">
+                        <label for="rxResultLink">Result web link @if (!is.noResultLink) {<span class="rx-required">*</span>}</label>
+                        <input type="text" id="rxResultLink" class="form-control" formControlName="resultlink"
+                            [placeholder]="is.noResultLink ? 'No result link online' : 'https://… the race\'s results page'">
+                        <label class="rx-check rx-check-sub">
+                            <input type="checkbox" formControlName="noResultLink"> No result link online
+                        </label>
+                    </div>
+                    <div class="col-md-4 rx-field">
+                        <label>&nbsp;</label>
+                        <label class="rx-check">
+                            <input type="checkbox" formControlName="isRecordEligible"> Record eligible
+                        </label>
+                        <!-- Ticked already when the race joins a club series -->
+                        <label class="rx-check">
+                            <input type="checkbox" formControlName="clubRace" (change)="clubTouched.set(true)"> MCRRC club race
+                            @if (is.clubRace && clubSeries() && !clubTouched()) {<small class="rx-check-note">(club series)</small>}
+                        </label>
+                    </div>
+                </div>
+
+                <app-series-picker [race]="seriesRace()" (choice)="seriesChoice = $event" (club)="club($event)" />
+
+                @if (missing().length) {
+                    <div class="alert alert-info rx-alert">
+                        @for (one of missing(); track one) {{{ one }}@if (!$last) {<br>}}
+                    </div>
+                }
+                <div class="rx-actions">
+                    <button type="button" class="member-primary-btn" (click)="process()" [disabled]="missing().length">
+                        <i class="fa fa-cogs"></i> Process Results
+                        @if (lines().length) {<span>- {{ lines().length }}</span>}
+                    </button>
+                </div>
+            </div>
+        }
+
+        <!-- 3. Team results found, ready to save -->
+        @if (lines().length) {
+            <div class="member-card rx-card">
+                <div class="member-card-header">
+                    <h3><i class="fa fa-check-square-o"></i> Processed Results</h3>
+                    <span class="member-results-count">{{ lines().length }} results</span>
+                </div>
+
+                <div class="rx-table-scroll rx-results-wrap">
+                    <table class="table member-table rx-results-table">
+                        <thead>
+                            <tr>
+                                <th>Select</th>
+                                <th>Name</th>
+                                <th>Time</th>
+                                <th>Time details</th>
+                                <th>Overall</th>
+                                <th>Gender</th>
+                                <th>Age</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (line of lines(); track line) {
+                                @let name = line.found.member.firstname + ' ' + line.found.member.lastname;
+                                <tr [formGroup]="line.form" [class.rx-unselected]="!line.form.controls.selected.value">
+                                    <td>
+                                        <input type="checkbox" formControlName="selected" [attr.aria-label]="'Save ' + name">
+                                    </td>
+                                    <td class="rx-name">{{ name }}
+                                        @if (line.found.suspicious.length) {
+                                            <span class="rx-suspicious" [appTooltip]="'Maybe a namesake: ' + line.found.suspicious.join('; ')" side="right">
+                                                <i class="fa fa-exclamation-triangle"></i> suspicious
+                                            </span>
+                                        }
+                                    </td>
+                                    <td><span class="resultTime">{{ timeText(line.time) }}</span></td>
+                                    <td class="nowrap">
+                                        <span class="rx-time" formGroupName="clock">
+                                            @for (part of clockParts; track part.name) {<input type="number" min="0" class="rx-num rx-num-xs" appDigits [max]="part.max" [formControlName]="part.name" [attr.aria-label]="part.name" placeholder="0">{{ part.after }}}
+                                        </span>
+                                    </td>
+                                    @for (pair of places; track pair[0]) {
+                                        <td class="nowrap">
+                                            <span class="rx-rank" formGroupName="ranking">
+                                                <input type="text" class="rx-num" appDigits [formControlName]="pair[0]" [attr.aria-label]="pair[0]">
+                                                <span>/</span>
+                                                <input type="text" class="rx-num" appDigits [formControlName]="pair[1]" [attr.aria-label]="pair[1]">
+                                            </span>
+                                        </td>
+                                    }
+                                    <td class="text-right">
+                                        <button type="button" class="mcrrc-btn rx-btn-sm" (click)="debug(line)" title="Debug">
+                                            <i class="fa fa-code"></i> Debug
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="rx-footer">
+                    <div class="rx-btn-row">
+                        <button type="button" class="mcrrc-btn" (click)="select(true)">Select all</button>
+                        {{ ' ' }}
+                        <button type="button" class="mcrrc-btn" (click)="select(false)">Deselect all</button>
+                    </div>
+                    <div class="save-section">
+                        @if (saving()) {
+                            <div class="saving-indicator">
+                                <i class="fa fa-spinner fa-spin"></i>
+                                {{ ' ' }}
+                                <span class="saving-text">Saving {{ saving() }} results...</span>
+                            </div>
+                        }
+                        <button type="button" class="member-primary-btn" (click)="save()" [disabled]="saving() || !anySelected()">
+                            <i class="fa fa-save"></i> {{ saving() ? 'Saving...' : 'Save Selected Results' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+</div>

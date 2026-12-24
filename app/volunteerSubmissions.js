@@ -1,5 +1,5 @@
 // Volunteer submissions: a member reports a volunteer job on the public page
-// (public/views/submitVolunteer.html), and an admin adds it with the usual "Add
+// (ng/pages/submit), and an admin adds it with the usual "Add
 // Volunteer Jobs" form, filled in from the submission
 // (app/volunteerSubmissionRoutes.js). Dates and limits as for result
 // submissions (app/resultSubmissions.js).

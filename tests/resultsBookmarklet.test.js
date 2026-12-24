@@ -10,10 +10,10 @@ const runsignup = require('../app/runsignup');
 const { pagePaste, parseResultsTableFromHtml } = require('../app/resultTableParser');
 const { parkrunMetadata, eventBase, eventResultsUrl } = require('../app/parkrunCheck');
 
-// As the extractor page puts it in the bookmark (rxBookmarklet's compact():
-// comments and indentation out)
-const source = fs.readFileSync(path.join(__dirname, '../public/bookmarklets/results.js'), 'utf8')
-    .replace(/\/\*(?!MCRRC_SITE\*\/)[\s\S]*?\*\//g, '').replace(/^\s+/gm, '').replace(/\n+/g, '\n');
+// As the extractor page puts it in the bookmark (comments and indentation out)
+global.window = { raceLocations: require('../config/locations') };
+const { compact } = require('./support/ng')('pages/result-extractor/extractor.ts');
+const source = compact(fs.readFileSync(path.join(__dirname, '../public/bookmarklets/results.js'), 'utf8'));
 
 // An element of the fake page: enough for the progress box, its date form
 // and a <select>

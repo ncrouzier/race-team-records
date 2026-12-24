@@ -1388,12 +1388,12 @@ test.describe('changes', () => {
         await loginAs('member');
         await open(page, '/results/' + RESULT);
         await page.getByText('Suggest a correction').locator('visible=true').first().click();
-        await dialog(page).locator('[ng-model="form.comments"]').fill('Please check the time');
-        await dialog(page).locator('[ng-click="send()"]').click();
+        await dialog(page).getByLabel(/^Comments/).fill('Please check the time');
+        await dialog(page).getByRole('button', { name: /^Send suggestion/ }).click();
         await expect(dialog(page)).toHaveCount(0);
         // The page knows of it, and it can be changed
         await page.getByRole('link', { name: 'Update', exact: true }).click();
-        await expect(dialog(page).locator('[ng-model="form.comments"]')).toHaveValue('Please check the time');
+        await expect(dialog(page).getByLabel(/^Comments/)).toHaveValue('Please check the time');
         await answer(page, 'Cancel');
 
         await loginAs('admin');
@@ -2188,5 +2188,108 @@ test.describe('the results, by race and by result', () => {
         await rows.first().getByTitle('Remove race').click();
         await answer(page, 'Yes');
         await expect(rows).toHaveCount(before - 1);
+    });
+});
+
+// What members send, and the results read from a page
+test.describe('submissions and the extractor', () => {
+    const pickRunner = async (page, text) => {
+        await page.locator('#runner-search').fill(text);
+        await page.locator('#runner-search').press('Enter');
+    };
+
+    test('a visitor submits a result for a race on the site, and an admin finds it', async ({ page, loginAs }) => {
+        await open(page, '/submit-result');
+        await pickRunner(page, 'rob ash');
+        await page.locator('#racename').fill('cherry');
+        await page.locator('#racename').press('Enter');
+        // Its date, place and distance come with it
+        await expect(page.locator('#racename')).toHaveValue('Cherry Pit 5K');
+        await expect(page.locator('#racedate')).toHaveValue('2027-04-10');
+        await expect(page.locator('#distance')).toContainText('5k');
+        // Another day is another race
+        await page.locator('#racedate').fill('2027-04-11');
+        await page.locator('#time').pressSequentially('2211');
+        await expect(page.locator('#time')).toHaveValue('22:11');
+        await page.getByLabel('Overall place').fill('12');
+        await page.getByLabel('Overall finishers').fill('90');
+        await page.locator('#resultlink').fill('example.com/cherry');
+        const sent = page.waitForRequest(request => request.method() === 'POST' && request.url().endsWith('/api/result-submissions'));
+        await page.getByRole('button', { name: 'Submit Result' }).click();
+        const anyway = dialog(page).getByRole('button', { name: 'Send anyway' });
+        await expect(anyway.or(page.locator('.srf-success'))).toBeVisible();
+        if (await anyway.count()) await anyway.click();
+        expect((await sent).postDataJSON()).toMatchObject({ racename: 'Cherry Pit 5K', raceId: '', racedate: '2027-04-11', country: 'USA', state: 'MD', time: '22:11', overallrank: 12, overalltotal: 90, genderrank: null });
+        await expect(page.locator('.srf-success')).toBeVisible();
+        // The browser remembers who, on the other page too
+        await open(page, '/submit-volunteer');
+        await expect(page.locator('.submit-page')).toContainText('Robin Ashdown');
+
+        await loginAs('admin');
+        await open(page, '/result-submissions');
+        await expect(page.locator('ng-page')).toContainText('Cherry Pit 5K');
+        await expect(page.locator('ng-page')).toContainText('22:11');
+    });
+
+    test('someone not on the list reports a volunteer job', async ({ page, loginAs }) => {
+        await open(page, '/submit-volunteer');
+        await page.getByRole('button', { name: 'I\'m not on the list' }).click();
+        await page.getByRole('button', { name: 'Not on this list either?' }).click();
+        await page.locator('.srf-runner-name-input').fill('Sam Newcomer');
+        await page.locator('#event').fill('Browser Test Relay');
+        await page.locator('#jobdate').fill('2027-06-01');
+        await page.locator('.srf-chip').first().click();
+        await expect(page.locator('#description')).not.toHaveValue('');
+        await page.locator('.srf-chip').first().click();
+        await expect(page.locator('#description')).toHaveValue('');
+        await page.locator('#description').fill('Handed out bibs');
+        await page.getByRole('button', { name: 'Submit Volunteer Job' }).click();
+        await expect(page.locator('.srf-success')).toBeVisible();
+
+        await loginAs('admin');
+        await open(page, '/volunteer-submissions');
+        await expect(page.locator('ng-page')).toContainText('Browser Test Relay');
+        await expect(page.locator('ng-page')).toContainText('Sam Newcomer');
+    });
+
+    test('an admin saves the results read from a page, an odd distance with its length', async ({ page, loginAs, request }) => {
+        await loginAs('admin');
+        const row = (Place, Name, time) => ({ Place, Name, 'Net Time': time });
+        await page.route('**/api/extract-table', route => route.fulfill({ json: {
+            success: true, fetchedVia: 'direct', source: 'generic', sourceUrl: 'https://www.mcrrc.org/results/', pageTitle: 'Extractor Test Run Results', wholeField: true, headers: ['Place', 'Name', 'Net Time'],
+            data: [row('1', 'Someone Else', '31:01'), row('2', 'Marco Bellweather', '33:20'), row('3', 'Tess Calloway', '38:33'), row('4', 'Robin Ashdown', '40:50')]
+        } }));
+        await open(page, '/tools/result-extractor');
+        await page.locator('#urlInput').fill('https://example.com/results');
+        await page.getByRole('button', { name: 'Load Table' }).click();
+        const card = page.locator('#rx-map-card');
+        await expect(card).toBeVisible();
+        await page.getByRole('button', { name: 'Today' }).click();
+        await card.getByRole('button', { name: 'VA', exact: true }).click();
+        await choose(page.locator('.rx-racetype-row'), 'odd');
+        const distance = card.locator('.row', { hasText: 'Distance display name' }).locator('input');
+        await distance.nth(0).fill('6 miles');
+        await distance.nth(2).fill('6');
+        const results = page.locator('.rx-results-table tbody tr');
+        await expect(results.filter({ hasText: 'Tess Calloway' })).toBeVisible();
+        await results.filter({ hasText: 'Robin Ashdown' }).locator('input[type=checkbox]').first().uncheck();
+        const saving = page.waitForResponse(response => response.url().endsWith('/api/results/bulk'));
+        await page.getByRole('button', { name: /Save Selected/ }).click();
+        const saved = await saving;
+        expect(saved.status()).toBeLessThan(300);
+        expect(saved.request().postDataJSON().race).toMatchObject({ racename: 'Extractor Test Run', racedate: '2027-06-15T00:00:00.000Z', distanceName: '6 miles', racetype: { miles: 6, meters: 9656 }, location: { country: 'USA', state: 'VA' } });
+
+        await open(page, '/results?q=extractor');
+        await expect(page.locator('.race-list-row')).toHaveCount(1);
+        await page.locator('.race-expand-toggle').first().click();
+        const race = page.locator('.resultlistrow.expanded').first();
+        await expect(race.locator('.result-list-row')).toHaveCount(2);
+        await expect(race).toContainText('38:33');
+    });
+
+    test('only an admin opens the extractor', async ({ page, loginAs }) => {
+        await loginAs('member');
+        await page.goto('/tools/result-extractor');
+        await page.waitForURL('/');
     });
 });

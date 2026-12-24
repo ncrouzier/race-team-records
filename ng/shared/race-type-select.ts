@@ -12,7 +12,7 @@ import { SearchSelect } from './search-select';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DecimalPipe, Highlight, ReactiveFormsModule, SearchSelect],
     template: `
-        <app-search-select [formControl]="control()" [options]="types()" [text]="nameOf" [matches]="matches" [key]="idOf" [style.min-width]="minWidth()"
+        <app-search-select [formControl]="control()" [options]="types()" [text]="nameOf" [matches]="matches" [key]="idOf" [style.min-width]="minWidth()" [class]="selectClass()"
             label="Race type" placeholder="Select a race type" (picked)="picked.emit($event)">
             <ng-template #chosen let-type><div>{{ type.name }} <span [class]="surfaceClass(type)">({{ type.surface }})</span></div></ng-template>
             <ng-template #row let-type let-term="term">
@@ -35,6 +35,7 @@ export class RaceTypeSelect {
     readonly control = input.required<FormControl<RaceType | null>>();
     readonly types = input.required<readonly RaceType[]>();
     readonly minWidth = input('280px');
+    readonly selectClass = input('');
     // What the surface's color is named after it: road-col, or roadsurface
     readonly color = input<'-col' | 'surface'>('-col');
     readonly picked = output<RaceType>();

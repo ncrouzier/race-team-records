@@ -2,9 +2,7 @@ angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'Sy
 
     var factory = {};
     var results = Restangular.all('results');
-    var racetypes = Restangular.all('racetypes');
     var races = Restangular.all('races');
-    var systeminfos = Restangular.all('systeminfos');
 
     function isRestangularized(obj) {
         return obj && typeof obj.getRestangularUrl === 'function';
@@ -74,87 +72,6 @@ angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'Sy
         //     // console.log("done retrieve cache");
         //     return res;
         // }
-    };
-
-
-
-    //retrieve results
-    factory.getResults = function (params) {
-        return results.getList(params).then(function (results) {
-            return results;
-        });
-    };
-
-    /**
-     * Save multiple results in bulk
-     * @param {Array} resultsToSave - Array of results to save
-     * @param {Object} race - Race information
-     * @return {Promise} - Promise that resolves with the saved results
-     */
-    factory.saveResultsBulk = function (resultsToSave, race, seriesChoice) {
-        return Restangular.all('results/bulk').post({
-            results: resultsToSave,
-            race: race,
-            seriesChoice: seriesChoice
-        });
-    };
-
-    /**
-     * Save multiple results with bulk endpoint
-     * @param {Array} resultsToSave - Array of results to save
-     * @return {Promise} - Promise that resolves when all results are saved
-     */
-    factory.saveResults = function (resultsToSave, seriesChoice) {
-        // Extract race information from the first result
-        var race = null;
-        if (resultsToSave.length > 0 && resultsToSave[0].race) {
-            race = resultsToSave[0].race;
-        }
-
-        if (!race) {
-            NotificationService.showNotifiction(false, "No race information found in results");
-            return $q.reject(new Error("No race information found"));
-        }
-
-        // Save all results in one bulk request
-        return factory.saveResultsBulk(resultsToSave, race, seriesChoice).then(
-            function (response) {
-                if (response.success) {
-                    // Results already saved are skipped (app/resultDuplicates.js):
-                    // nothing saved at all is worth a warning, not a green tick
-                    NotificationService.showNotifiction(response.createdCount > 0, response.message || response.createdCount + " results saved successfully!");
-                    return resultsToSave; // Return the original results array
-                } else {
-                    NotificationService.showNotifiction(false, response.message || "Bulk save failed");
-                    return $q.reject(new Error(response.message || "Bulk save failed"));
-                }
-            },
-            function (error) {
-                var errorMessage = "Failed to save results";
-                if (error.data && error.data.error) {
-                    errorMessage = error.data.error;
-                } else if (error.data && error.data.details) {
-                    errorMessage = error.data.details;
-                }
-                NotificationService.showNotifiction(false, errorMessage);
-                return $q.reject(error);
-            }
-        );
-    };
-
-    //edit a result
-    factory.editResult = function (result) {
-        return result.save().then(
-            function (r) {
-                NotificationService.showNotifiction(true, "Result edited successfully!");
-                Analytics.event('admin_action', { action: 'result_edit' });
-                return r;
-            },
-            function (res) {
-                NotificationService.showNotifiction(false, (res.data && res.data.error) || "Error while editing result.");
-                console.log('Error: ' + res.status);
-            }
-        );
     };
 
     ///delete a result
@@ -416,19 +333,6 @@ angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'Sy
 
 
 
-
-    // =====================================
-    // RACETYPE API CALLS ==================
-    // =====================================
-
-    //retrieve racetypes
-    factory.getRaceTypes = function (params) {
-        return racetypes.getList(params).then(function (racetypes) {
-            return racetypes;
-        });
-    };
-
-    // (Adding, editing and removing them: ng/pages/race-types)
 
     // =====================================
     // RACE API =====================

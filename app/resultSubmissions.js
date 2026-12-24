@@ -1,5 +1,5 @@
 // Result submissions: a runner reports a race result on the public page
-// (public/views/submitResult.html), and an admin turns it into a result with the usual
+// (ng/pages/submit), and an admin turns it into a result with the usual
 // "Add result" form, filled in from the submission.
 //
 // Shared: Node requires it (app/resultSubmissionRoutes.js), and the browser

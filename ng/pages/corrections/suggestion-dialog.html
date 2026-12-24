@@ -1,0 +1,161 @@
+<div class="modal-header">
+    <h3 class="modal-title">{{ pending() ? 'Your correction request' : 'Suggest a correction' }}</h3>
+</div>
+
+<ng-template #before let-key>@if (changed().get(key); as was) {<div class="crq-was">{{ was }}</div>}</ng-template>
+<ng-template #clock let-time="time" let-key="key" let-short="short">
+    <div class="crq-time" [class.crq-changed]="changed().has(key)" [formGroup]="time">
+        <input type="number" min="0" class="form-control input-sm" formControlName="hours" placeholder="h">
+        <span>:</span>
+        <input type="number" min="0" max="59" class="form-control input-sm" formControlName="minutes" placeholder="m">
+        <span>:</span>
+        <input type="number" min="0" max="59" class="form-control input-sm" formControlName="seconds" placeholder="s">
+        @if (!short) {
+            <span>.</span>
+            <input type="number" min="0" max="99" class="form-control input-sm" formControlName="centiseconds" placeholder="cs">
+        }
+    </div>
+    <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: key }" />
+</ng-template>
+
+<form [formGroup]="form">
+<div class="modal-body crq-form">
+    <p class="text-muted">Change what is wrong and leave the rest. An admin reviews it before anything changes.</p>
+
+    <div class="crq-label">Runner{{ status().runners.length > 1 ? 's' : '' }}</div>
+    <div class="crq-readonly">
+        @for (one of status().runners; track $index) {<span>{{ one.firstname }} {{ one.lastname }}{{ $last ? '' : ', ' }}</span>}
+    </div>
+
+    <!-- ===== The race ===== -->
+    <h4 class="crq-section">The race</h4>
+    <div class="row">
+        <div class="col-sm-6 form-group">
+            <label for="crqName">Race name</label>
+            <input type="text" id="crqName" class="form-control input-sm" formControlName="racename" [maxlength]="MAX" [class.crq-changed]="changed().has('racename')">
+            <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: 'racename' }" />
+        </div>
+        <div class="col-sm-6 form-group">
+            <label for="crqDate">Date</label>
+            <input type="date" id="crqDate" class="form-control input-sm" formControlName="racedate" [class.crq-changed]="changed().has('racedate')">
+            <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: 'racedate' }" />
+        </div>
+        <div class="col-sm-6 form-group">
+            <label>Country</label>
+            <div [class.crq-changed-select]="changed().has('country')">
+                <app-place-select kind="countries" minWidth="100%" [control]="form.controls.country" />
+            </div>
+            <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: 'country' }" />
+        </div>
+        <div class="col-sm-6 form-group">
+            <label>State</label>
+            <div [class.crq-changed-select]="changed().has('state')">
+                <app-place-select kind="states" minWidth="100%" clearable [control]="form.controls.state" />
+            </div>
+            <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: 'state' }" />
+        </div>
+        <div class="col-sm-6 form-group">
+            <label for="crqDistance">Distance</label>
+            <input type="text" id="crqDistance" class="form-control input-sm" formControlName="distance" [maxlength]="MAX" [class.crq-changed]="changed().has('distance')"
+                placeholder="5k, 5.2 miles, about 10k...">
+            <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: 'distance' }" />
+        </div>
+        <div class="col-sm-6 form-group">
+            <label for="crqSurface">Surface</label>
+            <select id="crqSurface" class="form-control input-sm" formControlName="surface" [class.crq-changed]="changed().has('surface')">
+                <option value=""></option>
+                @for (surface of SURFACES; track surface) {<option [value]="surface">{{ surface }}</option>}
+            </select>
+            <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: 'surface' }" />
+        </div>
+    </div>
+
+    <!-- ===== The result ===== -->
+    <h4 class="crq-section">The result</h4>
+    <div class="row">
+        <div class="col-sm-6 form-group">
+            <label>Time</label>
+            <ng-container [ngTemplateOutlet]="clock" [ngTemplateOutletContext]="{ time: form.controls.time, key: 'time' }" />
+        </div>
+        <div class="col-sm-12 form-group">
+            <label for="crqLink">Result link</label>
+            <input type="text" id="crqLink" class="form-control input-sm" formControlName="resultlink" [maxlength]="MAX" [class.crq-changed]="changed().has('resultlink')">
+            <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: 'resultlink' }" />
+        </div>
+        <div class="col-sm-12 form-group">
+            <label for="crqComments">Comments <small class="crq-count">{{ comments().length }}/{{ MAX }}</small></label>
+            <input type="text" id="crqComments" class="form-control input-sm" formControlName="comments" [maxlength]="MAX" [class.crq-changed]="changed().has('comments')">
+            <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: 'comments' }" />
+        </div>
+    </div>
+
+    <div class="crq-box">
+        <div class="crq-label">Placement</div>
+        <table class="crq-table">
+            <thead><tr><th></th><th>Place</th><th>Out of</th></tr></thead>
+            <tbody>
+                @for (place of PLACES; track place.name) {
+                    <tr>
+                        <td>{{ place.name }}</td>
+                        @for (field of [place.rank, place.total]; track field) {
+                            <td>
+                                <input type="number" min="1" class="form-control input-sm" [formControlName]="field" [class.crq-changed]="changed().has(field)"
+                                    [attr.aria-label]="place.name + ($first ? ' place' : ' out of')">
+                                <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: field }" />
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== Legs (multisport only) ===== -->
+    @if (status().isMultisport && status().values.legs.length) {
+        <div class="crq-box">
+            <div class="crq-label">Legs <span class="crq-aside">a multisport race; the legs themselves can't be changed</span></div>
+            <table class="crq-table">
+                <thead><tr><th>Leg</th><th>Distance</th><th>Time</th></tr></thead>
+                <tbody formArrayName="legs">
+                    @for (leg of status().values.legs; track leg.order; let i = $index) {
+                        @let key = 'leg:' + leg.order;
+                        <tr [formGroupName]="i">
+                            <td [class.text-muted]="leg.isTransition">{{ leg.legName }}</td>
+                            <td>
+                                @if (leg.isTransition) {<span class="text-muted">—</span>}
+                                @else {
+                                    <input type="text" class="form-control input-sm" formControlName="distance" [maxlength]="MAX" [class.crq-changed]="changed().has(key + ':distance')"
+                                        [attr.aria-label]="leg.legName + ' distance'">
+                                }
+                                <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: key + ':distance' }" />
+                            </td>
+                            <td><ng-container [ngTemplateOutlet]="clock" [ngTemplateOutletContext]="{ time: form.controls.legs.controls[i].controls.time, key: key + ':time', short: true }" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <h4 class="crq-section">Anything else? <small class="crq-count">{{ noted().length }}/{{ MAX }}</small></h4>
+    <textarea class="form-control" rows="2" [formControl]="note" [maxlength]="MAX" aria-label="Anything else?"
+        placeholder="Anything that helps the admin check it, like a link to the official results"></textarea>
+
+    @if (blocked()) {
+        <div class="alert alert-info crq-error">
+            {{ blocked() }} sent a correction for this result a moment ago. It's waiting for an admin, so yours can't be sent.
+        </div>
+    }
+    @if (error()) {<div class="alert alert-danger crq-error">{{ error() }}</div>}
+</div>
+<div class="modal-footer">
+    @if (pending()) {<button type="button" class="btn btn-link text-danger pull-left" (click)="withdraw()" [disabled]="sending()">Withdraw request</button>}
+    <!-- (the page then shows the request that got there first) -->
+    <button type="button" class="btn btn-default" (click)="close(blocked() ? 'stale' : undefined)">{{ blocked() ? 'Close' : 'Cancel' }}</button>
+    {{ ' ' }}
+    @if (invalid()) {<span class="text-danger crq-invalid">Some values are out of range.</span>{{ ' ' }}}
+    <button type="button" class="btn btn-primary" (click)="send()" [disabled]="!canSend()">
+        {{ pending() ? 'Update suggestion' : 'Send suggestion' }}{{ changes().length ? ' (' + changes().length + ' change' + (changes().length === 1 ? '' : 's') + ')' : '' }}
+    </button>
+</div>
+</form>

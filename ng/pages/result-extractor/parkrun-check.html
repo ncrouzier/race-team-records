@@ -1,0 +1,77 @@
+<div class="rx-parkrun-bar">
+    <label for="rxParkrunDate">Results of</label>
+    <div appDatePicker class="rx-date rx-parkrun-date" fieldId="rxParkrunDate" label="Results of" placeholder="the latest event" [formControl]="day">
+        @if (checkedDay()) {<button type="button" class="btn btn-default" (click)="day.setValue(null)" appTooltip="Back to the latest event">Latest</button>}
+    </div>
+    <button type="button" class="mcrrc-btn" (click)="checkAll()" [disabled]="running() || !lines().length">
+        <i [class]="'fa ' + (running() ? 'fa-spinner fa-spin' : 'fa-refresh')"></i> Check all
+    </button>
+    @if (rule(); as rule) {<small class="rx-hint">Parkruns run {{ rule.minRuns }}+ times, or in the last {{ recentMonths() }} months.</small>}
+    @if (allRequests() !== null) {<small class="rx-hint rx-parkrun-total">Check all: {{ allRequests() }} request{{ allRequests() === 1 ? '' : 's' }} to parkrun</small>}
+</div>
+@if (loading()) {<div class="rx-hint"><i class="fa fa-spinner fa-spin"></i> Loading the parkruns…</div>}
+@if (error()) {<div class="alert alert-danger rx-alert">{{ error() }}</div>}
+@if (lines().length) {
+    <table class="table member-table rx-parkrun-table pc-table">
+        <tbody>
+            @for (line of lines(); track line.name) {
+                <tr [class.rx-parkrun-open]="current() === line.name">
+                    <td class="pc-main rx-parkrun-name">
+                        <strong>{{ line.name }}</strong>
+                        {{ ' ' }}
+                        <small class="rx-hint">{{ line.runs }} run{{ line.runs === 1 ? '' : 's' }}@if (line.lastEvent) {<span>,
+                            last saved #{{ line.lastEvent.eventNumber }} {{ line.lastDate | date:'MMM d, y':'UTC' }}</span>}</small>
+                    </td>
+                    <td class="pc-line rx-parkrun-status">
+                        @switch (line.status) {
+                            @case ('idle') {<span class="rx-hint">Not checked</span>}
+                            @case ('nolink') {<span class="rx-hint">No saved result links to its results page</span>}
+                            @case ('checking') {<span class="rx-hint"><i class="fa fa-spinner fa-spin"></i> Checking…</span>}
+                            @case ('noevent') {<span class="rx-hint">No event on {{ checkedDay() | date:'MMM d':'UTC' }}</span>}
+                            @case ('error') {<span><span class="site-tag site-tag-danger">Failed</span> {{ line.error }}</span>}
+                            @default {
+                                <span>
+                                    <a [href]="line.results!.resultUrl" target="_blank" rel="noopener">#{{ line.results!.eventNumber }}</a>,
+                                    {{ line.results!.raceDay | date:'MMM d':'UTC' }}
+                                    @if (line.status === 'added') {<span class="site-tag site-tag-success">Already added</span>}
+                                    @if (line.status === 'none') {<span class="site-tag">No team members</span>}
+                                    @if (line.status === 'found') {<span class="site-tag site-tag-info">{{ line.found!.length }} {{ line.found!.length === 1 ? 'member' : 'members' }}</span>}
+                                    {{ ' ' }}
+                                    @if (line.found?.length) {
+                                        <span class="rx-parkrun-names">
+                                            @for (one of line.found; track $index) {<span>{{ one.name }}
+                                                <small class="rx-hint">{{ timeText(one.time) }}</small>{{ $last ? '' : ', ' }}</span>}
+                                        </span>
+                                    }
+                                </span>
+                            }
+                        }
+                        {{ ' ' }}
+                        @if (line.requests && line.status !== 'checking') {
+                            <small class="rx-hint rx-parkrun-requests">
+                                {{ line.requests }} request{{ line.requests === 1 ? '' : 's' }} to parkrun
+                                @if (line.via) {
+                                    <span class="rx-parkrun-via" [class.is-direct]="line.via === 'parkrun-direct'"
+                                        [appTooltip]="line.via === 'parkrun-direct' ? 'The proxy was unavailable: asked parkrun directly' : 'Fetched through the parkrun proxy'">
+                                        {{ line.via === 'parkrun-direct' ? 'direct' : 'via proxy' }}
+                                    </span>
+                                }
+                            </small>
+                        }
+                    </td>
+                    <td class="pc-actions rx-parkrun-actions">
+                        <button type="button" class="mcrrc-btn" (click)="check(line)" [disabled]="!line.latestUrl || line.status === 'checking' || running()">
+                            <i class="fa fa-refresh"></i> Check
+                        </button>
+                        {{ ' ' }}
+                        @if (line.status === 'found') {
+                            <button type="button" class="mcrrc-btn is-on" (click)="open(line)">
+                                <i class="fa fa-arrow-down"></i> Open
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

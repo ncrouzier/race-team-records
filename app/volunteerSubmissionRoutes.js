@@ -86,7 +86,7 @@ module.exports = function (app) {
         return mongoose.isValidObjectId(id) ? VolunteerSubmission.findById(id) : null;
     }
 
-    // Public: what the submission page (views/submitVolunteer.html) offers:
+    // Public: what the submission page (ng/pages/submit) offers:
     // the roster, the recent races, the common jobs and the signed-in member
     app.get('/api/volunteer-submissions/form', route(async (req, res) => {
         const from = new Date(Date.now() - RECENT_RACE_DAYS * 86400000);

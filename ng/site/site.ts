@@ -17,6 +17,8 @@ export interface RequestOptions {
     data?: unknown;
     headers?: Record<string, string>;
     responseType?: 'blob';
+    // In milliseconds; then it fails, with status -1
+    timeout?: number;
 }
 
 // What the site's header shows (views/index.ejs)
@@ -56,10 +58,6 @@ export interface SiteBridge {
     // back is called.
     watchUnseen(callback: (count: number) => void): () => void;
     setUnseen(count: number): void;
-    // The form to suggest a correction, from what GET /api/results/:id/correction
-    // answered: 'sent', 'withdrawn', 'stale' when the result changed meanwhile,
-    // or nothing when cancelled
-    suggestCorrection(status: object): PromiseLike<string | null>;
     // One race with its results (fresh: not as this browser keeps it, after a
     // change), and one result with where it stands; null when there is none.
     // Never change anything in them.

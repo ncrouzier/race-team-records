@@ -269,8 +269,9 @@ function placeCell(rank?: number | null, total?: number | null): string {
         '<span style="font-style: italic;vertical-align: super;font-size: 0.6em;">' + ordinalSuffix(rank) + '</span></span></td>' : '<td></td>';
 }
 
-// With its styles in it: an email has no style sheet
-export function htmlReport(races: ReportRace[]): string {
+// With its styles in it: an email has no style sheet. `between` goes between
+// two races.
+export function htmlReport(races: ReportRace[], between = ''): string {
     return '<table style="width:400px;border:1px;border-collapse: collapse;color:#646464;">' + races.map(race =>
         '<thead><tr style="color: #FA4D19; font-size: 18px;border-bottom-width: 1px;border-bottom-style: dashed;"><th style="text-align:center;" colspan="5">' + escapeHtml(race.racename) + ' - ' + dayOf(race.racedate) +
         '</th></tr><tr style="color: #19c6fa; font-weight:bold"><th style="text-align:center;border-bottom: 1px solid #E6E6E6;font-size: 16px;" rowspan="2">Racer</th><th style="text-align:center;font-size: 14px;" colspan="3">Finish Place</th><th style="text-align:center;border-bottom: 1px solid #E6E6E6;font-size: 16px;" rowspan="2">Time</th></tr><tr style="border-bottom: 1px solid #E6E6E6;" ><th style="text-align:center;font-weight:normal;font-size:12px;">Age</th><th style="text-align:center;font-weight:normal;font-size:12px;">Gender</th><th style="text-align:center;font-weight:normal;font-size:12px;">Overall</th></tr></thead>' +
@@ -280,5 +281,5 @@ export function htmlReport(races: ReportRace[]): string {
                 placeCell(agerank, agetotal) + placeCell(genderrank, gendertotal) + placeCell(overallrank, overalltotal) +
                 '<td style="text-align: center;"><span style="cursor:pointer;" title="pace: ' + paceText(result.time, race.racetype.miles!) + '">' + timeText(result.time) + '</span></td></tr>';
         }).join('')
-    ).join('') + '</table><span style="color:#646464;font-size:12px;">See all results from the MCRRC racing team at <a href="http://raceteam.mcrrc.org" target="_blank">raceteam.mcrrc.org</a></span>';
+    ).join(between) + '</table><span style="color:#646464;font-size:12px;">See all results from the MCRRC racing team at <a href="http://raceteam.mcrrc.org" target="_blank">raceteam.mcrrc.org</a></span>';
 }

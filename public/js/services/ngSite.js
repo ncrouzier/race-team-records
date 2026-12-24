@@ -2,7 +2,7 @@
 // (docs/ANGULAR_MIGRATION.md). `site` is all that Angular uses of AngularJS:
 // ng/site/site.ts describes it, and the two must agree. open() is the other
 // way: a form of Angular's, from a page that is still AngularJS.
-angular.module('mcrrcApp').factory('ngSite', ['$http', '$q', '$rootScope', '$exceptionHandler', '$state', '$location', '$transitions', 'AuthService', 'NotificationService', 'Analytics', 'MembersService', 'VolunteerJobsService', 'ResultsService', 'SeriesService', 'MemberThumbsService', 'PageTitleService', 'ResultDetailService', 'CorrectionService', '$compile', function($http, $q, $rootScope, $exceptionHandler, $state, $location, $transitions, AuthService, NotificationService, Analytics, MembersService, VolunteerJobsService, ResultsService, SeriesService, MemberThumbsService, PageTitleService, ResultDetailService, CorrectionService, $compile) {
+angular.module('mcrrcApp').factory('ngSite', ['$http', '$q', '$rootScope', '$exceptionHandler', '$state', '$location', '$transitions', 'AuthService', 'NotificationService', 'Analytics', 'MembersService', 'VolunteerJobsService', 'ResultsService', 'SeriesService', 'MemberThumbsService', 'PageTitleService', 'ResultDetailService', '$compile', function($http, $q, $rootScope, $exceptionHandler, $state, $location, $transitions, AuthService, NotificationService, Analytics, MembersService, VolunteerJobsService, ResultsService, SeriesService, MemberThumbsService, PageTitleService, ResultDetailService, $compile) {
     var cachedLists = {
         members: function() { return MembersService.getMembersWithCacheSupport({}); },
         membersWithAwards: function() { return MembersService.getMembersWithCacheSupport({ select: 'firstname lastname username achievements sex pictureLink' }); },
@@ -73,9 +73,6 @@ angular.module('mcrrcApp').factory('ngSite', ['$http', '$q', '$rootScope', '$exc
         },
         setUnseen: function(count) {
             $rootScope.$evalAsync(function() { $rootScope.unseenActivityCount = count; });
-        },
-        suggestCorrection: function(status) {
-            return $q.when().then(function() { return CorrectionService.openRequestModal(status); }).catch(function() { return null; });
         },
         race: function(id, fresh) { return ResultsService.getRaceInfoById(id, { fresh: fresh }); },
         resultDetail: function(id) { return ResultDetailService.getDetail(id); },

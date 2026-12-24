@@ -9,6 +9,7 @@ import { placeBelow } from './place';
 // A date field: typed as 2027-06-15, or picked in the calendar its button
 // opens. Its value is a Day (days.ts) or null, never a Date.
 //   <p appDatePicker formControlName="jobDate" label="Job date"></p>
+// Buttons inside it go before the calendar's.
 @Component({
     selector: 'p[appDatePicker], div[appDatePicker]',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,9 +19,10 @@ import { placeBelow } from './place';
     ],
     host: { 'class': 'input-group' },
     template: `
-        <input #field type="text" class="form-control" [class.redbg]="marked()" autocomplete="off" [placeholder]="placeholder()" [attr.aria-label]="label()" [disabled]="disabled()"
+        <input #field type="text" class="form-control" [id]="fieldId()" [class.redbg]="marked()" autocomplete="off" [placeholder]="placeholder()" [attr.aria-label]="label()" [disabled]="disabled()"
             (input)="typed(field.value)" (blur)="touched()" (keydown)="key($event)">
         <span class="input-group-btn">
+            <ng-content />
             <button type="button" class="btn btn-default" aria-label="Open the calendar" [disabled]="disabled()" (click)="open()">
                 <i [class]="icon()"></i>
             </button>
@@ -30,6 +32,8 @@ import { placeBelow } from './place';
 export class DatePicker implements ControlValueAccessor, Validator, OnDestroy {
     readonly label = input('Date');
     readonly placeholder = input('');
+    // For a <label>
+    readonly fieldId = input('');
     // Red: to look at again
     readonly marked = input(false);
     readonly icon = input('glyphicon glyphicon-calendar');

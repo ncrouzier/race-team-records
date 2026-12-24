@@ -1,0 +1,115 @@
+<div class="jumbotron submit-page">
+    <div class="srf-wrap">
+
+        <div class="member-card srf-head">
+            <div class="member-card-header">
+                <h3><i class="fa fa-hand-paper-o"></i> Report a Volunteer Job</h3>
+            </div>
+            <p class="srf-subtitle">Thank you for volunteering! Tell us where you helped out and we'll add it to the team's volunteer record.
+                Raced instead? <a siteLink href="/submit-result">Submit your result</a>.</p>
+        </div>
+
+        @if (failed()) {<div class="alert alert-danger">The form could not be loaded. Please reload the page.</div>}
+        @else if (!data()) {<div class="srf-state text-muted"><i class="fa fa-spinner fa-spin"></i> Loading…</div>}
+
+        @if (submitted()) {
+            <div class="member-card srf-success">
+                <i class="fa fa-check-circle"></i>
+                <h3>Volunteer job received</h3>
+                <p>Thanks@if (firstName()) {<span>, {{ firstName() }}</span>}! An admin will add it to the site soon.</p>
+                <div class="srf-success-actions">
+                    <button type="button" class="member-primary-btn" (click)="another()"><i class="fa fa-plus"></i> Report another job</button>
+                    <a class="mcrrc-btn" siteLink href="/stats/volunteering">See the team's volunteering</a>
+                </div>
+            </div>
+        } @else if (data(); as data) {
+            <form class="member-card srf-card" [formGroup]="form" (ngSubmit)="submit()">
+
+                <!-- Volunteer -->
+                <div class="srf-section">
+                    <h4 class="srf-section-title"><i class="fa fa-user"></i> Who volunteered? <span class="srf-required">*</span></h4>
+                    <app-runner-picker [(runner)]="runner" [members]="data.members" [pastMembers]="past()" [error]="errors()['runner']" (touched)="fine('runner')" (changed)="check()" />
+                </div>
+
+                <!-- Event -->
+                <div class="srf-section">
+                    <h4 class="srf-section-title"><i class="fa fa-flag-checkered"></i> Where and when</h4>
+                    <div class="form-group" [class.has-error]="errors()['event']">
+                        <label class="srf-label" for="event">Race or event <span class="srf-required">*</span></label>
+                        <app-race-picker field="event" listId="event-list" hint="Start typing the race, or name the event…" [control]="form.controls.eventName"
+                            [races]="data.races" [linked]="!!race()" (picked)="pick($event)" (typed)="race.set(null)" />
+                        @if (race(); as race) {<div class="srf-linked"><i class="fa fa-check-circle"></i> Race on the site, {{ dayLabel(race.racedate) }}</div>}
+                        @else {<p class="help-block">Pick the race from the list if it's there. Anything else (a clinic, a group run…): just type its name.</p>}
+                        @if (errors()['event']) {<div class="srf-field-error">{{ errors()['event'] }}</div>}
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-7 form-group" [class.has-error]="errors()['jobDate']">
+                            <label class="srf-label" for="jobdate">Date you volunteered <span class="srf-required">*</span></label>
+                            <div class="srf-date-row">
+                                <input type="date" class="form-control" id="jobdate" formControlName="jobDate">
+                                <button type="button" class="mcrrc-btn srf-today" [class.is-on]="isToday()" [attr.aria-pressed]="isToday()" (click)="setToday()">Today</button>
+                            </div>
+                            @if (notRaceDay()) {
+                                <p class="help-block">
+                                    Not race day ({{ dayLabel(race()!.racedate) }}). That's fine for set-up or packet pickup.
+                                    <button type="button" class="srf-link-btn srf-inline" (click)="setDay(race()!.racedate)">Use race day</button>
+                                </p>
+                            }
+                            @if (errors()['jobDate']) {<div class="srf-field-error">{{ errors()['jobDate'] }}</div>}
+                        </div>
+                    </div>
+                    <!-- The volunteer picked wasn't on the team that day -->
+                    @if (existing().offTeam; as offTeam) {
+                        <div class="srf-note srf-note-warn">
+                            <i class="fa fa-exclamation-triangle"></i>
+                            <div>
+                                <strong>{{ offTeam.firstname }} wasn't on the team on {{ offTeam.on }}</strong>
+                                (member {{ offTeam.membership }}). The wrong name, or the wrong date?
+                                Only jobs done while on the team count for the team.
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Job -->
+                <div class="srf-section">
+                    <h4 class="srf-section-title"><i class="fa fa-hand-paper-o"></i> What did you do? <span class="srf-required">*</span></h4>
+                    @if (data.commonJobs.length) {
+                        <div class="srf-chips" role="group" aria-label="Common jobs">
+                            @for (job of data.commonJobs; track job) {
+                                <button type="button" class="mcrrc-btn srf-chip" [class.is-on]="has(job)" [attr.aria-pressed]="has(job)" (click)="toggle(job)">{{ job }}</button>
+                            }
+                        </div>
+                    }
+                    <div class="form-group" [class.has-error]="errors()['description']">
+                        <label class="sr-only" for="description">What did you do?</label>
+                        <textarea class="form-control" id="description" rows="3" formControlName="description" maxlength="1000"
+                            placeholder="e.g. Course marshal at mile 2, then helped take down the finish line."></textarea>
+                        <p class="help-block">Tap a common job, or describe it in your own words.</p>
+                        @if (errors()['description']) {<div class="srf-field-error">{{ errors()['description'] }}</div>}
+                    </div>
+
+                    @if (existing().jobs.length || existing().pending) {
+                        <div class="srf-note srf-note-warn">
+                            <i class="fa fa-exclamation-triangle"></i>
+                            @if (existing().jobs.length) {
+                                <div>
+                                    We already have a volunteer job for you on this day:
+                                    @for (job of existing().jobs; track $index) {<strong class="srf-existing">{{ job.eventName }}: {{ job.description }}</strong>}
+                                    If that's this one, there's no need to send it again.
+                                </div>
+                            } @else {<div>You already sent a volunteer job for this day. It's waiting to be added.</div>}
+                        </div>
+                    }
+                </div>
+
+                @if (error()) {<div class="alert alert-danger srf-alert">{{ error() }}</div>}
+
+                <button type="submit" class="member-primary-btn srf-submit" [disabled]="submitting()">
+                    <i [class]="'fa ' + (submitting() ? 'fa-spinner fa-spin' : 'fa-paper-plane')"></i> Submit Volunteer Job
+                </button>
+            </form>
+        }
+
+    </div>
+</div>

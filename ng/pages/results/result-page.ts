@@ -11,15 +11,13 @@ import { Tooltip } from '../../shared/tooltip';
 import { Api } from '../../site/api';
 import { SITE, USER } from '../../site/site';
 import { SiteLink } from '../../site/site-link';
+import { CorrectionForm, CorrectionStatus } from '../corrections/correction-form';
 import { ResultForms } from './forms/result-forms';
 import { earnedBy, namesOf } from './race';
 import {
     Detail, Equivalents, Population, barPath, distanceName, fasterThan, place, placementsOf, populationsOf, standingsOf, throughTheYears, timesTexts, versus
 } from './standing';
 import { timesChart } from './times-chart';
-
-// What the user may do about a mistake in it (app/correctionRequests.js)
-interface CorrectionStatus { role: 'can-send' | 'own-pending' | 'other-pending' | string; resultId?: string }
 
 const PHOTOS = 6;
 
@@ -34,6 +32,7 @@ export class ResultPage {
     private readonly site = inject(SITE);
     private readonly forms = inject(ResultForms);
     private readonly api = inject(Api);
+    private readonly corrections = inject(CorrectionForm);
     private readonly user = inject(USER);
     private readonly id = this.site.param('resultId')!;
 
@@ -118,13 +117,13 @@ export class ResultPage {
         if (status?.role !== 'can-send' && status?.role !== 'own-pending') return;
         this.site.track('correction_form_open', { pending: status.role === 'own-pending' });
         // Stale: an admin or a teammate got there first, so all of it may have changed
-        if (await this.site.suggestCorrection({ ...status, resultId: this.id }) === 'stale') await this.load();
+        if (await this.corrections.open(status) === 'stale') await this.load();
         await this.loadCorrection();
     }
 
     private async loadCorrection(): Promise<void> {
         try {
-            this.correction.set(await this.api.get<CorrectionStatus>('results/' + this.id + '/correction'));
+            this.correction.set(await this.corrections.status(this.id));
         } catch {
             this.correction.set(null);
         }

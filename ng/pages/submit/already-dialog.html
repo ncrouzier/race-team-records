@@ -1,0 +1,66 @@
+@let there = existing();
+<div class="modal-header">
+    <h4 class="modal-title">
+        <i class="fa fa-exclamation-triangle srf-already-icon"></i>
+        @if (there.inRace.length) {<span>This result is already on the site</span>}
+        @else if (there.results.length) {<span>We already have a result for {{ firstName() }} that day</span>}
+        @else if (there.pending) {<span>A result for that day is already waiting</span>}
+        @else {<span>{{ there.offTeam?.firstname }} wasn't on the team that day</span>}
+    </h4>
+</div>
+
+<div class="modal-body">
+    <!-- Not on the team on the race day: the wrong name, or the wrong date? -->
+    @if (there.offTeam; as offTeam) {
+        <p class="srf-offteam">
+            <strong>{{ offTeam.firstname }} wasn't on the team on {{ offTeam.on }}</strong>
+            (member {{ offTeam.membership }}). Only results run while on the team count for the team:
+            check the name and the date.
+        </p>
+    }
+    @if (list().length) {
+        <ul class="srf-already-list">
+            @for (one of list(); track one._id) {
+                <li><a [href]="'/results/' + one._id" target="_blank">{{ one.racename }}</a>{{ one.distance ? ', ' + one.distance : '' }} in <strong>{{ one.time }}</strong></li>
+            }
+        </ul>
+    }
+    @if (there.pending; as pending) {
+        <p>
+            {{ pending === 1 ? 'A result' : pending + ' results' }} for {{ firstName() }} on this day
+            {{ pending === 1 ? 'was' : 'were' }} already sent and {{ pending === 1 ? 'is' : 'are' }} waiting
+            for an admin to add {{ pending === 1 ? 'it' : 'them' }}.
+        </p>
+    }
+    <!-- Wrong? A correction, not a second result -->
+    @if (there.inRace.length) {
+        <p class="srf-already-fix">
+            @switch (role()) {
+                @case ('can-send') {
+                    <span>If something in it is wrong,
+                        <a href="" (click)="correct($event)">suggest a correction</a> instead of sending a second result.</span>
+                }
+                @case ('own-pending') {
+                    <span>You already suggested a correction to it, waiting for an admin:
+                        <a href="" (click)="correct($event)">update it</a> rather than send a second result.</span>
+                }
+                @case ('other-pending') {<span>A teammate's correction to it is waiting for an admin.</span>}
+                @case ('signed-out') {
+                    <span>If something in it is wrong,
+                        <a siteLink href="/login" (click)="close()">log in</a> to suggest a correction instead of sending a second result.</span>
+                }
+                @default {<span>If something in it is wrong, a correction is better than a second result.</span>}
+            }
+        </p>
+    }
+    <p class="srf-already-question">
+        <strong>{{ list().length || there.pending ? 'Send this one anyway, as a different result?' : 'Send it anyway?' }}</strong>
+    </p>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-default" (click)="close()" autoFocus>Don't send</button>
+    <button type="button" class="btn btn-primary" (click)="close('send')">
+        <i class="fa fa-paper-plane"></i> Send anyway
+    </button>
+</div>

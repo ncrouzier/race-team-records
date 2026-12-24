@@ -102,7 +102,7 @@ async function popularRacetypeIds() {
     if (Date.now() - popular.at < POPULAR_MS) return popular.ids;
     const counts = await Race.aggregate([
         { $group: { _id: '$racetype._id', count: { $sum: 1 } } },
-        { $sort: { count: -1 } },
+        { $sort: { count: -1, _id: 1 } },
         // Room for variable types, which the page leaves out
         { $limit: POPULAR_COUNT * 2 }
     ]);
@@ -167,7 +167,7 @@ module.exports = function (app) {
         return mongoose.isValidObjectId(id) ? ResultSubmission.findById(id) : null;
     }
 
-    // Public: what the submission page (views/submitResult.html) offers: the
+    // Public: what the submission page (ng/pages/submit) offers: the
     // roster, the distances (the most raced first) and the signed-in member
     app.get('/api/result-submissions/form', route(async (req, res) => {
         const from = new Date(Date.now() - RECENT_RACE_DAYS * 86400000);

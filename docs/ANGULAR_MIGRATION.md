@@ -5,11 +5,10 @@ a time, with both running side by side, and must **look and work the same**
 throughout. This document says how it works, how to move a page, what is done
 and what is left. Keep it up to date with every page.
 
-**Status (December 23, 2026):** 55 pages moved: the pilot (Race Types), batches 1
-to 6 (account and contact pages, admin, public pages, members, stats) and three of
-the four parts of batch 7 (races, results, records, the lists of results with their
-filters, and the forms for results and races). Next: the fourth part of batch 7,
-at high effort.
+**Status (December 23, 2026):** 59 pages moved: the pilot (Race Types) and
+batches 1 to 7 (account and contact pages, admin, public pages, members, stats,
+results). Only Home, the menus and the addresses are still AngularJS. Next: batch 8,
+the end, at high effort.
 
 ## How the two run together
 
@@ -61,8 +60,8 @@ exactly as before and never downloads Angular.
   AngularJS, reaches them through `ngSite.open()`, by the names `ResultsService` always had.
   The request or submission passed is shown above the form, whose tick boxes write
   in that object (`keepOpen`, `addPhotoLink`).
-- **The form to suggest a correction** (`site.suggestCorrection()`) waits for the
-  fourth part of batch 7, with Submit result, which shares its parts.
+- **The form to suggest a correction** is opened with `CorrectionForm`
+  (`ng/pages/corrections/correction-form.ts`), from a result and from Submit result.
 - **Filters in the address.** A page writes them with `site.setParams()` and reads
   them again in `site.watchParams()`, which is told of every change but its own
   (another link to the page one is on). They wait for the link that opened the
@@ -129,9 +128,9 @@ In `ng/shared/`. Each file starts with an example.
 | The legs of a multisport result | `legs-dialog.ts` | `resultDetailsModal`, which stays for Home |
 | A row lit under the pointer | `hover-lit.ts` | `ng-class="{hoverlistbg: hover}"` |
 | A photo to upload: its checks and size | `photo.ts` | Copied in each form |
-| Whole numbers only, up to a most | `digits.ts` | `only-digits`, `only-digits-for-min-sec`... |
+| Whole numbers only, up to a most | `digits.ts` | `only-digits`, `only-digits-for-min-sec`... (removed) |
 | Pick a race type, a country, a state | `race-type-select.ts`, `place-select.ts` | The same `ui-select`, copied in each view |
-| Reading a results page: columns, names, times | `extraction.ts` | `ResultExtractionService` |
+| Reading a results page: columns, names, times | `extraction.ts` | `ResultExtractionService` (removed) |
 | Form fields | `fields.ts` | `required`, `ng-minlength`... |
 
 **Dates.** The database keeps a race day as midnight UTC, which is the evening
@@ -517,6 +516,30 @@ In `ng/pages/results/forms/`, downloaded when first opened.
   17,000 cases.
 - `race-fields.ts` and `series-picker.ts` are shared by both forms.
 
+### Submitting, the correction form, the extractor
+
+| Page or form | Date | Differences |
+|---|---|---|
+| Submit result | Dec 23, 2026 | A place of 0 or 1.5 is refused ("Whole numbers only."); it was left out without a word |
+| Submit volunteer | Dec 23, 2026 | None |
+| "Suggest a correction" | Dec 23, 2026 | None |
+| Result extractor | Dec 23, 2026 | An odd distance picked from the suggestions is saved with its length. The warning that the page has another date shows the right day (it was one early). A part of a time that is emptied stays empty. "Saving..." no longer shows while a table loads. Those who are not admins go to the home page |
+| `/mcrrcreport?from=&to=`, results to paste in an email | Dec 23, 2026 | Works again: the server never answered its request, whose `sort` ended with a space |
+
+Compared with the old code on the real data: the list of distances, the races and the
+names proposed as one types (1,660 cases), and the team found in 5,998 rows of results.
+
+- `submit.ts`, `suggestion.ts` and `extractor.ts` hold the rules, without Angular:
+  `tests/ngSubmitPages.test.js`. The pages send for real in `behaviour.spec.js`.
+- `OpenList` (`open-list.ts`) is the keyboard and mouse of a list under a field, for
+  the names, races and distances.
+- The distances raced equally often now always come in the same order (server).
+- A visitor gets the form for corrections and the submit pages without the extractor.
+- The runner style picker (`RunnerStyleCtrl.js`) stays with the podium that opens
+  it, on Home: both move in batch 8.
+- **For batch 8:** `GET /api/results` with a `sort` the database refuses (a trailing
+  space is enough) never answers. Nothing on the site sends one any more.
+
 ## What is left
 
 "Effort" is the Claude Code effort level suggested for the work (`/effort`).
@@ -526,9 +549,8 @@ In `ng/pages/results/forms/`, downloaded when first opened.
 | Part | Needed by | Effort |
 |---|---|---|
 | ~~Date picker, tooltips, paging, lists of members and races~~ (done) | Most forms and lists | |
-| Searchable list: photos in the rows (the "x" to clear and several choices are done) | Filters | Medium |
-| Filters (`filters.js`, 1,400 lines: ages, ranks and more; times, paces and places are done) | Nearly every page | High: port with unit tests against the current results |
-| Cached data (`DataCacheService`, `staleCache`) and `ResultsService`, `MembersService` | Members, results, stats | High |
+| Filters (`filters.js`: those only Home still uses; the others are removed) | Home | Medium |
+| Cached data (`DataCacheService`, `staleCache`) and `ResultsService`, `MembersService`, reached through `site` until then | Every page | High |
 | ~~Charts and maps~~ (done, except the pace tool's weather map) | Stats, members | |
 | The Stats frame: its tabs, their underline and the swipe (`navTabs`) | Batch 8, with the router | Medium |
 
@@ -542,5 +564,5 @@ In `ng/pages/results/forms/`, downloaded when first opened.
 | ~~4. Public reading~~ (done) | About age grading, Tools (2), Age and Year records, Series, Awards, Not a Cult | Medium |
 | ~~5. Members~~ (done) | Member list, bio, records, volunteer jobs, stats, head to head, year in review, and the member, bio and photo forms | High |
 | ~~6. Stats~~ (done, except the tabs) | Team, Volunteering, maps, Participation, Members, Progress map | High |
-| 7. Results, in four parts | ~~1. A race, a result, the Records list~~ (done). ~~2. Results by race and by result, with their filters~~ (done). ~~3. The result and race forms~~ (done). 4. Submit result, Submit volunteer, Result extractor, the correction form | High: the largest and most used |
-| 8. The end | Home, menus, routes to Angular's router; remove AngularJS, bower and their libraries | High |
+| ~~7. Results~~ (done) | A race, a result, the Records list; results by race and by result, with their filters; the result and race forms; Submit result, Submit volunteer, Result extractor, the correction form | High |
+| 8. The end | Home (with its race list, podium and runner style picker), menus, routes to Angular's router; remove AngularJS, bower and their libraries | High |

@@ -146,7 +146,7 @@ function toExtraction(payload) {
         data: data,
         pageTitle: payload.raceName || 'Athlinks race',
         raceDay: eventDay(firstStart),
-        // In miles, which the distance guess reads (ResultExtractionService)
+        // In miles, which the distance guess reads (ng/shared/extraction.ts)
         distance: meters > 0 ? (meters / 1609.344).toFixed(2) + ' miles' : null,
         total: total || data.length,
         truncated: total > 0 && data.length < total,

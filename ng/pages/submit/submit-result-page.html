@@ -1,0 +1,237 @@
+<div class="jumbotron submit-page">
+    <div class="srf-wrap">
+
+        <div class="member-card srf-head">
+            <div class="member-card-header">
+                <h3><i class="fa fa-flag-checkered"></i> Submit a Result</h3>
+            </div>
+            <p class="srf-subtitle">Good racing! Tell us how your race went and we'll add it to the team's results.
+                Volunteered instead? <a siteLink href="/submit-volunteer">Report a volunteer job</a>.</p>
+        </div>
+
+        @if (failed()) {<div class="alert alert-danger">The form could not be loaded. Please reload the page.</div>}
+        @else if (!data()) {<div class="srf-state text-muted"><i class="fa fa-spinner fa-spin"></i> Loading…</div>}
+
+        @if (submitted()) {
+            <div class="member-card srf-success">
+                <i class="fa fa-check-circle"></i>
+                <h3>Result received</h3>
+                <p>Thanks@if (firstName()) {<span>, {{ firstName() }}</span>}! An admin will add it to the site soon.</p>
+                <div class="srf-success-actions">
+                    <button type="button" class="member-primary-btn" (click)="another()"><i class="fa fa-plus"></i> Submit another result</button>
+                    <a class="mcrrc-btn" siteLink href="/results">See the team's results</a>
+                </div>
+            </div>
+        } @else if (data(); as data) {
+            <form class="member-card srf-card" [formGroup]="form" (ngSubmit)="submit()">
+                @let wrong = errors();
+                @let is = values();
+
+                <!-- Runner -->
+                <div class="srf-section">
+                    <h4 class="srf-section-title"><i class="fa fa-user"></i> Who ran? <span class="srf-required">*</span></h4>
+                    <app-runner-picker [(runner)]="runner" [members]="data.members" [pastMembers]="past()" [error]="wrong['runner']" (touched)="fine('runner')" (changed)="check()" />
+                </div>
+
+                <!-- Race -->
+                <div class="srf-section">
+                    <h4 class="srf-section-title"><i class="fa fa-flag-checkered"></i> The race</h4>
+                    <div class="form-group" [class.has-error]="wrong['racename']">
+                        <label class="srf-label" for="racename">Race name <span class="srf-required">*</span></label>
+                        <app-race-picker field="racename" listId="race-list" hint="Start typing the race, e.g. Turkey Chase 10K" [control]="form.controls.racename"
+                            [races]="data.races ?? []" [linked]="!!race()" (picked)="pick($event)" (typed)="unlink()" />
+                        @if (race(); as race) {<div class="srf-linked"><i class="fa fa-check-circle"></i> Race on the site, {{ dayLabel(race.racedate) }}</div>}
+                        @else {<p class="help-block">A teammate's race already on the site? Pick it from the list. Otherwise, just type its name.</p>}
+                        @if (wrong['racename']) {<div class="srf-field-error">{{ wrong['racename'] }}</div>}
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6 form-group" [class.has-error]="wrong['racedate']">
+                            <label class="srf-label" for="racedate">Date <span class="srf-required">*</span></label>
+                            <div class="srf-date-row">
+                                <input type="date" class="form-control" id="racedate" formControlName="racedate">
+                                <button type="button" class="mcrrc-btn srf-today" [class.is-on]="isToday()" [attr.aria-pressed]="isToday()" (click)="setToday()">Today</button>
+                            </div>
+                            @if (wrong['racedate']) {<div class="srf-field-error">{{ wrong['racedate'] }}</div>}
+                        </div>
+                        <div class="col-sm-6 form-group" [class.has-error]="wrong['country']">
+                            <label class="srf-label" for="country">Country <span class="srf-required">*</span></label>
+                            <select class="form-control" id="country" formControlName="country">
+                                <option value="USA">United States</option>
+                                @for (one of countries; track one.code) {<option [value]="one.code">{{ one.name }}</option>}
+                            </select>
+                            @if (wrong['country']) {<div class="srf-field-error">{{ wrong['country'] }}</div>}
+                        </div>
+                    </div>
+                    @if (is.country === 'USA') {
+                        <div class="form-group" [class.has-error]="wrong['state']">
+                            <label class="srf-label" for="state">State <span class="srf-required">*</span></label>
+                            <div class="srf-state-row">
+                                <div class="srf-quick" role="group" aria-label="Nearby states">
+                                    @for (code of QUICK_STATES; track code) {
+                                        <button type="button" class="mcrrc-btn srf-quick-btn" [class.is-on]="is.state === code" [attr.aria-pressed]="is.state === code"
+                                            (click)="form.controls.state.setValue(code)">{{ code }}</button>
+                                    }
+                                </div>
+                                <select class="form-control srf-state-select" id="state" formControlName="state">
+                                    <option value="">Select…</option>
+                                    @for (one of states; track one.code) {<option [value]="one.code">{{ one.name }}</option>}
+                                </select>
+                            </div>
+                            @if (wrong['state']) {<div class="srf-field-error">{{ wrong['state'] }}</div>}
+                        </div>
+                    }
+                </div>
+
+                <!-- Result -->
+                <div class="srf-section">
+                    <h4 class="srf-section-title"><i class="fa fa-clock-o"></i> Your result</h4>
+                    <div class="row">
+                        <div class="col-sm-6 form-group" [class.has-error]="wrong['distance'] && is.racetypeId !== OTHER">
+                            <label class="srf-label" for="distance">Distance and surface <span class="srf-required">*</span></label>
+                            <app-distance-picker [chosen]="is.racetypeId" (chosenChange)="setDistance($event)" [types]="data.racetypes" [popular]="data.popularRacetypeIds" />
+                            <p class="help-block">Not in the list? Pick <strong>Other</strong> and describe it.</p>
+                            @if (wrong['distance'] && is.racetypeId !== OTHER) {<div class="srf-field-error">{{ wrong['distance'] }}</div>}
+                        </div>
+                        <div class="col-sm-6 form-group" [class.has-error]="wrong['time']">
+                            <label class="srf-label" for="time">Finish time <span class="srf-required">*</span></label>
+                            <input type="text" class="form-control srf-time" id="time" formControlName="time"
+                                placeholder="e.g. 35:54" inputmode="decimal" autocomplete="off" maxlength="12">
+                            <p class="help-block">Net (chip) time. Type the digits: <strong>3554</strong> becomes 35:54.</p>
+                            @if (wrong['time']) {<div class="srf-field-error">{{ wrong['time'] }}</div>}
+                        </div>
+                    </div>
+                    @if (is.racetypeId === OTHER) {
+                        <div>
+                            <div class="form-group" [class.has-error]="wrong['distance']">
+                                <label class="srf-label" for="distance-text">What was the distance? <span class="srf-required">*</span></label>
+                                <input type="text" class="form-control" id="distance-text" formControlName="distanceText" maxlength="300"
+                                    placeholder="e.g. Sprint triathlon, 7.2 mile trail race">
+                                @if (wrong['distance']) {<div class="srf-field-error">{{ wrong['distance'] }}</div>}
+                            </div>
+                            <div class="form-group">
+                                <label class="srf-label" for="splits">Splits <span class="srf-optional">optional</span></label>
+                                <input type="text" class="form-control" id="splits" formControlName="splits" maxlength="300"
+                                    placeholder="e.g. swim 13:20, T1 1:30, bike 38:05, T2 0:55, run 21:10">
+                            </div>
+                        </div>
+                    }
+
+                    @let there = existing();
+                    <!-- The runner picked wasn't on the team that day -->
+                    @if (there.offTeam; as offTeam) {
+                        <div class="srf-note srf-note-warn">
+                            <i class="fa fa-exclamation-triangle"></i>
+                            <div>
+                                <strong>{{ offTeam.firstname }} wasn't on the team on {{ offTeam.on }}</strong>
+                                (member {{ offTeam.membership }}). The wrong name, or the wrong date?
+                                Only results run while on the team count for the team.
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Their result in the race they picked is in already -->
+                    @if (there.inRace.length) {
+                        <div class="srf-note srf-note-found">
+                            <i class="fa fa-check-circle"></i>
+                            <div>
+                                <strong>This result is already on the site:</strong>
+                                @for (one of there.inRace; track one._id) {
+                                    <span class="srf-existing">
+                                        <a [href]="'/results/' + one._id" target="_blank">{{ one.racename }}{{ one.distance ? ', ' + one.distance : '' }} in {{ one.time }}</a>
+                                    </span>
+                                }
+                                No need to send it again.
+                                @switch (correction()?.role) {
+                                    @case ('can-send') {
+                                        <span>Something wrong with it?
+                                            <button type="button" class="srf-link-btn srf-inline" (click)="suggest()">Suggest a correction</button></span>
+                                    }
+                                    @case ('own-pending') {
+                                        <span>You suggested a correction, waiting for an admin.
+                                            <button type="button" class="srf-link-btn srf-inline" (click)="suggest()">Update it</button></span>
+                                    }
+                                    @case ('other-pending') {<span>A teammate's correction to it is waiting for an admin.</span>}
+                                    @case ('signed-out') {<span>Something wrong with it? <a siteLink href="/login">Log in</a> to suggest a correction.</span>}
+                                }
+                            </div>
+                        </div>
+                    } @else if (there.results.length || there.pending) {
+                        <div class="srf-note srf-note-warn">
+                            <i class="fa fa-exclamation-triangle"></i>
+                            @if (there.results.length) {
+                                <div>
+                                    We already have a result for you on this day:
+                                    @for (one of there.results; track one._id) {
+                                        <strong class="srf-existing">{{ one.racename }}{{ one.distance ? ', ' + one.distance : '' }} in {{ one.time }}</strong>
+                                    }
+                                    If that's this race, there's no need to send it again.
+                                </div>
+                            } @else {<div>You already sent a result for this day. It's waiting to be added.</div>}
+                        </div>
+                    }
+                </div>
+
+                <!-- Places -->
+                <div class="srf-section">
+                    <h4 class="srf-section-title"><i class="fa fa-trophy"></i> Places <span class="srf-optional">optional</span></h4>
+                    <p class="srf-hint">Proud of where you finished? You should be. Fill in what you know.</p>
+                    <div class="srf-places" formGroupName="ranking">
+                        @for (place of PLACES; track place.rank) {
+                            <div class="srf-place" [class.has-error]="wrong[place.rank]">
+                                <span class="srf-place-label">{{ place.label }}</span>
+                                <input type="number" min="1" step="1" inputmode="numeric" class="form-control" [attr.aria-label]="place.label + ' place'"
+                                    placeholder="place" [formControlName]="place.rank">
+                                <span class="srf-place-of">of</span>
+                                <input type="number" min="1" step="1" inputmode="numeric" class="form-control" [attr.aria-label]="place.label + ' finishers'"
+                                    placeholder="finishers" [formControlName]="place.total">
+                                @if (wrong[place.rank]) {<div class="srf-field-error srf-place-error">{{ wrong[place.rank] }}</div>}
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Links -->
+                <div class="srf-section">
+                    <h4 class="srf-section-title"><i class="fa fa-link"></i> Links</h4>
+                    <div class="form-group" [class.has-error]="wrong['resultlink']">
+                        <label class="srf-label" for="resultlink">Official results @if (!is.noResultLink) {<span class="srf-required">*</span>}</label>
+                        <input type="text" class="form-control" id="resultlink" formControlName="resultlink" placeholder="https://…" inputmode="url" autocomplete="off" spellcheck="false">
+                        <div class="checkbox srf-check">
+                            <label><input type="checkbox" formControlName="noResultLink"> No results online</label>
+                        </div>
+                        @if (wrong['resultlink']) {<div class="srf-field-error">{{ wrong['resultlink'] }}</div>}
+                    </div>
+                    <div class="form-group" [class.has-error]="wrong['photoLink']">
+                        <label class="srf-label" for="photolink">Photo gallery <span class="srf-optional">optional</span></label>
+                        <input type="text" class="form-control" id="photolink" formControlName="photoLink" placeholder="https://…" inputmode="url" autocomplete="off" spellcheck="false">
+                        <p class="help-block">For races outside MCRRC: a link to the race's photos, to share on the site.</p>
+                        @if (wrong['photoLink']) {<div class="srf-field-error">{{ wrong['photoLink'] }}</div>}
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="srf-section">
+                    <h4 class="srf-section-title"><i class="fa fa-comment-o"></i> Anything to add? <span class="srf-optional">optional</span></h4>
+                    <div class="form-group">
+                        <label class="srf-label" for="comments">Remarks</label>
+                        <textarea class="form-control" id="comments" rows="2" formControlName="comments" maxlength="1000"
+                            placeholder="e.g. Hot and hilly! First race back from injury."></textarea>
+                        <p class="help-block">Shown next to your result on the site.</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="srf-label" for="highlight">Feature it in the Ins &amp; Outs highlights?</label>
+                        <textarea class="form-control" id="highlight" rows="2" formControlName="highlight" maxlength="1000"
+                            placeholder="What makes it special? A PR, a podium, a comeback…"></textarea>
+                        <p class="help-block">For the club newsletter. Not shown on the site.</p>
+                    </div>
+                </div>
+
+                @if (error()) {<div class="alert alert-danger srf-alert">{{ error() }}</div>}
+
+                <button type="submit" class="member-primary-btn srf-submit" [disabled]="submitting()">
+                    <i [class]="'fa ' + (submitting() ? 'fa-spinner fa-spin' : 'fa-paper-plane')"></i> Submit Result
+                </button>
+            </form>
+        }
+    </div>
+</div>

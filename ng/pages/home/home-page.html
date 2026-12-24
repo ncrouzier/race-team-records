@@ -1,0 +1,246 @@
+<div class="jumbotron ">
+
+    @if (reviewYear && known() && !me()) {
+    <div class="feed-card yir-promo">
+        <div class="yir-promo-text">
+            <i class="fa fa-star"></i>
+            <span><strong>{{ reviewYear }} in review</strong> is here: the team's year in numbers.</span>
+        </div>
+        <div class="yir-promo-links">
+            <a class="member-primary-btn" siteLink [href]="'/stats/year-in-review/' + reviewYear">The team's year</a>
+        </div>
+    </div>
+    }
+
+    <!-- A member's own card -->
+    @if (me(); as me) {
+    <div class="feed-card feed-card-dashboard">
+        <div class="feed-card-header">
+            <h4>
+                <i class="fa fa-user-circle-o"></i> Welcome back, {{ me.firstname }}!
+                <a siteLink [href]="'/members/' + me.username" class="feed-card-action">My Page
+                    &raquo;</a>
+            </h4>
+        </div>
+        @if (reviewYear) {<a class="yir-promo yir-promo-dashboard" siteLink [href]="'/members/' + me.username + '/year-in-review/' + reviewYear"
+            track="stats_drilldown" [trackParams]="{ panel: 'home_year_in_review' }">
+            <span class="yir-promo-text">
+                <i class="fa fa-star"></i>
+                <span><strong>Your {{ reviewYear }} in review</strong> is here: your races, personal bests and highlights.</span>
+            </span>
+            <span class="member-primary-btn">See my year &raquo;</span>
+        </a>}
+        <div class="feed-card-body">
+            <div class="row dashboard-grid">
+                <div class="col-sm-4 dashboard-col">
+                    <div class="dashboard-section-title"><i class="fa fa-flag-checkered"></i> Latest Race</div>
+                    @if (latest(); as latest) {
+                    <div class="dashboard-section-body">
+                        <!-- Their own result in that race, not the race -->
+                        <a class="dashboard-link" siteLink [href]="'/results/' + latest.result._id" title="Open your result"
+                            track="stats_drilldown" [trackParams]="{ panel: 'home_latest_race' }">
+                            <b>{{ latest.race.racename }}</b>
+                        </a>
+                        <div class="feed-meta">{{ latest.race.racedate | date:'mediumDate':'UTC' }}</div>
+                        <div class="dashboard-stat-line">
+                            Time: <span class="time">{{ timeText(latest.result.time) }}</span>
+                            @if (latest.result.agegrade) {<span> &middot; AG: <b>{{ latest.result.agegrade }}%</b></span>}
+                        </div>
+                    </div>
+                    } @else if (latest() === null) {
+                    <p class="feed-empty feed-empty-inline">No race results
+                        yet.</p>
+                    }
+                </div>
+
+                @if (check(); as check) {
+                <div class="col-sm-8 dashboard-col">
+                    <div class="dashboard-section-title"><i class="fa fa-check-square-o"></i> {{ year }}
+                        Requirements</div>
+                    <div class="row dashboard-section-body">
+                        <div class="col-sm-6 requirement-block" [class]="check.meetsRaces ? 'requirement-met' : 'requirement-unmet'">
+                            <div class="requirement-icon">
+                                <i class="fa" [class]="check.meetsRaces ? 'fa-check-circle' : 'fa-circle-o'"></i>
+                            </div>
+                            <div class="requirement-content">
+                                <div class="requirement-label">Races</div>
+                                <div class="requirement-value">
+                                    {{ check.raceCount }} <span class="requirement-target">/ {{ check.minRaceCount }}</span>
+                                </div>
+                                <div class="requirement-sub">
+                                    {{ check.volunteerJobCount }} volunteer
+                                    job{{ check.volunteerJobCount === 1 ? '' : 's' }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 requirement-block" [class]="check.meetsAgeGrade ? 'requirement-met' : 'requirement-unmet'">
+                            <div class="requirement-icon">
+                                <i class="fa" [class]="check.meetsAgeGrade ? 'fa-check-circle' : 'fa-circle-o'"></i>
+                            </div>
+                            <div class="requirement-content">
+                                <div class="requirement-label">Age Grade {{ check.standardRules.minAgeGrade }}%+</div>
+                                <div class="requirement-value">
+                                    {{ check.qualifyingCount }} <span class="requirement-target">/ {{ check.standardRules.minQualifying }}
+                                        result{{ check.standardRules.minQualifying === 1 ? '' : 's' }}</span>
+                                </div>
+                                @if (check.standardRules.minLong > 0) {<div class="requirement-sub">
+                                    <i class="fa" [class]="check.meetsLong ? 'fa-check' : 'fa-times'"></i>
+                                    one 5k or longer
+                                </div>}
+                                <div class="requirement-sub">
+                                    Best: <span>{{ check.maxAgeGrade }}{{ check.maxAgeGrade === 'N/A' ? '' : '%' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- On the team before 2027, in 2027: next year's standard -->
+                        @if (check.inTransition) {<div class="col-xs-12 requirement-next" [class.requirement-next-met]="check.next.meetsAgeGrade">
+                            <i class="fa fa-info-circle"></i>
+                            From {{ check.next.firstYear }} the standard is
+                            {{ describe(check.next.standardRules) }}.
+                            So far this year: {{ check.next.qualifyingCount }} / {{ check.next.standardRules.minQualifying }}@if (check.next.standardRules.minLong > 0) {<span>, {{ check.next.meetsLong ? 'with' : 'no' }} 5k or longer</span>}.
+                        </div>}
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- For who is not on the team -->
+    @if (known() && !me()) {
+    <div class="feed-card intro-card">
+        <div class="feed-card-body intro-body">
+            <div class="intro-copy">
+                <h3 class="intro-title">Welcome to the MCRRC Racing Team</h3>
+                <p class="introtext">
+                    Established in the spring of 2013, the MCRRC Competitive Race Team is a co-ed racing team based in
+                    the greater Montgomery County, Maryland area. The team was established to recognize highly talented
+                    runners within MCRRC, promote competitive racing among club members, and increase the visibility of
+                    MCRRC at area races. We compete in road, track, cross country, and trail races. Our members are
+                    locally-competitive adult runners of various ages, united by a love of running fast, competing hard,
+                    and a desire to represent MCRRC.
+                </p>
+            </div>
+            <div class="intro-actions">
+                <!-- (/apply is a page of the server's own, not one of this site's) -->
+                <a href="/apply" class="intro-btn intro-btn-primary">
+                    <i class="fa fa-pencil-square-o"></i> Apply to the team
+                </a>
+                <a href="https://www.mcrrc.org/teams/competitive-racing-team" target="_blank" rel="noopener"
+                    class="intro-btn">
+                    Learn more <i class="fa fa-external-link"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    }
+
+    <div class="row">
+        <div class="col-md-12">
+            <app-on-this-day />
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="feed-card feed-card-races">
+                <div class="feed-card-header">
+                    <h4>
+                        The team's latest 5 races
+                        <a siteLink href="/results" class="feed-card-action">View all results &raquo;</a>
+                    </h4>
+                </div>
+                <div class="feed-card-body feed-card-body-flush">
+                    <app-race-rows [races]="latestRaces()" list="home_recent" (changed)="refresh($event)" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="feed-card feed-card-compact">
+                <div class="feed-card-header">
+                    <h4><i class="fa fa-trophy"></i> The team's latest achievements</h4>
+                </div>
+                @if (achieved().length) {
+                <ul class="feed-list">
+                    @for (one of achievedPaging.rows(); track one.result._id) {
+                    <li class="feed-item">
+                        <div class="feed-row">
+                            <span class="feed-photo"><member-avatar [member]="one.member" [size]="44" /><span class="feed-icon {{ one.badge.name }} hoverhand" [appTooltip]="one.badge.label">{{ one.badge.icon }}</span></span>
+                            <div class="feed-body">
+                                <div class="feed-text">
+                                    <b><a siteLink [href]="'/members/' + one.member.username">{{ one.member.firstname }}&nbsp;{{ one.member.lastname }}</a></b>
+                                    @if (one.badge.name === 'feed-icon-multi') {<span> had multiple achievements at </span>}
+                                    @else {@let feat = one.feats[0];@switch (feat.kind) {
+                                        @case ('pb') {<span> achieved a new {{ one.race.racetype.name }} ({{ one.race.racetype.surface }}) PR of <span class="time">{{ timeText(feat.value.time!) }}</span> with the team at </span>}
+                                        @case ('racecount') {<span> ran their {{ feat.value.raceCount }}{{ ordinalSuffix(feat.value.raceCount!) }} race with the team at </span>}
+                                        @case ('agegrade') {<span> achieved a new age grade performance best of {{ feat.value.agegrade }}% at </span>}
+                                        @case ('teamrecord') {<span> set a new {{ feat.category }} {{ feat.value.sex }} team record of <span class="time">{{ timeText(feat.value.time!) }}</span> for {{ one.race.racetype.name }} ({{ one.race.racetype.surface }}) at </span>}
+                                    }}<b><a siteLink [href]="'/results/' + one.result._id" title="Open this result" track="stats_drilldown" [trackParams]="{ panel: 'home_achievements' }">{{ one.race.racename }}</a></b>{{ one.badge.name === 'feed-icon-multi' ? ':' : one.feats[0].kind === 'agegrade' ? '.' : '!' }}
+                                </div>
+                                @if (one.badge.name === 'feed-icon-multi') {
+                                <ul class="feed-sublist">
+                                    @for (feat of one.feats; track $index) {
+                                    <li>
+                                        @switch (feat.kind) {
+                                            @case ('pb') {<span>🧨 New {{ one.race.racetype.name }} ({{ one.race.racetype.surface }}) PR of <span class="time bold">{{ timeText(feat.value.time!) }}</span>.</span>}
+                                            @case ('racecount') {<span><i class=" fa fa-hashtag"></i> {{ feat.value.raceCount }}{{ ordinalSuffix(feat.value.raceCount!) }} race with the team. </span>}
+                                            @case ('agegrade') {<span>🎖️ New age grade best of <span class="bold">{{ feat.value.agegrade }}%</span>.</span>}
+                                            @case ('teamrecord') {<span>🔥 New {{ feat.category }} {{ feat.value.sex }} team record of <span class="time bold">{{ timeText(feat.value.time!) }}</span> for {{ one.race.racetype.name }} ({{ one.race.racetype.surface }}).</span>}
+                                        }
+                                    </li>
+                                    }
+                                </ul>
+                                }
+                                <div class="feed-meta">{{ one.race.racedate | date:'mediumDate':'UTC' }}</div>
+                            </div>
+                        </div>
+                    </li>
+                    }
+                </ul>
+                } @else if (data.races()) {
+                <p class="feed-empty"><i class="fa fa-info-circle"></i> No recent
+                    achievements.</p>
+                }
+                <app-feed-pager [paging]="achievedPaging" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="feed-card">
+                <div class="feed-card-header">
+                    <h4><i class="fa fa-exchange"></i> Latest Ins &amp; Outs <small>(last 60 days)</small></h4>
+                </div>
+                @if (changes()?.length) {
+                <ul class="feed-list">
+                    @for (change of changesPaging.rows(); track $index) {
+                    <li class="feed-item">
+                        <div class="feed-row">
+                            <span class="feed-photo"><member-avatar [member]="change.member" [size]="44" /><span class="feed-icon" [class]="change.kind === 'left' ? 'feed-icon-exit' : 'feed-icon-entry'">
+                                <i class="fa" [class]="change.kind === 'left' ? 'fa-sign-out' : change.kind === 'rejoined' ? 'fa-repeat' : 'fa-sign-in'"></i>
+                            </span></span>
+                            <div class="feed-body">
+                                <div class="feed-text">
+                                    <b><a siteLink [href]="'/members/' + change.member.username">{{ change.member.firstname }}&nbsp;{{ change.member.lastname }}</a></b>
+                                    <span class="feed-tag" [class]="change.kind === 'left' ? 'feed-tag-exit' : 'feed-tag-entry'">{{ change.kind }} the team</span>
+                                </div>
+                                <div class="feed-meta">{{ change.date | date:'mediumDate':'UTC' }}</div>
+                            </div>
+                        </div>
+                    </li>
+                    }
+                </ul>
+                } @else if (changes()) {
+                <p class="feed-empty"><i class="fa fa-info-circle"></i> No changes
+                    in the last 60 days.</p>
+                }
+                <app-feed-pager [paging]="changesPaging" />
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+</div>

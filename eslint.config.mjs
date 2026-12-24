@@ -38,21 +38,13 @@ export default [
                 Chart: 'readonly',
                 noUiSlider: 'readonly',
                 gtag: 'readonly',
-                // App globals (defined in app.js / filters.js)
+                // App globals (defined in app.js)
                 app: 'writable',
                 membersModule: 'writable',
                 resultsModule: 'writable',
                 toolsModule: 'writable',
                 adminModule: 'writable',
                 authenticationModule: 'writable',
-                secondsToTimeString: 'readonly',
-                resultToPace: 'readonly',
-                calculateAgeAtDate: 'readonly',
-                ordinal_suffix_of: 'readonly',
-                inline_ordinal_suffix_of: 'readonly',
-                isJson: 'readonly',
-                racenameToDistance: 'readonly',
-                escapeHtml: 'readonly',
                 // Shared with the server (scripts/build-js.mjs)
                 returnPath: 'readonly',
             }

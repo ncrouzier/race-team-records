@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormArray, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { AutoFocus } from '../../../shared/auto-focus';
+import { AutoFocus, focusFirst } from '../../../shared/auto-focus';
 import { DialogContent } from '../../../shared/dialogs';
 import { Digits } from '../../../shared/digits';
 import { Ranking } from '../../../shared/format';
@@ -133,7 +133,7 @@ export class ResultDialog implements DialogContent<SavedResult>, OnInit {
         this.more.set(this.from().isRecordEligible === false || !!this.from().customOptions.length);
         void this.loadLists();
         // The race is known: the runner is next
-        if (this.from().race.racename) setTimeout(() => this.element.nativeElement.querySelector<HTMLElement>('[name=member_0] .select2-choice')?.focus(), FOCUS_MS);
+        if (this.from().race.racename) setTimeout(() => focusFirst(this.element.nativeElement.querySelector<HTMLElement>('[name=member_0] .select2-choice')), FOCUS_MS);
     }
 
     private fill(draft: ResultDraft): void {

@@ -9,7 +9,7 @@ export interface User {
     email?: string;
     role: 'user' | 'captain' | 'admin';
     // Their member page's, or only its id
-    member?: string | { _id: string; dateofbirth?: string; sex?: string };
+    member?: string | { _id: string; username: string; firstname: string; dateofbirth?: string; sex?: string };
 }
 
 export interface RequestOptions {
@@ -51,8 +51,9 @@ export interface SiteBridge {
     watchParams(callback: () => void): () => void;
     // The lists this browser keeps (DataCacheService.js), as copies: whatever
     // is done to them stays in the page. Except the races, every one with its
-    // results: too many to copy, so never change anything in them.
-    cached(list: 'members' | 'membersWithAwards' | 'membersWithPhotos' | 'volunteerJobs' | 'races'): PromiseLike<unknown>;
+    // results: too many to copy, so never change anything in them. latestRaces:
+    // those of the last 60 days.
+    cached(list: 'members' | 'membersWithAwards' | 'membersWithPhotos' | 'volunteerJobs' | 'races' | 'latestRaces'): PromiseLike<unknown>;
     // The admin's count of activity log entries not seen yet, which the menus
     // show too. Calls back now and at each change, until the function it gives
     // back is called.
@@ -78,9 +79,6 @@ export interface SiteBridge {
     // The browser tab's title, until the page is left, where its address does
     // not say enough (PageTitleService.js)
     setTitle(title: string): void;
-    // Two parts still AngularJS, drawn in an element of the page's
-    podium(element: HTMLElement): { show(percent: number | null, sex: string | null): void; remove(): void };
-    weatherMap(element: HTMLElement, picked: (lat: number, lon: number) => void): { show(weather: object): void; remove(): void };
     // Shows this banner at the top of the site, for this visit
     showBanner(banner: HeaderBanner): void;
     // Asked before each move to another page of the site: null to let it go, or

@@ -1,4 +1,4 @@
-// The names and flags of the places raced in (the site's UtilsService)
+// The names and flags of the places raced in
 
 interface Coded { code: string; name: string }
 // config/locations.js, in the page already

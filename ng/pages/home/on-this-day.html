@@ -1,0 +1,106 @@
+<ng-template #names let-members><b>@for (person of members; track person._id) {<a siteLink [href]="'/members/' + person.username">{{ person.firstname }} {{ person.lastname }}{{ $last ? '' : ' & ' }}</a>}</b></ng-template>
+
+@if (day() || admin()) {
+<div class="feed-card on-this-day">
+    <div class="feed-card-header">
+        <h4><i class="fa fa-history"></i> On this day <small>{{ date() | date:'MMMM d':'UTC' }}</small>
+            @if (admin()) {<span class="on-this-day-admin">
+                <button type="button" class="mcrrc-btn" (click)="move(-1)" title="Previous day"><span class="fa fa-chevron-left"></span></button>
+                <button type="button" class="mcrrc-btn" (click)="move(1)" title="Next day"><span class="fa fa-chevron-right"></span></button>
+                <button type="button" class="mcrrc-btn" (click)="anyDay()" title="Pick a random day"><span class="fa fa-random"></span></button>
+            </span>}
+        </h4>
+    </div>
+    @if (day(); as day) {
+    <ul class="feed-list">
+        <!-- One moment, as a sentence naming its race -->
+        @let m = day.headline;
+        <li class="feed-item on-this-day-headline">
+            <div class="feed-row">
+                @if (m.one) {<span class="feed-photo"><member-avatar [member]="m.one" [size]="44" /><span class="feed-icon">{{ m.icon }}</span></span>}
+                @else {<span class="feed-photo on-this-day-icon">{{ m.icon }}</span>}
+                <div class="feed-body">
+                    <div class="feed-text">
+                        @switch (m.type) {
+                            @case ('record') {<span>
+                                <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: m.members }" />
+                                set the team's {{ m.recordName }} record,
+                                <span class="time">{{ timeText(m.result!.time) }}</span>, at
+                                <a siteLink [href]="'/results/' + m.result!._id">{{ m.race.racename }}</a>@if (m.record!.stillStands) {<span>, and it still stands</span>}!
+                            </span>}
+                            @case ('win') {<span>
+                                <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: m.members }" />
+                                <span> {{ m.won ? 'won' : m.first + ' at' }}
+                                    <a siteLink [href]="'/results/' + m.result!._id">{{ m.race.racename }}</a>@if (m.field) {<span>, out of {{ m.field | number }} {{ m.among }}</span>}!</span>
+                            </span>}
+                            @case ('first') {<span>
+                                <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: m.members }" />
+                                ran their first race with the team:
+                                <a siteLink [href]="'/results/' + m.result!._id">{{ m.race.racename }}</a>.
+                            </span>}
+                            @case ('turnout') {<span>
+                                <b>{{ m.teammates }} teammates</b> ran
+                                <a siteLink [href]="'/races/' + m.race._id">{{ m.race.racename }}</a>.
+                            </span>}
+                            @case ('agbest') {<span>
+                                <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: m.members }" />
+                                ran their best age grade with the team, <b>{{ m.result!.agegrade | number:'1.1-1' }}%</b>, at
+                                <a siteLink [href]="'/results/' + m.result!._id">{{ m.race.racename }}</a>.
+                            </span>}
+                        }
+                    </div>
+                    <div class="feed-meta">{{ m.ago }} &middot; {{ m.year }}</div>
+                </div>
+            </div>
+        </li>
+        <!-- The others, under their race's name -->
+        @if (open()) {@for (group of day.races; track group.race._id) {
+        <li class="feed-item on-this-day-race">
+            <div class="on-this-day-race-name">
+                <a siteLink [href]="'/races/' + group.race._id">{{ group.race.racename }}</a>
+                <span class="feed-meta">{{ group.ago }} &middot; {{ group.year }}</span>
+            </div>
+            <ul class="on-this-day-lines">
+                @for (m of group.moments; track $index) {
+                <li>
+                    <span class="on-this-day-line-icon">{{ m.icon }}</span>
+                    <span class="feed-text">
+                        @switch (m.type) {
+                            @case ('record') {<span>
+                                <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: m.members }" />
+                                set the team's {{ m.recordName }} record,
+                                <a class="time" siteLink [href]="'/results/' + m.result!._id">{{ timeText(m.result!.time) }}</a>@if (m.record!.stillStands) {<span>, and it still stands</span>}
+                            </span>}
+                            @case ('win') {<span>
+                                <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: m.members }" />
+                                <span> {{ m.won ? 'won' : m.first }}@if (m.field) {<span>, out of {{ m.field | number }} {{ m.among }}</span>}</span>
+                            </span>}
+                            @case ('first') {<span>
+                                <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: m.members }" /> ran their first race with the team
+                            </span>}
+                            @case ('turnout') {<span><b>{{ m.teammates }} teammates</b> ran it</span>}
+                            @case ('agbest') {<span>
+                                <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: m.members }" />
+                                ran their best age grade with the team, <b>{{ m.result!.agegrade | number:'1.1-1' }}%</b>
+                            </span>}
+                        }
+                    </span>
+                </li>
+                }
+            </ul>
+        </li>
+        }}
+    </ul>
+    @if (day.others) {
+    <div class="on-this-day-more">
+        <a href="" (click)="toggle($event)" [attr.aria-expanded]="open()">
+            {{ open() ? 'Show less' : 'Also on this day (' + day.others + ')' }}
+            <span class="fa" [class]="open() ? 'fa-chevron-up' : 'fa-chevron-down'"></span>
+        </a>
+    </div>
+    }
+    } @else {
+    <p class="on-this-day-none">Nothing on this day (admins only see this).</p>
+    }
+</div>
+}

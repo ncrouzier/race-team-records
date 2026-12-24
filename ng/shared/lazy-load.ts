@@ -21,7 +21,7 @@ const LIBRARIES = {
         },
         { script: '/libs/datamaps/dist/datamaps.all.hires.min.js' }
     ] as LibraryFile[] },
-    // The progress map. (The weather map's is in LazyLoadService.js until batch 8: change both.)
+    // The progress map, and the pace tool's weather map
     leaflet: { loaded: () => !!(window as { L?: { map?: unknown } }).L?.map, files: [
         // Waited for too: a map laid out before its styles draws its tiles out of place
         { style: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=' },

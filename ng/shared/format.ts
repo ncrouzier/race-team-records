@@ -1,4 +1,4 @@
-// Times, paces and places in words (public/js/filters/filters.js)
+// Times, paces and places in words
 
 const two = (n: number): string => (n < 10 ? '0' : '') + n;
 

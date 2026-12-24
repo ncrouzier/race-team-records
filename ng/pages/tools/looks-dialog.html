@@ -1,0 +1,79 @@
+<div class="modal-header">
+    <h3 class="modal-title">
+        <i class="fa fa-paint-brush"></i>
+        Runner style &mdash; {{ female() ? 'women' : 'men' }}
+    </h3>
+</div>
+
+<div class="modal-body rs-body">
+
+    <div class="rs-layout">
+
+        <div class="rs-preview">
+            <svg class="rs-preview-svg" viewBox="-26 -86 52 92" xmlns="http://www.w3.org/2000/svg">
+                <g [class.ag-kit-team]="teamKit()"><g appRunner [look]="look()" [female]="female()" [teamKit]="teamKit()"></g></g>
+            </svg>
+            <div class="rs-preview-note">
+                Saved for {{ female() ? 'women' : 'men' }} and remembered next time.
+            </div>
+            <button type="button" class="btn btn-default btn-sm rs-shuffle" (click)="roll()">
+                <i class="fa fa-random"></i> Re-roll the random ones
+            </button>
+        </div>
+
+        <div class="rs-options">
+
+            <div class="rs-group">
+                <div class="rs-group-title">Hairstyle</div>
+                <div class="rs-choices">
+                    <button type="button" class="rs-hair" [class.is-on]="choice().hairStyle === 'random'" (click)="change({ hairStyle: 'random' })" title="Random">
+                        <span class="rs-hair-random"><i class="fa fa-random"></i></span>
+                        <span class="rs-hair-name">Random</span>
+                    </button>
+                    @for (style of styles(); track style.name) {
+                        <button type="button" class="rs-hair" [class.is-on]="choice().hairStyle === $index" (click)="change({ hairStyle: $index })" [title]="style.name">
+                            <svg class="rs-thumb-svg" viewBox="-13 -82 26 26">
+                                @if (style.back) {<path [attr.fill]="look().hair" [attr.d]="style.back" />}
+                                <ellipse [attr.fill]="look().skin" cx="0" cy="-66.5" [attr.rx]="female() ? 6.8 : 7" ry="7.6" />
+                                <ellipse class="ag-runner-eye" cx="-2.7" cy="-67.6" [attr.rx]="female() ? 1.3 : 1.15" [attr.ry]="female() ? 1.5 : 1.35" />
+                                <ellipse class="ag-runner-eye" cx="2.7" cy="-67.6" [attr.rx]="female() ? 1.3 : 1.15" [attr.ry]="female() ? 1.5 : 1.35" />
+                                <path class="ag-runner-smile" d="M -2.2 -63.8 Q 0 -62.1 2.2 -63.8" />
+                                <path [attr.fill]="look().hair" [attr.d]="style.front" />
+                            </svg>
+                            <span class="rs-hair-name">{{ style.name }}</span>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            @for (group of parts; track group.part) {
+                <div class="rs-group">
+                    <div class="rs-group-title">{{ group.title }}</div>
+                    <div class="rs-choices">
+                        <button type="button" class="rs-swatch rs-swatch-random" [class.is-on]="choice()[group.part] === 'random'" (click)="random(group.part)" title="Random">
+                            <i class="fa fa-random"></i>
+                        </button>
+                        @for (one of group.colors; track one) {
+                            <button type="button" class="rs-swatch" [class.is-on]="choice()[group.part] === one" [style.background]="one" (click)="color(group.part, one)" [title]="one"></button>
+                        }
+                        <label class="rs-custom" title="Custom colour">
+                            <input type="color" #any [value]="custom()[group.part]" (input)="color(group.part, any.value)">
+                            <span class="rs-custom-face" [style.background]="custom()[group.part]"></span>
+                            <i class="fa fa-eyedropper"></i>
+                        </label>
+                    </div>
+                </div>
+            }
+
+            <p class="rs-kit-note">
+                The singlet colour is set by your age grade &mdash; the club kit appears at 72% and above.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-link pull-left" (click)="reset()">Reset to all random</button>
+    <button type="button" class="btn btn-default" (click)="close()">Cancel</button>
+    <button type="button" class="btn btn-primary" (click)="save()">Save</button>
+</div>

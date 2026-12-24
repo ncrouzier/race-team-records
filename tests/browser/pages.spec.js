@@ -3,6 +3,7 @@
 // taken (npm run test:browser:update).
 const fs = require('fs');
 const { test, expect, open, still } = require('./fixtures');
+const { shiftClock } = require('./clock');
 const { id } = require('./seed');
 
 const RACE = id('c1', 6), MULTISPORT = id('c1', 51), RESULT = id('d1', 4), SERIES = id('f2', 1), FORM = id('f8', 1);
@@ -1756,6 +1757,8 @@ test('series: not there', async ({ page, problems }) => {
 });
 
 test('tools: age grade', async ({ page, loginAs, isMobile }) => {
+    // The runner's look is random: this one each time
+    await chance(page, 0);
     await loginAs('member');
     await open(page, '/tools/agegrade');
     await page.locator('#age').fill('3');
@@ -3562,4 +3565,225 @@ test('results for an email', async ({ page }) => {
     await open(page, '/mcrrcreport?from=2027-04-01&to=2027-06-30');
     await expect(page.getByText('Finish Place').first()).toBeVisible();
     await picture(page, 'mcrrcreport');
+});
+
+// Home (batch 8), first pictured in AngularJS. By chance: which moment "On this
+// day" opens with, so the tests say.
+const teammate = (firstname, lastname, sex = 'Female') => ({ _id: id('b1', firstname.length), firstname, lastname, username: (firstname + lastname).toLowerCase(), sex });
+const chance = (page, value) => page.addInitScript('Math.random = () => ' + value);
+const cards = async (page, selector, name) => {
+    await page.mouse.move(0, 0);
+    await still(page);
+    await expect(page.locator(selector)).toHaveScreenshot('state-' + name + '.png');
+};
+const ran = (n, more = {}) => ({ _id: id('d1', n), time: 123456, agegrade: 83.42, ranking: { overallrank: 1, overalltotal: 1234, genderrank: 1, gendertotal: 612 }, ...more });
+const was = (type, n, years, more = {}) => ({
+    type, year: 2027 - years, yearsAgo: years, race: { _id: id('c1', n), racename: 'Old Race No. ' + n, racedate: 2027 - years + '-06-15T00:00:00.000Z' },
+    result: ran(n), members: [teammate('Robin', 'Ashdown')], ...more
+});
+const MOMENTS = {
+    record: [
+        was('record', 1, 1, { record: { racetypeName: '10k', categories: ['Open', 'Master'], sex: 'Female', stillStands: true } }),
+        was('record', 2, 3, { record: { racetypeName: 'half marathon', categories: ['Master'], sex: 'Male', stillStands: false }, members: [teammate('Marco', 'Bellweather', 'Male')] })
+    ],
+    win: [
+        was('win', 1, 1),
+        was('win', 3, 2, { result: ran(3, { ranking: { overallrank: 7, overalltotal: 1234, genderrank: 1, gendertotal: 612 } }), members: [teammate('Tess', 'Calloway', 'Female')] }),
+        was('win', 4, 4, { result: ran(4, { ranking: { overallrank: 2, genderrank: 1 } }), members: [teammate('Marco', 'Bellweather', 'Male'), teammate('Ivo', 'Drummond', 'Male')] })
+    ],
+    first: [was('first', 3, 2, { members: [teammate('Nadia', 'Everhart')] })],
+    turnout: [{ ...was('turnout', 1, 1, { teammates: 14 }), result: undefined, members: undefined }],
+    agbest: [was('agbest', 4, 4, { members: [teammate('Lucia', 'Grantham')] })]
+};
+test('home: on this day', async ({ page, loginAs }) => {
+    await page.route('**/api/on-this-day*', route => route.fulfill({ json: { moments: MOMENTS } }));
+    const card = page.locator('.on-this-day');
+    await chance(page, 0);
+    await open(page, '/');
+    await expect(card).toContainText('Also on this day (7)');
+    await cards(page, '.on-this-day', 'home-day-record');
+    await card.getByText('Also on this day').click();
+    await expect(card).toContainText('Show less');
+    await cards(page, '.on-this-day', 'home-day-open');
+    for (const [name, value] of [['win', 0.35], ['first', 0.5], ['turnout', 0.7], ['agbest', 0.9]]) {
+        await chance(page, value);
+        await open(page, '/');
+        await expect(card).toBeVisible();
+        await cards(page, '.on-this-day', 'home-day-' + name);
+    }
+    // Admins see the card on a day with none, and go to others
+    const asked = [];
+    await page.route('**/api/on-this-day*', route => {
+        asked.push(new URL(route.request().url()).searchParams.get('date'));
+        return route.fulfill({ json: { moments: {} } });
+    });
+    await open(page, '/');
+    await expect(card).toHaveCount(0);
+    await loginAs('admin');
+    await open(page, '/');
+    await expect(card).toContainText('Nothing on this day');
+    await card.getByTitle('Previous day').click();
+    await expect(card).toContainText('June 14');
+    await cards(page, '.on-this-day', 'home-day-admin');
+    await card.getByTitle('Next day').click();
+    await card.getByTitle('Next day').click();
+    await expect(card).toContainText('June 16');
+    await expect.poll(() => asked).toEqual(['2027-06-15', '2027-06-15', '2027-06-14', '2027-06-15', '2027-06-16']);
+});
+
+const YEAR_AGO = { year: 2027, raceCount: 5, volunteerJobCount: 1, maxAgeGrade: 71.3, qualifyingCount: 1, longQualifyingCount: 1, standard: 'legacy' };
+const STANDINGS = {
+    'transition': { ...YEAR_AGO, next: { standard: '2027', qualifyingCount: 0, longQualifyingCount: 0 } },
+    'transition-met': { ...YEAR_AGO, raceCount: 9, volunteerJobCount: 2, next: { standard: '2027', qualifyingCount: 3, longQualifyingCount: 1 } },
+    'new': { ...YEAR_AGO, raceCount: 8, standard: '2027', qualifyingCount: 1, longQualifyingCount: 0 },
+    'new-met': { ...YEAR_AGO, raceCount: 12, standard: '2027', qualifyingCount: 2, longQualifyingCount: 2 },
+    'none': { ...YEAR_AGO, raceCount: 0, volunteerJobCount: 0, maxAgeGrade: 'N/A', qualifyingCount: 0, longQualifyingCount: 0, standard: '2027' }
+};
+test('home: a member\'s own card', async ({ page, loginAs }) => {
+    await loginAs('member');
+    let teamRequirementStats;
+    await page.route('**/api/members/robinashdown', async route => {
+        const response = await route.fetch(), member = await response.json();
+        return route.fulfill({ response, json: { ...member, teamRequirementStats } });
+    });
+    for (const [name, stats] of Object.entries(STANDINGS)) {
+        teamRequirementStats = stats;
+        await open(page, '/');
+        await expect(page.locator('.requirement-block')).toHaveCount(2);
+        await cards(page, '.feed-card-dashboard', 'home-mine-' + name);
+    }
+    // Neither those figures nor a race
+    teamRequirementStats = undefined;
+    await page.route('**/api/raceinfos*', route => route.fulfill({ json: [] }));
+    await page.evaluate(() => indexedDB.databases().then(all => Promise.all(all.map(({ name }) => new Promise(done => { indexedDB.deleteDatabase(name).onsuccess = done; setTimeout(done, 500); })))));
+    await open(page, '/');
+    await expect(page.locator('.feed-card-dashboard')).toContainText('No race results');
+    await picture(page, 'home-nothing');
+});
+
+test('home: the year in review', async ({ page, loginAs }) => {
+    await page.addInitScript('(' + shiftClock + ')("2027-11-20T17:00:00.000Z")');
+    await open(page, '/');
+    await expect(page.locator('.yir-promo')).toBeVisible();
+    await cards(page, '.yir-promo', 'home-year-visitor');
+    await loginAs('member');
+    await open(page, '/');
+    await expect(page.locator('.yir-promo-dashboard')).toBeVisible();
+    await cards(page, '.feed-card-dashboard', 'home-year-member');
+    await page.addInitScript('(' + shiftClock + ')("2028-01-10T17:00:00.000Z")');
+    await open(page, '/');
+    await expect(page.locator('.yir-promo-dashboard')).toContainText('Your 2027 in review');
+    await page.addInitScript('(' + shiftClock + ')("2028-01-20T17:00:00.000Z")');
+    await open(page, '/');
+    await expect(page.locator('.feed-card-dashboard')).toBeVisible();
+    await expect(page.locator('.yir-promo')).toHaveCount(0);
+});
+
+const did = {
+    pb: { name: 'pb', text: 'PB', value: { time: 111100 } }, count: { name: 'raceCount', text: '10th', value: { raceCount: 10 } },
+    hundred: { name: 'raceCount', text: '102nd', value: { raceCount: 102 } }, grade: { name: 'agegrade', text: 'AG', value: { agegrade: 81.25 } },
+    record: { name: 'teamRecord', text: 'TR', value: { time: 111100, category: 'Open', categories: ['Open', 'Master'], sex: 'Female' } },
+    older: { name: 'teamRecord', text: 'TR', value: { time: 111100, category: 'Master', sex: 'Male' } }, birthday: { name: 'birthday', text: 'Birthday' }
+};
+test('home: achievements, ins and outs', async ({ page, isMobile }) => {
+    // (those of the first races, and no one else's)
+    const sets = [['pb'], ['count'], ['hundred'], ['grade'], ['record'], ['older'], ['pb', 'count', 'grade', 'record', 'birthday'], ['older', 'birthday'], ['pb'], ['pb'], ['grade'], ['count']].map(names => names.map(name => did[name]));
+    await page.route('**/api/raceinfos*', async route => {
+        const response = await route.fetch(), races = await response.json();
+        const left = [...sets];
+        races.forEach(race => race.results.forEach(result => { result.achievements = left.shift() ?? []; }));
+        return route.fulfill({ response, json: races });
+    });
+    await page.route('**/api/members?*', async route => {
+        const response = await route.fetch(), members = await response.json();
+        // (whatever order they come in)
+        const joined = ({ membershipDates: [{ start }], firstname }) => start + firstname;
+        members.sort((a, b) => joined(a) < joined(b) ? 1 : -1).forEach((member, i) => {
+            const on = days => new Date(Date.parse('2027-06-14T00:00:00.000Z') - days * 864e5).toISOString();
+            member.membershipDates = i % 3 === 0 ? [{ start: on(i) }] : i % 3 === 1 ? [{ start: on(i) }, { start: on(900), end: on(500) }] : [{ start: on(900), end: on(i) }];
+        });
+        return route.fulfill({ response, json: members });
+    });
+    await open(page, '/');
+    const [achievements, changes] = [page.locator('.feed-card-compact'), page.locator('.feed-card').filter({ hasText: 'Latest Ins' })];
+    await expect(achievements).toContainText('1 / 2');
+    await picture(page, 'home-feeds');
+    await achievements.locator('.pagination a').last().click();
+    await changes.locator('.pagination a').last().click();
+    await picture(page, 'home-feeds-second');
+    await achievements.locator('.pagination a').first().click();
+    await expect(achievements).toContainText('1 / 2');
+    if (!isMobile) {
+        await achievements.locator('.feed-icon-teamrecord').first().hover();
+        await expect(page.locator('.tooltip')).toBeVisible();
+        await window1(page, 'home-tip');
+    }
+});
+
+test('home: the latest races', async ({ page, loginAs }) => {
+    await loginAs('admin');
+    await open(page, '/');
+    await page.locator('.race-expand-toggle').first().click();
+    await picture(page, 'home-race-open');
+    await page.locator('.listheader', { hasText: '# RACERS' }).click();
+    await page.locator('.race-list-head .fa-expand').click();
+    await picture(page, 'home-races-sorted');
+});
+
+test('the runner on the podium, and their looks', async ({ page, isMobile }) => {
+    const looks = { hairStyle: 1, hair: '#6b4423', skin: '#dda874', shorts: '#123a6b', shoes: '#d64545' };
+    await page.addInitScript(looks => localStorage.setItem('mcrrcApp.tools.agegrade.runner', JSON.stringify({ male: looks, female: looks })), looks);
+    await open(page, '/tools/agegrade');
+    await page.locator('#age').fill('40');
+    for (const [sex, times] of [['Women', ['3000', '2230', '2200', '2000', '1700']], ['Men', ['3000', '2000', '1930', '1730', '1500']]]) {
+        await page.getByRole('button', { name: sex, exact: true }).click();
+        for (const time of times) {
+            await page.locator('#agTime').fill('');
+            await page.locator('#agTime').pressSequentially(time);
+            await expect(page.locator('.ag-podium-runner')).toBeVisible();
+            await page.waitForTimeout(700);
+            await cards(page, '.ag-podium', 'podium-' + sex.toLowerCase() + '-' + time);
+        }
+        await page.locator('.ag-podium-shuffle').click();
+        await expect(page.locator('.rs-preview-svg')).toBeVisible();
+        await page.waitForTimeout(500);
+        await window1(page, 'looks-' + sex.toLowerCase());
+        await page.locator('.rs-hair').nth(3).click();
+        await page.locator('.rs-group').nth(1).locator('.rs-swatch').nth(6).click();
+        await page.locator('.rs-group').nth(2).locator('input[type=color]').fill('#ff00aa');
+        await page.locator('.rs-group').nth(4).locator('.rs-swatch').nth(5).click();
+        await window1(page, 'looks-changed-' + sex.toLowerCase());
+        await page.locator('.modal-footer .btn-primary').click();
+        await expect(page.locator('.modal-dialog')).toHaveCount(0);
+        await cards(page, '.ag-podium', 'podium-changed-' + sex.toLowerCase());
+    }
+    if (isMobile) return;
+    await page.locator('.ag-podium-shuffle').click();
+    await page.getByRole('button', { name: 'Reset to all random' }).click();
+    await expect(page.locator('.rs-swatch-random.is-on')).toHaveCount(4);
+});
+
+test('the weather map: another place picked', async ({ page }) => {
+    const asked = [];
+    await page.context().grantPermissions(['geolocation']);
+    await page.context().setGeolocation({ latitude: 39.08, longitude: -77.15, accuracy: 400 });
+    await page.route('**/api/weather/current?*', route => {
+        const { lat, lon } = Object.fromEntries(new URL(route.request().url()).searchParams);
+        asked.push([lat, lon].map(Number));
+        return route.fulfill({ json: { temperature: 71.6, dewPoint: 60.2, humidity: 67, weatherCode: 2, observedAt: '2027-06-15T11:15', timezone: 'America/New_York', latitude: 39.1, longitude: -77.17 } });
+    });
+    await open(page, '/tools/paceAdjustment');
+    await page.getByRole('button', { name: /current conditions/ }).click();
+    const map = page.locator('.weather-map-container');
+    await expect(map.locator('.leaflet-marker-icon')).toHaveCount(2);
+    await cards(page, '.weather-map-container', 'weather-map');
+    // Not without the crosshair
+    await map.click({ position: { x: 60, y: 120 } });
+    await page.locator('.weather-pick-control a').click();
+    await cards(page, '.weather-map-container', 'weather-map-picking');
+    await map.click({ position: { x: 60, y: 120 } });
+    await expect.poll(() => asked.length).toBe(2);
+    expect(asked[1][0]).not.toBe(asked[0][0]);
+    await expect(map.locator('.fa-map-marker')).toHaveCount(1);
+    await cards(page, '.weather-map-container', 'weather-map-picked');
 });

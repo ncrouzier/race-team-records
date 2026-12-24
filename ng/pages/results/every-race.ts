@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { SiteBridge } from '../../site/site';
 import { RaceWithResults } from './race';
 
-// Every race with its results, as this browser keeps them, and again after an
+// Every race with its results (or those of the last 60 days), as this browser keeps them, and again after an
 // admin's change: first the races that changed, then all of them, since places
 // and records elsewhere may move with it.
 export class EveryRace {
@@ -11,13 +11,13 @@ export class EveryRace {
     readonly failed = signal(false);
     private latest = 0;
 
-    constructor(private readonly site: SiteBridge) {}
+    constructor(private readonly site: SiteBridge, private readonly list: 'races' | 'latestRaces' = 'races') {}
 
     async load(): Promise<void> {
         const load = ++this.latest;
         this.failed.set(false);
         try {
-            const races = await this.site.cached('races') as RaceWithResults[];
+            const races = await this.site.cached(this.list) as RaceWithResults[];
             if (load === this.latest) this.races.set(races);
         } catch (error) {
             // (those already on screen stay)

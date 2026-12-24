@@ -14,8 +14,7 @@ angular.module('appRoutes', []).config(function ($stateProvider, $urlRouterProvi
     $stateProvider
         .state('/', {
             url: "/",
-            templateUrl: "views/home.html",
-            controller: 'HomeController'
+            template: '<ng-page page="home"></ng-page>'
         }).state('/members', {
             url: "/members?member",
             template: '<ng-page page="members"></ng-page>',

@@ -5,10 +5,11 @@ a time, with both running side by side, and must **look and work the same**
 throughout. This document says how it works, how to move a page, what is done
 and what is left. Keep it up to date with every page.
 
-**Status (December 23, 2026):** 59 pages moved: the pilot (Race Types) and
-batches 1 to 7 (account and contact pages, admin, public pages, members, stats,
-results). Only Home, the menus and the addresses are still AngularJS. Next: batch 8,
-the end, at high effort.
+**Status (December 24, 2026):** every page is moved, 60 of them: the pilot (Race
+Types), batches 1 to 7, and Home, the first half of batch 8. What is around the
+pages is still AngularJS: the menus, the banner, the Stats tabs, the addresses and
+the login. Next: that frame, then removing AngularJS, at high effort and deployed on
+its own.
 
 ## How the two run together
 
@@ -23,12 +24,12 @@ moved page is only a different content for its address:
 
 `<ng-page>` downloads Angular the first time such a page is opened, has it draw
 the page inside, and removes it when the visitor leaves. Every other page works
-exactly as before and never downloads Angular.
+exactly as before and never downloads Angular. (There is none left since Home moved.)
 
 | Where | What |
 |---|---|
 | `public/js/directives/ngPageDirective.js` | `<ng-page>` |
-| `public/js/services/ngSite.js` | `site`: everything Angular uses of AngularJS. And `open()`, for the reverse: the result and race forms, opened from Home |
+| `public/js/services/ngSite.js` | `site`: everything Angular uses of AngularJS |
 | `ng/site/site.ts` | The same `site`, described for TypeScript. The two must agree |
 | `ng/main.ts` | Starts Angular once per visit, and draws and removes pages |
 | `ng/pages.ts` | The list of moved pages. Each is a file downloaded on its own |
@@ -47,17 +48,12 @@ exactly as before and never downloads Angular.
   AngularJS is untouched and pages that have not moved stay as fast. The price:
   an Angular page cannot simply contain an AngularJS directive, or the reverse. A
   page moves whole, after the shared parts it needs.
-- **Two exceptions, through the bridge:** the runner on the podium
-  (`site.podium()`) and the weather map (`site.weatherMap()`) are still AngularJS,
-  drawn in an element of the Tools pages. Each can be given new values and
-  removed. For large parts that other AngularJS pages use too; not a habit.
 - **Requests go through AngularJS's `$http`.** Its interceptors keep the admin
   menu's counts and the cached race and member data right, and the loading bar
   sees every request. At the end only `ng/site/api.ts` changes.
 - **The result and race forms are opened with `ResultForms`**
   (`ng/pages/results/forms/result-forms.ts`): `editResult()`, `addResults()`,
-  `addSubmitted()` and `editRace()` give what was saved, or undefined. Home, still
-  AngularJS, reaches them through `ngSite.open()`, by the names `ResultsService` always had.
+  `addSubmitted()` and `editRace()` give what was saved, or undefined.
   The request or submission passed is shown above the form, whose tick boxes write
   in that object (`keepOpen`, `addPhotoLink`).
 - **The form to suggest a correction** is opened with `CorrectionForm`
@@ -109,7 +105,7 @@ In `ng/shared/`. Each file starts with an example.
 | Times, paces, places in words | `format.ts` | `secondsToTimeString`, `resultToPace`, `rankTooltipOneLine` |
 | Copy to the clipboard | `clipboard.ts` | Copied in each page |
 | Member's photo or initials | `member-avatar.ts` | `member-avatar` |
-| Flags | `flags.ts` | `UtilsService.getStateFlag`, `getCountryFlag` |
+| Flags | `flags.ts` | `UtilsService.getStateFlag`, `getCountryFlag` (removed) |
 | Clicks counted for Analytics | `track.ts` | `track-event`, `Analytics.eventSoon` |
 | Time typed as on a stopwatch | `stopwatch.ts`, `clock-text.ts` | `stopwatch-time` |
 | What this browser remembers | `kept.ts` | `localStorageService` (same names, so nothing was lost) |
@@ -124,8 +120,8 @@ In `ng/shared/`. Each file starts with an example.
 | Chart.js chart | `chart.ts` | `chartDirectives.js` (removed) |
 | Links to a list of results | `results-lists.ts` | `$state.go('/results', { search })` |
 | Text editor (TinyMCE) | `rich-text.ts` | `app-tinymce` (removed) |
-| Libraries loaded when needed | `lazy-load.ts` | `LazyLoadService.js`, which keeps Leaflet for the pace tool's weather map |
-| The legs of a multisport result | `legs-dialog.ts` | `resultDetailsModal`, which stays for Home |
+| Libraries loaded when needed | `lazy-load.ts` | `LazyLoadService.js` (removed) |
+| The legs of a multisport result | `legs-dialog.ts` | `resultDetailsModal` (removed) |
 | A row lit under the pointer | `hover-lit.ts` | `ng-class="{hoverlistbg: hover}"` |
 | A photo to upload: its checks and size | `photo.ts` | Copied in each form |
 | Whole numbers only, up to a most | `digits.ts` | `only-digits`, `only-digits-for-min-sec`... (removed) |
@@ -535,10 +531,41 @@ names proposed as one types (1,660 cases), and the team found in 5,998 rows of r
   the names, races and distances.
 - The distances raced equally often now always come in the same order (server).
 - A visitor gets the form for corrections and the submit pages without the extractor.
-- The runner style picker (`RunnerStyleCtrl.js`) stays with the podium that opens
-  it, on Home: both move in batch 8.
 - **For batch 8:** `GET /api/results` with a `sort` the database refuses (a trailing
   space is enough) never answers. Nothing on the site sends one any more.
+
+### Home
+
+| Page or part | Date | Differences |
+|---|---|---|
+| Home | Dec 24, 2026 | A result whose only achievement is a birthday no longer gives an empty row (nor counts for the pages of the list). "No race results yet" and the "in review" card no longer show for a moment while loading. Achievements and the latest races follow an admin's edit at once |
+| Runner on the podium, with its style picker | Dec 24, 2026 | The look kept with the account also arrives when the page is opened directly |
+| Weather map of the pace tool | Dec 24, 2026 | None |
+
+Compared with the old code on the real data: achievements, ins and outs and the year in
+review for 991 dates since 2013, the latest result of 191 members, and "On this day" for
+each day of the year. The same, but for the order of members who joined or left on the
+same day with the same start date, which was the database's.
+
+- **Every form:** a form just opened no longer takes the cursor from a field one is
+  already in (`focusFirst()` in `auto-focus.ts`). The result form moved it up to 0.4
+  seconds after opening: the seconds typed by a test landed in the race's name, which made
+  another race. That was the failure of December 23 nobody could explain.
+- `home.ts`, `moments.ts` and `../tools/runner.ts` hold the rules, without Angular:
+  `tests/ngHome.test.js`. A day's moment is drawn by chance: `dayOf()` takes the chance,
+  and the picture tests set `Math.random`.
+- The race list is the one of the results (`app-race-rows`), given the latest races:
+  `new EveryRace(site, 'latestRaces')`. The podium and the map are no longer bridged.
+- An SVG drawn by a component: its outermost elements are written `<svg:g>`, or the
+  browser takes them for HTML and shows nothing.
+- Home needs the list of members with their photos (`site.cached('membersWithPhotos')`),
+  shared with Team Members: one request fewer.
+- Pictures: the runner's look and the colours of the record holders are random. Removing a
+  library that drew a random number at startup changed them all once. A test of a random
+  thing sets it with `chance(page, 0)`.
+- Gone with it: every AngularJS filter and page controller, and the libraries ui-select,
+  dirPagination, dialog-service and local-storage from `app.min.js`. They are still in
+  `bower.json`, which goes away with AngularJS.
 
 ## What is left
 
@@ -549,9 +576,8 @@ names proposed as one types (1,660 cases), and the team found in 5,998 rows of r
 | Part | Needed by | Effort |
 |---|---|---|
 | ~~Date picker, tooltips, paging, lists of members and races~~ (done) | Most forms and lists | |
-| Filters (`filters.js`: those only Home still uses; the others are removed) | Home | Medium |
 | Cached data (`DataCacheService`, `staleCache`) and `ResultsService`, `MembersService`, reached through `site` until then | Every page | High |
-| ~~Charts and maps~~ (done, except the pace tool's weather map) | Stats, members | |
+| ~~Charts and maps~~ (done) | Stats, members | |
 | The Stats frame: its tabs, their underline and the swipe (`navTabs`) | Batch 8, with the router | Medium |
 
 ### Pages, in the suggested order
@@ -565,4 +591,4 @@ names proposed as one types (1,660 cases), and the team found in 5,998 rows of r
 | ~~5. Members~~ (done) | Member list, bio, records, volunteer jobs, stats, head to head, year in review, and the member, bio and photo forms | High |
 | ~~6. Stats~~ (done, except the tabs) | Team, Volunteering, maps, Participation, Members, Progress map | High |
 | ~~7. Results~~ (done) | A race, a result, the Records list; results by race and by result, with their filters; the result and race forms; Submit result, Submit volunteer, Result extractor, the correction form | High |
-| 8. The end | Home (with its race list, podium and runner style picker), menus, routes to Angular's router; remove AngularJS, bower and their libraries | High |
+| 8. The end | ~~Home, with its race list, podium and runner style picker~~ (done). Menus, banner, birthdays, Stats tabs; routes to Angular's router; `Api` to Angular's own requests; remove AngularJS, bower and their libraries | High |

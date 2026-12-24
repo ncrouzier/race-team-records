@@ -4,6 +4,7 @@ import { Type } from '@angular/core';
 // public/js/routes/appRoutes.js. import() keeps each one a file of its own,
 // downloaded when the page is first opened.
 export const PAGES: Record<string, () => Promise<Type<unknown>>> = {
+    'home': () => import('./pages/home/home-page').then(m => m.HomePage),
     'race-types': () => import('./pages/race-types/race-types-page').then(m => m.RaceTypesPage),
     'contact': () => import('./pages/contact/contact-page').then(m => m.ContactPage),
     'gallery': () => import('./pages/gallery/gallery-page').then(m => m.GalleryPage),

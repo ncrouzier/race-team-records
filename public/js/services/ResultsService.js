@@ -1,18 +1,6 @@
-angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'SystemService', '$uibModal', '$q', 'localStorageService', '$state', 'NotificationService', 'DexieService', 'DataCacheService', 'Analytics', '$injector', '$rootScope', function (Restangular, SystemService, $uibModal, $q, localStorageService, $state, NotificationService, DexieService, DataCacheService, Analytics, $injector, $rootScope) {
+angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', '$q', 'NotificationService', 'DexieService', 'DataCacheService', function (Restangular, $q, NotificationService, DexieService, DataCacheService) {
 
     var factory = {};
-    var results = Restangular.all('results');
-    var races = Restangular.all('races');
-
-    function isRestangularized(obj) {
-        return obj && typeof obj.getRestangularUrl === 'function';
-    }
-
-
-
-    // =====================================
-    // RESULTS API CALLS ===================
-    // =====================================
 
     /**
      * Retrieve a result together with the team/personal standings and the
@@ -34,122 +22,6 @@ angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'Sy
                 return null;
             }
         );
-    };
-
-    //retrieve results
-    factory.getResultsWithCacheSupport = async function (params) {
-        // var sysinfo = await SystemService.getSystemInfo('mcrrc').then(function (sysinfo) {
-        //     return sysinfo;
-        // });
-
-        // var db = new Dexie("mcrrcAppDatabase");
-        // db.version(1).stores({
-        //     results: 'instance,date,data'
-        // });
-        // var date = new Date(sysinfo.resultUpdate);
-
-        // await db.open();
-        // var currentCache = await getCurrent(db.results);
-        // // console.log("current database", currentCache);
-        // if (currentCache === undefined || date > new Date(currentCache.date)) {
-        //     // console.log("cache is undefined or out of date so we retrieve from the database",params);
-        //     return results.getList(params).then(function (resultsFromDatabase) {
-        //         if (!params.preload) {
-        //             // console.log("result retrieved preload == false so we save cache ",resultsFromDatabase);
-        //             db.results.put({ instance: "current", date: date, data: JSON.stringify(resultsFromDatabase) }).then(function (tata) {
-        //                 // console.log("Done inserting data in cache");        
-        //             });
-        //         }
-        //         // console.log("done retrieved function");  
-        //         return resultsFromDatabase;
-        //     });
-        // } else {
-        //     // console.log("using cache");                        
-        //     var res = $q(function (resolve, reject) {
-        //         resolve(Restangular.restangularizeCollection(null, JSON.parse(currentCache.data), 'results', true));
-        //         // console.log("done restangularizeCollection");
-        //     });
-        //     // console.log("done retrieve cache");
-        //     return res;
-        // }
-    };
-
-    ///delete a result
-    factory.deleteResult = function (result) {
-        if (!isRestangularized(result)) {
-            result = Restangular.restangularizeElement(null, result, 'results');
-        }
-        return result.remove().then(
-            function () {
-                NotificationService.showNotifiction(true, "Result deleted successfully!");
-                Analytics.event('admin_action', { action: 'result_delete' });
-            },
-            function (res) {
-                NotificationService.showNotifiction(false, "Error while deleting result!");
-                console.log('Error: ' + res.status);
-            });
-    };
-
-    // =====================================
-    // RESULTS MODALS ======================
-    // =====================================
-
-    // The forms are Angular's (ng/pages/results/forms/result-forms.ts), for the
-    // race list of the home page. They resolve with what was saved, or nothing.
-
-    // Another result of the same race; added is called for each one saved
-    factory.showAddResultModal = function (result, added) {
-        return $injector.get('ngSite').open('addResults', [result && result._id, function (saved) {
-            $rootScope.$evalAsync(function () { added(saved); });
-        }]);
-    };
-    factory.retrieveResultForEdit = function (result) {
-        return $injector.get('ngSite').open('editResult', [result._id]);
-    };
-
-    factory.showResultDetailsModal = function (result, race) {
-        var modalInstance = $uibModal.open({
-            templateUrl: 'views/modals/resultDetailsModal.html',
-            controller: 'ResultDetailslInstanceController',
-            size: 'lg',
-            resolve: {
-                result: result,
-                race: race
-            }
-        });
-        return modalInstance.result.then(function () {
-            return null;
-        }, function () {
-            return null;
-        });
-    };
-
-    // =====================================
-    // RACE MODALS =========================
-    // =====================================
-
-
-    factory.getRacesInfos = function (params) {
-        return Restangular.one('raceinfos').get(params).then(
-            function (races) {
-                return races;
-            },
-            function (res) {
-                console.error('Error in getRacesInfos:', res.status);
-                throw res; // Re-throw the error to ensure the promise is rejected
-            });
-    };
-
-    factory.deleteRace = function (raceinfo) {
-        return Restangular.one('raceinfos', raceinfo._id).remove().then(
-            function () {
-                NotificationService.showNotifiction(true, "Race deleted successfully!");
-                Analytics.event('admin_action', { action: 'race_delete' });
-            },
-            function (res) {
-                NotificationService.showNotifiction(false, "Error while deleting race!");
-                console.log('Error: ' + res.status);
-            });
     };
 
     // ---- The race list ----------------------------------------------------
@@ -219,39 +91,6 @@ angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'Sy
         }
         // Whatever sort or options it was asked with: the full list
         return raceList('current').get();
-    };
-
-    // Race details used to open in a modal; they are a page of their own now,
-    // at /races/:raceId. These three keep their old names because a dozen
-    // controllers call them — they just navigate instead of opening a modal.
-
-    /**
-     * Open the race page for a race id
-     * @param {string} raceId
-     * @return {Promise} - resolves once the navigation has been started
-     */
-    factory.showRaceFromResultModal = function (raceId) {
-        return factory.goToRacePage(raceId);
-    };
-
-    factory.showRaceFromRaceIdModal = function (raceId) {
-        return factory.goToRacePage(raceId);
-    };
-
-    /**
-     * Open the race page for an already-loaded raceinfo
-     * @param {Object} raceinfo
-     * @return {Promise} - resolves once the navigation has been started
-     */
-    factory.showRaceModal = function (raceinfo) {
-        return factory.goToRacePage(raceinfo && raceinfo._id);
-    };
-
-    factory.goToRacePage = function (raceId) {
-        if (raceId) {
-            $state.go('/races', { raceId: raceId });
-        }
-        return $q.when(null);
     };
 
     /**
@@ -330,23 +169,6 @@ angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'Sy
         });
     };
 
-
-
-
-
-    // =====================================
-    // RACE API =====================
-    // =====================================
-
-    // =====================================
-    // RACE MODALS =====================
-    // =====================================
-
-    factory.showEditRaceModal = function (race) {
-        return $injector.get('ngSite').open('editRace', [race._id]);
-    };
-
     return factory;
 
 }]);
-

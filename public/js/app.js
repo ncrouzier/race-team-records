@@ -1,4 +1,4 @@
-var app = angular.module('mcrrcApp', ['mcrrcApp.members', 'mcrrcApp.results', 'mcrrcApp.admin', 'mcrrcApp.authentication', 'mcrrcApp.tools', 'restangular', 'dialogs.main', 'ui.bootstrap', 'ui.select', 'ngSanitize', 'ui.router', 'appRoutes', 'angular-loading-bar', 'angularUtils.directives.dirPagination', 'LocalStorageModule','cgNotify']);
+var app = angular.module('mcrrcApp', ['mcrrcApp.members', 'mcrrcApp.results', 'mcrrcApp.admin', 'mcrrcApp.authentication', 'mcrrcApp.tools', 'restangular', 'ui.bootstrap', 'ngSanitize', 'ui.router', 'appRoutes', 'angular-loading-bar','cgNotify']);
 
 var membersModule = angular.module('mcrrcApp.members', []);
 var resultsModule = angular.module('mcrrcApp.results', []);
@@ -46,16 +46,6 @@ app.factory('$exceptionHandler', ['$log', function($log) {
         reportErrorToAnalytics(exception, 'angular');
     };
 }]);
-
-app.config(function(paginationTemplateProvider) {
-    paginationTemplateProvider.setPath('views/templates/dirPagination.tpl.html');
-});
-
-app.config(function(localStorageServiceProvider) {
-    localStorageServiceProvider.setStorageType('localStorage');
-    localStorageServiceProvider.setDefaultToCookie(false);
-    localStorageServiceProvider.setPrefix('mcrrcApp');
-});
 
 // The server piggybacks the current unseen-activity-log count onto every
 // /api/* response for a logged-in admin, as an X-Unseen-Activity-Count
@@ -124,13 +114,6 @@ app.run(['$http', '$rootScope', '$interval', '$q', 'AuthService', 'Restangular',
     Restangular.setRestangularFields({
         id: "_id"
     });
-
-    // Tooltips that matter on a phone (ranks, pace) open on hover where there
-    // is a mouse, and on tap where there is not — a tap closes them again
-    // when it lands elsewhere. Use as tooltip-trigger="$root.tapTooltipTrigger".
-    var noHover = window.matchMedia && window.matchMedia('(hover: none)').matches;
-    $rootScope.tapTooltipTrigger = noHover ? 'outsideClick' : 'mouseenter';
-    $rootScope.noHover = noHover;
 
     // Lives on $rootScope (rather than a per-controller $scope) so the nav
     // badge and the Activity Log page itself share one live value — opening
@@ -230,15 +213,6 @@ app.run(['$http', '$rootScope', '$interval', '$q', 'AuthService', 'Restangular',
         }, 0, false);
     });
 
-    // A stats link followed (a tile, a chart slice, a table row): which
-    // panel, and optionally what in it. On the root scope so any template can
-    // call it before its own click handler.
-    $rootScope.trackDrill = function(panel, value) {
-        var params = { panel: panel };
-        if (value !== undefined && value !== null && value !== '') params.value = String(value);
-        Analytics.event('stats_drilldown', params);
-    };
-
     // Who is browsing, by role only (anonymous, user, captain, admin). The
     // page tag already has the role the server saw (index.ejs); this follows
     // a log in or out. Not before /api/login has answered: until then a
@@ -258,14 +232,7 @@ app.run(['$http', '$rootScope', '$interval', '$q', 'AuthService', 'Restangular',
     $interval(pingHeartbeat, 60000);
 }]);
 
-app.factory('MyCachingRestService', function(Restangular) {
-    return Restangular.withConfig(function(RestangularConfigurer) {
-        RestangularConfigurer.setDefaultHttpFields({cache: true});
-    });
-});
-
-
-angular.module('mcrrcApp.results').controller('MainController', ['$scope', '$http', 'AuthService', '$state', '$transitions', 'ResultsService','MembersService','localStorageService', function($scope, $http, AuthService, $state, $transitions, ResultsService,MembersService,localStorageService) {
+angular.module('mcrrcApp.results').controller('MainController', ['$scope', '$http', 'AuthService', '$state', '$transitions', 'ResultsService','MembersService', function($scope, $http, AuthService, $state, $transitions, ResultsService,MembersService) {
     $scope.$state = $state;
 
     // Phones: the bottom tab bar's sheets (views/partials/mobileNav.ejs):
@@ -373,14 +340,6 @@ angular.module('mcrrcApp.results').controller('MainController', ['$scope', '$htt
             return birthdayParts[mode];
         };
 
-
-    //load result in cache
-    // ResultsService.getResultsWithCacheSupport({
-    //     "sort": '-race.racedate -race.order race.racename time ranking.overallrank members.firstname',
-    //     "preload":false
-    // }).then(function(results) {
-    //     // console.log('return res in app.js', results);
-    // });
 
     $scope.logout = function() {
         window.location.href = '/logout';

@@ -1,5 +1,5 @@
 // "On this day" on the home page: what the team did on today's date in
-// earlier years, as five kinds of moments (public/views/home.html):
+// earlier years, as five kinds of moments (ng/pages/home/on-this-day.html):
 //
 //   record   a team record set that day (the result's teamRecord achievement,
 //            app/achievementUpdates.js), and whether it still stands

@@ -1,7 +1,6 @@
 import { ApplicationRef, ErrorHandler, createComponent, signal } from '@angular/core';
 import { createApplication } from '@angular/platform-browser';
 import { PAGES } from './pages';
-import type { ResultForms } from './pages/results/forms/result-forms';
 import { Dialogs } from './shared/dialogs';
 import { SITE, SiteBridge, USER, USER_KNOWN, User } from './site/site';
 
@@ -45,14 +44,4 @@ async function mount(name: string, element: HTMLElement, site: SiteBridge): Prom
     };
 }
 
-// The other way round, while Home is still AngularJS: opens one of the forms
-// for results and races from there
-async function open(form: keyof ResultForms, args: unknown[], site: SiteBridge): Promise<unknown> {
-    app ??= start(site);
-    const [appRef, { ResultForms }] = await Promise.all([app, import('./pages/results/forms/result-forms')]);
-    const forms = appRef.injector.get(ResultForms);
-    return (forms[form] as (...args: unknown[]) => Promise<unknown>).apply(forms, args);
-}
-const closeDialogs = () => void app?.then(({ injector }) => injector.get(Dialogs).closeAll());
-
-(window as unknown as { mcrrcAngular: object }).mcrrcAngular = { mount, open, closeDialogs };
+(window as unknown as { mcrrcAngular: object }).mcrrcAngular = { mount };

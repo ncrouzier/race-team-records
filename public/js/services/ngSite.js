@@ -1,31 +1,25 @@
 // What AngularJS and the pages moved to Angular have of each other
 // (docs/ANGULAR_MIGRATION.md). `site` is all that Angular uses of AngularJS:
-// ng/site/site.ts describes it, and the two must agree. open() is the other
-// way: a form of Angular's, from a page that is still AngularJS.
-angular.module('mcrrcApp').factory('ngSite', ['$http', '$q', '$rootScope', '$exceptionHandler', '$state', '$location', '$transitions', 'AuthService', 'NotificationService', 'Analytics', 'MembersService', 'VolunteerJobsService', 'ResultsService', 'SeriesService', 'MemberThumbsService', 'PageTitleService', 'ResultDetailService', '$compile', function($http, $q, $rootScope, $exceptionHandler, $state, $location, $transitions, AuthService, NotificationService, Analytics, MembersService, VolunteerJobsService, ResultsService, SeriesService, MemberThumbsService, PageTitleService, ResultDetailService, $compile) {
+// ng/site/site.ts describes it, and the two must agree.
+angular.module('mcrrcApp').factory('ngSite', ['$http', '$rootScope', '$exceptionHandler', '$state', '$location', '$transitions', 'AuthService', 'NotificationService', 'Analytics', 'MembersService', 'VolunteerJobsService', 'ResultsService', 'SeriesService', 'MemberThumbsService', 'PageTitleService', 'ResultDetailService', function($http, $rootScope, $exceptionHandler, $state, $location, $transitions, AuthService, NotificationService, Analytics, MembersService, VolunteerJobsService, ResultsService, SeriesService, MemberThumbsService, PageTitleService, ResultDetailService) {
     var cachedLists = {
         members: function() { return MembersService.getMembersWithCacheSupport({}); },
         membersWithAwards: function() { return MembersService.getMembersWithCacheSupport({ select: 'firstname lastname username achievements sex pictureLink' }); },
         membersWithPhotos: function() { return MembersService.getAllMembersWithThumbs(); },
         volunteerJobs: function() { return VolunteerJobsService.getVolunteerJobsWithCacheSupport(); },
-        // (not copied below: the full list, shared by every page)
-        races: function() { return ResultsService.getRaceResultsWithCacheSupport({}); }
+        // (neither copied below: every page shares them)
+        races: function() { return ResultsService.getRaceResultsWithCacheSupport({}); },
+        latestRaces: function() {
+            // (from midnight, so that it is the same question all day)
+            var from = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).setUTCHours(0, 0, 0, 0);
+            return ResultsService.getRaceResultsWithCacheSupport({ filters: { dateFrom: from }, sort: '-racedate -order racename', type: 'last60' });
+        }
     };
 
     // Not in the middle of a move to another page, which it would stop
     function changeParams(params, options, page) {
         if ($state.transition) return $state.transition.promise.finally(function() { changeParams(params, options, page); }).catch(angular.noop);
         if ($state.current.name === page) $state.go('.', params, options);
-    }
-
-    // A directive drawn in an element of Angular's
-    function part(html, element, values) {
-        var scope = angular.extend($rootScope.$new(true), values);
-        angular.element(element).append($compile(html)(scope));
-        return {
-            show: function(changes) { scope.$evalAsync(function() { angular.extend(scope, changes); }); },
-            remove: function() { scope.$destroy(); }
-        };
     }
 
     // What sets the title gives it back when this is destroyed: with the page
@@ -66,7 +60,7 @@ angular.module('mcrrcApp').factory('ngSite', ['$http', '$q', '$rootScope', '$exc
             });
         },
         cached: function(list) {
-            return cachedLists[list]().then(function(rows) { return list === 'races' ? rows : rows.plain(); });
+            return cachedLists[list]().then(function(rows) { return list === 'races' || list === 'latestRaces' ? rows : rows.plain(); });
         },
         watchUnseen: function(callback) {
             return $rootScope.$watch('unseenActivityCount', function(count) { callback(count || 0); });
@@ -84,14 +78,6 @@ angular.module('mcrrcApp').factory('ngSite', ['$http', '$q', '$rootScope', '$exc
         photoOf: function(memberId) { return MemberThumbsService.get(memberId); },
         setTitle: function(title) {
             if (titleScope) PageTitleService.set(titleScope, title);
-        },
-        podium: function(element) {
-            var podium = part('<age-podium percent="percent" sex="sex"></age-podium>', element, { percent: null, sex: null });
-            return { show: function(percent, sex) { podium.show({ percent: percent, sex: sex }); }, remove: podium.remove };
-        },
-        weatherMap: function(element, picked) {
-            var map = part('<weather-map weather="weather" on-pick="picked(lat, lon)"></weather-map>', element, { weather: null, picked: picked });
-            return { show: function(weather) { map.show({ weather: weather }); }, remove: map.remove };
         },
         showBanner: function(banner) {
             $rootScope.$evalAsync(function() { $rootScope.$broadcast('banner:preview', banner); });
@@ -132,19 +118,6 @@ angular.module('mcrrcApp').factory('ngSite', ['$http', '$q', '$rootScope', '$exc
         // Whose title it is while a page is there (null: nobody's)
         titleFor: function(scope, was) {
             if (scope || titleScope === was) titleScope = scope;
-        },
-        // A form of ng/pages/results/forms/result-forms.ts by its name: resolves
-        // with what was saved, or undefined when cancelled
-        open: function(form, args) {
-            var angularSide = null;
-            var stop = $transitions.onStart({}, function() { if (angularSide) angularSide.closeDialogs(); });
-            return $q.when(load().then(function(ng) {
-                angularSide = ng;
-                return ng.open(form, args, site);
-            })).catch(function(error) {
-                $exceptionHandler(error);
-                NotificationService.showNotifiction(false, 'The form could not be opened. Please reload the page.');
-            }).finally(stop);
         }
     };
 }]);

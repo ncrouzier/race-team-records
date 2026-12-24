@@ -1,0 +1,76 @@
+<div class="ag-podium" [class.is-empty]="!level()">
+    @if (level()) {<button type="button" class="mcrrc-btn ag-podium-shuffle" (click)="choose()" title="Change the runner's look" aria-label="Change the runner's look">
+        <i class="fa fa-paint-brush"></i> Style
+    </button>}
+    <svg class="ag-podium-svg" viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg" role="img" [attr.aria-label]="label()">
+        <line class="ag-podium-ground" x1="8" y1="192" x2="332" y2="192" />
+        @for (step of steps; track step.level) {
+            <g class="ag-podium-block" [class.is-active]="step.level === level()">
+                <rect [attr.x]="step.x" [attr.y]="step.y" width="82" [attr.height]="step.height" rx="3" class="ag-podium-face ag-podium-{{ step.name }}" />
+                <text [attr.x]="step.middle" [attr.y]="step.level === 'national' ? 154 : step.level === 'world' ? 130 : 174" class="ag-podium-pct">{{ step.percent }}</text>
+            </g>
+        }
+        @for (one of names; track one.level) {
+            <text [attr.x]="one.x" y="208" class="ag-podium-label" [class.is-active]="one.level === level()">{{ one.name }}</text>
+        }
+
+        @if (level(); as level) {
+            <g class="ag-podium-runner ag-runner-{{ level }}" [class.ag-kit-team]="teamKit()" [style.transform]="spot()">
+                @if (level === 'world') {
+                    <g class="ag-fx">
+                        <defs>
+                            <linearGradient id="agAuraGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#ffd54a" />
+                                <stop offset="45%" stop-color="#ff8f1f" />
+                                <stop offset="100%" stop-color="#ff4d1a" />
+                            </linearGradient>
+                        </defs>
+                        <g class="ag-fx-flame-outer">
+                            @for (flame of outerFlames; track $index) {<path class="ag-fx-flame ag-fx-flame-a" [attr.d]="flame" />}
+                        </g>
+                        <g class="ag-fx-flame-inner">
+                            @for (flame of innerFlames; track $index) {<path class="ag-fx-flame ag-fx-flame-b" [attr.d]="flame" />}
+                        </g>
+                        <g class="ag-fx-embers">
+                            @for (ember of embers; track $index) {<circle class="ag-fx-ember" [attr.cx]="ember.x" [attr.cy]="ember.y" [attr.r]="ember.r" [style.animation-delay.s]="ember.delay" />}
+                        </g>
+                    </g>
+                }
+                @if (level === 'national') {
+                    <g class="ag-fx">
+                        @for (burst of fireworks; track $index) {
+                            <g class="ag-fx-burst" [style.animation-delay.s]="burst.delay">
+                                @for (ray of burst.rays; track $index) {
+                                    <line class="{{ burst.name }}-ray" [attr.x1]="ray.x1" [attr.y1]="ray.y1" [attr.x2]="ray.x2" [attr.y2]="ray.y2" />
+                                    <circle class="{{ burst.name }}-spark" [attr.cx]="ray.x2" [attr.cy]="ray.y2" r="0.9" />
+                                }
+                            </g>
+                        }
+                    </g>
+                }
+                <g appRunner [look]="look()" [female]="female()" [teamKit]="teamKit()" [power]="level === 'world'"></g>
+                <!-- A medal over the bib, its cord up to the neck -->
+                @if (level === 'regional') {
+                    <g class="ag-fx">
+                        <path class="ag-fx-ribbon" d="M -3.4 -58.7 L -0.9 -45.4 L 0.9 -45.4 L 3.4 -58.7 L 1.8 -58.7 L 0 -48.4 L -1.8 -58.7 Z" />
+                        <circle class="ag-fx-medal-disc" cx="0" cy="-42.6" r="3.6" />
+                        <circle class="ag-fx-medal-face" cx="0" cy="-42.6" r="2.3" />
+                        <path class="ag-fx-medal-star" d="M 0 -44.4 L 0.5 -43.1 L 1.9 -43 L 0.8 -42.1 L 1.2 -40.8 L 0 -41.6 L -1.2 -40.8 L -0.8 -42.1 L -1.9 -43 L -0.5 -43.1 Z" />
+                    </g>
+                }
+                <!-- A rosette for taking part, beside the bib -->
+                @if (level === 'local') {
+                    <g class="ag-fx">
+                        <g [attr.transform]="rosette()">
+                            <path class="ag-fx-ribbon-tail" d="M -6.8 -45 L -8.6 -35.6 L -6 -36.8 L -4.8 -44.6 Z" />
+                            <path class="ag-fx-ribbon-tail" d="M -3.6 -45 L -2.6 -35.4 L -0.6 -37.2 L -1.6 -44.6 Z" />
+                            <circle class="ag-fx-rosette-back" cx="-5.2" cy="-46.6" r="3.5" />
+                            <circle class="ag-fx-rosette" cx="-5.2" cy="-46.6" r="2.4" />
+                            <circle class="ag-fx-rosette-pip" cx="-5.2" cy="-46.6" r="0.9" />
+                        </g>
+                    </g>
+                }
+            </g>
+        }
+    </svg>
+</div>

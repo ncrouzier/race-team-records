@@ -1,5 +1,5 @@
 // US states and countries, by the codes stored on races (location.state,
-// location.country). Shared: the SPA (UtilsService) and the public result
+// location.country). Shared: the SPA (ng/shared/flags.ts) and the public result
 // submission page (app/resultSubmissionRoutes.js).
 var raceLocations = {
     states: [

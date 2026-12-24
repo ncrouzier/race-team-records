@@ -729,12 +729,12 @@ test.describe('Angular pages', () => {
     };
     const rows = page => page.locator('.rt-table tbody tr');
 
-    test('only a page moved to Angular downloads it, and it can be left and opened again', async ({ page, loginAs }) => {
+    test('a page is downloaded once, when first opened, and can be left and opened again', async ({ page, loginAs }) => {
         const files = angularFiles(page);
         await loginAs('admin');
-        // (one that has not moved)
         await open(page, '/');
-        expect(files).toEqual([]);
+        // Only what this page needs
+        const home = files.length;
         for (let visit = 0; visit < 2; visit++) {
             await page.getByRole('link', { name: 'Admin tools' }).click();
             await page.getByRole('link', { name: 'Race Types' }).first().click();
@@ -743,7 +743,8 @@ test.describe('Angular pages', () => {
             await expect(page.locator('.racetypes-page .rt-table')).toHaveCount(0);
         }
         // Each file once
-        expect(files.length).toBeGreaterThan(0);
+        expect(home).toBeGreaterThan(0);
+        expect(files.length).toBeGreaterThan(home);
         expect(new Set(files).size).toBe(files.length);
     });
 
@@ -920,7 +921,7 @@ test.describe('Angular pages', () => {
         });
         await expect(page.locator('body > .select2-container')).toHaveCount(0);
         await page.mouse.click(5, 800);
-        await page.waitForTimeout(400);
+        await page.waitForTimeout(700);
         await expect(dialog(page)).toBeVisible();
         // Leaving with everything open leaves nothing behind
         await dialog(page).locator('.vj-event-fields .select2-choice').click();
@@ -1149,6 +1150,23 @@ test.describe('changes', () => {
         await expect(page.locator('.vj-table tr', { hasText: 'Timing' })).toContainText('2027-06-05');
     });
 
+    test('a form just opened does not take the cursor from the field one is in', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/races/' + RACE);
+        await page.getByTitle('Edit result').first().click();
+        const form = dialog(page), seconds = form.locator('[name=seconds]');
+        await seconds.waitFor();
+        await seconds.evaluate(field => field.focus());
+        // (it takes it moments after opening)
+        await page.waitForTimeout(700);
+        await expect(seconds).toBeFocused();
+        await answer(page, 'Cancel');
+        await expect(form).toHaveCount(0);
+        await page.getByTitle('Edit result').first().click();
+        await expect(form.locator('[name=member_0] .select2-choice')).toBeFocused();
+        await answer(page, 'Cancel');
+    });
+
     test('a result is added, edited and deleted', async ({ page, loginAs }) => {
         await loginAs('admin');
         await open(page, '/results');
@@ -1174,7 +1192,6 @@ test.describe('changes', () => {
         await expect(page.getByText('Browser Test 5K').first()).toBeVisible();
 
         const races = await (await page.request.get('/api/raceinfos')).json();
-        // (failed once on December 23, 2026, never again: the names say what came)
         expect(races.map(r => r.racename)).toContain('Browser Test 5K');
         const race = races.find(r => r.racename === 'Browser Test 5K');
         expect(race.results).toHaveLength(1);
@@ -1248,7 +1265,7 @@ test.describe('changes', () => {
         await expect(rows).toHaveCount(before);
     });
 
-    test('the forms opened from the home page, which is still AngularJS', async ({ page, loginAs }) => {
+    test('the forms opened from the home page', async ({ page, loginAs }) => {
         await loginAs('admin');
         await open(page, '/');
         const form = dialog(page), item = page.locator('.resultlistrow').first(), row = item.locator('.race-list-row');
@@ -1279,7 +1296,9 @@ test.describe('changes', () => {
         // A result of it, edited, then another added
         const race = page.locator('.resultlistrow', { hasText: name }).first();
         if (!await race.locator('.result-list-row').count()) await race.locator('.race-expand-toggle').first().click();
-        const results = race.locator('.result-list-row'), before = await results.count();
+        const results = race.locator('.result-list-row');
+        await expect(results.first()).toBeVisible();
+        const before = await results.count();
         await results.first().getByTitle('Edit result').click();
         const seconds = form.locator('[name=seconds]'), was = await seconds.inputValue(), value = was === '7' ? '8' : '7';
         await seconds.fill(value);
@@ -2002,6 +2021,46 @@ test.describe('the public pages', () => {
         await open(page, '/tools/agegrade');
         await expect(page.locator('#age')).toHaveValue('40');
         await expect(page.locator('#agDistance')).toBeVisible();
+    });
+
+    test('the runner\'s look: kept by the browser, and by the account', async ({ page, loginAs, browser }) => {
+        await loginAs('member');
+        await open(page, '/tools/agegrade');
+        const styles = '/api/users/me/runner-style', shorts = page.locator('.ag-podium').locator('[fill="#5c1f2e"], [stroke="#5c1f2e"]');
+        const was = await (await page.request.get(styles)).json();
+        // The runner comes with a grade
+        const graded = async page => {
+            await page.locator('#age').fill('40');
+            await page.getByRole('button', { name: 'Women', exact: true }).click();
+            await page.locator('#agTime').pressSequentially('2030');
+        };
+        await graded(page);
+        await page.locator('.ag-podium-shuffle').click();
+        await dialog(page).getByTitle('#5c1f2e').click();
+        // Not kept unless saved
+        await dialog(page).getByRole('button', { name: 'Cancel' }).click();
+        await expect(dialog(page)).toHaveCount(0);
+        await expect(shorts).toHaveCount(0);
+        await page.locator('.ag-podium-shuffle').click();
+        await dialog(page).getByTitle('#5c1f2e').click();
+        await dialog(page).getByTitle('Ponytail').click();
+        const kept = page.waitForResponse(answer => answer.url().endsWith(styles) && answer.request().method() === 'PUT');
+        await dialog(page).getByRole('button', { name: 'Save' }).click();
+        expect((await kept).ok()).toBe(true);
+        await expect(shorts).not.toHaveCount(0);
+        const { runnerStyle } = await (await page.request.get(styles)).json();
+        expect(runnerStyle.female).toMatchObject({ shorts: '#5c1f2e', hairStyle: 0, hair: 'random' });
+
+        // Another browser of theirs, on the page directly
+        const other = await browser.newContext({ storageState: await page.context().storageState({ origins: [] }), baseURL: new URL(page.url()).origin });
+        const there = await other.newPage();
+        await there.goto('/tools/agegrade');
+        await there.evaluate(() => localStorage.clear());
+        await there.reload();
+        await graded(there);
+        await expect(there.locator('.ag-podium').locator('[fill="#5c1f2e"], [stroke="#5c1f2e"]')).not.toHaveCount(0);
+        await other.close();
+        await page.request.put(styles, { data: { runnerStyle: was.runnerStyle || {} } });
     });
 
     test('the pace: kept, taken from the table, and no weather', async ({ page, problems }) => {

@@ -44,7 +44,8 @@ const percent = (fraction: number) => fraction * 100 + '%';
                 </div>
             }
         </div>
-    `
+    `,
+    styleUrl: './thumbnail-cropper.scss'
 })
 export class ThumbnailCropper {
     readonly src = input.required<string>();

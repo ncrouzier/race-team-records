@@ -1,0 +1,64 @@
+@use 'sass:color';
+@use 'tokens' as *;
+
+.member-records-page {
+    .member-records-formertable {
+        // The same distance again: no rule above, so its records read as one block
+        > tbody > tr.is-samedistance > td {
+            border-top-color: transparent;
+        }
+    }
+
+    .member-records-surface {
+        &.surface-relay {
+            background: $mr-relay;
+        }
+    }
+
+    .member-records-table tr.is-notraced > .pc-main b {
+        color: $gray;
+    }
+
+    .member-records-dot {
+        &.surface-relay {
+            background: $mr-relay;
+        }
+    }
+
+    .member-records-table:not(.member-records-formertable) > thead > tr > th {
+        &.mr-k-team { color: color.adjust($mr-team, $lightness: -8%); }
+
+        &.mr-k-masters { color: color.adjust($mr-masters, $lightness: -10%); }
+
+        &.mr-k-age { color: $mr-age; }
+    }
+}
+
+@media #{$phone} {
+    .member-records-page {
+        // Not raced yet: the record and its holder on that one line
+        .member-records-table > tbody > tr.is-notraced > td.pc-detail .member-records-notyet {
+            display: inline !important;
+        }
+
+        .member-records-table > tbody > tr > td.mr-k-team::before {
+            background: rgba($mr-team, 0.12);
+            color: color.adjust($mr-team, $lightness: -8%);
+        }
+
+        .member-records-table > tbody > tr > td.mr-k-masters::before {
+            background: rgba($mr-masters, 0.14);
+            color: color.adjust($mr-masters, $lightness: -10%);
+        }
+
+        .member-records-table > tbody > tr > td.mr-k-age::before {
+            background: rgba($mr-age, 0.14);
+            color: $mr-age;
+        }
+
+        // Goals: one "Held" line when every record at the distance is theirs
+        .member-records-table > tbody > tr.is-allheld > td.pc-detail:not(.member-records-allheld) {
+            display: none !important;
+        }
+    }
+}

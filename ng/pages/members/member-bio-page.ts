@@ -18,7 +18,8 @@ import { PhotoDialog } from './photo-dialog';
     selector: 'app-member-bio-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MemberHeader, MemberResultsCard, MemberTabs, ShowMore, SiteLink, Tooltip],
-    templateUrl: './member-bio-page.html'
+    templateUrl: './member-bio-page.html',
+    styleUrl: './member-bio-page.scss'
 })
 export class MemberBioPage {
     private readonly site = inject(SITE);

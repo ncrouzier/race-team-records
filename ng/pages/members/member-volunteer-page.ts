@@ -13,7 +13,8 @@ import { Job, firstYear, jobsShown, yearsOf } from './volunteering';
     selector: 'app-member-volunteer-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, MemberHeader, MemberTabs, SearchBox, SiteLink],
-    templateUrl: './member-volunteer-page.html'
+    templateUrl: './member-volunteer-page.html',
+    styleUrl: './member-volunteer-page.scss'
 })
 export class MemberVolunteerPage {
     private readonly api = inject(Api);

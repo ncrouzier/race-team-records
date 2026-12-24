@@ -1,0 +1,276 @@
+@use 'sass:math';
+@use 'tokens' as *;
+
+// Deliberately mirrors .location-stats / .team-members-stats further down: all
+// three are list panels on the member stats page and should read as one component.
+.pb-stats {
+    .pb-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 0;
+        border-bottom: 1px solid #e9ecef;
+
+        &:last-child {
+            border-bottom: none;
+        }
+
+        .pb-name {
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        // A link to the result now; it keeps the badge look on hover
+        a.pb-time:hover,
+        a.pb-time:focus {
+            background-color: $brand-primary-dark;
+            color: white;
+            text-decoration: none;
+        }
+
+        .pb-time {
+            background-color: $brand-primary;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            white-space: nowrap;
+            flex: 0 0 auto;
+        }
+    }
+}
+
+.stat-box {
+    .stat-number {
+        font-size: 2.5em;
+        font-weight: bold;
+        color: $brand-primary;
+        margin-bottom: 5px;
+    }
+
+    // for values too long to read at the full size, like "12d 3h 45m 12s"
+    .stat-number.stat-number-long {
+        font-size: 1.6em;
+        // keeps the same overall height as a full-size stat number, so the box
+        // still lines up with its neighbours
+        line-height: math.div(2.5 * $line-height-base, 1.6);
+    }
+
+    .stat-label {
+        font-size: 0.9em;
+        color: $gray;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+}
+
+// Paginated panel of stat boxes (member Racing Activity)
+.stat-carousel-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0 12px;
+
+    .stat-carousel-dot {
+        width: 9px;
+        height: 9px;
+        margin: 0 4px;
+        border-radius: 50%;
+        background-color: $gray-lighter;
+        border: 1px solid $gray-light;
+        display: inline-block;
+
+        &.active {
+            background-color: $brand-primary;
+            border-color: $brand-primary;
+        }
+    }
+}
+
+.stat-carousel {
+    // kept in sync with the translateX offset set by the controller
+    $stat-carousel-gap: 30px;
+
+    .stat-carousel-track {
+        display: flex;
+        gap: $stat-carousel-gap;
+        transition: transform 0.35s ease;
+    }
+
+    .stat-carousel-page {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+.location-stats {
+    .location-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid #e9ecef;
+
+        &:last-child {
+            border-bottom: none;
+        }
+
+        .location-name {
+            font-weight: 600;
+            color: $gray-dark;
+        }
+
+        .location-count {
+            background-color: $brand-primary;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+    }
+}
+
+// Deliberately mirrors .location-stats above: the two sit side by side as
+// list panels on the member stats page and should read as the same component.
+.team-members-stats {
+    .team-member-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 0;
+        border-bottom: 1px solid #e9ecef;
+
+        &:last-child {
+            border-bottom: none;
+        }
+
+        .team-member-name {
+            font-weight: 600;
+            color: $gray-dark;
+            // Long names shorten rather than wrapping the row onto a second
+            // line, which is what made these rows twice the height of the
+            // neighbouring location rows.
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        // Count and head-to-head sit on one line together. Previously the
+        // button lived inside the count pill, which stretched the pill into a
+        // two-line block and hid the button against its own background.
+        .team-member-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 0 0 auto;
+        }
+
+        .team-member-count {
+            background-color: $brand-primary;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        // Icon-only: the label is redundant next to a trophy, and spelling it
+        // out on every row is what made this panel so tall.
+        .team-member-h2h {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            font-size: 11px;
+            color: $brand-primary;
+            background: $brand-primary-very-light;
+            border: 1px solid #dce9ef;
+
+            &:hover,
+            &:focus {
+                background: $brand-primary;
+                border-color: $brand-primary;
+                color: #fff;
+                text-decoration: none;
+            }
+        }
+    }
+}
+
+.member-stats-page {
+    .stat-box {
+        background: $brand-primary-very-light;
+        border: 1px solid rgba($brand-primary, 0.15);
+        border-radius: 10px;
+
+        &:hover {
+            box-shadow: 0 4px 12px rgba(0, 100, 135, 0.12);
+        }
+
+        .stat-number {
+            color: $brand-primary-dark;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: $brand-primary;
+        }
+    }
+}
+
+// ---------- A member's Statistics and Head-to-Head (memberStats.html, memberHeadToHead.html) ----------
+@media #{$phone} {
+    // In the activity carousel, a page's tiles flow through one grid,
+    // whatever rows they sit in on a desktop (rows of three would leave gaps)
+    .stat-carousel .stat-carousel-page {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        align-content: start;
+
+        .stat-box {
+            height: 100%;
+            margin: 0;
+        }
+    }
+
+    .stat-box {
+        .stat-number {
+            font-size: 1.7em;
+            line-height: 1.15;
+        }
+
+        .stat-label {
+            font-size: 10px;
+        }
+    }
+}
+
+// ---------- A member's Statistics: long figures (memberStats.html) ----------
+// "9d 1h 23m 29s" on one line in its half-width tile
+@media #{$phone} {
+    // (the same line height as its neighbours' 1.7em numbers: tiles line up)
+    .stat-box .stat-number.stat-number-long {
+        font-size: 1.15em;
+        white-space: nowrap;
+        line-height: 1.7;
+    }
+}
+
+// Links to the year in review: a member's Statistics tab, the home page
+.member-stats-page .yir-link {
+    display: inline-block;
+    margin-top: 4px;
+    font-weight: 600;
+}

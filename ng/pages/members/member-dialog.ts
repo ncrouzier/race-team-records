@@ -18,7 +18,8 @@ const award = ({ name, text: words, icon }: AwardDraft) => new FormGroup({ name:
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePicker, ReactiveFormsModule],
     host: { '(document:click)': 'presetsOf.set(null)' },
-    templateUrl: './member-dialog.html'
+    templateUrl: './member-dialog.html',
+    styleUrl: './member-dialog.scss'
 })
 export class MemberDialog implements DialogContent<object>, OnInit {
     readonly member = input<FullMember | null>(null);

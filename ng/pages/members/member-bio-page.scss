@@ -1,0 +1,16 @@
+// Tall blocks collapsed by the showMore directive
+.show-more {
+    position: relative;
+    overflow: hidden;
+
+    &.show-more-collapsed::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 80px;
+        background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff);
+        pointer-events: none;
+    }
+}

@@ -15,7 +15,8 @@ const sizeText = (bytes: number) => bytes >= 1024 * 1024 ? (bytes / 1024 / 1024)
     selector: 'app-photo-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ThumbnailCropper],
-    templateUrl: './photo-dialog.html'
+    templateUrl: './photo-dialog.html',
+    styleUrl: './photo-dialog.scss'
 })
 export class PhotoDialog implements DialogContent<boolean>, OnInit, OnDestroy {
     readonly member = input.required<FullMember>();

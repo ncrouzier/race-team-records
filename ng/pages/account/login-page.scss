@@ -1,0 +1,25 @@
+.jumbotron.auth-page {
+    .auth-inline-link {
+        display: inline-block;
+        margin-top: 6px;
+        font-size: 13px;
+    }
+
+    .auth-or {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 18px 0 12px;
+        color: #8a9aa1;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+
+        &::before,
+        &::after {
+            content: '';
+            flex: 1;
+            border-top: 1px solid #edf1f3;
+        }
+    }
+}

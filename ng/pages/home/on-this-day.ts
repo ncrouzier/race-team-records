@@ -15,7 +15,8 @@ import { Day, Moments, dayOf } from './moments';
     selector: 'app-on-this-day',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, DecimalPipe, MemberAvatar, NgTemplateOutlet, SiteLink],
-    templateUrl: './on-this-day.html'
+    templateUrl: './on-this-day.html',
+    styleUrl: './on-this-day.scss'
 })
 export class OnThisDay {
     private readonly api = inject(Api);

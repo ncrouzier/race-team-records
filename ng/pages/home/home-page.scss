@@ -1,0 +1,364 @@
+@use 'sass:color';
+@use 'tokens' as *;
+
+// The welcome card shown to logged-out visitors and non-members.
+.intro-card {
+    // Copy left, actions right: the paragraph is capped at a readable measure,
+    // which otherwise leaves the right half of a full-width card empty.
+    .intro-body {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        flex-wrap: wrap;
+    }
+
+    // Shrinks rather than holding a wide basis, so the actions stay beside the
+    // copy instead of dropping underneath and stretching across the card.
+    .intro-copy {
+        flex: 1 1 260px;
+        min-width: 0;
+    }
+
+    .intro-title {
+        margin: 0 0 10px;
+        font-size: 22px;
+        font-weight: 700;
+        color: $gray-darker;
+    }
+
+    .intro-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 0 0 auto;
+    }
+
+    @media (max-width: 767px) {
+        .intro-body {
+            gap: 18px;
+        }
+
+        .intro-btn {
+            min-width: 150px;
+            padding: 9px 14px;
+            font-size: 13px;
+        }
+    }
+
+    .intro-btn-primary {
+        // Has to repeat the mixin's :not(:disabled) — without it this selector
+        // is a pseudo-class less specific than the shared hover rule and the
+        // button turns brand-blue on hover.
+        &:hover:not(:disabled),
+        &:focus:not(:disabled) {
+            background: color.adjust($team-orange-cta, $lightness: -8%);
+            border-color: color.adjust($team-orange-cta, $lightness: -8%);
+            color: #fff;
+        }
+    }
+}
+
+.feed-card {
+    .feed-card-action {
+        margin-left: auto;
+        font-size: 13px;
+        font-weight: 600;
+        color: $brand-primary-dark;
+        white-space: nowrap;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .feed-card-body-flush {
+        padding: 0;
+    }
+
+    .feed-sublist {
+        list-style: none;
+        margin: 6px 0 4px;
+        padding: 0
+    }
+
+    .feed-tag {
+        display: inline-block;
+        margin-left: 4px;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+
+        &.feed-tag-entry {
+            background: #e6f7ee;
+            color: #1f8a4c;
+        }
+
+        &.feed-tag-exit {
+            background: #f1f3f5;
+            color: #6c757d;
+        }
+    }
+
+    .feed-empty-inline {
+        padding: 8px 0 0;
+        text-align: left;
+    }
+
+    // Compact variant — tighter spacing for dense feeds
+    &.feed-card-compact {
+        .feed-sublist {
+            margin: 4px 0 2px
+        }
+
+        .feed-tag {
+            font-size: 10px;
+            padding: 1px 6px;
+        }
+    }
+
+    // Personal dashboard variant
+    &.feed-card-dashboard {
+        border-color: $brand-primary;
+        border-top: 3px solid $brand-primary
+    }
+
+    .dashboard-grid {
+        margin: 0;
+    }
+
+    .dashboard-col {
+        padding: 4px 18px;
+
+        @media (min-width: 768px) {
+            &+.dashboard-col {
+                border-left: 1px solid #eef1f4;
+            }
+        }
+    }
+
+    .dashboard-section-title {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: $gray-light;
+        margin-bottom: 10px
+    }
+
+    .dashboard-section-body {
+        font-size: 14px;
+        color: $gray-darker;
+    }
+
+    .dashboard-link {
+        color: $brand-primary-dark;
+        font-size: 14px;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .dashboard-stat-line {
+        margin-top: 6px;
+        font-size: 14px
+    }
+
+    .requirement-block {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 8px;
+        background: #fafbfc;
+        border: 1px solid #eef1f4;
+        margin-bottom: 8px;
+
+        &.requirement-met {
+            background: #f1faf3;
+            border-color: #d4ecdb;
+
+            .requirement-icon {
+                color: #2ecc71;
+            }
+        }
+
+        &.requirement-unmet {
+            background: #fff8e6;
+            border-color: #f5e3b3;
+
+            .requirement-icon {
+                color: #d99b00;
+            }
+        }
+    }
+
+    .requirement-icon {
+        font-size: 22px;
+        line-height: 1;
+        flex: 0 0 auto;
+        margin-top: 2px;
+    }
+
+    .requirement-content {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .requirement-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: $gray-light;
+        font-weight: 600;
+    }
+
+    .requirement-value {
+        font-size: 20px;
+        font-weight: 700;
+        color: $gray-darker;
+        line-height: 1.2;
+    }
+
+    .requirement-target {
+        font-size: 14px;
+        font-weight: 500;
+        color: $gray-light;
+    }
+
+    .requirement-sub {
+        font-size: 12px;
+        color: $gray-light;
+        margin-top: 2px;
+    }
+
+    // Races and age grade blocks the same height, whichever has more lines
+    // (the 2027 standard's "one 5k or longer"). Phones have their own grid.
+    @media (min-width: 768px) {
+        .row.dashboard-section-body:has(> .requirement-block) {
+            display: flex;
+            flex-wrap: wrap;
+
+            // Bootstrap's clearfix would take a flex slot
+            &::before,
+            &::after {
+                display: none;
+            }
+        }
+    }
+
+    // Transition year: the standard the member is judged on next year
+    .requirement-next {
+        font-size: 12px;
+        line-height: 1.4;
+        color: #8a5a00;
+        padding-top: 2px;
+
+        &.requirement-next-met {
+            color: #3c763d;
+        }
+    }
+}
+
+.feed-card .feed-row .feed-photo {
+    // Joined / left: a white glyph, so the badge keeps its colour
+    > .feed-icon-entry,
+    > .feed-icon-exit {
+        color: #fff;
+        font-size: 11px;
+        border: 2px solid #fff;
+    }
+
+    > .feed-icon-entry {
+        background: #2ecc71;
+    }
+
+    > .feed-icon-exit {
+        background: #95a5a6;
+    }
+
+    > .feed-icon-racecount {
+        width: auto;
+        min-width: 22px;
+        height: 18px;
+        padding: 0 4px;
+        border: 2px solid #fff;
+        border-radius: 5px;
+        background: $brand-primary-dark;
+        color: #fff;
+        font-size: 10px !important;
+        font-weight: 700;
+    }
+}
+
+// ---------- Home: the welcome card's requirements (home-page.html) ----------
+// Races and best age grade side by side, not one under the other
+@media #{$phone} {
+    .row.dashboard-section-body:has(> .requirement-block) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 0;
+
+        // Bootstrap's clearfix would take a grid cell
+        &::before,
+        &::after {
+            display: none;
+        }
+
+        > .requirement-block {
+            gap: 8px;
+            margin: 0;
+            padding: 8px 10px;
+        }
+
+        .requirement-icon {
+            font-size: 18px;
+        }
+
+        .requirement-value {
+            font-size: 18px;
+        }
+
+        .requirement-label {
+            font-size: 10px;
+        }
+
+        // Under the two blocks, the width of both
+        > .requirement-next {
+            grid-column: 1 / -1;
+            padding: 0 2px;
+        }
+    }
+}
+
+.yir-promo {
+    .yir-promo-links {
+        display: flex;
+        gap: 8px
+    }
+
+    // The whole strip is the link, between the dashboard's header and body
+    &.yir-promo-dashboard {
+        border-left: 5px solid $team-orange-cta;
+        text-decoration: none;
+        transition: filter 0.15s;
+
+        &:hover,
+        &:focus {
+            color: #fff;
+            text-decoration: none;
+            filter: brightness(1.15);
+        }
+
+        .member-primary-btn {
+            white-space: nowrap;
+            background: $team-orange-cta;
+            border-color: $team-orange-cta;
+            box-shadow: 0 2px 6px rgba(#000, 0.25);
+        }
+    }
+}

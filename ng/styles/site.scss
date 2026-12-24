@@ -116,10 +116,6 @@
     }
 }
 
-.site-admin-actions-end {
-    justify-content: flex-end;
-}
-
 // A destructive .mcrrc-btn (delete): red text, red fill on hover
 .mcrrc-btn.is-danger {
     color: $brand-danger;
@@ -150,6 +146,7 @@
         font-weight: 600;
         color: $brand-primary-dark;
     }
+
     .site-filters-tail {
         .site-search {
             min-width: 140px;
@@ -166,6 +163,7 @@
         align-self: center;
         flex-shrink: 0;
     }
+
     label.site-filters-check {
         input[type=checkbox] {
             margin: 0;
@@ -294,9 +292,13 @@ member-avatar {
   }
 
   .adj-impossible { background-color: white; }
+
   .adj-safe { background-color: #d4edda; }
+
   .adj-moderate { background-color: #fff3cd; }
+
   .adj-high { background-color: #f8d7da; }
+
   .adj-extreme {
     background-color: #d6d8db;
     color: $text-muted;
@@ -995,39 +997,9 @@ footer {
     border-left: 3px solid #f0ad4e !important;
 }
 
-.my-member-cell {
-    background-color: #fff8e1 !important;
-    border-left: 3px solid #f0ad4e !important;
-
-    &:hover {
-        background-color: $brand-primary-dark;
-        font-size: 18;
-        color: #FFF;
-        font-weight: bold;
-    }
-}
-
-// Deliberately mirrors .location-stats / .team-members-stats further down: all
-// three are list panels on the member stats page and should read as one component.
 .pb-stats {
     .pb-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 0;
-        border-bottom: 1px solid #e9ecef;
-
-        &:last-child {
-            border-bottom: none;
-        }
-
         .pb-name {
-            font-weight: 600;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-
             a {
                 color: $gray-dark;
 
@@ -1037,42 +1009,6 @@ footer {
                 }
             }
         }
-
-        // A link to the result now; it keeps the badge look on hover
-        a.pb-time:hover,
-        a.pb-time:focus {
-            background-color: $brand-primary-dark;
-            color: white;
-            text-decoration: none;
-        }
-
-        .pb-time {
-            background-color: $brand-primary;
-            color: white;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 0.8em;
-            font-weight: 600;
-            white-space: nowrap;
-            flex: 0 0 auto;
-        }
-    }
-}
-
-// Tall blocks collapsed by the showMore directive
-.show-more {
-    position: relative;
-    overflow: hidden;
-
-    &.show-more-collapsed::after {
-        content: '';
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 80px;
-        background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff);
-        pointer-events: none;
     }
 }
 
@@ -1287,27 +1223,9 @@ footer {
         gap: 10px;
         margin: 16px 0 12px;
 
-        .input-wrapper {
-            flex: 0 1 300px;
-        }
-
-        .form-control {
-            width: 100%;
-            border-radius: 8px;
-        }
-
         .ui-select-container {
             min-width: 280px;
         }
-    }
-
-    // Frame the (unchanged) results table so it stands apart from the card
-    .results-list {
-        border: 1px solid #d5e1e6;
-        border-radius: 8px;
-        overflow: hidden;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-        margin-bottom: 14px;
     }
 
     .pagination {
@@ -1653,31 +1571,7 @@ footer {
     cursor: hand;
 }
 
-// The welcome card shown to logged-out visitors and non-members.
 .intro-card {
-    // Copy left, actions right: the paragraph is capped at a readable measure,
-    // which otherwise leaves the right half of a full-width card empty.
-    .intro-body {
-        display: flex;
-        align-items: center;
-        gap: 32px;
-        flex-wrap: wrap;
-    }
-
-    // Shrinks rather than holding a wide basis, so the actions stay beside the
-    // copy instead of dropping underneath and stretching across the card.
-    .intro-copy {
-        flex: 1 1 260px;
-        min-width: 0;
-    }
-
-    .intro-title {
-        margin: 0 0 10px;
-        font-size: 22px;
-        font-weight: 700;
-        color: $gray-darker;
-    }
-
     // Body copy, not a footnote: this used to be wrapped in <small><i>, which
     // rendered the whole paragraph italic and cramped it against a 1.1
     // line-height.
@@ -1687,13 +1581,6 @@ footer {
         font-size: 15px;
         line-height: 1.6;
         color: $gray;
-    }
-
-    .intro-actions {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        flex: 0 0 auto;
     }
 
     // Built on the shared button look used by the age grade and pace tools, so
@@ -1712,18 +1599,6 @@ footer {
         }
     }
 
-    @media (max-width: 767px) {
-        .intro-body {
-            gap: 18px;
-        }
-
-        .intro-btn {
-            min-width: 150px;
-            padding: 9px 14px;
-            font-size: 13px;
-        }
-    }
-
     // Team orange, matching the banner wordmark: this is the one call to action
     // on the page for a visitor who is not on the team, so it should not read as
     // just another blue link among the blue cards below it.
@@ -1731,25 +1606,8 @@ footer {
         background: $team-orange-cta;
         border-color: $team-orange-cta;
         color: #fff;
-        box-shadow: 0 2px 6px rgba($team-orange-cta, 0.35);
-
-        // Has to repeat the mixin's :not(:disabled) — without it this selector
-        // is a pseudo-class less specific than the shared hover rule and the
-        // button turns brand-blue on hover.
-        &:hover:not(:disabled),
-        &:focus:not(:disabled) {
-            background: color.adjust($team-orange-cta, $lightness: -8%);
-            border-color: color.adjust($team-orange-cta, $lightness: -8%);
-            color: #fff;
-        }
+        box-shadow: 0 2px 6px rgba($team-orange-cta, 0.35)
     }
-}
-
-.raceTypeClear {
-    cursor: pointer;
-    color: #ccc;
-    position: relative;
-    right: 42px;
 }
 
 .ranking-tooltip {
@@ -1775,8 +1633,6 @@ footer {
 }
 
 .daterangecol {
-    padding-right: 0px;
-
     // Its two date fields, as one group (ng/shared/date-picker.ts)
     .input-group .input-group {
         display: contents;
@@ -1786,16 +1642,6 @@ footer {
     > .input-group > .input-group:last-child > input.form-control {
         border-radius: 2px;
     }
-}
-
-.daterangeoptioncol {
-    padding-left: 5px;
-    padding-right: 5px;
-}
-
-.daterangeoptionbutton {
-    padding-left: 5px;
-    padding-right: 5px;
 }
 
 .recordsoptionbutton {
@@ -2060,42 +1906,6 @@ footer {
     }
 }
 
-.bubble-input {
-    position: relative;
-    margin-bottom: 10px;
-}
-
-.bubble-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    padding: 5px;
-    min-height: 38px;
-    border: none;
-    background-color: #fff;
-}
-
-.bubble {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 8px;
-    background-color: #e9ecef;
-    border-radius: 16px;
-    font-size: 14px;
-    margin: 2px;
-}
-
-.remove-bubble {
-    margin-left: 5px;
-    cursor: pointer;
-    font-weight: bold;
-    color: #666;
-}
-
-.remove-bubble:hover {
-    color: #dc3545;
-}
-
 .bubble-input input {
     padding: 5px;
     flex-grow: 1;
@@ -2143,37 +1953,9 @@ footer {
         transform: translateY(-2px);
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     }
-
-    .stat-number {
-        font-size: 2.5em;
-        font-weight: bold;
-        color: $brand-primary;
-        margin-bottom: 5px;
-    }
-
-    // for values too long to read at the full size, like "12d 3h 45m 12s"
-    .stat-number.stat-number-long {
-        font-size: 1.6em;
-        // keeps the same overall height as a full-size stat number, so the box
-        // still lines up with its neighbours
-        line-height: math.div(2.5 * $line-height-base, 1.6);
-    }
-
-    .stat-label {
-        font-size: 0.9em;
-        color: $gray;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
 }
 
-// Paginated panel of stat boxes (member Racing Activity)
 .stat-carousel-nav {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 0 12px;
-
     .fa {
         color: $gray-light;
         padding: 0 8px;
@@ -2183,140 +1965,14 @@ footer {
             color: $brand-primary;
         }
     }
-
-    .stat-carousel-dot {
-        width: 9px;
-        height: 9px;
-        margin: 0 4px;
-        border-radius: 50%;
-        background-color: $gray-lighter;
-        border: 1px solid $gray-light;
-        display: inline-block;
-
-        &.active {
-            background-color: $brand-primary;
-            border-color: $brand-primary;
-        }
-    }
 }
 
 .stat-carousel {
     overflow: hidden;
     // the last row of stat boxes already carries its own bottom margin
-    padding-bottom: 0;
+    padding-bottom: 0
 
     // kept in sync with the translateX offset set by the controller
-    $stat-carousel-gap: 30px;
-
-    .stat-carousel-track {
-        display: flex;
-        gap: $stat-carousel-gap;
-        transition: transform 0.35s ease;
-    }
-
-    .stat-carousel-page {
-        flex: 0 0 100%;
-        max-width: 100%;
-    }
-}
-
-.location-stats {
-    .location-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 8px 0;
-        border-bottom: 1px solid #e9ecef;
-
-        &:last-child {
-            border-bottom: none;
-        }
-
-        .location-name {
-            font-weight: 600;
-            color: $gray-dark;
-        }
-
-        .location-count {
-            background-color: $brand-primary;
-            color: white;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 0.8em;
-            font-weight: 600;
-        }
-    }
-}
-
-// Deliberately mirrors .location-stats above: the two sit side by side as
-// list panels on the member stats page and should read as the same component.
-.team-members-stats {
-    .team-member-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 0;
-        border-bottom: 1px solid #e9ecef;
-
-        &:last-child {
-            border-bottom: none;
-        }
-
-        .team-member-name {
-            font-weight: 600;
-            color: $gray-dark;
-            // Long names shorten rather than wrapping the row onto a second
-            // line, which is what made these rows twice the height of the
-            // neighbouring location rows.
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        // Count and head-to-head sit on one line together. Previously the
-        // button lived inside the count pill, which stretched the pill into a
-        // two-line block and hid the button against its own background.
-        .team-member-actions {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex: 0 0 auto;
-        }
-
-        .team-member-count {
-            background-color: $brand-primary;
-            color: white;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 0.8em;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        // Icon-only: the label is redundant next to a trophy, and spelling it
-        // out on every row is what made this panel so tall.
-        .team-member-h2h {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            font-size: 11px;
-            color: $brand-primary;
-            background: $brand-primary-very-light;
-            border: 1px solid #dce9ef;
-
-            &:hover,
-            &:focus {
-                background: $brand-primary;
-                border-color: $brand-primary;
-                color: #fff;
-                text-decoration: none;
-            }
-        }
-    }
 }
 
 // Panel enhancements for statistics
@@ -4093,37 +3749,10 @@ footer {
     }
 }
 
-// Team Requirement Bar Styles
 .team-requirement-bar {
-    display: block;
-    min-width: 120px;
-    margin-top: 4px;
-
     .requirement-progress {
-        position: relative;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-
         .progress-track {
-            flex: 1;
-            height: 8px;
-            background: #e9ecef;
-            border-radius: 4px;
-            overflow: hidden;
-            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
-
             .progress-fill {
-                height: 100%;
-                border-radius: 4px;
-                transition: all 0.3s ease;
-                position: relative;
-
-                &.filling {
-                    background: linear-gradient(90deg, #ffc107 0%, #ff9800 100%);
-                    box-shadow: 0 1px 3px rgba(255, 193, 7, 0.3);
-                }
-
                 &.full {
                     background: linear-gradient(90deg, #007bff 0%, #0056b3 100%);
                     box-shadow: 0 1px 3px rgba(0, 123, 255, 0.3);
@@ -4134,37 +3763,11 @@ footer {
                     box-shadow: 0 1px 3px rgba(40, 167, 69, 0.3);
                     animation: pulse 2s infinite;
                 }
-
-                &::after {
-                    content: '';
-                    position: absolute;
-                    top: 0;
-                    left: 0;
-                    right: 0;
-                    bottom: 0;
-                    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.2) 50%, transparent 100%);
-                    animation: shimmer 2s infinite;
-                }
             }
         }
 
         .requirement-stats {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            min-width: 45px;
-
-            .race-count {
-                font-size: 11px;
-                font-weight: 600;
-                color: #495057;
-                white-space: nowrap;
-            }
-
             .requirement-star {
-                font-size: 12px;
-                transition: all 0.2s ease;
-
                 &.fa-star-o {
                     color: #adb5bd;
                 }
@@ -4173,20 +3776,6 @@ footer {
                     &.ageworld {
                         color: #ffd700;
                         text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
-                    }
-
-                    &.agenational {
-                        color: #c0c0c0;
-                        text-shadow: 0 0 5px rgba(192, 192, 192, 0.5);
-                    }
-
-                    &.ageregional {
-                        color: #cd7f32;
-                        text-shadow: 0 0 5px rgba(205, 127, 50, 0.5);
-                    }
-
-                    &.ageGradedRequirementMetStar {
-                        animation: starGlow 1.5s ease-in-out infinite alternate;
                     }
                 }
             }
@@ -4204,44 +3793,6 @@ footer {
     50% {
         opacity: 0.8;
     }
-}
-
-@keyframes shimmer {
-    0% {
-        transform: translateX(-100%);
-    }
-
-    100% {
-        transform: translateX(100%);
-    }
-}
-
-@keyframes starGlow {
-    0% {
-        transform: scale(1);
-        filter: brightness(1);
-    }
-
-    100% {
-        transform: scale(1.1);
-        filter: brightness(1.3);
-    }
-}
-
-// Gender Filter Styles
-.gender-filter-container {
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    padding: 8px 12px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(10px);
-    position: absolute;
-    bottom: 10px;
-    right: 10px;
-
 }
 
 // Race Edit Modal Styles
@@ -4548,18 +4099,6 @@ footer {
     }
 }
 
-// Chart Directives
-.chart-container {
-    position: relative;
-    height: 400px;
-    width: 100%;
-    margin: 20px 0;
-    padding: 20px;
-    background: white;
-    border-radius: 8px;
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
 .save-section {
     .saving-indicator {
         display: flex;
@@ -5029,11 +4568,6 @@ footer {
     }
 }
 
-.input-wrapper {
-    position: relative;
-    display: inline-block;
-}
-
 .input-wrapper input {
     padding-right: 24px;
     /* space for the X button */
@@ -5057,68 +4591,21 @@ footer {
 // Head-to-Head Comparison Styles
 
 .head-to-head-page {
-    .comparison-table {
-        .table {
-            th {
-                background-color: $gray-lighter;
-                font-weight: 600;
-            }
-
-            td {
-                vertical-align: middle;
-            }
-
-        }
-    }
-
-    .shared-races-table {
-        .table {
-            th {
-                background-color: $gray-lighter;
-                font-weight: 600;
-            }
-
-        }
-    }
-
-    // Simplified Head-to-Head styling
     .win-count {
-        margin: 20px 0;
-
         h2 {
             font-size: 48px;
             font-weight: bold;
             margin: 0;
         }
-
-        p {
-            font-size: 16px;
-            color: $gray;
-            margin: 5px 0;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
     }
 
     .vs-section {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        height: 100%;
-        min-height: 180px;
-
         h2 {
             font-size: 36px;
             font-weight: bold;
             color: $gray-light;
             margin: 0;
             line-height: 1;
-        }
-
-        // Responsive: reduce min-height on small screens
-        @media (max-width: 992px) {
-            min-height: 0px;
         }
 
         .ties-count {
@@ -5146,11 +4633,7 @@ footer {
         }
     }
 
-    // The scoreboard photos, ringed in each member's colour
     .h2h-photo {
-        display: inline-block;
-        margin-bottom: 6px;
-
         .member-avatar {
             box-shadow: 0 0 0 3px #fff, 0 0 0 6px currentColor, 0 4px 14px rgba(0, 0, 0, 0.15);
         }
@@ -5172,14 +4655,6 @@ footer {
         }
     }
 
-    // The name column takes the room it needs: names stay on one line
-    .h2h-member-cell {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        white-space: nowrap;
-    }
-
     // Member-specific colors used throughout the page
     .member-1-color {
         color: $h2h-member1-color !important;
@@ -5193,67 +4668,14 @@ footer {
         color: $h2h-tie-color !important;
     }
 
-    .member-1-bg {
-        background-color: rgba($h2h-member1-color, 0.1) !important;
-        border-left: 4px solid $h2h-member1-color !important;
-    }
-
-    .member-2-bg {
-        background-color: rgba($h2h-member2-color, 0.1) !important;
-        border-left: 4px solid $h2h-member2-color !important;
-    }
-
     .member-tie-bg {
         background-color: rgba($h2h-tie-color, 0.1) !important;
         border-left: 4px solid $h2h-tie-color !important;
     }
 
-    // Statistics comparison table styling
-    .comparison-table {
-        .table {
-            // Highlight winning data cells
-            tbody tr {
-                td:nth-child(2),
-                td:nth-child(3) {
-                    &.winning-cell {
-                        font-weight: bold;
-                        font-size: 16px;
-                    }
-                }
-            }
-        }
-    }
-
-    // Panel heading with content layout
-    .panel-heading-content {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 15px;
-
-        h4 {
-            margin: 0;
-            flex: 1;
-            min-width: 200px;
-        }
-
-        .gender-filter-container {
-            flex-shrink: 0;
-            display: contents;
-        }
-    }
-
-    // Head-to-head race comparison tables styling
     .head-to-head-tables {
         .table {
-            border: 1px solid $table-border-color;
-            border-radius: $border-radius-base;
-            overflow: hidden;
-
             thead {
-                background: linear-gradient(135deg, $brand-primary 0%, color.adjust($brand-primary, $lightness: -10%) 100%);
-
                 th {
                     border: none;
                     color: #6f6f6f;
@@ -5263,131 +4685,14 @@ footer {
                     padding: 15px 12px;
                     font-size: 13px;
                     text-align: center;
-                    vertical-align: middle;
-
-                    // Race comparison table columns (8 columns)
-                    &:first-child {
-                        text-align: center;
-                        width: 60px;
-                    }
-
-                    &:nth-child(2) {
-                        width: 100px;
-                    }
-
-                    &:nth-child(3) {
-                        text-align: left;
-                        min-width: 200px;
-                    }
-
-                    &:nth-child(4) {
-                        width: 100px;
-                    }
-
-                    &:nth-child(5),
-                    &:nth-child(6) {
-                        width: 120px;
-                    }
-
-                    &:nth-child(7) {
-                        width: 100px;
-                    }
-
-                    &:nth-child(8) {
-                        width: 100px;
-                    }
-
-                    &:nth-last-child(3) {
-                        text-align: center;
-                        width: 120px;
-                    }
-
-                    &:nth-last-child(2) {
-                        text-align: center;
-                        width: 120px;
-                    }
-
-                    &:nth-last-child(1) {
-                        text-align: center;
-                        width: 100px;
-                    }
-
-                    // Team Members Overview table (7 columns) - specific widths
-                    // Only apply these when we have exactly 7 columns
-                    &:nth-child(1):nth-last-child(7) {
-                        /* Team Member */
-                        text-align: left;
-                        min-width: 215px;
-                        // width: auto;
-                    }
-
-                    &:nth-child(2):nth-last-child(6) {
-                        /* Races Together */
-                        width: 100px;
-                        text-align: center;
-                    }
-
-                    &:nth-child(3):nth-last-child(5) {
-                        /* Wins */
-                        width: 80px;
-                        text-align: center;
-                    }
-
-                    &:nth-child(4):nth-last-child(4) {
-                        /* Losses */
-                        width: 80px;
-                        text-align: center;
-                    }
-
-                    &:nth-child(5):nth-last-child(3) {
-                        /* Ties */
-                        width: 60px;
-                        text-align: center;
-                    }
-
-                    &:nth-child(6):nth-last-child(2) {
-                        /* Win Rate */
-                        width: 80px;
-                        text-align: center;
-                    }
-
-                    &:nth-child(7):nth-last-child(1) {
-                        /* Actions */
-                        width: 100px;
-                        text-align: center;
-                    }
+                    vertical-align: middle
                 }
             }
 
             tbody {
                 tr {
-                    transition: all 0.2s ease;
-
-                    &:hover {
-                        background-color: rgba(0, 0, 0, 0.02);
-                        transform: translateY(-1px);
-                        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-                    }
-
                     td {
-                        padding: 12px;
-                        vertical-align: middle;
-                        border-top: 1px solid $table-border-color;
-
-                        &:first-child {
-                            text-align: center;
-                            font-weight: 600;
-                            color: #6f6f6f;
-                            font-size: 16px;
-                        }
-
-                        &:nth-child(2) {
-                            color: #6f6f6f;
-                        }
-
                         &:nth-child(3) {
-                            text-align: left;
-
                             a {
                                 color: $brand-primary;
                                 text-decoration: none;
@@ -5400,94 +4705,22 @@ footer {
                             }
                         }
 
-                        &:nth-child(4) {
-                            color: #6f6f6f;
-                        }
-
-                        &:nth-child(5),
-                        &:nth-child(6) {
-                            text-align: center;
-                            color: #6f6f6f;
-
-                            .time {
-                                font-size: 16px;
-                                font-weight: 600;
-                                color: #6f6f6f;
-                            }
-
-                            small {
-                                color: #6f6f6f;
-                                font-size: 12px;
-                            }
-                        }
-
-                        &:nth-child(7) {
-                            text-align: center;
-                            color: #6f6f6f;
-
-                            .time {
-                                font-size: 14px;
-                                font-weight: 600;
-                                color: #6f6f6f;
-                            }
-                        }
-
                         &:nth-child(8) {
-                            text-align: center;
-
                             .member-1-color,
                             .member-2-color {
-                                font-weight: 600;
-
                                 i {
                                     margin-right: 5px;
                                 }
                             }
-                        }
-
-                        &:nth-last-child(3) {
-                            text-align: center;
-                            color: #6f6f6f;
-                        }
-
-                        &:nth-last-child(2) {
-                            text-align: center;
-                            color: #6f6f6f;
                         }
 
                         &:nth-last-child(1) {
-                            text-align: center;
-                            color: #6f6f6f;
-
                             .member-1-color,
                             .member-2-color {
-                                font-weight: 600;
-
                                 i {
                                     margin-right: 5px;
                                 }
                             }
-                        }
-
-                        // Team Members Overview table (7 columns) - specific alignment
-                        &:nth-child(1):nth-last-child(7) {
-                            /* Team Member */
-                            text-align: left;
-                        }
-
-                        &:nth-child(2):nth-last-child(6),
-                        /* Races Together */
-                        &:nth-child(3):nth-last-child(5),
-                        /* Wins */
-                        &:nth-child(4):nth-last-child(4),
-                        /* Losses */
-                        &:nth-child(5):nth-last-child(3),
-                        /* Ties */
-                        &:nth-child(6):nth-last-child(2),
-                        /* Win Rate */
-                        &:nth-child(7):nth-last-child(1) {
-                            /* Actions */
-                            text-align: center;
                         }
                     }
                 }
@@ -5496,20 +4729,9 @@ footer {
     }
 
     .no-races-message {
-        padding: 40px 20px;
-
         i {
             margin-bottom: 20px;
             opacity: 0.6;
-        }
-
-        h4 {
-            margin-bottom: 15px;
-        }
-
-        p {
-            margin: 10px 0;
-            font-size: 16px;
         }
     }
 
@@ -5532,19 +4754,6 @@ footer {
 .member-navigation-buttons {
     .btn {
         margin-right: 5px !important;
-    }
-}
-
-// Ranking tiebreaker styling
-.ranking-tiebreaker {
-    position: relative;
-    cursor: help;
-
-    &::after {
-        content: '🏆';
-        margin-left: 4px;
-        font-size: 12px;
-        opacity: 0.7;
     }
 }
 
@@ -5632,24 +4841,8 @@ footer {
         }
     }
 
-    .feed-card-action {
-        margin-left: auto;
-        font-size: 13px;
-        font-weight: 600;
-        color: $brand-primary-dark;
-        white-space: nowrap;
-
-        &:hover {
-            text-decoration: underline;
-        }
-    }
-
     .feed-card-body {
         padding: 16px 18px;
-    }
-
-    .feed-card-body-flush {
-        padding: 0;
     }
 
     .feed-list {
@@ -5763,35 +4956,10 @@ footer {
     }
 
     .feed-sublist {
-        list-style: none;
-        margin: 6px 0 4px;
-        padding: 0;
-
         li {
             padding: 3px 0;
             font-size: 13px;
             color: $gray-dark;
-        }
-    }
-
-    .feed-tag {
-        display: inline-block;
-        margin-left: 4px;
-        padding: 2px 8px;
-        border-radius: 12px;
-        font-size: 11px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-
-        &.feed-tag-entry {
-            background: #e6f7ee;
-            color: #1f8a4c;
-        }
-
-        &.feed-tag-exit {
-            background: #f1f3f5;
-            color: #6c757d;
         }
     }
 
@@ -5829,12 +4997,6 @@ footer {
         }
     }
 
-    .feed-empty-inline {
-        padding: 8px 0 0;
-        text-align: left;
-    }
-
-    // Compact variant — tighter spacing for dense feeds
     &.feed-card-compact {
         .feed-item {
             padding: 8px 14px;
@@ -5863,173 +5025,29 @@ footer {
         }
 
         .feed-sublist {
-            margin: 4px 0 2px;
-
             li {
                 padding: 1px 0;
                 font-size: 12px;
             }
         }
-
-        .feed-tag {
-            font-size: 10px;
-            padding: 1px 6px;
-        }
     }
 
-    // Personal dashboard variant
     &.feed-card-dashboard {
-        border-color: $brand-primary;
-        border-top: 3px solid $brand-primary;
-
         .feed-card-header {
             background: linear-gradient(180deg, $brand-primary-very-light 0%, #fff 100%);
         }
     }
 
-    .dashboard-grid {
-        margin: 0;
-    }
-
-    .dashboard-col {
-        padding: 4px 18px;
-
-        @media (min-width: 768px) {
-            &+.dashboard-col {
-                border-left: 1px solid #eef1f4;
-            }
-        }
-    }
-
     .dashboard-section-title {
-        font-size: 12px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: $gray-light;
-        margin-bottom: 10px;
-
         i {
             color: $brand-primary;
             margin-right: 6px;
         }
     }
 
-    .dashboard-section-body {
-        font-size: 14px;
-        color: $gray-darker;
-    }
-
-    .dashboard-link {
-        color: $brand-primary-dark;
-        font-size: 14px;
-
-        &:hover {
-            text-decoration: underline;
-        }
-    }
-
     .dashboard-stat-line {
-        margin-top: 6px;
-        font-size: 14px;
-
         .time {
             font-weight: 600;
-        }
-    }
-
-    .requirement-block {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        padding: 10px 14px;
-        border-radius: 8px;
-        background: #fafbfc;
-        border: 1px solid #eef1f4;
-        margin-bottom: 8px;
-
-        &.requirement-met {
-            background: #f1faf3;
-            border-color: #d4ecdb;
-
-            .requirement-icon {
-                color: #2ecc71;
-            }
-        }
-
-        &.requirement-unmet {
-            background: #fff8e6;
-            border-color: #f5e3b3;
-
-            .requirement-icon {
-                color: #d99b00;
-            }
-        }
-    }
-
-    .requirement-icon {
-        font-size: 22px;
-        line-height: 1;
-        flex: 0 0 auto;
-        margin-top: 2px;
-    }
-
-    .requirement-content {
-        flex: 1 1 auto;
-        min-width: 0;
-    }
-
-    .requirement-label {
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: $gray-light;
-        font-weight: 600;
-    }
-
-    .requirement-value {
-        font-size: 20px;
-        font-weight: 700;
-        color: $gray-darker;
-        line-height: 1.2;
-    }
-
-    .requirement-target {
-        font-size: 14px;
-        font-weight: 500;
-        color: $gray-light;
-    }
-
-    .requirement-sub {
-        font-size: 12px;
-        color: $gray-light;
-        margin-top: 2px;
-    }
-
-    // Races and age grade blocks the same height, whichever has more lines
-    // (the 2027 standard's "one 5k or longer"). Phones have their own grid.
-    @media (min-width: 768px) {
-        .row.dashboard-section-body:has(> .requirement-block) {
-            display: flex;
-            flex-wrap: wrap;
-
-            // Bootstrap's clearfix would take a flex slot
-            &::before,
-            &::after {
-                display: none;
-            }
-        }
-    }
-
-    // Transition year: the standard the member is judged on next year
-    .requirement-next {
-        font-size: 12px;
-        line-height: 1.4;
-        color: #8a5a00;
-        padding-top: 2px;
-
-        &.requirement-next-met {
-            color: #3c763d;
         }
     }
 }
@@ -6749,6 +5767,7 @@ footer {
     flex-wrap: wrap;
     justify-content: flex-end;
 }
+
 .crf-chip {
     &.ta-chip-warn {
         background: #fdf1e3;
@@ -6866,6 +5885,7 @@ footer {
         margin-bottom: 0;
     }
 }
+
 .crf-detail-table {
     th {
         border-top: none;
@@ -6898,6 +5918,7 @@ footer {
         border-top: 1px solid #f1f3f5;
         line-height: 1.3;
     }
+
     tbody tr {
         &.crf-row-cut {
             td.crf-td-name a {
@@ -7128,7 +6149,9 @@ footer {
         font-variant-numeric: tabular-nums;
 
         &.ag-level-world { color: color.adjust($gold, $lightness: -18%); }
+
         &.ag-level-national { color: color.adjust($silver, $lightness: -12%); }
+
         &.ag-level-regional { color: color.adjust($bronze, $lightness: -20%); }
     }
 
@@ -7229,7 +6252,9 @@ footer {
     }
 
     .ag-podium-gold { fill: $gold; }
+
     .ag-podium-silver { fill: $silver; }
+
     .ag-podium-bronze { fill: $bronze; }
 
     .ag-podium-pct {
@@ -7739,7 +6764,9 @@ footer {
 }
 
 .ag-podium-runner.ag-runner-world .ag-runner-singlet { fill: color.adjust($gold, $lightness: -8%); }
+
 .ag-podium-runner.ag-runner-national .ag-runner-singlet { fill: color.adjust($silver, $lightness: -6%); }
+
 .ag-podium-runner.ag-runner-regional .ag-runner-singlet { fill: color.adjust($bronze, $lightness: -10%); }
 
 // Club kit, earned at 72%+. Not anchored to .ag-podium-runner so the style
@@ -7798,14 +6825,20 @@ footer {
 
 // ---- Local: participation rosette ----
 .ag-fx-ribbon-tail { fill: #4a7fb5; }
+
 .ag-fx-rosette-back { fill: #2f5d8c; }
+
 .ag-fx-rosette { fill: #6ea8dc; }
+
 .ag-fx-rosette-pip { fill: #fdfdfd; }
 
 // ---- Regional: bronze medal ----
 .ag-fx-ribbon { fill: #2f5d8c; }
+
 .ag-fx-medal-disc { fill: color.adjust($bronze, $lightness: -12%); stroke: color.adjust($bronze, $lightness: -28%); stroke-width: 0.5; }
+
 .ag-fx-medal-face { fill: color.adjust($bronze, $lightness: 12%); }
+
 .ag-fx-medal-star { fill: color.adjust($bronze, $lightness: -30%); }
 
 // ---- National: fireworks ----
@@ -7815,10 +6848,15 @@ footer {
 }
 
 .ag-fx-fw1-ray { stroke: #ffd23f; }
+
 .ag-fx-fw2-ray { stroke: #ff7ab8; }
+
 .ag-fx-fw3-ray { stroke: #6fd6ff; }
+
 .ag-fx-fw1-spark { fill: #ffe98a; }
+
 .ag-fx-fw2-spark { fill: #ffb3d6; }
+
 .ag-fx-fw3-spark { fill: #b3ecff; }
 
 // Each burst expands and fades on its own offset.
@@ -7837,6 +6875,7 @@ footer {
 
 // ---- World: rising aura ----
 .ag-fx-flame-a { fill: url(#agAuraGrad); }
+
 .ag-fx-flame-b { fill: #ffe066; opacity: 0.85; }
 
 // Shouting face, used on the top step only
@@ -7902,6 +6941,7 @@ footer {
     }
 
 }
+
 .jumbotron.agt-tool {
     .agt-table {
         th,
@@ -8312,6 +7352,7 @@ footer {
 
     // The distance graph's one line, in the chosen gender's colour
     .agx-series-men { stroke: $agx-men; fill: $agx-men; }
+
     .agx-series-women { stroke: $agx-women; fill: $agx-women; }
 
     .agx-series-men .agx-line,
@@ -8375,6 +7416,7 @@ footer {
     }
 
     .agx-cursor-men { stroke: $agx-men; }
+
     .agx-cursor-women { stroke: $agx-women; }
 
     .agx-readout {
@@ -8593,6 +7635,7 @@ footer {
     }
 
     .agx-key-men { background: $agx-men; }
+
     .agx-key-women { background: $agx-women; }
 
     .agx-key-prime,
@@ -8603,6 +7646,7 @@ footer {
     }
 
     .agx-key-prime { background: rgba($brand-primary, 0.18); }
+
     .agx-key-edge { background: rgba(#5b707a, 0.18); }
 
     .agx-key-dot,
@@ -8789,12 +7833,19 @@ footer {
     background: $cal-blank;
 
     &.cal-level-1 { background: $cal-l1; }
+
     &.cal-level-2 { background: $cal-l2; }
+
     &.cal-level-3 { background: $cal-l3; }
+
     &.cal-level-4 { background: $cal-l4; }
+
     &.cal-level-5 { background: $cal-l5; }
+
     &.cal-level-6 { background: $cal-l6; }
+
     &.cal-level-7 { background: $cal-l7; }
+
     &.cal-level-8 { background: $cal-l8; }
 
     // A day never raced. Plain by default; only the grids where the gaps are
@@ -9099,10 +8150,15 @@ footer {
         }
 
         > a:nth-child(1) { z-index: 7; }
+
         > a:nth-child(2) { z-index: 6; }
+
         > a:nth-child(3) { z-index: 5; }
+
         > a:nth-child(4) { z-index: 4; }
+
         > a:nth-child(5) { z-index: 3; }
+
         > a:nth-child(6) { z-index: 2; }
 
         > a:hover,
@@ -10511,6 +9567,7 @@ footer {
     .form-control {
         border-radius: 8px;
     }
+
     .rs-tabs {
         > li {
             float: none;
@@ -10907,6 +9964,7 @@ h2 .club-mark {
         }
     }
 }
+
 .crq-form {
     // Rows as flex rows: a field that grows a "was ..." line makes its row
     // taller instead of snagging the floats around it
@@ -11034,6 +10092,7 @@ h2 .club-mark {
         margin: 4px 0 0;
     }
 }
+
 .jumbotron.corrections-page {
     .member-card-header h3 .fa {
         color: $brand-primary;
@@ -11258,6 +10317,7 @@ h2 .club-mark {
         color: #333;
     }
 }
+
 .jumbotron.result-submissions-page {
     .rsb-tag {
         margin-left: 6px;
@@ -11344,132 +10404,24 @@ h2 .club-mark {
     }
 
     .stat-box {
-        background: $brand-primary-very-light;
-        border: 1px solid rgba($brand-primary, 0.15);
-        border-radius: 10px;
-
         &.requirement-met {
             background: #eef8ef;
             border-color: #cfe8d0;
         }
-
-        &:hover {
-            box-shadow: 0 4px 12px rgba(0, 100, 135, 0.12);
-        }
-
-        .stat-number {
-            color: $brand-primary-dark;
-        }
-
-        .stat-label {
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            color: $brand-primary;
-        }
     }
 }
 
-// Member Head-to-Head tab: same white cards, headings and framed tables as
-// the bio and statistics pages
 .head-to-head-page {
-    .well {
-        @include site-card-surface;
-        border: 0;
-        padding: 16px 20px;
-
-        .control-label {
-            color: $brand-primary-dark;
-            font-weight: 600;
-        }
-    }
-
     .age-grade-mode-toggle .btn {
         @include mcrrc-btn-look;
-        margin-right: 4px !important;
-
-        &.activated {
-            background: $brand-primary;
-            border-color: $brand-primary;
-            color: #fff;
-        }
-    }
-
-    .panel {
-        border: 0;
-        @include site-card-surface;
-        margin-bottom: 20px;
-        // visible, so open dropdowns can hang outside the card
-        overflow: visible;
+        margin-right: 4px !important
     }
 
     .panel-heading {
-        background: transparent;
-        border: 0;
-        padding: 18px 24px 0;
-
-        > h4,
-        > .panel-heading-content {
-            margin: 0;
-            padding-bottom: 10px;
-            border-bottom: 2px solid $brand-primary;
-        }
-
         h4 {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin: 0;
-            font-size: 20px;
-            font-weight: 600;
-            color: $brand-primary-dark;
-
             .fa {
                 color: $brand-primary;
                 font-size: 0.9em;
-            }
-        }
-    }
-
-    .panel-body {
-        padding: 16px 24px 20px;
-    }
-
-    .head-to-head-tables .table {
-        margin-bottom: 0;
-        @include site-table-frame;
-
-        thead {
-            background: $brand-primary-very-light;
-
-            th {
-                color: $brand-primary-dark;
-                font-size: 11px;
-                letter-spacing: 0.08em;
-                padding: 12px 12px;
-                border-bottom: 2px solid $brand-primary;
-                background: transparent;
-
-                .fa-sort {
-                    color: rgba($brand-primary-dark, 0.35);
-                }
-            }
-        }
-
-        tbody tr {
-            transition: background-color 0.15s;
-
-            td {
-                border-top: 1px solid #edf1f3;
-                padding: 7px 12px;
-            }
-
-            &:first-child td {
-                border-top: 0;
-            }
-
-            &:hover {
-                background-color: $brand-primary-very-light;
             }
         }
     }
@@ -11557,11 +10509,7 @@ h2 .club-mark {
             gap: 6px;
             margin: 0;
             font-weight: 600;
-            color: $brand-primary-dark;
-
-            select {
-                width: 100px;
-            }
+            color: $brand-primary-dark
         }
 
         .form-control {
@@ -12117,76 +11065,13 @@ h2 .club-mark {
     }
 }
 
-.head-to-head-page .h2h-gender-filter {
-    display: inline-flex;
-    gap: 4px;
-}
-
-// Member Statistics > Performances Over Time: race type picker, reload,
-// age grade lines and Best per Year / All Performances
-.best-time-chart-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 16px;
-
-    label {
-        margin: 0;
-        font-weight: 600;
-        color: $brand-primary-dark;
-    }
-}
-
-.best-time-chart-race {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    .best-time-race-select {
-        min-width: 300px;
-        margin-bottom: 0;
-    }
-}
-
-.best-time-chart-options {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
 .best-time-chart-check {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-
     input {
         margin: 0;
     }
 }
 
-.best-time-chart-mode {
-    display: inline-flex;
-    gap: 4px;
-}
-
-// Head-to-head pickers (Compare with / Year) use the stats picker look
 .head-to-head-page {
-    .h2h-member-select {
-        min-width: 280px;
-        display: inline-block;
-        vertical-align: middle;
-        margin: 0 6px 0 4px;
-    }
-
-    .h2h-year-select {
-        min-width: 120px;
-        display: inline-block;
-        vertical-align: middle;
-        margin-bottom: 0;
-    }
-
     // dropdown rows: the member name and "N races together" on two lines
     .h2h-member-select .select2-result-label small {
         color: rgba(255, 255, 255, 0.75);
@@ -12846,12 +11731,14 @@ h2 .club-mark {
         }
     }
 }
+
 .jumbotron.activity-log-page {
     .member-card-header h3 .fa {
         color: $brand-primary;
         font-size: 0.85em;
         margin-right: 4px;
     }
+
     .activity-log-filters {
         input[type=date] {
             width: 128px;
@@ -12874,6 +11761,7 @@ h2 .club-mark {
         }
     }
 }
+
 .jumbotron.email-log-page {
     .member-card-header h3 .fa {
         color: $brand-primary;
@@ -12957,118 +11845,7 @@ h2 .club-mark {
     }
 }
 
-// Team Members list: filter card, then one card with three views of the
-// same members (by group / photo cards / A–Z)
 .jumbotron.members-list-page {
-    .members-filter-card {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 12px 18px;
-        padding: 16px 20px;
-        margin-bottom: 18px;
-    }
-
-    // Search, group and status: one line whatever the width. The search box
-    // gives way first, then the group buttons switch to shorter labels.
-    .members-filter-main {
-        display: flex;
-        flex-wrap: nowrap;
-        align-items: center;
-        gap: 18px;
-        flex: 1 1 auto;
-        min-width: 0;
-
-        .members-filter {
-            flex-wrap: nowrap;
-            flex: none;
-        }
-
-        .mcrrc-btn {
-            white-space: nowrap;
-        }
-    }
-
-    .members-label-compact {
-        display: none;
-    }
-
-    @media (max-width: 1199px) {
-        .members-label-full {
-            display: none;
-        }
-
-        .members-label-compact {
-            display: inline;
-        }
-
-        .members-filter-main {
-            gap: 12px;
-        }
-    }
-
-    .members-search {
-        position: relative;
-        flex: 1 1 200px;
-        min-width: 130px;
-        max-width: 240px;
-
-        > .fa-search {
-            position: absolute;
-            left: 11px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #9bb0b9;
-        }
-
-        .form-control {
-            padding-left: 32px;
-            border-radius: 8px;
-        }
-
-        .searchclear {
-            position: absolute;
-            right: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #999;
-            cursor: pointer;
-        }
-    }
-
-    .members-filter {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 4px;
-
-        // While searching: the search looks through every member
-        &.is-ignored {
-            opacity: .4;
-        }
-    }
-
-    .members-filter-label {
-        margin-right: 4px;
-        @include site-label;
-    }
-
-    // A past member found by the search
-    .members-past {
-        display: inline-block;
-        margin-left: 6px;
-        padding: 0 5px;
-        border-radius: 4px;
-        background: #eef1f3;
-        color: $gray;
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: .04em;
-        line-height: 16px;
-        text-transform: uppercase;
-        vertical-align: 1px;
-    }
-
     // radio labels from uib-btn-radio keep the button look
     label.mcrrc-btn {
         margin: 0;
@@ -13081,150 +11858,7 @@ h2 .club-mark {
         }
     }
 
-    .members-list-card {
-        padding: 16px 22px 20px;
-    }
-
-    // By group / Cards / A–Z: menu items, like the other view switches
-    .members-view-switch {
-        display: flex;
-        gap: 4px;
-        margin-bottom: -11px;
-
-        > a {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px 8px;
-            border-bottom: 3px solid transparent;
-            color: #5b707a;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-
-            &:hover {
-                color: $brand-primary-dark;
-                border-bottom-color: rgba($brand-primary, 0.35);
-            }
-
-            &.active {
-                color: $brand-primary-dark;
-                border-bottom-color: $brand-primary;
-            }
-        }
-    }
-
-    .members-empty {
-        padding: 30px;
-        text-align: center;
-        color: #6b7f88;
-    }
-
-    .member-list-icon {
-        margin-left: 4px;
-        color: rgba($brand-primary, 0.7);
-        font-size: 12px;
-    }
-
-    .my-member-cell {
-        background-color: #fff8e1;
-    }
-
-    // A — sections
-    .members-section {
-        margin-top: 18px;
-
-        h4 {
-            display: flex;
-            align-items: baseline;
-            gap: 8px;
-            margin: 0 0 6px;
-            padding-bottom: 6px;
-            border-bottom: 1px solid #edf1f3;
-            font-size: 14px;
-            font-weight: 700;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            color: $brand-primary-dark;
-        }
-    }
-
-    .members-section-count {
-        font-size: 12px;
-        font-weight: 600;
-        color: #6b7f88;
-    }
-
-    .members-section-req {
-        margin-left: auto;
-        font-size: 12px;
-        font-weight: 600;
-        text-transform: none;
-        letter-spacing: 0;
-        color: #5b707a;
-    }
-
-    .members-names {
-        columns: 4 200px;
-        column-gap: 24px;
-    }
-
-    .members-name {
-        break-inside: avoid;
-        padding: 5px 8px;
-        border-radius: 6px;
-        font-size: 15px;
-        color: $brand-primary;
-
-        &:hover {
-            background: $brand-primary-very-light;
-            color: $brand-primary-dark;
-        }
-    }
-
-    // B — photo cards
-    .members-cards {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        gap: 10px;
-        margin-top: 18px;
-    }
-
-    .members-card {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 8px 10px;
-        border: 1px solid #e3ecf0;
-        border-radius: 10px;
-        background: #fff;
-        transition: background-color 0.15s, border-color 0.15s;
-
-        &:hover {
-            background: $brand-primary-very-light;
-            border-color: rgba($brand-primary, 0.35);
-        }
-
-        &.my-member-cell {
-            background: #fff8e1;
-        }
-    }
-
     .members-avatar {
-        position: relative;
-        flex: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        overflow: hidden;
-        background: $brand-primary-dark;
-        color: #fff;
-        font-size: 14px;
-        font-weight: 700;
-
         img {
             position: absolute;
             inset: 0;
@@ -13232,89 +11866,6 @@ h2 .club-mark {
             height: 100%;
             object-fit: cover;
         }
-    }
-
-    .members-card-text {
-        min-width: 0;
-
-        b {
-            display: block;
-            font-size: 14px;
-            color: $brand-primary-dark;
-        }
-
-        small {
-            color: #6b7f88;
-            font-size: 12px;
-        }
-    }
-
-    // C — A–Z directory
-    .members-jump {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 2px;
-        margin: 16px 0 6px;
-
-        a {
-            padding: 2px 7px;
-            border-radius: 4px;
-            font-size: 13px;
-            font-weight: 600;
-            color: $brand-primary;
-            text-decoration: none;
-
-            &:hover {
-                background: $brand-primary-very-light;
-            }
-        }
-    }
-
-    .members-az {
-        columns: 3 260px;
-        column-gap: 28px;
-    }
-
-    .members-letter {
-        break-inside: avoid;
-        margin-bottom: 12px;
-        scroll-margin-top: 20px;
-
-        h4 {
-            margin: 0 0 4px;
-            padding-bottom: 3px;
-            border-bottom: 1px solid #edf1f3;
-            font-size: 13px;
-            font-weight: 700;
-            color: $brand-primary-dark;
-        }
-    }
-
-    .members-az-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        padding: 4px 6px;
-        border-radius: 6px;
-        font-size: 15px;
-        color: $brand-primary;
-
-        &:hover {
-            background: $brand-primary-very-light;
-            color: $brand-primary-dark;
-        }
-    }
-
-    .members-tag {
-        flex: none;
-        padding: 1px 5px;
-        border: 1px solid #d5e1e6;
-        border-radius: 4px;
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        color: #6b7f88;
     }
 }
 
@@ -13371,12 +11922,6 @@ h2 .club-mark {
     }
 }
 
-.bio-edit-form {
-    max-height: 65vh;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-
 // The photo pop-up's width: room for the photo beside its controls, and
 // for the thumbnail cropper, without spreading across a wide screen
 // !important to win over the "Comprehensive Bootstrap Modal Override"
@@ -13386,145 +11931,44 @@ h2 .club-mark {
     max-width: calc(100vw - 24px) !important;
 }
 
-// Photo modal specifics: the photo beside its controls, then the tips
 .photo-edit-modal {
-    .photo-upload-grid {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 18px;
-        align-items: flex-start;
-    }
-
     .photo-preview-box {
-        position: relative;
-        flex: 0 1 280px;
-        min-height: 200px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid #d5e1e6;
-        border-radius: 10px;
-        padding: 12px;
-        background: $brand-primary-very-light;
-
         img {
             max-width: 100%;
             max-height: 320px;
             border-radius: 6px;
         }
-
-        &.is-empty {
-            border-style: dashed;
-        }
     }
 
     .photo-preview-empty {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 6px;
-        color: #8aa0aa;
-
         .fa {
             font-size: 56px;
         }
     }
 
-    .photo-preview-tag {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-    }
-
-    .photo-upload-side {
-        flex: 1 1 220px;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-    }
-
-    // A <label> wrapping the hidden file input, so the whole button picks
     .photo-pick-btn {
-        position: relative;
-        overflow: hidden;
-        margin: 0;
-        cursor: pointer;
-
         input[type=file] {
             position: absolute;
             inset: 0;
             opacity: 0;
             cursor: pointer;
         }
-
-        &.is-disabled {
-            opacity: 0.6;
-            pointer-events: none;
-        }
     }
 
     .photo-file-name {
-        color: #333;
-        font-size: 13px;
-        word-break: break-all;
-
         .fa {
             color: $brand-primary;
         }
-
-        small {
-            margin-left: 4px;
-            color: #6b7f88;
-        }
-    }
-
-    .photo-error {
-        padding: 8px 12px;
-        border-radius: 8px;
-        background: #fdecea;
-        color: $brand-danger;
-        font-size: 13px;
-    }
-
-    .photo-remove-confirm {
-        padding: 10px 12px;
-        border: 1px solid #f3c7c1;
-        border-radius: 8px;
-        background: #fff7f6;
-        font-size: 13px;
-    }
-
-    .photo-remove-actions {
-        display: flex;
-        gap: 6px;
-        margin-top: 8px;
     }
 
     .photo-tip-card {
-        margin-top: 18px;
-        padding: 12px 16px;
-        border-radius: 10px;
-        background: $brand-primary-very-light;
-        color: #333;
-        font-size: 13px;
-
         > strong .fa {
             color: #e0a800;
             margin-right: 2px;
         }
-
-        ul {
-            margin: 8px 0 0;
-            padding-left: 18px;
-        }
-
-        li {
-            margin-bottom: 4px;
-            line-height: 1.5;
-        }
     }
 }
+
 .jumbotron.result-extractor-tool {
     .rx-card {
         .member-card-header h3 .fa {
@@ -13662,6 +12106,7 @@ h2 .club-mark {
             }
         }
     }
+
     .rx-racetype-row {
         .ui-select-container.rx-select-wide {
             flex: 1 1 260px;
@@ -13694,6 +12139,7 @@ h2 .club-mark {
             font-weight: 400;
         }
     }
+
     .rx-result-sets {
         p {
             flex-basis: 100%;
@@ -13743,6 +12189,7 @@ h2 .club-mark {
         border-radius: 8px;
         margin: 4px 0 14px;
     }
+
     .rx-map-table {
         > thead > tr > th,
         > tbody > tr > td {
@@ -13773,6 +12220,7 @@ h2 .club-mark {
             background: $brand-primary-very-light;
         }
     }
+
     .rx-results-table {
         > tbody > tr.rx-unselected > td {
             color: #9aa9b0;
@@ -13795,6 +12243,7 @@ h2 .club-mark {
         }
     }
 }
+
 .jumbotron.users-page {
     .member-card-header h3 .fa {
         color: $brand-primary;
@@ -13802,6 +12251,7 @@ h2 .club-mark {
         margin-right: 4px;
     }
 }
+
 .jumbotron.hosted-pages-page {
     .hosted-pages {
         text-align: left;
@@ -13905,6 +12355,7 @@ h2 .club-mark {
         border-radius: 8px;
     }
 }
+
 .jumbotron.banners-page {
     .crf-chip[disabled] {
         opacity: 0.5;
@@ -13962,89 +12413,12 @@ h2 .club-mark {
         }
     }
 }
+
 .jumbotron.volunteer-jobs-page {
     .member-card-header h3 .fa {
         color: $brand-primary;
         font-size: 0.85em;
         margin-right: 4px;
-    }
-}
-
-// My Account: title card with Log out, then profile and password cards
-.jumbotron.account-page {
-    .member-card-header h3 .fa {
-        color: $brand-primary;
-        font-size: 0.85em;
-        margin-right: 4px;
-    }
-
-    .acc-intro {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 12px;
-    }
-
-    .acc-title {
-        display: inline-block;
-        margin: 0 0 8px;
-        padding-bottom: 8px;
-        border-bottom: 2px solid $brand-primary;
-        font-weight: 700;
-        color: $brand-primary-dark;
-    }
-
-    .acc-subtitle {
-        margin: 0;
-        color: #6b7f88;
-        font-size: 14px;
-    }
-
-    .acc-details {
-        margin: 14px 0 0;
-
-        > div {
-            display: flex;
-            align-items: baseline;
-            gap: 12px;
-            padding: 9px 0;
-            border-top: 1px solid #edf1f3;
-
-            &:first-child {
-                border-top: 0;
-            }
-        }
-
-        dt {
-            width: 70px;
-            flex: none;
-            @include site-label;
-        }
-
-        dd {
-            margin: 0;
-            color: #333;
-            font-size: 15px;
-            word-break: break-word;
-        }
-    }
-
-    .acc-form {
-        margin-top: 14px;
-
-        label {
-            @include site-label;
-        }
-
-        .form-control {
-            border-radius: 8px;
-        }
-    }
-
-    .acc-actions {
-        display: flex;
-        gap: 4px;
     }
 }
 
@@ -14123,39 +12497,11 @@ h2 .club-mark {
         font-size: 12px;
     }
 
-    .auth-inline-link {
-        display: inline-block;
-        margin-top: 6px;
-        font-size: 13px;
-    }
-
     .auth-submit {
         width: 100%;
         height: 42px;
         margin-top: 6px;
         font-size: 15px;
-    }
-
-    .auth-alert-link {
-        margin-top: 8px;
-    }
-
-    .auth-or {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin: 18px 0 12px;
-        color: #8a9aa1;
-        font-size: 12px;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-
-        &::before,
-        &::after {
-            content: '';
-            flex: 1;
-            border-top: 1px solid #edf1f3;
-        }
     }
 
     .auth-footer {
@@ -14180,213 +12526,6 @@ h2 .club-mark {
     }
 }
 
-// <thumb-cropper>: the photo with a draggable square, and round previews
-.tcrop {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 20px;
-}
-
-.tcrop-stage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex: 1 1 360px;
-    max-width: 520px;
-    min-height: 120px;
-    border-radius: 10px;
-    overflow: hidden;
-    background: #1f2a30;
-    user-select: none;
-    touch-action: none;
-}
-
-.tcrop-frame {
-    position: relative;
-    max-width: 100%;
-    line-height: 0;
-}
-
-// Scaled down to fit, keeping its shape: the element is exactly the picture
-.tcrop-img {
-    display: block;
-    max-width: 100%;
-    max-height: min(60vh, 560px);
-    width: auto;
-    height: auto;
-    pointer-events: none;
-}
-
-// The square: everything outside it dimmed, a circle inside showing what
-// the round picture keeps
-.tcrop-box {
-    position: absolute;
-    outline: 2px solid #fff;
-    cursor: move;
-    touch-action: none;
-
-    &::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: 50%;
-        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
-        pointer-events: none;
-    }
-}
-
-.tcrop-shade {
-    position: absolute;
-    background: rgba(0, 0, 0, 0.55);
-    pointer-events: none;
-}
-
-.tcrop-handle {
-    position: absolute;
-    right: -9px;
-    bottom: -9px;
-    width: 18px;
-    height: 18px;
-    border: 2px solid #fff;
-    border-radius: 50%;
-    background: $brand-primary;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-    cursor: nwse-resize;
-}
-
-.tcrop-message {
-    padding: 40px 16px;
-    color: #fff;
-    text-align: center;
-    font-size: 14px;
-}
-
-.tcrop-error {
-    color: #ffb4a8;
-}
-
-.tcrop-side {
-    flex: 1 1 200px;
-    min-width: 200px;
-
-    input[type="range"] {
-        width: 100%;
-        margin-bottom: 12px;
-        accent-color: $brand-primary;
-        cursor: pointer;
-    }
-}
-
-.tcrop-label {
-    display: block;
-    margin: 0 0 8px;
-    @include site-label;
-}
-
-.tcrop-previews {
-    display: flex;
-    align-items: flex-end;
-    gap: 14px;
-    margin-bottom: 18px;
-}
-
-.tcrop-preview {
-    display: inline-block;
-    flex: none;
-    border-radius: 50%;
-    background-color: #e3ecf0;
-    background-repeat: no-repeat;
-    box-shadow: 0 0 0 3px #fff, 0 2px 8px rgba(0, 0, 0, 0.18);
-}
-
-.tcrop-hint {
-    color: #6b7f88;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-// The photo pop-up's thumbnail step
-.photo-edit-modal {
-    .thumb-crop-intro {
-        margin-bottom: 14px;
-        color: #5b707a;
-        font-size: 14px;
-    }
-
-    .photo-saved-icon {
-        color: #3c763d;
-    }
-
-    .modal-footer.thumb-crop-footer {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-
-        &::before,
-        &::after {
-            display: none;
-        }
-    }
-
-    .thumb-crop-spacer {
-        flex: 1;
-    }
-
-    // 1 Photo — 2 Thumbnail
-    .photo-steps {
-        display: flex;
-        gap: 18px;
-        margin: 12px 0 0;
-        padding: 0;
-        list-style: none;
-
-        li {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            color: #8aa0aa;
-            font-size: 13px;
-            font-weight: 600;
-
-            &.is-on {
-                color: $brand-primary-dark;
-            }
-        }
-
-        .photo-step-num {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 20px;
-            height: 20px;
-            border: 1px solid currentColor;
-            border-radius: 50%;
-            font-size: 11px;
-        }
-
-        li.is-on .photo-step-num {
-            border-color: $brand-primary;
-            background: $brand-primary;
-            color: #fff;
-        }
-
-        li.is-done .photo-step-num {
-            border-color: #3c763d;
-            background: #3c763d;
-            color: #fff;
-            font-size: 0;
-
-            &::after {
-                content: '\f00c';
-                font-family: FontAwesome;
-                font-size: 11px;
-            }
-        }
-    }
-}
-
 // Home page achievements: the runner's photo, the achievement's icon as a
 // small badge on its corner (the emoji, or the race count as a little tag)
 .feed-card .feed-row .feed-photo {
@@ -14408,35 +12547,6 @@ h2 .club-mark {
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
         font-size: 13px;
         line-height: 1;
-    }
-
-    // Joined / left: a white glyph, so the badge keeps its colour
-    > .feed-icon-entry,
-    > .feed-icon-exit {
-        color: #fff;
-        font-size: 11px;
-        border: 2px solid #fff;
-    }
-
-    > .feed-icon-entry {
-        background: #2ecc71;
-    }
-
-    > .feed-icon-exit {
-        background: #95a5a6;
-    }
-
-    > .feed-icon-racecount {
-        width: auto;
-        min-width: 22px;
-        height: 18px;
-        padding: 0 4px;
-        border: 2px solid #fff;
-        border-radius: 5px;
-        background: $brand-primary-dark;
-        color: #fff;
-        font-size: 10px !important;
-        font-weight: 700;
     }
 }
 
@@ -14690,6 +12800,7 @@ h2 .club-mark {
         border-top: 1px solid #edf1f3;
     }
 }
+
 .jumbotron.report-tool {
     .report-card .member-card-header {
         h3 .fa {
@@ -14702,6 +12813,7 @@ h2 .club-mark {
     .form-control {
         border-radius: 8px;
     }
+
     .report-date {
         .form-control {
             flex: 1;
@@ -15173,12 +13285,19 @@ app-banner-stage {
     }
 
     .srf-surface-road { background: $racetype-road; color: #12324d; }
+
     .srf-surface-track { background: $racetype-track; }
+
     .srf-surface-trail { background: $racetype-crosscountry; color: #163d22; }
+
     .srf-surface-ultra { background: $racetype-ultra; }
+
     .srf-surface-other { background: $racetype-other; }
+
     .srf-surface-multiple { background: $racetype-multiple; color: #4a2f00; }
+
     .srf-surface-open-water { background: $racetype-open-water; }
+
     .srf-surface-pool { background: $racetype-pool; }
 
     .srf-time {
@@ -16464,72 +14583,6 @@ app-banner-stage {
     }
 }
 
-// ---------- Team Members (ng/pages/members/member-list-page.html) ----------
-@media #{$phone} {
-    .jumbotron.members-list-page {
-        .members-filter-card {
-            flex-wrap: wrap;
-        }
-
-        // Search on its own line, then the two groups of buttons, wrapping
-        .members-filter-main {
-            flex-wrap: wrap;
-            gap: 10px 14px;
-
-            .members-filter {
-                flex: 1 1 100%;
-                flex-wrap: wrap;
-                row-gap: 6px;
-            }
-        }
-
-        .members-search {
-            flex: 1 1 100%;
-            max-width: none;
-        }
-
-        // The view tabs and the count on one line
-        .members-view-switch > a {
-            padding-left: 6px;
-            padding-right: 6px;
-        }
-
-        .members-list-card .member-results-count {
-            margin-left: auto;
-            font-size: 12px;
-            padding: 2px 8px;
-        }
-
-        .members-label-full {
-            display: none;
-        }
-
-        .members-label-compact {
-            display: inline;
-        }
-
-        .members-list-card .member-card-header {
-            flex-wrap: wrap;
-            row-gap: 6px;
-        }
-
-        // Two columns of names; one column of cards and letters
-        .members-names {
-            columns: 2;
-            column-gap: 10px;
-        }
-
-        .members-cards {
-            grid-template-columns: 1fr;
-        }
-
-        .members-az {
-            columns: 1;
-        }
-    }
-}
-
-// ---------- A member's pages: header and tabs (ng/pages/members, memberStats.html & co.) ----------
 @media #{$phone} {
     // The photo: a fair share of the screen, not all of it
     img.member-picture {
@@ -16541,16 +14594,7 @@ app-banner-stage {
 
     // The results' search and race type: one under the other
     .member-results-filters {
-        flex-wrap: wrap;
-
-        .input-wrapper {
-            flex: 1 1 100%;
-        }
-    }
-
-    // EVENT sorts by date: it stays in the sort strip
-    .result-list-head .rr-sorthead {
-        display: block !important;
+        flex-wrap: wrap
     }
 
     // Bio, Statistics, Head-to-Head (and Volunteer Jobs): one row of equal
@@ -16585,7 +14629,6 @@ app-banner-stage {
     }
 }
 
-// ---------- A member's Statistics and Head-to-Head (memberStats.html, memberHeadToHead.html) ----------
 @media #{$phone} {
     // Stat tiles two to a row, the same height, the numbers smaller
     .row:has(> [class*="col-sm-"] > .stat-box),
@@ -16626,14 +14669,7 @@ app-banner-stage {
         }
     }
 
-    // In the activity carousel, a page's tiles flow through one grid,
-    // whatever rows they sit in on a desktop (rows of three would leave gaps)
     .stat-carousel .stat-carousel-page {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        align-content: start;
-
         .row,
         > div:not(.row) {
             display: contents !important;
@@ -16644,25 +14680,11 @@ app-banner-stage {
             width: auto;
             padding: 0;
         }
-
-        .stat-box {
-            height: 100%;
-            margin: 0;
-        }
     }
 
     .stat-box {
         padding: 10px 6px;
-        margin-bottom: 8px;
-
-        .stat-number {
-            font-size: 1.7em;
-            line-height: 1.15;
-        }
-
-        .stat-label {
-            font-size: 10px;
-        }
+        margin-bottom: 8px
     }
 
     // The pie chart shrinks to the card (its SVG has a viewBox)
@@ -16671,33 +14693,8 @@ app-banner-stage {
         height: auto;
     }
 
-    // The best-time chart's controls: one per line
-    .best-time-chart-race {
-        flex: 1 1 100%;
-        min-width: 0;
-
-        .best-time-race-select {
-            min-width: 0;
-            flex: 1 1 auto;
-        }
-    }
-
-    .best-time-chart-options {
-        flex-wrap: wrap;
-        gap: 8px 12px;
-    }
-
     canvas {
         max-width: 100%;
-    }
-
-    .head-to-head-page {
-        .h2h-member-select,
-        .h2h-year-select {
-            min-width: 0;
-            width: 100%;
-            margin: 4px 0;
-        }
     }
 }
 
@@ -16722,17 +14719,7 @@ app-banner-stage {
         }
     }
 
-    // Head-to-head: the two runners side by side, VS between them
     .h2h-record-row {
-        display: flex;
-        align-items: flex-start;
-        margin: 0;
-
-        &::before,
-        &::after {
-            display: none;
-        }
-
         > [class*="col-"] {
             flex: 1 1 0;
             min-width: 0;
@@ -16744,15 +14731,6 @@ app-banner-stage {
             align-self: center;
         }
 
-        member-avatar {
-            zoom: 0.7;
-        }
-
-        h3 {
-            font-size: 15px;
-            margin: 6px 0 2px;
-        }
-
         .win-count h2 {
             font-size: 34px;
             margin: 2px 0 0;
@@ -16762,34 +14740,6 @@ app-banner-stage {
             font-size: 20px;
             margin: 0;
         }
-    }
-
-    // The comparison: statistic and the two values; the winner shows as the
-    // highlighted value (the Winner column goes)
-    .h2h-compare-table {
-        font-size: 13px;
-
-        th,
-        td {
-            padding: 6px 4px !important;
-        }
-
-        th:nth-child(4),
-        td:nth-child(4) {
-            display: none;
-        }
-
-        // The desktop's column widths (shared with the races table) are wider
-        // than a phone
-        th,
-        td {
-            width: auto !important;
-            min-width: 0 !important;
-        }
-    }
-
-    .table-responsive.head-to-head-tables {
-        border: 0;
     }
 }
 
@@ -17107,6 +15057,7 @@ app-banner-stage {
         }
     }
 }
+
 @media #{$phone} {
     // Email Log: filters one per line, full width; each email a card (subject
     // and kind, the date beside them, then to, status, by and about)
@@ -17152,6 +15103,7 @@ app-banner-stage {
             align-self: end;
             height: 38px;
         }
+
         label.site-filters-check {
             input[type=checkbox] {
                 width: 20px !important;
@@ -17173,6 +15125,7 @@ app-banner-stage {
             font-size: 15px;
         }
     }
+
     .jumbotron.activity-log-page .member-card-header {
         .mcrrc-btn {
             white-space: nowrap;
@@ -17262,18 +15215,7 @@ app-banner-stage {
     }
 }
 
-// ---------- Member form (ng/pages/members/member-dialog.html) ----------
 @media #{$phone} {
-    // A membership's start and end dates share the row and shrink to fit
-    // (stacked, the columns get back the padding the row's margins expect)
-    .member-modal .daterangecol {
-        padding-right: 15px;
-    }
-
-    .member-modal .daterangeoptioncol {
-        padding-left: 15px;
-    }
-
     .member-modal .daterangecol > .input-group {
         display: flex;
 
@@ -17483,51 +15425,7 @@ app-banner-stage {
     }
 }
 
-// ---------- Home: the welcome card's requirements (home-page.html) ----------
-// Races and best age grade side by side, not one under the other
-@media #{$phone} {
-    .row.dashboard-section-body:has(> .requirement-block) {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        margin: 0;
-
-        // Bootstrap's clearfix would take a grid cell
-        &::before,
-        &::after {
-            display: none;
-        }
-
-        > .requirement-block {
-            gap: 8px;
-            margin: 0;
-            padding: 8px 10px;
-        }
-
-        .requirement-icon {
-            font-size: 18px;
-        }
-
-        .requirement-value {
-            font-size: 18px;
-        }
-
-        .requirement-label {
-            font-size: 10px;
-        }
-
-        // Under the two blocks, the width of both
-        > .requirement-next {
-            grid-column: 1 / -1;
-            padding: 0 2px;
-        }
-    }
-}
-
-// ---------- Email login: the code from the email (email-login.html) ----------
 .auth-code-form {
-    margin-top: 6px;
-
     .auth-code-input {
         height: 52px;
         font-size: 26px;
@@ -17736,17 +15634,6 @@ app-banner-stage {
     }
 }
 
-// ---------- A member's Statistics: long figures (memberStats.html) ----------
-// "9d 1h 23m 29s" on one line in its half-width tile
-@media #{$phone} {
-    // (the same line height as its neighbours' 1.7em numbers: tiles line up)
-    .stat-box .stat-number.stat-number-long {
-        font-size: 1.15em;
-        white-space: nowrap;
-        line-height: 1.7;
-    }
-}
-
 // ---------- The Stats pages' shared frame (ng/frame/stats-frame.ts) ----------
 // The top of a page's box (.container .jumbotron): its ground and padding,
 // around the tab row; the page's own box continues under it with no top
@@ -17779,6 +15666,7 @@ app-banner-stage {
             margin-left: 15px;
             margin-right: 15px;
         }
+
         // Sideways is ours (ng/frame/stats-swipe.ts), not the browser's to take
         // over halfway
         > .stats-view {
@@ -18306,13 +16194,6 @@ app-banner-stage {
     }
 }
 
-// Links to the year in review: a member's Statistics tab, the home page
-.member-stats-page .yir-link {
-    display: inline-block;
-    margin-top: 4px;
-    font-weight: 600;
-}
-
 .yir-promo {
     display: flex;
     flex-wrap: wrap;
@@ -18330,34 +16211,10 @@ app-banner-stage {
     }
 
     .yir-promo-links {
-        display: flex;
-        gap: 8px;
-
         .mcrrc-btn {
             background: transparent;
             color: #fff;
             border-color: rgba(#fff, 0.5);
-        }
-    }
-
-    // The whole strip is the link, between the dashboard's header and body
-    &.yir-promo-dashboard {
-        border-left: 5px solid $team-orange-cta;
-        text-decoration: none;
-        transition: filter 0.15s;
-
-        &:hover,
-        &:focus {
-            color: #fff;
-            text-decoration: none;
-            filter: brightness(1.15);
-        }
-
-        .member-primary-btn {
-            white-space: nowrap;
-            background: $team-orange-cta;
-            border-color: $team-orange-cta;
-            box-shadow: 0 2px 6px rgba(#000, 0.25);
         }
     }
 }
@@ -18475,112 +16332,6 @@ app-banner-stage {
 
 .srf-already-question {
     margin: 0;
-}
-
-// ---------- On this day (directives/onThisDay.html: home page) ----------
-// A moment about one runner has their photo with the kind's emoji as a badge
-// (.feed-photo, as the achievements); a turnout or relay has the emoji alone,
-// in a circle the photo's size
-.feed-card.on-this-day {
-    .feed-photo.on-this-day-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        background: #fff7ef;
-        font-size: 22px;
-        line-height: 1;
-    }
-
-    // The admins' day controls: previous, next, a random day
-    .on-this-day-admin {
-        margin-left: auto;
-        display: flex;
-        gap: 4px;
-
-        .mcrrc-btn {
-            padding: 2px 8px;
-        }
-
-        .fa {
-            margin: 0;
-            font-size: 12px;
-        }
-    }
-
-    // .feed-card p: the home page is a .jumbotron, whose paragraphs are large
-    .on-this-day-none {
-        margin: 0;
-        padding: 8px 18px;
-        font-size: 13px;
-        font-weight: 400;
-        line-height: 1.4;
-        color: $gray-light;
-    }
-
-    // Also on this day: each race's name, then its moments, one a line
-    .on-this-day-race-name {
-        display: flex;
-        align-items: baseline;
-        flex-wrap: wrap;
-        gap: 4px 10px;
-        font-size: 14px;
-        font-weight: 600;
-
-        a {
-            color: $brand-primary-dark;
-        }
-
-        .feed-meta {
-            margin: 0;
-        }
-    }
-
-    .on-this-day-lines {
-        list-style: none;
-        margin: 6px 0 0;
-        padding: 0;
-
-        > li {
-            display: flex;
-            align-items: baseline;
-            gap: 8px;
-            padding: 2px 0;
-        }
-
-        .on-this-day-line-icon {
-            flex: none;
-            width: 18px;
-            text-align: center;
-            font-size: 14px;
-        }
-
-        .feed-text {
-            font-size: 13px;
-        }
-    }
-
-    .on-this-day-headline .feed-text {
-        font-size: 15px;
-    }
-
-    .on-this-day-more {
-        padding: 8px 18px 10px;
-        border-top: 1px solid #f1f3f5;
-        font-size: 13px;
-        font-weight: 600;
-
-        a {
-            color: $brand-primary-dark;
-        }
-
-        .fa {
-            margin-left: 4px;
-            font-size: 11px;
-        }
-    }
 }
 
 // ---------- Result page: the runner at every edition of the race ----------
@@ -18805,11 +16556,6 @@ app-banner-stage {
             font-size: 12px;
         }
 
-        // The same distance again: no rule above, so its records read as one block
-        > tbody > tr.is-samedistance > td {
-            border-top-color: transparent;
-        }
-
         .member-records-when {
             color: $gray;
             font-size: 12px;
@@ -18837,11 +16583,7 @@ app-banner-stage {
         text-transform: uppercase;
         text-shadow: 0 1px 1px rgba(0, 0, 0, .3);
         vertical-align: 1px;
-        @include rt-surface-colors;
-
-        &.surface-relay {
-            background: $mr-relay;
-        }
+        @include rt-surface-colors
     }
 
     .member-records-toggle {
@@ -18888,10 +16630,6 @@ app-banner-stage {
         font-size: 12px;
         font-style: italic;
         white-space: nowrap;
-    }
-
-    .member-records-table tr.is-notraced > .pc-main b {
-        color: $gray;
     }
 
     .member-records-group-count {
@@ -19022,11 +16760,7 @@ app-banner-stage {
         margin-right: 5px;
         border-radius: 50%;
         background: $racetype-other;
-        @include rt-surface-colors;
-
-        &.surface-relay {
-            background: $mr-relay;
-        }
+        @include rt-surface-colors
     }
 
     .time {
@@ -19078,16 +16812,14 @@ app-banner-stage {
     // One colour per kind of record, the same on every screen: team (open)
     // blue, masters orange, age purple
     .mr-k-team .member-records-bar > span { background: $mr-team; }
+
     .mr-k-masters .member-records-bar > span { background: $mr-masters; }
+
     .mr-k-age .member-records-bar > span { background: $mr-age; }
 
     // The goals table's headers, in their kind's colour (as its tags and bars)
     .member-records-table:not(.member-records-formertable) > thead > tr > th {
-        color: $gray;
-
-        &.mr-k-team { color: color.adjust($mr-team, $lightness: -8%); }
-        &.mr-k-masters { color: color.adjust($mr-masters, $lightness: -10%); }
-        &.mr-k-age { color: $mr-age; }
+        color: $gray
     }
 
     .member-records-bestlabel {
@@ -19203,11 +16935,6 @@ app-banner-stage {
             }
         }
 
-        // Not raced yet: the record and its holder on that one line
-        .member-records-table > tbody > tr.is-notraced > td.pc-detail .member-records-notyet {
-            display: inline !important;
-        }
-
         // Records since beaten: where it was set, then who beat it, a
         // plain line each
         .member-records-formertable > tbody > tr > td.pc-detail {
@@ -19236,21 +16963,6 @@ app-banner-stage {
             white-space: nowrap;
         }
 
-        .member-records-table > tbody > tr > td.mr-k-team::before {
-            background: rgba($mr-team, 0.12);
-            color: color.adjust($mr-team, $lightness: -8%);
-        }
-
-        .member-records-table > tbody > tr > td.mr-k-masters::before {
-            background: rgba($mr-masters, 0.14);
-            color: color.adjust($mr-masters, $lightness: -10%);
-        }
-
-        .member-records-table > tbody > tr > td.mr-k-age::before {
-            background: rgba($mr-age, 0.14);
-            color: $mr-age;
-        }
-
         // A thin rule between the records of one distance
         .member-records-table:not(.member-records-formertable) > tbody > tr > td.pc-detail:not(.pc-empty) + td.pc-detail:not(.pc-empty):not(.member-records-allheld) {
             margin-top: 4px;
@@ -19271,11 +16983,6 @@ app-banner-stage {
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: .04em;
-        }
-
-        // Goals: one "Held" line when every record at the distance is theirs
-        .member-records-table > tbody > tr.is-allheld > td.pc-detail:not(.member-records-allheld) {
-            display: none !important;
         }
 
         .member-records-allheld {

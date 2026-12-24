@@ -159,6 +159,7 @@
         text-align: center;
 
         &.req-group-ready { border-bottom-color: #43ac6a; }
+
         &.req-group-both { border-bottom-color: #dc3545; }
 
         &:disabled { cursor: default; opacity: 0.65; }

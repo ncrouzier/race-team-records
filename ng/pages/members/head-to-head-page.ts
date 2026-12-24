@@ -52,7 +52,8 @@ function colorOf(name: string): string {
     selector: 'app-head-to-head-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Chart, DecimalPipe, Highlight, MemberAvatar, MemberHeader, MemberTabs, NgTemplateOutlet, ReactiveFormsModule, SearchSelect, SiteLink, Tooltip],
-    templateUrl: './head-to-head-page.html'
+    templateUrl: './head-to-head-page.html',
+    styleUrl: './head-to-head-page.scss'
 })
 export class HeadToHeadPage {
     private readonly site = inject(SITE);

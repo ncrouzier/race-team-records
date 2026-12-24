@@ -10,7 +10,8 @@ import { SiteLink } from '../../site/site-link';
     selector: 'app-email-login-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ReactiveFormsModule, AutoFocus, SiteLink],
-    templateUrl: './email-login-page.html'
+    templateUrl: './email-login-page.html',
+    styleUrl: './email-login-page.scss'
 })
 export class EmailLoginPage {
     private readonly api = inject(Api);

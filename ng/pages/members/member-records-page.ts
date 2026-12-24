@@ -15,7 +15,8 @@ import { Distance, MemberRecords, ageGridOf, allHeld, comparedWith, formerOf, ga
     selector: 'app-member-records-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, DecimalPipe, MemberHeader, MemberTabs, NgTemplateOutlet, SiteLink, Tooltip],
-    templateUrl: './member-records-page.html'
+    templateUrl: './member-records-page.html',
+    styleUrl: './member-records-page.scss'
 })
 export class MemberRecordsPage {
     private readonly site = inject(SITE);

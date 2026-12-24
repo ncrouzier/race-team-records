@@ -32,7 +32,8 @@ Its file is named in `styleUrl`, comes with the page's own code, and starts with
 with the component's own attribute, so:
 
 - **They only reach what that component's own template writes.** Not a component inside it, not
-  `[innerHTML]`, not what code makes with `createElement`. Those styles go in `site.scss`.
+  `[innerHTML]`, not what code makes with `createElement` (head to head's chart
+  reads its colours that way). Those styles go in `site.scss`.
 - **Every part of a selector must be in that template.** `.modal .my-class` never matches in a
   dialog's file (`dialogs.ts` draws `.modal`), nor `.my-page .part` in a part's file.
 - **They win over `site.scss`.** They come after it, and the mark counts as one more class

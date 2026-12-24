@@ -10,7 +10,8 @@ import { SiteLink } from '../../site/site-link';
     selector: 'app-magic-login-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [SiteLink],
-    templateUrl: './magic-login-page.html'
+    templateUrl: './magic-login-page.html',
+    styleUrl: './magic-login-page.scss'
 })
 export class MagicLoginPage {
     private readonly api = inject(Api);

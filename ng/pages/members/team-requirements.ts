@@ -53,7 +53,8 @@ function explained(check: Check): string {
             ><div class="progress-track"><div class="progress-fill {{ fill() }}" [style.width.%]="check().raceCount / check().minRaceCount * 100"></div></div
             ><div class="requirement-stats"><span class="race-count">{{ check().raceCount }}/{{ check().minRaceCount }}</span><i class="fa requirement-star {{ star() }}"></i></div
         ></div
-    ></div>`
+    ></div>`,
+    styleUrl: './team-requirements.scss'
 })
 export class TeamRequirements {
     readonly stats = input.required<object>();

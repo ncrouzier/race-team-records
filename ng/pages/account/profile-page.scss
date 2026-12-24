@@ -1,0 +1,80 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// My Account: title card with Log out, then profile and password cards
+.jumbotron.account-page {
+    .member-card-header h3 .fa {
+        color: $brand-primary;
+        font-size: 0.85em;
+        margin-right: 4px;
+    }
+
+    .acc-intro {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .acc-title {
+        display: inline-block;
+        margin: 0 0 8px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid $brand-primary;
+        font-weight: 700;
+        color: $brand-primary-dark;
+    }
+
+    .acc-subtitle {
+        margin: 0;
+        color: #6b7f88;
+        font-size: 14px;
+    }
+
+    .acc-details {
+        margin: 14px 0 0;
+
+        > div {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            padding: 9px 0;
+            border-top: 1px solid #edf1f3;
+
+            &:first-child {
+                border-top: 0;
+            }
+        }
+
+        dt {
+            width: 70px;
+            flex: none;
+            @include site-label;
+        }
+
+        dd {
+            margin: 0;
+            color: #333;
+            font-size: 15px;
+            word-break: break-word;
+        }
+    }
+
+    .acc-form {
+        margin-top: 14px;
+
+        label {
+            @include site-label;
+        }
+
+        .form-control {
+            border-radius: 8px;
+        }
+    }
+
+    .acc-actions {
+        display: flex;
+        gap: 4px;
+    }
+}

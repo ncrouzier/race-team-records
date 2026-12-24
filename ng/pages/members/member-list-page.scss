@@ -1,0 +1,420 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.my-member-cell {
+    background-color: #fff8e1 !important;
+    border-left: 3px solid #f0ad4e !important;
+
+    &:hover {
+        background-color: $brand-primary-dark;
+        font-size: 18;
+        color: #FFF;
+        font-weight: bold;
+    }
+}
+
+// Team Members list: filter card, then one card with three views of the
+// same members (by group / photo cards / A–Z)
+.jumbotron.members-list-page {
+    .members-filter-card {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 18px;
+        padding: 16px 20px;
+        margin-bottom: 18px;
+    }
+
+    // Search, group and status: one line whatever the width. The search box
+    // gives way first, then the group buttons switch to shorter labels.
+    .members-filter-main {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 18px;
+        flex: 1 1 auto;
+        min-width: 0;
+
+        .members-filter {
+            flex-wrap: nowrap;
+            flex: none;
+        }
+
+        .mcrrc-btn {
+            white-space: nowrap;
+        }
+    }
+
+    .members-label-compact {
+        display: none;
+    }
+
+    @media (max-width: 1199px) {
+        .members-label-full {
+            display: none;
+        }
+
+        .members-label-compact {
+            display: inline;
+        }
+
+        .members-filter-main {
+            gap: 12px;
+        }
+    }
+
+    .members-search {
+        position: relative;
+        flex: 1 1 200px;
+        min-width: 130px;
+        max-width: 240px;
+
+        > .fa-search {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9bb0b9;
+        }
+
+        .form-control {
+            padding-left: 32px;
+            border-radius: 8px;
+        }
+
+        .searchclear {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            cursor: pointer;
+        }
+    }
+
+    .members-filter {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+
+        // While searching: the search looks through every member
+        &.is-ignored {
+            opacity: .4;
+        }
+    }
+
+    .members-filter-label {
+        margin-right: 4px;
+        @include site-label;
+    }
+
+    // A past member found by the search
+    .members-past {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 0 5px;
+        border-radius: 4px;
+        background: #eef1f3;
+        color: $gray;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .04em;
+        line-height: 16px;
+        text-transform: uppercase;
+        vertical-align: 1px;
+    }
+
+    .members-list-card {
+        padding: 16px 22px 20px;
+    }
+
+    // By group / Cards / A–Z: menu items, like the other view switches
+    .members-view-switch {
+        display: flex;
+        gap: 4px;
+        margin-bottom: -11px;
+
+        > a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px 8px;
+            border-bottom: 3px solid transparent;
+            color: #5b707a;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+
+            &:hover {
+                color: $brand-primary-dark;
+                border-bottom-color: rgba($brand-primary, 0.35);
+            }
+
+            &.active {
+                color: $brand-primary-dark;
+                border-bottom-color: $brand-primary;
+            }
+        }
+    }
+
+    .members-empty {
+        padding: 30px;
+        text-align: center;
+        color: #6b7f88;
+    }
+
+    .member-list-icon {
+        margin-left: 4px;
+        color: rgba($brand-primary, 0.7);
+        font-size: 12px;
+    }
+
+    .my-member-cell {
+        background-color: #fff8e1;
+    }
+
+    // A — sections
+    .members-section {
+        margin-top: 18px;
+
+        h4 {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin: 0 0 6px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #edf1f3;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: $brand-primary-dark;
+        }
+    }
+
+    .members-section-count {
+        font-size: 12px;
+        font-weight: 600;
+        color: #6b7f88;
+    }
+
+    .members-section-req {
+        margin-left: auto;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: none;
+        letter-spacing: 0;
+        color: #5b707a;
+    }
+
+    .members-names {
+        columns: 4 200px;
+        column-gap: 24px;
+    }
+
+    .members-name {
+        break-inside: avoid;
+        padding: 5px 8px;
+        border-radius: 6px;
+        font-size: 15px;
+        color: $brand-primary;
+
+        &:hover {
+            background: $brand-primary-very-light;
+            color: $brand-primary-dark;
+        }
+    }
+
+    // B — photo cards
+    .members-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .members-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 10px;
+        border: 1px solid #e3ecf0;
+        border-radius: 10px;
+        background: #fff;
+        transition: background-color 0.15s, border-color 0.15s;
+
+        &:hover {
+            background: $brand-primary-very-light;
+            border-color: rgba($brand-primary, 0.35);
+        }
+
+        &.my-member-cell {
+            background: #fff8e1;
+        }
+    }
+
+    .members-avatar {
+        position: relative;
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: $brand-primary-dark;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700
+    }
+
+    .members-card-text {
+        min-width: 0;
+
+        b {
+            display: block;
+            font-size: 14px;
+            color: $brand-primary-dark;
+        }
+
+        small {
+            color: #6b7f88;
+            font-size: 12px;
+        }
+    }
+
+    // C — A–Z directory
+    .members-jump {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px;
+        margin: 16px 0 6px;
+
+        a {
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            color: $brand-primary;
+            text-decoration: none;
+
+            &:hover {
+                background: $brand-primary-very-light;
+            }
+        }
+    }
+
+    .members-az {
+        columns: 3 260px;
+        column-gap: 28px;
+    }
+
+    .members-letter {
+        break-inside: avoid;
+        margin-bottom: 12px;
+        scroll-margin-top: 20px;
+
+        h4 {
+            margin: 0 0 4px;
+            padding-bottom: 3px;
+            border-bottom: 1px solid #edf1f3;
+            font-size: 13px;
+            font-weight: 700;
+            color: $brand-primary-dark;
+        }
+    }
+
+    .members-az-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 6px;
+        border-radius: 6px;
+        font-size: 15px;
+        color: $brand-primary;
+
+        &:hover {
+            background: $brand-primary-very-light;
+            color: $brand-primary-dark;
+        }
+    }
+
+    .members-tag {
+        flex: none;
+        padding: 1px 5px;
+        border: 1px solid #d5e1e6;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #6b7f88;
+    }
+}
+
+// ---------- Team Members (ng/pages/members/member-list-page.html) ----------
+@media #{$phone} {
+    .jumbotron.members-list-page {
+        .members-filter-card {
+            flex-wrap: wrap;
+        }
+
+        // Search on its own line, then the two groups of buttons, wrapping
+        .members-filter-main {
+            flex-wrap: wrap;
+            gap: 10px 14px;
+
+            .members-filter {
+                flex: 1 1 100%;
+                flex-wrap: wrap;
+                row-gap: 6px;
+            }
+        }
+
+        .members-search {
+            flex: 1 1 100%;
+            max-width: none;
+        }
+
+        // The view tabs and the count on one line
+        .members-view-switch > a {
+            padding-left: 6px;
+            padding-right: 6px;
+        }
+
+        .members-list-card .member-results-count {
+            margin-left: auto;
+            font-size: 12px;
+            padding: 2px 8px;
+        }
+
+        .members-label-full {
+            display: none;
+        }
+
+        .members-label-compact {
+            display: inline;
+        }
+
+        .members-list-card .member-card-header {
+            flex-wrap: wrap;
+            row-gap: 6px;
+        }
+
+        // Two columns of names; one column of cards and letters
+        .members-names {
+            columns: 2;
+            column-gap: 10px;
+        }
+
+        .members-cards {
+            grid-template-columns: 1fr;
+        }
+
+        .members-az {
+            columns: 1;
+        }
+    }
+}

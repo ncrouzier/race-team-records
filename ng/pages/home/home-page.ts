@@ -20,7 +20,8 @@ import { OnThisDay } from './on-this-day';
     selector: 'app-home-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, FeedPager, MemberAvatar, OnThisDay, RaceRows, SiteLink, Tooltip, Track],
-    templateUrl: './home-page.html'
+    templateUrl: './home-page.html',
+    styleUrl: './home-page.scss'
 })
 export class HomePage {
     private readonly site = inject(SITE);

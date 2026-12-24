@@ -1,0 +1,129 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// <thumb-cropper>: the photo with a draggable square, and round previews
+.tcrop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.tcrop-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 360px;
+    max-width: 520px;
+    min-height: 120px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #1f2a30;
+    user-select: none;
+    touch-action: none;
+}
+
+.tcrop-frame {
+    position: relative;
+    max-width: 100%;
+    line-height: 0;
+}
+
+// Scaled down to fit, keeping its shape: the element is exactly the picture
+.tcrop-img {
+    display: block;
+    max-width: 100%;
+    max-height: min(60vh, 560px);
+    width: auto;
+    height: auto;
+    pointer-events: none;
+}
+
+// The square: everything outside it dimmed, a circle inside showing what
+// the round picture keeps
+.tcrop-box {
+    position: absolute;
+    outline: 2px solid #fff;
+    cursor: move;
+    touch-action: none;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+        pointer-events: none;
+    }
+}
+
+.tcrop-shade {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+}
+
+.tcrop-handle {
+    position: absolute;
+    right: -9px;
+    bottom: -9px;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: $brand-primary;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    cursor: nwse-resize;
+}
+
+.tcrop-message {
+    padding: 40px 16px;
+    color: #fff;
+    text-align: center;
+    font-size: 14px;
+}
+
+.tcrop-error {
+    color: #ffb4a8;
+}
+
+.tcrop-side {
+    flex: 1 1 200px;
+    min-width: 200px;
+
+    input[type="range"] {
+        width: 100%;
+        margin-bottom: 12px;
+        accent-color: $brand-primary;
+        cursor: pointer;
+    }
+}
+
+.tcrop-label {
+    display: block;
+    margin: 0 0 8px;
+    @include site-label;
+}
+
+.tcrop-previews {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.tcrop-preview {
+    display: inline-block;
+    flex: none;
+    border-radius: 50%;
+    background-color: #e3ecf0;
+    background-repeat: no-repeat;
+    box-shadow: 0 0 0 3px #fff, 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.tcrop-hint {
+    color: #6b7f88;
+    font-size: 13px;
+    line-height: 1.5;
+}

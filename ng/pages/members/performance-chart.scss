@@ -1,0 +1,77 @@
+@use 'tokens' as *;
+
+// Chart Directives
+.chart-container {
+    position: relative;
+    height: 400px;
+    width: 100%;
+    margin: 20px 0;
+    padding: 20px;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+// Member Statistics > Performances Over Time: race type picker, reload,
+// age grade lines and Best per Year / All Performances
+.best-time-chart-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+
+    label {
+        margin: 0;
+        font-weight: 600;
+        color: $brand-primary-dark;
+    }
+}
+
+.best-time-chart-race {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .best-time-race-select {
+        min-width: 300px;
+        margin-bottom: 0;
+    }
+}
+
+.best-time-chart-options {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.best-time-chart-check {
+    display: flex;
+    align-items: center;
+    gap: 6px
+}
+
+.best-time-chart-mode {
+    display: inline-flex;
+    gap: 4px;
+}
+
+@media #{$phone} {
+    // The best-time chart's controls: one per line
+    .best-time-chart-race {
+        flex: 1 1 100%;
+        min-width: 0;
+
+        .best-time-race-select {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+    }
+
+    .best-time-chart-options {
+        flex-wrap: wrap;
+        gap: 8px 12px;
+    }
+}

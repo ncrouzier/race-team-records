@@ -1,0 +1,64 @@
+@use 'tokens' as *;
+
+.daterangecol {
+    padding-right: 0px
+}
+
+.daterangeoptioncol {
+    padding-left: 5px;
+    padding-right: 5px;
+}
+
+.daterangeoptionbutton {
+    padding-left: 5px;
+    padding-right: 5px;
+}
+
+.bubble-input {
+    position: relative;
+    margin-bottom: 10px;
+}
+
+.bubble-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 5px;
+    min-height: 38px;
+    border: none;
+    background-color: #fff;
+}
+
+.bubble {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    background-color: #e9ecef;
+    border-radius: 16px;
+    font-size: 14px;
+    margin: 2px;
+}
+
+.remove-bubble {
+    margin-left: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #666;
+}
+
+.remove-bubble:hover {
+    color: #dc3545;
+}
+
+// ---------- Member form (ng/pages/members/member-dialog.html) ----------
+@media #{$phone} {
+    // A membership's start and end dates share the row and shrink to fit
+    // (stacked, the columns get back the padding the row's margins expect)
+    .member-modal .daterangecol {
+        padding-right: 15px;
+    }
+
+    .member-modal .daterangeoptioncol {
+        padding-left: 15px;
+    }
+}

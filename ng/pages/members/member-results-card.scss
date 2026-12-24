@@ -1,0 +1,53 @@
+@use 'tokens' as *;
+
+.site-admin-actions-end {
+    justify-content: flex-end;
+}
+
+.member-results-card {
+    .member-results-filters {
+        .input-wrapper {
+            flex: 0 1 300px;
+        }
+
+        .form-control {
+            width: 100%;
+            border-radius: 8px;
+        }
+    }
+
+    // Frame the (unchanged) results table so it stands apart from the card
+    .results-list {
+        border: 1px solid #d5e1e6;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        margin-bottom: 14px;
+    }
+}
+
+.raceTypeClear {
+    cursor: pointer;
+    color: #ccc;
+    position: relative;
+    right: 42px;
+}
+
+.input-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+// ---------- A member's pages: header and tabs (ng/pages/members, memberStats.html & co.) ----------
+@media #{$phone} {
+    .member-results-filters {
+        .input-wrapper {
+            flex: 1 1 100%;
+        }
+    }
+
+    // EVENT sorts by date: it stays in the sort strip
+    .result-list-head .rr-sorthead {
+        display: block !important;
+    }
+}

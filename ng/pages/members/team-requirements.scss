@@ -1,0 +1,102 @@
+// Team Requirement Bar Styles
+.team-requirement-bar {
+    display: block;
+    min-width: 120px;
+    margin-top: 4px;
+
+    .requirement-progress {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .progress-track {
+            flex: 1;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+
+            .progress-fill {
+                height: 100%;
+                border-radius: 4px;
+                transition: all 0.3s ease;
+                position: relative;
+
+                &.filling {
+                    background: linear-gradient(90deg, #ffc107 0%, #ff9800 100%);
+                    box-shadow: 0 1px 3px rgba(255, 193, 7, 0.3);
+                }
+
+                &::after {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.2) 50%, transparent 100%);
+                    animation: shimmer 2s infinite;
+                }
+            }
+        }
+
+        .requirement-stats {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 45px;
+
+            .race-count {
+                font-size: 11px;
+                font-weight: 600;
+                color: #495057;
+                white-space: nowrap;
+            }
+
+            .requirement-star {
+                font-size: 12px;
+                transition: all 0.2s ease;
+
+                &.fa-star {
+                    &.agenational {
+                        color: #c0c0c0;
+                        text-shadow: 0 0 5px rgba(192, 192, 192, 0.5);
+                    }
+
+                    &.ageregional {
+                        color: #cd7f32;
+                        text-shadow: 0 0 5px rgba(205, 127, 50, 0.5);
+                    }
+
+                    &.ageGradedRequirementMetStar {
+                        animation: starGlow 1.5s ease-in-out infinite alternate;
+                    }
+                }
+            }
+        }
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes starGlow {
+    0% {
+        transform: scale(1);
+        filter: brightness(1);
+    }
+
+    100% {
+        transform: scale(1.1);
+        filter: brightness(1.3);
+    }
+}

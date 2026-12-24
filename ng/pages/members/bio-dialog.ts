@@ -28,7 +28,8 @@ import { Answers, BIO_FIELDS, answersOf, bioOf } from './bio-fields';
                 <button type="button" class="mcrrc-btn member-primary-btn" (click)="save()"><i class="fa fa-check"></i> Save</button>
             </div>
         </div>
-    `
+    `,
+    styleUrl: './bio-dialog.scss'
 })
 export class BioDialog implements DialogContent<{ bio: string }>, OnInit {
     readonly bio = input<string>();

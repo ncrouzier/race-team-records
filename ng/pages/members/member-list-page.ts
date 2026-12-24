@@ -18,7 +18,8 @@ const KEPT = 'members.options', SEARCH_DELAY_MS = 100;
     selector: 'app-member-list-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [NgTemplateOutlet, SiteLink, TeamRequirements, Tooltip],
-    templateUrl: './member-list-page.html'
+    templateUrl: './member-list-page.html',
+    styleUrl: './member-list-page.scss'
 })
 export class MemberListPage implements OnDestroy {
     private readonly site = inject(SITE);

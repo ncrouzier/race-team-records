@@ -128,7 +128,8 @@ function toggleLine(_: unknown, { datasetIndex }: { datasetIndex: number }, { ch
                 </span>
             </div>
         </div>
-    `
+    `,
+    styleUrl: './performance-chart.scss'
 })
 export class PerformanceChart {
     readonly results = input.required<readonly Result[]>();

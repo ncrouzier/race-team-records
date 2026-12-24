@@ -33,7 +33,8 @@ const day = (date: string, format = 'M/d/y') => formatDate(date, format, 'en-US'
     selector: 'app-member-stats-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DecimalPipe, DistancePie, MemberHeader, MemberTabs, NgTemplateOutlet, Pages, PerformanceChart, RaceCalendarPanel, SiteLink, Tooltip],
-    templateUrl: './member-stats-page.html'
+    templateUrl: './member-stats-page.html',
+    styleUrl: './member-stats-page.scss'
 })
 export class MemberStatsPage {
     private readonly site = inject(SITE);

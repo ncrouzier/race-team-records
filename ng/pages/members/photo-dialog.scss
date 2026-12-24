@@ -1,0 +1,195 @@
+@use 'tokens' as *;
+
+// Photo modal specifics: the photo beside its controls, then the tips
+.photo-edit-modal {
+    .photo-upload-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        align-items: flex-start;
+    }
+
+    .photo-preview-box {
+        position: relative;
+        flex: 0 1 280px;
+        min-height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #d5e1e6;
+        border-radius: 10px;
+        padding: 12px;
+        background: $brand-primary-very-light;
+
+        &.is-empty {
+            border-style: dashed;
+        }
+    }
+
+    .photo-preview-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        color: #8aa0aa
+    }
+
+    .photo-preview-tag {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+    }
+
+    .photo-upload-side {
+        flex: 1 1 220px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    // A <label> wrapping the hidden file input, so the whole button picks
+    .photo-pick-btn {
+        position: relative;
+        overflow: hidden;
+        margin: 0;
+        cursor: pointer;
+
+        &.is-disabled {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+    }
+
+    .photo-file-name {
+        color: #333;
+        font-size: 13px;
+        word-break: break-all;
+
+        small {
+            margin-left: 4px;
+            color: #6b7f88;
+        }
+    }
+
+    .photo-error {
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #fdecea;
+        color: $brand-danger;
+        font-size: 13px;
+    }
+
+    .photo-remove-confirm {
+        padding: 10px 12px;
+        border: 1px solid #f3c7c1;
+        border-radius: 8px;
+        background: #fff7f6;
+        font-size: 13px;
+    }
+
+    .photo-remove-actions {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    .photo-tip-card {
+        margin-top: 18px;
+        padding: 12px 16px;
+        border-radius: 10px;
+        background: $brand-primary-very-light;
+        color: #333;
+        font-size: 13px;
+
+        ul {
+            margin: 8px 0 0;
+            padding-left: 18px;
+        }
+
+        li {
+            margin-bottom: 4px;
+            line-height: 1.5;
+        }
+    }
+}
+
+// The photo pop-up's thumbnail step
+.photo-edit-modal {
+    .thumb-crop-intro {
+        margin-bottom: 14px;
+        color: #5b707a;
+        font-size: 14px;
+    }
+
+    .photo-saved-icon {
+        color: #3c763d;
+    }
+
+    .modal-footer.thumb-crop-footer {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+
+        &::before,
+        &::after {
+            display: none;
+        }
+    }
+
+    .thumb-crop-spacer {
+        flex: 1;
+    }
+
+    // 1 Photo — 2 Thumbnail
+    .photo-steps {
+        display: flex;
+        gap: 18px;
+        margin: 12px 0 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #8aa0aa;
+            font-size: 13px;
+            font-weight: 600;
+
+            &.is-on {
+                color: $brand-primary-dark;
+            }
+        }
+
+        .photo-step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border: 1px solid currentColor;
+            border-radius: 50%;
+            font-size: 11px;
+        }
+
+        li.is-on .photo-step-num {
+            border-color: $brand-primary;
+            background: $brand-primary;
+            color: #fff;
+        }
+
+        li.is-done .photo-step-num {
+            border-color: #3c763d;
+            background: #3c763d;
+            color: #fff;
+            font-size: 0;
+
+            &::after {
+                content: '\f00c';
+                font-family: FontAwesome;
+                font-size: 11px;
+            }
+        }
+    }
+}

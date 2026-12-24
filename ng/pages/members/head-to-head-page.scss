@@ -1,0 +1,562 @@
+@use 'sass:color';
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// Gender Filter Styles
+.gender-filter-container {
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+
+}
+
+.head-to-head-page {
+    .comparison-table {
+        .table {
+            th {
+                background-color: $gray-lighter;
+                font-weight: 600;
+            }
+
+            td {
+                vertical-align: middle;
+            }
+
+        }
+    }
+
+    .shared-races-table {
+        .table {
+            th {
+                background-color: $gray-lighter;
+                font-weight: 600;
+            }
+
+        }
+    }
+
+    // Simplified Head-to-Head styling
+    .win-count {
+        margin: 20px 0;
+
+        p {
+            font-size: 16px;
+            color: $gray;
+            margin: 5px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    }
+
+    .vs-section {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        min-height: 180px;
+
+        // Responsive: reduce min-height on small screens
+        @media (max-width: 992px) {
+            min-height: 0px;
+        }
+    }
+
+    // The scoreboard photos, ringed in each member's colour
+    .h2h-photo {
+        display: inline-block;
+        margin-bottom: 6px
+    }
+
+    // The name column takes the room it needs: names stay on one line
+    .h2h-member-cell {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .member-1-bg {
+        background-color: rgba($h2h-member1-color, 0.1) !important;
+        border-left: 4px solid $h2h-member1-color !important;
+    }
+
+    .member-2-bg {
+        background-color: rgba($h2h-member2-color, 0.1) !important;
+        border-left: 4px solid $h2h-member2-color !important;
+    }
+
+    // Statistics comparison table styling
+    .comparison-table {
+        .table {
+            // Highlight winning data cells
+            tbody tr {
+                td:nth-child(2),
+                td:nth-child(3) {
+                    &.winning-cell {
+                        font-weight: bold;
+                        font-size: 16px;
+                    }
+                }
+            }
+        }
+    }
+
+    // Panel heading with content layout
+    .panel-heading-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+
+        h4 {
+            margin: 0;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .gender-filter-container {
+            flex-shrink: 0;
+            display: contents;
+        }
+    }
+
+    // Head-to-head race comparison tables styling
+    .head-to-head-tables {
+        .table {
+            border: 1px solid $table-border-color;
+            border-radius: $border-radius-base;
+            overflow: hidden;
+
+            thead {
+                background: linear-gradient(135deg, $brand-primary 0%, color.adjust($brand-primary, $lightness: -10%) 100%);
+
+                th {
+                    // Race comparison table columns (8 columns)
+                    &:first-child {
+                        text-align: center;
+                        width: 60px;
+                    }
+
+                    &:nth-child(2) {
+                        width: 100px;
+                    }
+
+                    &:nth-child(3) {
+                        text-align: left;
+                        min-width: 200px;
+                    }
+
+                    &:nth-child(4) {
+                        width: 100px;
+                    }
+
+                    &:nth-child(5),
+                    &:nth-child(6) {
+                        width: 120px;
+                    }
+
+                    &:nth-child(7) {
+                        width: 100px;
+                    }
+
+                    &:nth-child(8) {
+                        width: 100px;
+                    }
+
+                    &:nth-last-child(3) {
+                        text-align: center;
+                        width: 120px;
+                    }
+
+                    &:nth-last-child(2) {
+                        text-align: center;
+                        width: 120px;
+                    }
+
+                    &:nth-last-child(1) {
+                        text-align: center;
+                        width: 100px;
+                    }
+
+                    // Team Members Overview table (7 columns) - specific widths
+                    // Only apply these when we have exactly 7 columns
+                    &:nth-child(1):nth-last-child(7) {
+                        /* Team Member */
+                        text-align: left;
+                        min-width: 215px;
+                        // width: auto;
+                    }
+
+                    &:nth-child(2):nth-last-child(6) {
+                        /* Races Together */
+                        width: 100px;
+                        text-align: center;
+                    }
+
+                    &:nth-child(3):nth-last-child(5) {
+                        /* Wins */
+                        width: 80px;
+                        text-align: center;
+                    }
+
+                    &:nth-child(4):nth-last-child(4) {
+                        /* Losses */
+                        width: 80px;
+                        text-align: center;
+                    }
+
+                    &:nth-child(5):nth-last-child(3) {
+                        /* Ties */
+                        width: 60px;
+                        text-align: center;
+                    }
+
+                    &:nth-child(6):nth-last-child(2) {
+                        /* Win Rate */
+                        width: 80px;
+                        text-align: center;
+                    }
+
+                    &:nth-child(7):nth-last-child(1) {
+                        /* Actions */
+                        width: 100px;
+                        text-align: center;
+                    }
+                }
+            }
+
+            tbody {
+                tr {
+                    transition: all 0.2s ease;
+
+                    &:hover {
+                        background-color: rgba(0, 0, 0, 0.02);
+                        transform: translateY(-1px);
+                        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+                    }
+
+                    td {
+                        padding: 12px;
+                        vertical-align: middle;
+                        border-top: 1px solid $table-border-color;
+
+                        &:first-child {
+                            text-align: center;
+                            font-weight: 600;
+                            color: #6f6f6f;
+                            font-size: 16px;
+                        }
+
+                        &:nth-child(2) {
+                            color: #6f6f6f;
+                        }
+
+                        &:nth-child(3) {
+                            text-align: left
+                        }
+
+                        &:nth-child(4) {
+                            color: #6f6f6f;
+                        }
+
+                        &:nth-child(5),
+                        &:nth-child(6) {
+                            text-align: center;
+                            color: #6f6f6f;
+
+                            .time {
+                                font-size: 16px;
+                                font-weight: 600;
+                                color: #6f6f6f;
+                            }
+
+                            small {
+                                color: #6f6f6f;
+                                font-size: 12px;
+                            }
+                        }
+
+                        &:nth-child(7) {
+                            text-align: center;
+                            color: #6f6f6f;
+
+                            .time {
+                                font-size: 14px;
+                                font-weight: 600;
+                                color: #6f6f6f;
+                            }
+                        }
+
+                        &:nth-child(8) {
+                            text-align: center;
+
+                            .member-1-color,
+                            .member-2-color {
+                                font-weight: 600
+                            }
+                        }
+
+                        &:nth-last-child(3) {
+                            text-align: center;
+                            color: #6f6f6f;
+                        }
+
+                        &:nth-last-child(2) {
+                            text-align: center;
+                            color: #6f6f6f;
+                        }
+
+                        &:nth-last-child(1) {
+                            text-align: center;
+                            color: #6f6f6f;
+
+                            .member-1-color,
+                            .member-2-color {
+                                font-weight: 600
+                            }
+                        }
+
+                        // Team Members Overview table (7 columns) - specific alignment
+                        &:nth-child(1):nth-last-child(7) {
+                            /* Team Member */
+                            text-align: left;
+                        }
+
+                        &:nth-child(2):nth-last-child(6),
+                        /* Races Together */
+                        &:nth-child(3):nth-last-child(5),
+                        /* Wins */
+                        &:nth-child(4):nth-last-child(4),
+                        /* Losses */
+                        &:nth-child(5):nth-last-child(3),
+                        /* Ties */
+                        &:nth-child(6):nth-last-child(2),
+                        /* Win Rate */
+                        &:nth-child(7):nth-last-child(1) {
+                            /* Actions */
+                            text-align: center;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    .no-races-message {
+        padding: 40px 20px;
+
+        h4 {
+            margin-bottom: 15px;
+        }
+
+        p {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+    }
+
+}
+
+// Ranking tiebreaker styling
+.ranking-tiebreaker {
+    position: relative;
+    cursor: help;
+
+    &::after {
+        content: '🏆';
+        margin-left: 4px;
+        font-size: 12px;
+        opacity: 0.7;
+    }
+}
+
+// Member Head-to-Head tab: same white cards, headings and framed tables as
+// the bio and statistics pages
+.head-to-head-page {
+    .well {
+        @include site-card-surface;
+        border: 0;
+        padding: 16px 20px;
+
+        .control-label {
+            color: $brand-primary-dark;
+            font-weight: 600;
+        }
+    }
+
+    .age-grade-mode-toggle .btn {
+        &.activated {
+            background: $brand-primary;
+            border-color: $brand-primary;
+            color: #fff;
+        }
+    }
+
+    .panel {
+        border: 0;
+        @include site-card-surface;
+        margin-bottom: 20px;
+        // visible, so open dropdowns can hang outside the card
+        overflow: visible;
+    }
+
+    .panel-heading {
+        background: transparent;
+        border: 0;
+        padding: 18px 24px 0;
+
+        > h4,
+        > .panel-heading-content {
+            margin: 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid $brand-primary;
+        }
+
+        h4 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            color: $brand-primary-dark
+        }
+    }
+
+    .panel-body {
+        padding: 16px 24px 20px;
+    }
+
+    .head-to-head-tables .table {
+        margin-bottom: 0;
+        @include site-table-frame;
+
+        thead {
+            background: $brand-primary-very-light;
+
+            th {
+                color: $brand-primary-dark;
+                font-size: 11px;
+                letter-spacing: 0.08em;
+                padding: 12px 12px;
+                border-bottom: 2px solid $brand-primary;
+                background: transparent;
+
+                .fa-sort {
+                    color: rgba($brand-primary-dark, 0.35);
+                }
+            }
+        }
+
+        tbody tr {
+            transition: background-color 0.15s;
+
+            td {
+                border-top: 1px solid #edf1f3;
+                padding: 7px 12px;
+            }
+
+            &:first-child td {
+                border-top: 0;
+            }
+
+            &:hover {
+                background-color: $brand-primary-very-light;
+            }
+        }
+    }
+}
+
+.head-to-head-page .h2h-gender-filter {
+    display: inline-flex;
+    gap: 4px;
+}
+
+// Head-to-head pickers (Compare with / Year) use the stats picker look
+.head-to-head-page {
+    .h2h-member-select {
+        min-width: 280px;
+        display: inline-block;
+        vertical-align: middle;
+        margin: 0 6px 0 4px;
+    }
+
+    .h2h-year-select {
+        min-width: 120px;
+        display: inline-block;
+        vertical-align: middle;
+        margin-bottom: 0;
+    }
+}
+
+@media #{$phone} {
+    .head-to-head-page {
+        .h2h-member-select,
+        .h2h-year-select {
+            min-width: 0;
+            width: 100%;
+            margin: 4px 0;
+        }
+    }
+}
+
+@media #{$phone} {
+    // Head-to-head: the two runners side by side, VS between them
+    .h2h-record-row {
+        display: flex;
+        align-items: flex-start;
+        margin: 0;
+
+        &::before,
+        &::after {
+            display: none;
+        }
+
+        member-avatar {
+            zoom: 0.7;
+        }
+
+        h3 {
+            font-size: 15px;
+            margin: 6px 0 2px;
+        }
+    }
+
+    // The comparison: statistic and the two values; the winner shows as the
+    // highlighted value (the Winner column goes)
+    .h2h-compare-table {
+        font-size: 13px;
+
+        th,
+        td {
+            padding: 6px 4px !important;
+        }
+
+        th:nth-child(4),
+        td:nth-child(4) {
+            display: none;
+        }
+
+        // The desktop's column widths (shared with the races table) are wider
+        // than a phone
+        th,
+        td {
+            width: auto !important;
+            min-width: 0 !important;
+        }
+    }
+
+    .table-responsive.head-to-head-tables {
+        border: 0;
+    }
+}

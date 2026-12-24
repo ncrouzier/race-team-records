@@ -13,7 +13,8 @@ interface Message {
     selector: 'app-profile-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ReactiveFormsModule],
-    templateUrl: './profile-page.html'
+    templateUrl: './profile-page.html',
+    styleUrl: './profile-page.scss'
 })
 export class ProfilePage {
     private readonly api = inject(Api);

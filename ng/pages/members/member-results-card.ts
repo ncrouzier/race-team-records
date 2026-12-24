@@ -27,7 +27,8 @@ const PER_PAGE = 10;
     selector: 'app-member-results-card',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, Highlight, Ordinal, Pages, ReactiveFormsModule, ResultIcons, ResultPace, SearchSelect, Tooltip],
-    templateUrl: './member-results.html'
+    templateUrl: './member-results.html',
+    styleUrl: './member-results-card.scss'
 })
 export class MemberResultsCard {
     readonly member = input.required<FullMember>();

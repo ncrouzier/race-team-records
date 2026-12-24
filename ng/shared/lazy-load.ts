@@ -1,14 +1,15 @@
 // Libraries only a few pages need: the first that needs one loads it, once.
 //   await library('leaflet');
+// Those in /dist/libs come from npm (scripts/copy-libs.mjs).
 // Files from a CDN keep their integrity hash: the browser refuses a copy that
 // is not byte for byte this version. Update the hash with the version.
 interface LibraryFile { script?: string; style?: string; integrity?: string }
 
 const LIBRARIES = {
     // The editor of bios
-    tinymce: { loaded: () => 'tinymce' in window, files: [{ script: '/libs/tinymce/tinymce.min.js' }] as LibraryFile[] },
+    tinymce: { loaded: () => 'tinymce' in window, files: [{ script: '/dist/libs/tinymce/tinymce.min.js' }] as LibraryFile[] },
     // The sliders of the Advanced Filters
-    nouislider: { loaded: () => 'noUiSlider' in window, files: [{ script: '/libs/nouislider/dist/nouislider.min.js' }] as LibraryFile[] },
+    nouislider: { loaded: () => 'noUiSlider' in window, files: [{ script: '/dist/libs/nouislider/nouislider.min.js' }] as LibraryFile[] },
     // The US and world maps, which are drawn with d3
     datamaps: { loaded: () => 'Datamap' in window, files: [
         {
@@ -19,7 +20,7 @@ const LIBRARIES = {
             script: 'https://cdnjs.cloudflare.com/ajax/libs/topojson/1.6.9/topojson.min.js',
             integrity: 'sha512-RzAPb80dX80u+WhT+/e+t3J+Oa1aHEkUuPrb5pkLCf6UInraMxYY9PtIe0zZFFp7IWr5RWLr0qvCwCZf0JvqMw=='
         },
-        { script: '/libs/datamaps/dist/datamaps.all.hires.min.js' }
+        { script: '/dist/libs/datamaps/datamaps.all.hires.min.js' }
     ] as LibraryFile[] },
     // The progress map, and the pace tool's weather map
     leaflet: { loaded: () => !!(window as { L?: { map?: unknown } }).L?.map, files: [

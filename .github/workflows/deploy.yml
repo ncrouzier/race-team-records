@@ -74,8 +74,8 @@ jobs:
           build-args: |
             APP_VERSION=${{ github.ref_name }}
             BUILD_DATE=${{ steps.buildmeta.outputs.date }}
-          # Without a cache every run reinstalls all dependencies and re-runs
-          # bower from scratch. mode=max keeps the intermediate build stage too.
+          # Without a cache every run reinstalls all dependencies
+          # from scratch. mode=max keeps the intermediate build stage too.
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

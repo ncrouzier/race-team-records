@@ -26,12 +26,6 @@ jobs:
 
       - run: npm ci
 
-      # public/libs is gitignored and populated only by bower, yet the LESS
-      # build reads the Bootstrap 3 sources out of it and copy:assets pulls the
-      # webfonts from it. Without this, `npm run build` fails.
-      - name: Install bower packages
-        run: npx bower install --allow-root --config.interactive=false
-
       - run: npm run lint
 
       - run: npm run build

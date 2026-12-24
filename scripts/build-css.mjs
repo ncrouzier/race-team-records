@@ -5,7 +5,7 @@ import CleanCSS from 'clean-css';
 mkdirSync('public/dist/css', { recursive: true });
 
 // Step 1: Compile LESS to style.css
-// bootswatch.less imports "public/libs/bootstrap/less/bootstrap.less" relative to project root
+// bootswatch.less imports "node_modules/bootstrap/less/bootstrap.less" relative to project root
 const bootswatch = execSync('npx lessc --include-path=. public/less/bootstrap/bootswatch.less', { encoding: 'utf8' });
 const mcrrc = execSync('npx lessc public/less/mcrrc.less', { encoding: 'utf8' });
 writeFileSync('public/dist/css/style.css', bootswatch + '\n' + mcrrc);
@@ -13,11 +13,11 @@ console.log('LESS compiled to public/dist/css/style.css');
 
 // Step 2: Concatenate lib CSS + compiled style.css and minify
 const cssFiles = [
-    'public/libs/fontawesome/css/font-awesome.css',
+    'node_modules/font-awesome/css/font-awesome.css',
     'public/css/libs/select2.css',
     'public/css/libs/select2-override.css',
     'public/css/libs/small-parts.css',
-    'public/libs/nouislider/dist/nouislider.min.css',
+    'node_modules/nouislider/dist/nouislider.min.css',
     'public/dist/css/style.css',
 ];
 

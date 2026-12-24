@@ -55,7 +55,7 @@ export class RichText implements OnInit, OnDestroy {
             await library('tinymce');
             if (this.gone) return;
             const [editor] = await (window as unknown as { tinymce: TinyMce }).tinymce.init({
-                target: this.area, base_url: '/libs/tinymce', suffix: '.min', plugins: 'link image',
+                target: this.area, base_url: '/dist/libs/tinymce', suffix: '.min', plugins: 'link image',
                 toolbar: 'bold italic underline | link image' + (this.logs() ? ' | strava garmin' : ''),
                 forced_root_block: false, menubar: false, statusbar: false, branding: false, height: this.height(), content_style: 'body { margin: 0.5em; }',
                 setup: (made: Editor) => this.setUp(made)

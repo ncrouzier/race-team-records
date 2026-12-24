@@ -62,8 +62,9 @@ instead of staying blank (`#not-loaded`).
   between elements, and buttons and labels would move by a few pixels.
 - **Bootstrap 3 and the site's own classes.** No component styles;
   `docs/STYLE_GUIDE.md` rules. A newer Bootstrap would be a separate project.
-- **bower stays, for five libraries** with sources or files the build needs:
-  Bootstrap 3, FontAwesome, noUiSlider, TinyMCE and datamaps.
+- **The libraries come from npm**, at the exact versions the site had with bower:
+  Bootstrap 3, FontAwesome, noUiSlider, TinyMCE and datamaps. `scripts/copy-libs.mjs`
+  copies what the browser asks for to `public/dist/`; add a TinyMCE plugin there too.
 
 ## Commands
 
@@ -552,5 +553,5 @@ same day with the same start date, which was the database's.
 
 Nothing of AngularJS. For later, each on its own:
 
-- A newer Bootstrap, and with it the end of bower.
+- A newer Bootstrap.
 - Titles for a few admin pages that only have the site's (Email Log, for one).

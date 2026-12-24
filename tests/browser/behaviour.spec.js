@@ -1505,15 +1505,21 @@ test.describe('changes', () => {
         await page.getByRole('button', { name: 'Edit Bio' }).click();
         const editor = dialog(page).frameLocator('iframe').first().locator('body');
         await editor.fill('Keeper of the test lighthouse');
+        // Enter is a new line, not a new paragraph
+        await editor.press('End');
+        await editor.press('Enter');
+        await editor.pressSequentially('and of its lamp');
         // The window for a link is its own: Escape closes that one only
-        await dialog(page).getByTitle('Insert Strava link').click();
+        await dialog(page).getByLabel('Insert Strava link').click();
         await expect(page.locator('.tox-dialog')).toBeVisible();
         await page.keyboard.press('Escape');
         await expect(page.locator('.tox-dialog')).toHaveCount(0);
-        await dialog(page).getByTitle('Insert Strava link').click();
+        await dialog(page).getByLabel('Insert Strava link').click();
         await page.locator('.tox-dialog input').fill('https://example.com/athletes/1');
         await page.locator('.tox-dialog').getByRole('button', { name: 'Insert' }).click();
+        const saved = page.waitForRequest(request => request.method() === 'PUT' && /\/api\/members\//.test(request.url()));
         await dialog(page).getByRole('button', { name: 'Save' }).click();
+        expect((await saved).postData()).toMatch(/Keeper of the test lighthouse<br>and of its lamp/);
         await expect(dialog(page)).toHaveCount(0);
         await expect(page.locator('body')).toContainText('Keeper of the test lighthouse');
         await expect(page.locator('a[href="https://example.com/athletes/1"]')).toContainText('Strava');

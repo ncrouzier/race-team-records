@@ -2222,7 +2222,7 @@ test('member form: bio', async ({ page, loginAs, isMobile }) => {
     await expect(page.locator('.tox-tinymce').last()).toBeVisible();
     await expect(page.frameLocator('.tox-tinymce iframe').first().locator('body')).toContainText('Lighthouse');
     await formPicture(page, 'member-form-bio');
-    await page.locator('.tox-tinymce').last().getByTitle('Insert Strava link').click();
+    await page.locator('.tox-tinymce').last().getByLabel('Insert Strava link').click();
     await still(page);
     await expect(page.locator('.tox-dialog')).toHaveScreenshot('state-member-form-bio-strava.png');
 });

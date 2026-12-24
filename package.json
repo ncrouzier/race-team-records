@@ -73,7 +73,7 @@
     "nouislider": "15.8.1",
     "npm-run-all2": "^8.0.4",
     "rxjs": "^7.8.2",
-    "tinymce": "5.10.9",
+    "tinymce": "8.12.0",
     "typescript": "~6.0.0"
   },
   "overrides": {

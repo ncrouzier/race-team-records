@@ -17511,6 +17511,11 @@ h2 .club-mark {
     .tox .tox-toolbar__primary {
         background: @brand-primary-very-light !important;
     }
+
+    // (TinyMCE paints its buttons white)
+    .tox .tox-tbtn:not(.tox-tbtn--enabled) {
+        background: transparent;
+    }
 }
 
 .bio-edit-form {

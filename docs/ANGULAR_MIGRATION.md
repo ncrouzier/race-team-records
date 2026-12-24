@@ -62,8 +62,8 @@ instead of staying blank (`#not-loaded`).
   between elements, and buttons and labels would move by a few pixels.
 - **Bootstrap 3 and the site's own classes.** No component styles;
   `docs/STYLE_GUIDE.md` rules. A newer Bootstrap would be a separate project.
-- **The libraries come from npm**, at the exact versions the site had with bower:
-  Bootstrap 3, FontAwesome, noUiSlider, TinyMCE and datamaps. `scripts/copy-libs.mjs`
+- **The libraries come from npm**, at exact versions: those the site had with
+  bower for Bootstrap 3, FontAwesome, noUiSlider and datamaps, and TinyMCE 8. `scripts/copy-libs.mjs`
   copies what the browser asks for to `public/dist/`; add a TinyMCE plugin there too.
 
 ## Commands
@@ -113,7 +113,7 @@ In `ng/shared/`. Each file starts with an example.
 | Pie of the distances raced | `distance-pie.ts` | `d3-pie-chart` (removed). Plain SVG, without d3 |
 | Chart.js chart | `chart.ts` | `chartDirectives.js` (removed) |
 | Links to a list of results | `results-lists.ts` | `$state.go('/results', { search })` |
-| Text editor (TinyMCE) | `rich-text.ts` | `app-tinymce` (removed) |
+| Text editor (TinyMCE) | `rich-text.ts`, `editor-html.ts` | `app-tinymce` (removed) |
 | Libraries loaded when needed | `lazy-load.ts` | `LazyLoadService.js` (removed) |
 | The legs of a multisport result | `legs-dialog.ts` | `resultDetailsModal` (removed) |
 | A row lit under the pointer | `hover-lit.ts` | `ng-class="{hoverlistbg: hover}"` |
@@ -222,6 +222,9 @@ For reading the old code in git (the last with AngularJS is `106582b`).
 - An application's emails are previewed the same way (`email-html.ts`), as the
   server cleans them. The dialogs use plain text fields: the text editor
   (TinyMCE) is only for the members' bios.
+  It is version 8, used under the GPL (`license_key: 'gpl'`), with its "version 5"
+  look. It always puts text in paragraphs; the bios are bare text and `<br>`, so
+  `editor-html.ts` takes out the ones it adds (they carry `data-bare`).
 - `date:'medium'` has one more comma than in AngularJS. Write the format out:
   `'MMM d, y h:mm:ss a'`.
 - `track` in `@for` with nothing between the items: write `@for (...) {<li>..</li>}`

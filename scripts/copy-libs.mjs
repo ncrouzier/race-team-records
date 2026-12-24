@@ -9,8 +9,10 @@ const files = {
     'nouislider/dist/nouislider.min.{css,js}': 'libs/nouislider',
     'datamaps/dist/datamaps.all.hires.min.js': 'libs/datamaps',
     // The editor, and what rich-text.ts has it load: it finds the rest from its base_url
-    'tinymce/{tinymce.min.js,license.txt}': 'libs/tinymce',
-    'tinymce/{icons,skins,themes}': 'libs/tinymce',
+    'tinymce/{tinymce.min.js,license.md,notices.txt}': 'libs/tinymce',
+    'tinymce/{icons,models,themes}': 'libs/tinymce',
+    'tinymce/skins/ui/tinymce-5': 'libs/tinymce/skins/ui',
+    'tinymce/skins/content/default': 'libs/tinymce/skins/content',
     'tinymce/plugins/{link,image}': 'libs/tinymce/plugins'
 };
 

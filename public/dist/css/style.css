@@ -21756,6 +21756,10 @@ h2 .club-mark {
 .photo-edit-modal .tox .tox-toolbar__primary {
   background: #F7FBFC !important;
 }
+.bio-edit-modal .tox .tox-tbtn:not(.tox-tbtn--enabled),
+.photo-edit-modal .tox .tox-tbtn:not(.tox-tbtn--enabled) {
+  background: transparent;
+}
 .bio-edit-form {
   max-height: 65vh;
   overflow-y: auto;

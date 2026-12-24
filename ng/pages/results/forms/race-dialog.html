@@ -1,0 +1,194 @@
+<div class="site-modal race-edit-modal">
+    <div class="modal-header site-modal-header">
+        <h3 class="modal-title">Edit race <span class="site-modal-title-name">{{ form.controls.race.controls.racename.value }}</span></h3>
+    </div>
+
+    <div class="modal-body modern-modal-body" style="overflow: visible;">
+        @if (request(); as request) {<app-request-above [request]="request" />}
+        <form [formGroup]="form">
+            <app-race-fields [form]="form.controls.race" [types]="types()" />
+
+            <div class="row">
+                <div class="col-md-12"><app-series-picker [race]="race()" [edit]="true" (choice)="chose($event)" /></div>
+            </div>
+
+            <div class="row" [formGroup]="form.controls.race">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label class="text-left">Is MultiSport?</label>
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" formControlName="isMultisport">
+                                This is a multisport event (triathlon, duathlon, etc.)
+                            </label>
+                        </div>
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" formControlName="clubRace">
+                                MCRRC club race
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <app-race-results [raceId]="from()._id" [day]="form.controls.race.controls.racedate.value" />
+
+            <div class="photo-links-section">
+                <div class="section-header collapsible" (click)="photosShown.set(!photosShown())">
+                    <h4>
+                        <i class="fa {{ photosShown() ? 'fa-chevron-down' : 'fa-chevron-right' }}"></i>
+                        Photo Links <span class="item-count">({{ form.controls.photoLinks.length }})</span>
+                    </h4>
+                    <button type="button" class="btn btn-sm btn-success" (click)="addPhoto($event)">
+                        <i class="fa fa-plus"></i> Add Photo Link
+                    </button>
+                </div>
+                @if (photosShown()) {
+                    <div class="photo-links-content">
+                        @for (link of form.controls.photoLinks.controls; track link) {
+                            <div class="photo-link-item" [formGroup]="link">
+                                <div class="row">
+                                    <div class="col-md-7">
+                                        <div class="form-group">
+                                            <label>URL</label>
+                                            <input type="text" class="form-control" formControlName="url" aria-label="URL" placeholder="https://photos.example.com/album">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label>Label</label>
+                                            <input type="text" class="form-control" formControlName="label" aria-label="Label" placeholder="Photos">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <div class="form-group">
+                                            <label>&nbsp;</label>
+                                            <button type="button" class="btn btn-sm btn-danger" aria-label="Remove this link" (click)="form.controls.photoLinks.removeAt($index)">
+                                                <i class="fa fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        } @empty {
+                            <div class="no-items-message"><p class="text-muted">No photo links added yet. Click "Add Photo Link" to get started.</p></div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="custom-options-section">
+                <div class="section-header collapsible" (click)="optionsShown.set(!optionsShown())">
+                    <h4>
+                        <i class="fa {{ optionsShown() ? 'fa-chevron-down' : 'fa-chevron-right' }}"></i>
+                        Custom Options <span class="item-count">({{ form.controls.customOptions.length }})</span>
+                    </h4>
+                    <button type="button" class="btn btn-sm btn-success" (click)="addTo(form.controls.customOptions, $event)">
+                        <i class="fa fa-plus"></i> Add Custom Option
+                    </button>
+                </div>
+                @if (optionsShown()) {
+                    <div class="custom-options-content">
+                        @for (option of form.controls.customOptions.controls; track option) {
+                            <div class="custom-option-item" [formGroup]="option">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label>Option Name</label>
+                                            <div class="input-group">
+                                                <div [appPresets]="presets" (picked)="option.setValue({ name: $event, text: '', written: '' })"></div>
+                                                <input type="text" class="form-control" formControlName="name" aria-label="Option name">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label>Option Text</label>
+                                            <input type="text" class="form-control" formControlName="text" aria-label="Option text">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <label>Value (JSON)</label>
+                                            <textarea class="form-control" rows="3" formControlName="written" aria-label="Value" placeholder="Enter JSON value..."></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <div class="form-group">
+                                            <label>&nbsp;</label>
+                                            <button type="button" class="btn btn-sm btn-danger" aria-label="Remove this option" (click)="form.controls.customOptions.removeAt($index)">
+                                                <i class="fa fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        } @empty {
+                            <div class="no-items-message"><p class="text-muted">No custom options added yet. Click "Add Custom Option" to get started.</p></div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="achievements-section">
+                <div class="section-header collapsible" (click)="achievementsShown.set(!achievementsShown())">
+                    <h4>
+                        <i class="fa {{ achievementsShown() ? 'fa-chevron-down' : 'fa-chevron-right' }}"></i>
+                        Achievements <span class="item-count">({{ form.controls.achievements.length }})</span>
+                    </h4>
+                    <button type="button" class="btn btn-sm btn-success" (click)="addTo(form.controls.achievements, $event)">
+                        <i class="fa fa-plus"></i> Add Achievement
+                    </button>
+                </div>
+                @if (achievementsShown()) {
+                    <div class="achievements-content">
+                        @for (achievement of form.controls.achievements.controls; track achievement) {
+                            <div class="achievement-item" [formGroup]="achievement">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label>Achievement Name</label>
+                                            <input type="text" class="form-control" formControlName="name" aria-label="Achievement name">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label>Achievement Text</label>
+                                            <input type="text" class="form-control" formControlName="text" aria-label="Achievement text">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <label>Value (JSON)</label>
+                                            <textarea class="form-control" rows="3" formControlName="written" aria-label="Value" placeholder="Enter JSON value..."></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <div class="form-group">
+                                            <label>&nbsp;</label>
+                                            <button type="button" class="btn btn-sm btn-danger" aria-label="Remove this achievement" (click)="form.controls.achievements.removeAt($index)">
+                                                <i class="fa fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        } @empty {
+                            <div class="no-items-message"><p class="text-muted">No achievements added yet. Click "Add Achievement" to get started.</p></div>
+                        }
+                    </div>
+                }
+            </div>
+        </form>
+    </div>
+
+    <div class="modal-footer site-modal-footer">
+        <button type="button" class="mcrrc-btn" (click)="close()">Cancel</button>
+        <span class="site-modal-footer-spacer"></span>
+        <button type="button" class="member-primary-btn" (click)="save()" [disabled]="form.invalid || saving()">
+            <i class="fa {{ saving() ? 'fa-spinner fa-spin' : 'fa-check' }}"></i>
+            {{ saving() ? 'Saving…' : 'Save changes' }}
+        </button>
+    </div>
+</div>

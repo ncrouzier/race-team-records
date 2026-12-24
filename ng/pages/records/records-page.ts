@@ -15,6 +15,7 @@ import { SearchSelect } from '../../shared/search-select';
 import { Tooltip } from '../../shared/tooltip';
 import { Api } from '../../site/api';
 import { SITE, USER, USER_KNOWN } from '../../site/site';
+import { ResultForms } from '../results/forms/result-forms';
 import { Order, Ranked, gapToAbove, ranked } from './record-list';
 
 // The size "All" is for admins, to check the data: a couple of thousand
@@ -39,6 +40,7 @@ const NO_HOVER = !!window.matchMedia?.('(hover: none)').matches;
 })
 export class RecordsPage {
     private readonly site = inject(SITE);
+    private readonly forms = inject(ResultForms);
     private readonly api = inject(Api);
     private readonly dialogs = inject(Dialogs);
     private readonly user = inject(USER);
@@ -118,7 +120,7 @@ export class RecordsPage {
 
     protected async edit(event: Event, { _id }: Result): Promise<void> {
         event.stopPropagation();
-        if (await this.site.editResult(_id)) await this.load();
+        if (await this.forms.editResult(_id)) await this.load();
     }
 
     protected async remove(event: Event, { _id }: Result): Promise<void> {

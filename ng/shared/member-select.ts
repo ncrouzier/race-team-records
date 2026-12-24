@@ -13,7 +13,7 @@ import { SearchSelect } from './search-select';
     template: `
         <app-search-select [formControl]="control()" [options]="members()" [text]="nameOf" [key]="idOf" [style.min-width]="minWidth()" [style.width]="width()"
             [appendToBody]="appendToBody()" [clearable]="clearable()"
-            label="Member" placeholder="Select a member">
+            label="Member" [placeholder]="placeholder()">
             <ng-template #chosen let-member>
                 {{ nameOf(member) }}
                 @if (!nameOnly()) {
@@ -44,6 +44,7 @@ export class MemberSelect {
     readonly width = input<string>();
     readonly appendToBody = input(false, { transform: booleanAttribute });
     readonly clearable = input(false, { transform: booleanAttribute });
+    readonly placeholder = input('Select a member');
     // Without the ages and genders
     readonly nameOnly = input(false, { transform: booleanAttribute });
 

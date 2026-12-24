@@ -13,7 +13,9 @@ import { ResultNames } from '../../shared/result-names';
 import { ResultPace } from '../../shared/result-pace';
 import { Tooltip } from '../../shared/tooltip';
 import { Api } from '../../site/api';
-import { SITE, SavedThing, USER } from '../../site/site';
+import { SITE, USER } from '../../site/site';
+import type { SavedResult } from './forms/result-dialog';
+import { ResultForms } from './forms/result-forms';
 import { Column, Entry, RaceWithResults, Sort, shownOf, sortOn } from './race';
 import { RaceColumn, RaceSort, clicked, sorted, wonAt } from './race-list';
 import { RacePhotos } from './race-photos';
@@ -38,6 +40,7 @@ export class RaceRows {
     readonly changed = output<string[]>();
 
     private readonly site = inject(SITE);
+    private readonly forms = inject(ResultForms);
     private readonly api = inject(Api);
     private readonly dialogs = inject(Dialogs);
     private readonly user = inject(USER);
@@ -107,16 +110,16 @@ export class RaceRows {
     protected async editRace(event: Event, { _id }: RaceWithResults): Promise<void> {
         event.stopPropagation();
         // (which another race may have taken in)
-        const saved = await this.site.editRace(_id);
+        const saved = await this.forms.editRace(_id);
         if (saved) this.changed.emit([_id, saved._id]);
     }
     protected async addResult(event: Event, race: RaceWithResults): Promise<void> {
         event.stopPropagation();
-        await this.site.addResults(race.results[0]._id, saved => this.changed.emit(racesOf(saved, race)));
+        await this.forms.addResults(race.results[0]._id, saved => this.changed.emit(racesOf(saved, race)));
     }
     protected async editResult(event: Event, race: RaceWithResults, { _id }: Entry): Promise<void> {
         event.stopPropagation();
-        const saved = await this.site.editResult(_id);
+        const saved = await this.forms.editResult(_id);
         if (saved) this.changed.emit(racesOf(saved, race));
     }
 
@@ -150,7 +153,7 @@ export class RaceRows {
     }
 }
 
-const racesOf = (saved: SavedThing, { _id }: RaceWithResults): string[] => saved.race && saved.race !== _id ? [_id, saved.race] : [_id];
+const racesOf = (saved: SavedResult, { _id }: RaceWithResults): string[] => saved.race._id !== _id ? [_id, saved.race._id] : [_id];
 
 function flipped(set: ReadonlySet<string>, id: string): Set<string> {
     const next = new Set(set);

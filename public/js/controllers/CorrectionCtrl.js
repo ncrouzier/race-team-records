@@ -150,10 +150,3 @@ angular.module('mcrrcApp.results').controller('CorrectionRequestModalController'
         $uibModalInstance.dismiss('cancel');
     };
 }]);
-
-// One suggested change as text: "Time: 15:57 → 15:47"
-angular.module('mcrrcApp').filter('correctionChange', function () {
-    return function (change) {
-        return change ? window.CorrectionRequests.describeChange(change) : '';
-    };
-});

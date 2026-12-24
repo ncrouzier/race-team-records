@@ -23,7 +23,7 @@ export class RaceTypesPage {
     protected readonly isAdmin = computed(() => this.user()?.role === 'admin');
     // Shortest first; those with no distance last
     protected readonly raceTypes = computed(() =>
-        [...this.loaded() ?? []].sort((a, b) => (a.meters ?? Infinity) === (b.meters ?? Infinity) ? 0 : (a.meters ?? Infinity) - (b.meters ?? Infinity)));
+        [...this.loaded() ?? []].sort((a, b) => Number(a.meters ?? Infinity) === Number(b.meters ?? Infinity) ? 0 : Number(a.meters ?? Infinity) - Number(b.meters ?? Infinity)));
     // Nothing until the list is there, rather than a 0
     protected readonly count = computed(() => this.loaded()?.length);
     protected readonly ageGraded = computed(() => this.raceTypes().filter(type => type.hasAgeGradedInfo === true).length);

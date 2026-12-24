@@ -2960,3 +2960,233 @@ test('results by result: as an admin', async ({ page, loginAs }) => {
     await expect(dialogOf(page)).toBeVisible();
     await picture(page, 'by-result-admin-delete');
 });
+
+// ---- The forms to add or edit a result and a race ----
+
+const bigWindow = (page, isMobile, height = 2600) => page.setViewportSize({ width: isMobile ? 390 : 1280, height });
+const formChoice = async (page, name, text, found = text) => {
+    const list = page.locator('.modal-content [name=' + name + ']');
+    await list.locator('.select2-choice').click();
+    await list.locator('.select2-input').fill(text);
+    await list.locator('.ui-select-choices-row').filter({ hasText: found }).first().click();
+};
+// What the race is, on the server: looked up while the form is filled in
+const lookedUp = page => page.waitForTimeout(900);
+const typeDay = async (page, day) => {
+    const field = page.locator('.modal-content input[aria-label="Race date"]');
+    await field.fill(day);
+    await page.locator('.modal-title').first().click();
+};
+const withAllSeries = page => page.route('**/api/race-series', async route => {
+    const all = await (await route.fetch()).json();
+    await route.fulfill({ json: all.slice(0, 6).map((one, i) => ({ ...one, location: i ? 'MD' : '' })) });
+});
+
+test('result form: a new one', async ({ page, loginAs, isMobile }) => {
+    await loginAs('admin');
+    await withAllSeries(page);
+    await bigWindow(page, isMobile);
+    await open(page, '/results');
+    await page.getByTitle('Add a result', { exact: true }).click();
+    const form = page.locator('.modal-content');
+    await expect(form).toBeVisible();
+    await formPicture(page, 'result-form-new');
+    await form.locator('[name=racetype] .select2-choice').click();
+    await formPicture(page, 'result-form-types');
+    await form.locator('[name=racetype] .select2-input').fill('mar');
+    await formPicture(page, 'result-form-types-search');
+    await form.locator('[name=racetype] .ui-select-choices-row').first().click();
+    await form.locator('[name=racetype] .select2-choice').click();
+    await form.locator('[name=racetype] .select2-input').fill('odd');
+    await form.locator('[name=racetype] .ui-select-choices-row').first().click();
+    await form.locator('input[name=racename]').fill('Browser Test Trail');
+    await form.locator('input[name=distanceName]').fill('7.5 miles');
+    await form.locator('input[name=miles]').first().fill('7.5');
+    await lookedUp(page);
+    await formPicture(page, 'result-form-odd');
+    // One on the site, in a series; then one of another year
+    await formChoice(page, 'racetype', '5k');
+    await form.locator('input[name=racename]').fill('Cherry Pit 5K');
+    await typeDay(page, '2026-04-10');
+    await lookedUp(page);
+    await formPicture(page, 'result-form-there');
+    await typeDay(page, '2027-06-10');
+    await lookedUp(page);
+    await formPicture(page, 'result-form-series');
+    await form.locator('.rsp-other-select .select2-choice').click();
+    await formPicture(page, 'result-form-series-others');
+    await form.locator('.rsp-other-select .ui-select-choices-row').nth(2).click();
+    await formPicture(page, 'result-form-series-other');
+    // Elsewhere: no state
+    await formChoice(page, 'country', 'germ', 'Germany');
+    await lookedUp(page);
+    await formPicture(page, 'result-form-abroad');
+    await form.getByRole('button', { name: 'DC', exact: true }).click();
+    await form.locator('[name=state] .select2-choice').click();
+    await form.locator('[name=state] .select2-input').fill('vir');
+    await formPicture(page, 'result-form-states');
+    await form.locator('[name=state] .ui-select-choices-row').first().click();
+    // Two runners
+    await form.getByTitle('Add a racer').click();
+    await form.locator('[name=member_0] .select2-choice').click();
+    await formPicture(page, 'result-form-members');
+    await form.locator('[name=member_0] .select2-input').fill('ash');
+    await formPicture(page, 'result-form-members-search');
+    await form.locator('[name=member_0] .ui-select-choices-row').first().click();
+    await formChoice(page, 'member_1', 'tess');
+    await form.getByText('show more').click();
+    await form.getByTitle('Add custom option').click();
+    await form.getByTitle('Add custom option').click();
+    await form.locator('.caret').first().click();
+    await formPicture(page, 'result-form-preset');
+    await form.getByText('resultIcon', { exact: true }).locator('visible=true').click();
+    await formPicture(page, 'result-form-more');
+    await form.locator('input[name=racename]').fill('');
+    await formPicture(page, 'result-form-invalid');
+    await form.getByTitle('Clear form').first().click();
+    await formPicture(page, 'result-form-cleared');
+});
+test('result form: several sports', async ({ page, loginAs, isMobile }) => {
+    await loginAs('admin');
+    await bigWindow(page, isMobile, 3600);
+    await open(page, '/results');
+    await page.getByTitle('Add a result', { exact: true }).click();
+    const form = page.locator('.modal-content');
+    await form.locator('input[name=racename]').fill('Browser Test Triathlon');
+    await form.locator('label', { hasText: 'Is MultiSport?' }).locator('xpath=following-sibling::input').check();
+    await lookedUp(page);
+    await formPicture(page, 'result-form-multisport');
+    await form.getByTitle('Create Triathlon template').click();
+    await formPicture(page, 'result-form-triathlon');
+});
+test('result form: the checks before saving', async ({ page, loginAs, isMobile }) => {
+    await loginAs('admin');
+    await bigWindow(page, isMobile);
+    await page.route('**/api/results/checks', route => route.fulfill({ json: { warnings: [
+        { level: 'danger', message: 'Robin Ashdown already has a result in this race.' }, { level: 'warning', message: 'This time would be a world record.' },
+        { level: 'warning', message: 'A race of that name is on the site already.', race: { _id: id('c1', 2), racename: 'Cherry Pit 5K', racedate: '2023-04-10T00:00:00.000Z', location: { country: 'USA', state: 'VA' }, racetype: { _id: id('a1', 1) } } }
+    ] } }));
+    await open(page, '/races/' + RACE);
+    await page.getByTitle('Edit result').first().click();
+    const form = page.locator('.modal-content');
+    await expect(form).toBeVisible();
+    await lookedUp(page);
+    await formPicture(page, 'result-form-edit');
+    await form.getByRole('button', { name: 'Save changes' }).click();
+    await expect(form.locator('.result-checks')).toBeVisible();
+    await formPicture(page, 'result-form-checks');
+    await form.locator('input[name=agerank]').fill('9');
+    await formPicture(page, 'result-form-checks-stale');
+    await form.getByRole('button', { name: 'Use this race' }).click();
+    await lookedUp(page);
+    await formPicture(page, 'result-form-used');
+});
+test('result form: from what a member asked, and one of several sports', async ({ page, loginAs, isMobile }) => {
+    await loginAs('admin');
+    await bigWindow(page, isMobile, 3600);
+    await open(page, '/corrections');
+    await page.getByRole('button', { name: /Edit result/ }).first().click();
+    await expect(page.locator('.crq-reference')).toBeVisible();
+    await lookedUp(page);
+    await formPicture(page, 'result-form-correction');
+    await open(page, '/result-submissions');
+    await page.locator('.crq-card .member-primary-btn, .crq-actions .member-primary-btn, .member-primary-btn:has(.fa-plus)').first().click();
+    await expect(page.locator('.rsb-reference')).toBeVisible();
+    await lookedUp(page);
+    await formPicture(page, 'result-form-submission');
+    await open(page, '/results?q=bay+tri');
+    await page.locator('.race-expand-toggle').first().click();
+    await page.getByTitle('Edit result').first().click();
+    await expect(page.locator('.modal-content')).toBeVisible();
+    await lookedUp(page);
+    await formPicture(page, 'result-form-edit-multisport');
+});
+
+const TABLE = {
+    success: true, headers: ['Place', 'Name', 'Net Time', 'Sex/Tot', 'Div/Tot', 'City'],
+    tables: [{ index: 0, label: 'Overall', rows: 4, columns: 6 }, { index: 1, label: 'Relay', rows: 2, columns: 5 }],
+    data: [
+        { Place: '1', Name: 'Someone Else', 'Net Time': '15:01', 'Sex/Tot': '1/200', 'Div/Tot': '1/30', City: 'Rockville' },
+        { Place: '4', Name: 'Marco Bellweather', 'Net Time': '16:20', 'Sex/Tot': '4/200', 'Div/Tot': '2/30', City: 'Bethesda' },
+        { Place: '9', Name: 'Tess Calloway', 'Net Time': '18:33', 'Sex/Tot': '2/180', 'Div/Tot': '1/25', City: 'Olney' },
+        { Place: '31', Name: 'Ivo Drummond', 'Net Time': '20:45.6', 'Sex/Tot': '25/200', 'Div/Tot': '3/28', City: 'Olney' },
+        { Place: '44', Name: 'Lucia Grantham', 'Net Time': '21:10', 'Sex/Tot': '12/180', 'Div/Tot': '1/9', City: '' },
+        { Place: '45', Name: 'Greta Kingsley', 'Net Time': '21:11', 'Sex/Tot': '13/180', 'Div/Tot': '4/19', City: '' },
+        { Place: '46', Name: 'Owen Fairbanks', 'Net Time': '21:12', 'Sex/Tot': '33/200', 'Div/Tot': '6/29', City: '' },
+        { Place: '47', Name: 'Robin Ashdown', 'Net Time': '21:14', 'Sex/Tot': '14/180', 'Div/Tot': '5/19', City: '' }
+    ]
+};
+const openRaceForm = async (page, isMobile, race = RACE) => {
+    await bigWindow(page, isMobile, 3600);
+    await open(page, '/races/' + race);
+    await page.getByLabel('Edit race details').click();
+    await expect(page.locator('.modal-content')).toBeVisible();
+    await lookedUp(page);
+};
+const section = (page, name) => page.locator('.section-header h4', { hasText: name });
+test('race form: its parts', async ({ page, loginAs, isMobile }) => {
+    await loginAs('admin');
+    await withAllSeries(page);
+    await patched(page, url => url.pathname === '/api/races/' + RACE, race => ({
+        ...race, achievements: [{ name: 'newLocation', text: 'First in MD', value: { state: 'MD' } }, { name: 'other', text: 'Something', value: 'plain' }],
+        customOptions: [{ name: 'raceIcon', text: 'Windy', value: '/images/x.png' }], photoLinks: [{ url: 'https://example.com/album', label: 'Finish' }]
+    }));
+    await openRaceForm(page, isMobile);
+    await formPicture(page, 'race-form');
+    await page.getByRole('button', { name: 'Add Photo Link' }).click();
+    await page.getByRole('button', { name: 'Add Custom Option' }).click();
+    await section(page, 'Achievements').click();
+    await page.getByRole('button', { name: 'Add Achievement' }).click();
+    await page.locator('.custom-option-item .caret').last().click();
+    await formPicture(page, 'race-form-more');
+    await page.getByText('raceText', { exact: true }).locator('visible=true').click();
+    for (const button of ['.photo-link-item .btn-danger', '.custom-option-item .btn-danger', '.achievement-item .btn-danger']) await page.locator(button).first().click();
+    await formPicture(page, 'race-form-less');
+    await page.locator('.rsp-other input[type=radio]').check();
+    await formPicture(page, 'race-form-series');
+    await formChoice(page, 'racetype', 'odd');
+    await page.locator('input[name=meters]').fill('9000');
+    await page.locator('input[name=racename]').fill('');
+    await lookedUp(page);
+    await formPicture(page, 'race-form-invalid');
+});
+test('race form: its results, from a link', async ({ page, loginAs, isMobile, problems }) => {
+    await loginAs('admin');
+    await openRaceForm(page, isMobile);
+    await section(page, 'Results').click();
+    await formPicture(page, 'race-form-results');
+    const link = page.locator('.result-extraction input[type=text]');
+    await link.fill('https://example.com/results');
+    await page.route('**/api/extract-table', route => route.fulfill({ status: 400, json: { success: false, error: 'No table on that page.' } }));
+    await page.getByRole('button', { name: 'Retrieve' }).click();
+    await expect(page.locator('.result-extraction .alert-danger')).toBeVisible();
+    await page.getByText('Paste the page source instead').click();
+    await formPicture(page, 'race-form-refused');
+    expect(problems.splice(0)).toEqual(['400 POST /api/extract-table']);
+    await page.unroute('**/api/extract-table');
+    await page.route('**/api/extract-table', route => route.fulfill({ json: TABLE }));
+    await page.locator('.paste-source textarea').fill('<html></html>');
+    await page.getByRole('button', { name: 'Read pasted source' }).click();
+    await expect(page.locator('.proposed-changes')).toBeVisible();
+    await formPicture(page, 'race-form-proposed');
+    await page.getByText('Column mapping').click();
+    await page.locator('.column-mapping-table select').nth(3).selectOption({ label: '— ignore —' });
+    await page.getByRole('button', { name: 'Select all' }).click();
+    await formPicture(page, 'race-form-mapping');
+    await page.getByRole('button', { name: /Apply/ }).click();
+    await expect(page.locator('.proposed-changes')).toHaveCount(0);
+    await page.waitForTimeout(400);
+    await formPicture(page, 'race-form-applied');
+});
+test('race form: the states of its series', async ({ page, loginAs, isMobile }) => {
+    await loginAs('admin');
+    await openRaceForm(page, isMobile);
+    await formPicture(page, 'race-form-suggested');
+    await page.locator('.rsp-current button').click();
+    await formPicture(page, 'race-form-confirming');
+    await open(page, '/corrections');
+    await page.getByRole('button', { name: /Edit race/ }).first().click();
+    await expect(page.locator('.crq-reference')).toBeVisible();
+    await lookedUp(page);
+    await formPicture(page, 'race-form-correction');
+});

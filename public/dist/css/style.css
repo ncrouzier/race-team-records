@@ -26188,17 +26188,17 @@ app-banner-stage {
     font-size: 9px;
     white-space: nowrap;
   }
-  .result-modal .row > .col-md-4:has(> input[ng-model^="formData.ranking"]) {
+  .result-modal .row > .col-md-4:has(> input[name$="rank"]) {
     display: flex;
     align-items: center;
     gap: 6px;
     margin-bottom: 6px;
   }
-  .result-modal .row > .col-md-4:has(> input[ng-model^="formData.ranking"]) > label {
+  .result-modal .row > .col-md-4:has(> input[name$="rank"]) > label {
     flex: 0 0 90px;
     margin: 0;
   }
-  .result-modal .row > .col-md-4:has(> input[ng-model^="formData.ranking"]) > input {
+  .result-modal .row > .col-md-4:has(> input[name$="rank"]) > input {
     flex: 1 1 0;
     width: auto !important;
     min-width: 0;

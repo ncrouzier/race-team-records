@@ -5,12 +5,11 @@ a time, with both running side by side, and must **look and work the same**
 throughout. This document says how it works, how to move a page, what is done
 and what is left. Keep it up to date with every page.
 
-**Status (December 23, 2026):** 50 pages moved: the pilot (Race Types), batch 1
-(Contact, Gallery, the account pages), batch 2 (the admin lists), batch 3 (the
-larger admin pages), batch 4 (the public pages, except the Records list),
-batch 5 (Team Members, every page about a member with its forms, and Year in
-Review) and batch 6 (the Stats pages, except the frame with their tabs). Next:
-batch 7 (Results), at high effort.
+**Status (December 23, 2026):** 55 pages moved: the pilot (Race Types), batches 1
+to 6 (account and contact pages, admin, public pages, members, stats) and three of
+the four parts of batch 7 (races, results, records, the lists of results with their
+filters, and the forms for results and races). Next: the fourth part of batch 7,
+at high effort.
 
 ## How the two run together
 
@@ -29,7 +28,8 @@ exactly as before and never downloads Angular.
 
 | Where | What |
 |---|---|
-| `public/js/directives/ngPageDirective.js` | `<ng-page>`, and `site`: everything Angular uses of AngularJS |
+| `public/js/directives/ngPageDirective.js` | `<ng-page>` |
+| `public/js/services/ngSite.js` | `site`: everything Angular uses of AngularJS. And `open()`, for the reverse: the result and race forms, opened from Home |
 | `ng/site/site.ts` | The same `site`, described for TypeScript. The two must agree |
 | `ng/main.ts` | Starts Angular once per visit, and draws and removes pages |
 | `ng/pages.ts` | The list of moved pages. Each is a file downloaded on its own |
@@ -55,10 +55,12 @@ exactly as before and never downloads Angular.
 - **Requests go through AngularJS's `$http`.** Its interceptors keep the admin
   menu's counts and the cached race and member data right, and the loading bar
   sees every request. At the end only `ng/site/api.ts` changes.
-- **The result and race forms stay AngularJS until the third part of batch 7.** A
-  moved page opens them through the bridge: `site.editResult()`, `editRace()`,
-  `addResult()` and `addResultLike()` give what was saved, or null. The request or submission passed is shown above
-  the form, whose tick boxes write in that object (`keepOpen`, `addPhotoLink`).
+- **The result and race forms are opened with `ResultForms`**
+  (`ng/pages/results/forms/result-forms.ts`): `editResult()`, `addResults()`,
+  `addSubmitted()` and `editRace()` give what was saved, or undefined. Home, still
+  AngularJS, reaches them through `ngSite.open()`, by the names `ResultsService` always had.
+  The request or submission passed is shown above the form, whose tick boxes write
+  in that object (`keepOpen`, `addPhotoLink`).
 - **The form to suggest a correction** (`site.suggestCorrection()`) waits for the
   fourth part of batch 7, with Submit result, which shares its parts.
 - **Filters in the address.** A page writes them with `site.setParams()` and reads
@@ -127,6 +129,9 @@ In `ng/shared/`. Each file starts with an example.
 | The legs of a multisport result | `legs-dialog.ts` | `resultDetailsModal`, which stays for Home |
 | A row lit under the pointer | `hover-lit.ts` | `ng-class="{hoverlistbg: hover}"` |
 | A photo to upload: its checks and size | `photo.ts` | Copied in each form |
+| Whole numbers only, up to a most | `digits.ts` | `only-digits`, `only-digits-for-min-sec`... |
+| Pick a race type, a country, a state | `race-type-select.ts`, `place-select.ts` | The same `ui-select`, copied in each view |
+| Reading a results page: columns, names, times | `extraction.ts` | `ResultExtractionService` |
 | Form fields | `fields.ts` | `required`, `ng-minlength`... |
 
 **Dates.** The database keeps a race day as midnight UTC, which is the evening
@@ -192,6 +197,11 @@ To go back, revert that page's commit.
 | `$state.go(..., { location: 'replace' })` | `inject(SITE).setParams(params, true)` |
 
 ### Traps
+
+- A field left alone must send what was there, not an empty text: many older races
+  have no order or distance name, and some a time of day in their date. The server
+  looks for a race with exactly the same details. `unlessSame()` in `forms/values.ts`.
+- A checkbox's `ng-click` runs before its `ng-model` changes since AngularJS 1.8.
 
 - `[hidden]` does nothing on an element whose class sets `display` (buttons,
   `.help-block`): AngularJS's `ng-hide` was stronger. Use `@if`.
@@ -488,7 +498,24 @@ first (rounding decided before).
   input of that name also made the wrapper match. Write `[placeholder]="'x'"`.
 - The invented team's missing values are now left out rather than null, as in the
   real database (`tests/browser/server.js`).
-- Home still uses the AngularJS `race-list`, with its dialog of legs.
+- Home still uses the AngularJS `race-list`, with its dialog of legs. It opens the
+  Angular forms.
+
+### The result and race forms
+
+In `ng/pages/results/forms/`, downloaded when first opened.
+
+| Form | Date | Differences |
+|---|---|---|
+| Result | Dec 23, 2026 | "Is MultiSport?" gives the first leg at once (broken since AngularJS 1.8). A race already on the site is recognized after switching from an odd distance to a usual one. Enter in a field no longer presses the first button of the form. After "Clear form" an edit can be saved. No red borders after "Clear form". The warnings go after "Save and add another" |
+| Race | Dec 23, 2026 | A part of a time that is emptied stays empty instead of turning into 0. Enter in the link field reads the results |
+
+- `values.ts` (what each form starts from and sends) and `proposals.ts` (what a
+  results page would change) are without Angular: `tests/ngResultForms.test.js`.
+- Compared with the old code on the real data: every race (2,597) and result (8,679)
+  saved unchanged sends the same, and reading results pages gives the same on
+  17,000 cases.
+- `race-fields.ts` and `series-picker.ts` are shared by both forms.
 
 ## What is left
 
@@ -515,5 +542,5 @@ first (rounding decided before).
 | ~~4. Public reading~~ (done) | About age grading, Tools (2), Age and Year records, Series, Awards, Not a Cult | Medium |
 | ~~5. Members~~ (done) | Member list, bio, records, volunteer jobs, stats, head to head, year in review, and the member, bio and photo forms | High |
 | ~~6. Stats~~ (done, except the tabs) | Team, Volunteering, maps, Participation, Members, Progress map | High |
-| 7. Results, in four parts | ~~1. A race, a result, the Records list~~ (done). ~~2. Results by race and by result, with their filters~~ (done). 3. The result and race forms. 4. Submit result, Submit volunteer, Result extractor, the correction form | High: the largest and most used |
+| 7. Results, in four parts | ~~1. A race, a result, the Records list~~ (done). ~~2. Results by race and by result, with their filters~~ (done). ~~3. The result and race forms~~ (done). 4. Submit result, Submit volunteer, Result extractor, the correction form | High: the largest and most used |
 | 8. The end | Home, menus, routes to Angular's router; remove AngularJS, bower and their libraries | High |

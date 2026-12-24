@@ -15039,7 +15039,7 @@ h2 .club-mark {
 }
 
 // A runner's submission above the "Add result" form it fills in
-// (views/templates/submissionReference.html), in the correction request's box
+// (ng/pages/results/forms/shown-above.ts), in the correction request's box
 .rsb-reference {
     .rsb-reference-line {
         margin-bottom: 4px;
@@ -22786,7 +22786,7 @@ app-banner-stage {
     }
 }
 
-// ---------- Result form (modals/resultModal.html) ----------
+// ---------- Result form (ng/pages/results/forms/result-dialog.html) ----------
 @media @{phone} {
     .result-modal {
         // Hours, minutes, seconds, hundredths: four to a row, inside the
@@ -22814,7 +22814,7 @@ app-banner-stage {
         }
 
         // Age group, gender, overall: label, place, out of
-        .row > .col-md-4:has(> input[ng-model^="formData.ranking"]) {
+        .row > .col-md-4:has(> input[name$="rank"]) {
             display: flex;
             align-items: center;
             gap: 6px;
@@ -22904,7 +22904,7 @@ app-banner-stage {
     }
 }
 
-// ---------- Race form (modals/raceEditModal.html) ----------
+// ---------- Race form (ng/pages/results/forms/race-dialog.html) ----------
 @media @{phone} {
     // "Achievements (0)" and its Add button: wrap rather than squeeze
     .race-edit-modal-class .section-header {

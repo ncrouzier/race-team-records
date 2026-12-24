@@ -11,6 +11,7 @@ import { Tooltip } from '../../shared/tooltip';
 import { Api } from '../../site/api';
 import { SITE, USER } from '../../site/site';
 import { SiteLink } from '../../site/site-link';
+import { ResultForms } from './forms/result-forms';
 import { earnedBy, namesOf } from './race';
 import {
     Detail, Equivalents, Population, barPath, distanceName, fasterThan, place, placementsOf, populationsOf, standingsOf, throughTheYears, timesTexts, versus
@@ -31,6 +32,7 @@ const PHOTOS = 6;
 })
 export class ResultPage {
     private readonly site = inject(SITE);
+    private readonly forms = inject(ResultForms);
     private readonly api = inject(Api);
     private readonly user = inject(USER);
     private readonly id = this.site.param('resultId')!;
@@ -106,7 +108,7 @@ export class ResultPage {
     protected back(): void { this.site.go('/results'); }
 
     // A save can change every figure here
-    protected async edit(): Promise<void> { if (await this.site.editResult(this.id)) await this.load(); }
+    protected async edit(): Promise<void> { if (await this.forms.editResult(this.id)) await this.load(); }
 
     // Of the result as it is now, not as it was when the page opened
     protected async suggest(event: Event): Promise<void> {

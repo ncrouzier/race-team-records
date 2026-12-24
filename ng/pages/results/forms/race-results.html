@@ -1,0 +1,270 @@
+<div class="custom-options-section">
+    <div class="section-header collapsible" (click)="shown.set(!shown())">
+        <h4>
+            <i class="fa {{ shown() ? 'fa-chevron-down' : 'fa-chevron-right' }}"></i>
+            Results <span class="item-count">({{ lines().length }})</span>
+        </h4>
+    </div>
+    <div class="results-content" [class.ng-hide]="!shown()">
+        @if (loading()) {<div class="loading-indicator"><i class="fa fa-spinner fa-spin"></i> Loading results...</div>}
+        @if (lines().length) {
+            <div class="result-extraction">
+                <div class="row">
+                    <div class="col-md-9">
+                        <div class="form-group">
+                            <label class="control-label text-left" for="raceResultsLink">Retrieve results from a link</label>
+                            <input #link type="text" id="raceResultsLink" class="form-control" [value]="url()" (input)="url.set(link.value)" (keydown.enter)="$event.preventDefault(); read(false)"
+                                placeholder="https://mcrrc.org/race-results/... (MCRRC, RunSignUp, Athlinks, parkrun)">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="control-label text-left">&nbsp;</label><br>
+                            <button type="button" class="btn btn-primary" (click)="read(false)" [disabled]="!url() || reading()">
+                                <i class="fa {{ reading() ? 'fa-spinner fa-spin' : 'fa-download' }}"></i>
+                                Retrieve
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-muted" style="margin-top: -10px;">
+                    @if (teamThen().length) {
+                        <span>
+                            <i class="fa fa-info-circle"></i> Matching against the
+                            {{ teamThen().length }} members on the team on
+                            {{ date() | date:'M/d/y':'UTC' }}.
+                        </span>
+                    }
+                    <a class="hoverhand" (click)="pasting.set(!pasting())">
+                        <i class="fa {{ pasting() ? 'fa-chevron-down' : 'fa-chevron-right' }}"></i>
+                        Paste the page source instead
+                    </a>
+                </p>
+
+                <!-- Some sites (mcrrc.org) refuse the server, but not a browser -->
+                @if (pasting()) {
+                    <div class="paste-source">
+                        <p class="text-muted">
+                            If the link above is refused, open it in your browser, view the page
+                            source (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>U</kbd>), copy all of it
+                            and paste it here. Keep the link in the box above so the columns are
+                            read correctly and the result link gets saved.
+                        </p>
+                        <textarea #pasted class="form-control" rows="4" aria-label="Page source" [value]="source()" (input)="source.set(pasted.value)"
+                            placeholder="Paste the full page source here (starts with &lt;!DOCTYPE html&gt; or &lt;html&gt;)"></textarea>
+                        <button type="button" class="btn btn-primary" style="margin-top: 8px;" (click)="read(true)" [disabled]="!source() || reading()">
+                            <i class="fa {{ reading() ? 'fa-spinner fa-spin' : 'fa-code' }}"></i>
+                            Read pasted source
+                        </button>
+                    </div>
+                }
+
+                @if (tables().length > 1) {
+                    <div class="table-choice">
+                        <label class="control-label text-left">
+                            {{ tables().length }} tables found on that page — using
+                            <strong>{{ tables()[tableIndex() || 0].label }}</strong>
+                        </label>
+                        <select #choice class="form-control input-sm" aria-label="Table" (change)="useTable(+choice.value)">
+                            @if (tableIndex() === null) {<option value="" selected></option>}
+                            @for (one of tables(); track one.index) {
+                                <option [value]="one.index" [selected]="one.index === tableIndex()">{{ one.label }} — {{ one.rows }} rows, {{ one.columns }} columns</option>
+                            }
+                        </select>
+                    </div>
+                }
+
+                <!-- A guess: a column taken for another is the usual reason nothing matches -->
+                @if (table()?.headers?.length) {
+                    <div class="column-mapping">
+                        <a class="hoverhand" (click)="mapping.set(!mapping())">
+                            <i class="fa {{ mapping() ? 'fa-chevron-down' : 'fa-chevron-right' }}"></i>
+                            Column mapping
+                            <small class="text-muted">({{ table()!.headers.length }} columns
+                                read from the page)</small>
+                        </a>
+                        @if (mapping()) {
+                            <div>
+                                <p class="text-muted">
+                                    Set what each column holds. Changes update the proposals below
+                                    straight away.
+                                </p>
+                                <table class="table table-condensed column-mapping-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Column</th>
+                                            <th>Example value</th>
+                                            <th>Holds</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (header of table()!.headers; track header) {
+                                            <tr>
+                                                <td><strong>{{ header }}</strong></td>
+                                                <td class="text-muted">{{ example(header) }}</td>
+                                                <td>
+                                                    <select #field class="form-control input-sm" [attr.aria-label]="header + ' holds'" (change)="map(header, field.value)">
+                                                        <option value="" [selected]="!table()!.mapping[header]">— ignore —</option>
+                                                        @for (one of fieldsFor(header); track one.value) {
+                                                            <option [value]="one.value" [selected]="one.value === table()!.mapping[header]">{{ one.label }}</option>
+                                                        }
+                                                    </select>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                }
+
+                @if (error()) {<div class="alert alert-danger">{{ error() }}</div>}
+            </div>
+        }
+
+        @if (proposals().length || additions().length) {
+            <div class="proposed-changes">
+                <div class="proposed-changes-header">
+                    <h5>
+                        <i class="fa fa-exchange"></i>
+                        Proposed changes
+                        <span class="item-count">({{ some(edits(), 'edit') }}, {{ some(news(), 'new result') }} selected)</span>
+                    </h5>
+                    <div>
+                        <button type="button" class="btn btn-xs btn-default" (click)="tickAll(true)">Select all</button>
+                        <button type="button" class="btn btn-xs btn-default" (click)="tickAll(false)">Select none</button>
+                    </div>
+                </div>
+                @if (proposals().length) {
+                    <table class="table table-condensed proposed-changes-table">
+                        <thead>
+                            <tr>
+                                <th>Runner</th>
+                                <th>Field</th>
+                                <th>Current</th>
+                                <th></th>
+                                <th>From link</th>
+                                <th>Apply</th>
+                            </tr>
+                        </thead>
+                        @for (proposal of proposals(); track proposal) {
+                            <tbody>
+                                @for (change of proposal.changes; track change) {
+                                    <tr [class.change-overwrites]="!change.wasEmpty">
+                                        <td>{{ $first ? proposal.name : '' }}</td>
+                                        <td>{{ change.label }}</td>
+                                        <td class="text-muted">
+                                            @if (change.wasEmpty) {<span><em>empty</em></span>} @else {<span>{{ valueText(change, change.current) }}</span>}
+                                        </td>
+                                        <td><i class="fa fa-arrow-right"></i></td>
+                                        <td><strong>{{ valueText(change, change.scraped) }}</strong></td>
+                                        <td><input #box type="checkbox" [checked]="change.apply" (change)="change.apply = box.checked" [attr.aria-label]="'Apply ' + change.label + ' to ' + proposal.name"></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        }
+                    </table>
+                }
+                @if (additions().length) {
+                    <div class="proposed-additions">
+                        <h5>
+                            <i class="fa fa-user-plus"></i> New results to add
+                            <small class="text-muted">on the team on race day and in these results,
+                                but not stored yet</small>
+                        </h5>
+                        <table class="table table-condensed proposed-changes-table">
+                            <thead>
+                                <tr>
+                                    <th>Runner</th>
+                                    <th>Time</th>
+                                    <th>Rankings from link</th>
+                                    <th>Add</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (addition of additions(); track addition) {
+                                    <tr class="change-adds">
+                                        <td>{{ addition.name }}</td>
+                                        <td><strong>{{ timeText(addition.time) }}</strong></td>
+                                        <td class="text-muted">{{ addition.places }}</td>
+                                        <td><input #box type="checkbox" [checked]="addition.add" (change)="addition.add = box.checked" [attr.aria-label]="'Add ' + addition.name"></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                <div class="proposed-changes-actions">
+                    <button type="button" class="btn btn-success" (click)="apply()" [disabled]="!edits() && !news()">
+                        <i class="fa fa-check"></i> Apply
+                        {{ edits() ? some(edits(), 'edit') : '' }}
+                        {{ edits() && news() ? 'and' : '' }}
+                        {{ news() ? some(news(), 'new result') : '' }}
+                    </button>
+                    <button type="button" class="btn btn-default" (click)="discard()">
+                        <i class="fa fa-times"></i> Discard
+                    </button>
+                    <span class="text-muted">Nothing is written until you save the race.</span>
+                </div>
+            </div>
+        }
+
+        @if (lines().length) {
+            <div class="results-table">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Time</th>
+                                <th>Time Details</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>Overall</th>
+                                <th>Link</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (line of lines(); track line) {
+                                <tr [class.result-row-new]="line.isNew" [formGroup]="line.form">
+                                    <td>
+                                        {{ line.result.members[0]?.firstname }} {{ line.result.members[0]?.lastname }}
+                                        @if (line.isNew) {
+                                            <span class="label label-success" appTooltip="Will be created when you save the race">new</span>
+                                            <i class="fa fa-times hoverhand text-danger" (click)="remove(line)" appTooltip="Remove before saving"></i>
+                                        }
+                                    </td>
+                                    <td><span class="resultTime">{{ timeText(line.time) }}</span></td>
+                                    <td class="agegradeCell customtime nowrap">
+                                        <div class="input-group input-group-sm" style="width: 100px;" formGroupName="clock">
+                                            @for (part of clockParts; track part.name) {<input type="number" min="0" style="width: 29px;" appDigits [max]="part.max" [formControlName]="part.name" class="text-left" placeholder="0" [attr.aria-label]="part.name">{{ part.after }}}
+                                        </div>
+                                    </td>
+                                    @for (place of places; track place.rank) {
+                                        <td>
+                                            <div class="input-group input-group-sm" style="width: 120px;" formGroupName="ranking">
+                                                <input type="text" inputmode="numeric" appDigits [formControlName]="place.rank" [attr.aria-label]="place.rank" class="form-inline input-md text-left" style="width: 50px;">
+                                                <span>/</span>
+                                                <input type="text" inputmode="numeric" appDigits [formControlName]="place.total" [attr.aria-label]="place.total" class="form-inline input-md text-left" style="width: 50px;">
+                                            </div>
+                                        </td>
+                                    }
+                                    <td class="result-link-cell">
+                                        <input type="text" class="form-control input-sm" formControlName="resultlink" placeholder="Result link" aria-label="Result link" [appTooltip]="line.form.controls.resultlink.value">
+                                        @if (line.form.controls.resultlink.value; as url) {
+                                            <a [href]="url" target="_blank" rel="noopener" appTooltip="Open result link"><i class="fa fa-external-link"></i></a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        } @else if (!loading()) {
+            <div class="no-results-message"><p class="text-muted">No results found for this race.</p></div>
+        }
+    </div>
+</div>

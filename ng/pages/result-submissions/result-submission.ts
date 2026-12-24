@@ -23,6 +23,8 @@ export interface ResultSubmission {
     // When it was picked from the site's races
     race?: { _id?: string } | null;
     racetype?: { _id?: string } | null;
+    // As the runner wrote it, when it is none of the race types
+    distanceText?: string;
     time: number;
     splits?: string;
     ranking?: Record<string, number | null>;

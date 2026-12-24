@@ -10,6 +10,7 @@ import { FilterCounts } from './filter-counts';
 import { FilterPanel } from './filter-panel';
 import { NO_OPTIONS, Tag, optionsOf, sameParams } from './filters';
 import { EveryRace } from './every-race';
+import { ResultForms } from './forms/result-forms';
 import { RaceFilters, matching, noRaceFilters, raceFilterCount, raceParams, raceTags, readRaceFilters } from './race-list';
 import { RaceRows } from './race-rows';
 import { ResultsSearch } from './results-search';
@@ -26,6 +27,7 @@ const KEPT = 'resultsPageSize';
 })
 export class RaceListPage implements OnDestroy {
     private readonly site = inject(SITE);
+    private readonly forms = inject(ResultForms);
     private readonly user = inject(USER);
     protected readonly admin = computed(() => this.user()?.role === 'admin');
     protected readonly counts = new FilterCounts(this.site, 'race_results');
@@ -90,7 +92,7 @@ export class RaceListPage implements OnDestroy {
     // ---- For admins ----
 
     protected refresh(races: string[]): void { void this.data.refresh(races); }
-    protected async add(): Promise<void> { await this.site.addResults(null, ({ race }) => this.refresh(race ? [race] : [])); }
+    protected async add(): Promise<void> { await this.forms.addResults(null, ({ race }) => this.refresh([race._id])); }
 
     protected async load(): Promise<void> {
         const members = membersToPick(this.site, 'firstname').then(all => this.members.set(all), error => this.site.reportError(error));

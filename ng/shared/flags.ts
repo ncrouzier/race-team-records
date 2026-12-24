@@ -2,8 +2,8 @@
 
 interface Coded { code: string; name: string }
 // config/locations.js, in the page already
-const named = (kind: 'states' | 'countries', code: string): string =>
-    (window as unknown as { raceLocations: Record<typeof kind, Coded[]> }).raceLocations[kind].find(place => place.code.toLowerCase() === code.toLowerCase())?.name ?? code;
+export const placesOf = (kind: 'states' | 'countries'): readonly Coded[] => (window as unknown as { raceLocations: Record<typeof kind, Coded[]> }).raceLocations[kind];
+const named = (kind: 'states' | 'countries', code: string): string => placesOf(kind).find(place => place.code.toLowerCase() === code.toLowerCase())?.name ?? code;
 export const stateName = (code: string): string => named('states', code);
 export const countryName = (code: string): string => named('countries', code);
 

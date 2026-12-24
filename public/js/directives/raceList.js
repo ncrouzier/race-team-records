@@ -109,10 +109,7 @@ angular.module('mcrrcApp').directive('raceList', function() {
                 };
 
 
-                ResultsService.showAddResultModal(raceInfo.results[0]).then(function(result) {                    
-                    // This will only be called when the modal is finally closed with the "Save and Close" button
-                    onResultCreated(result);
-                }, function() {});
+                ResultsService.showAddResultModal(raceInfo.results[0], onResultCreated);
             };
 
             $scope.retrieveResultForEdit = function(raceInfo,resultSource) {

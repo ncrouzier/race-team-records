@@ -16,6 +16,7 @@ import { SearchSelect } from '../../shared/search-select';
 import { Tooltip } from '../../shared/tooltip';
 import { Api } from '../../site/api';
 import { SITE, USER } from '../../site/site';
+import { ResultForms } from '../results/forms/result-forms';
 import { FullMember } from './member';
 import { Column, Sort, matching, sortOn, sorted, typesOf } from './member-results';
 
@@ -35,6 +36,7 @@ export class MemberResultsCard {
     readonly changed = output();
 
     private readonly site = inject(SITE);
+    private readonly forms = inject(ResultForms);
     private readonly api = inject(Api);
     private readonly dialogs = inject(Dialogs);
     private readonly user = inject(USER);
@@ -86,7 +88,7 @@ export class MemberResultsCard {
 
     protected async edit(event: Event, result: Result): Promise<void> {
         event.stopPropagation();
-        if (await this.site.editResult(result._id)) this.changed.emit();
+        if (await this.forms.editResult(result._id)) this.changed.emit();
     }
 
     protected async remove(event: Event, result: Result): Promise<void> {

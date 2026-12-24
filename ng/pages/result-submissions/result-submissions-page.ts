@@ -5,6 +5,7 @@ import { Api } from '../../site/api';
 import { onlyFor } from '../../site/only-for';
 import { SITE } from '../../site/site';
 import { SiteLink } from '../../site/site-link';
+import { ResultForms } from '../results/forms/result-forms';
 import { ResultSubmission, SameDayRace, rules } from './result-submission';
 
 type Tab = 'pending' | 'done';
@@ -21,6 +22,7 @@ type Tab = 'pending' | 'done';
 export class ResultSubmissionsPage {
     private readonly api = inject(Api);
     private readonly site = inject(SITE);
+    private readonly forms = inject(ResultForms);
 
     protected readonly tab = signal<Tab>(this.site.param('tab') === 'done' ? 'done' : 'pending');
     protected readonly submissions = signal<ResultSubmission[] | null>(null);
@@ -77,7 +79,7 @@ export class ResultSubmissionsPage {
         this.track('submission_add_open', { existing_race });
         // The form shows it, with a box to add the photo link, which sets addPhotoLink
         const shown = { submission, race, addPhotoLink: !!submission.photoLink };
-        const saved = await this.site.addResult(shown);
+        const saved = await this.forms.addSubmitted(shown);
         if (!saved) return;
         this.track('submission_added', { existing_race });
         await this.close(submission, 'added', { resultId: saved._id, addPhotoLink: !!shown.addPhotoLink });

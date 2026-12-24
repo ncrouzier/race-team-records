@@ -18,7 +18,7 @@ import { placeBelow } from './place';
     ],
     host: { 'class': 'input-group' },
     template: `
-        <input #field type="text" class="form-control" autocomplete="off" [placeholder]="placeholder()" [attr.aria-label]="label()" [disabled]="disabled()"
+        <input #field type="text" class="form-control" [class.redbg]="marked()" autocomplete="off" [placeholder]="placeholder()" [attr.aria-label]="label()" [disabled]="disabled()"
             (input)="typed(field.value)" (blur)="touched()" (keydown)="key($event)">
         <span class="input-group-btn">
             <button type="button" class="btn btn-default" aria-label="Open the calendar" [disabled]="disabled()" (click)="open()">
@@ -30,6 +30,8 @@ import { placeBelow } from './place';
 export class DatePicker implements ControlValueAccessor, Validator, OnDestroy {
     readonly label = input('Date');
     readonly placeholder = input('');
+    // Red: to look at again
+    readonly marked = input(false);
     readonly icon = input('glyphicon glyphicon-calendar');
 
     protected readonly disabled = signal(false);

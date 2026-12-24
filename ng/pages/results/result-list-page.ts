@@ -11,6 +11,7 @@ import { CellTips } from './cell-tips';
 import { EveryRace } from './every-race';
 import { FilterCounts } from './filter-counts';
 import { FilterPanel } from './filter-panel';
+import { ResultForms } from './forms/result-forms';
 import { NO_OPTIONS, Params, Tag, countOf, optionsOf, sameParams, wholeOf } from './filters';
 import { NEWEST, Row, RowColumn, RowFilters, RowSort, isNewest, matchingRows, noRowFilters, readRows, rowParams, rowTags, rowsOf, sortedOn, sortedRows } from './result-list';
 import { ResultsSearch } from './results-search';
@@ -28,6 +29,7 @@ const PAGE = 100;
 })
 export class ResultListPage implements OnDestroy {
     private readonly site = inject(SITE);
+    private readonly forms = inject(ResultForms);
     private readonly api = inject(Api);
     private readonly dialogs = inject(Dialogs);
     private readonly injector = inject(Injector);
@@ -149,8 +151,8 @@ export class ResultListPage implements OnDestroy {
 
     // Places, bests and records may move with it: all of them again
     protected async edit({ _id, race }: Row): Promise<void> {
-        const saved = await this.site.editResult(_id);
-        if (saved) await this.data.refresh([race._id, saved.race ?? race._id]);
+        const saved = await this.forms.editResult(_id);
+        if (saved) await this.data.refresh([race._id, saved.race._id]);
     }
 
     protected async delete({ _id, names, race }: Row): Promise<void> {

@@ -16,7 +16,7 @@
     var MAX_TEXT = 1000;
     // Names, distances, links
     var MAX_SHORT = 300;
-    // The result form's earliest date (views/modals/resultModal.html)
+    // The result form's earliest date (ng/pages/results/forms/result-dialog.html)
     var EARLIEST_DATE = '2013-01-01';
 
     var PLACES = [

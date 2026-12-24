@@ -17,6 +17,7 @@ import { Track } from '../../shared/track';
 import { Api } from '../../site/api';
 import { SITE, USER } from '../../site/site';
 import { SiteLink } from '../../site/site-link';
+import { ResultForms } from './forms/result-forms';
 import { PhotoLinks } from './photo-links';
 import { Column, Entry, RaceWithResults, Sort, dotsOf, earnedAt, figuresOf, heightOf, highlightsOf, namesOf, shownOf, sortOn } from './race';
 import { raceTimesChart } from './race-times';
@@ -36,6 +37,7 @@ const yearOf = (date: string): number => new Date(date).getUTCFullYear();
 })
 export class RacePage {
     private readonly site = inject(SITE);
+    private readonly forms = inject(ResultForms);
     private readonly api = inject(Api);
     private readonly dialogs = inject(Dialogs);
     private readonly user = inject(USER);
@@ -97,10 +99,14 @@ export class RacePage {
     // A save can move everyone's places and achievements: all of it again
     protected async edit(event: Event, { _id }: Entry): Promise<void> {
         event.stopPropagation();
-        if (await this.site.editResult(_id)) await this.load(true);
+        if (await this.forms.editResult(_id)) await this.load(true);
     }
-    protected async editRace(): Promise<void> { if (await this.site.editRace(this.id)) await this.load(true); }
-    protected async add(): Promise<void> { if (await this.site.addResultLike(this.results()[0]._id)) await this.load(true); }
+    protected async editRace(): Promise<void> { if (await this.forms.editRace(this.id)) await this.load(true); }
+    protected async add(): Promise<void> {
+        let added = false;
+        await this.forms.addResults(this.results()[0]._id, () => { added = true; });
+        if (added) await this.load(true);
+    }
 
     protected async remove(event: Event, result: Entry): Promise<void> {
         event.stopPropagation();

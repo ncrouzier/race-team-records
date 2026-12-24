@@ -1,4 +1,4 @@
-angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'SystemService', '$uibModal', '$q', 'localStorageService', '$state', 'NotificationService', 'DexieService', 'DataCacheService', 'Analytics', function (Restangular, SystemService, $uibModal, $q, localStorageService, $state, NotificationService, DexieService, DataCacheService, Analytics) {
+angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'SystemService', '$uibModal', '$q', 'localStorageService', '$state', 'NotificationService', 'DexieService', 'DataCacheService', 'Analytics', '$injector', '$rootScope', function (Restangular, SystemService, $uibModal, $q, localStorageService, $state, NotificationService, DexieService, DataCacheService, Analytics, $injector, $rootScope) {
 
     var factory = {};
     var results = Restangular.all('results');
@@ -15,29 +15,6 @@ angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'Sy
     // =====================================
     // RESULTS API CALLS ===================
     // =====================================
-
-    /**
-     * Retrieve a single result by its ID
-     * @param {string} resultId - The ID of the result to retrieve
-     * @return {Promise} - Promise that resolves with the result object
-     */
-    factory.getResultById = function (resultId) {
-        if (resultId) {
-            return Restangular.one("results", resultId).get().then(
-                function (result) {
-                    return result;
-                },
-                function (res) {
-                    NotificationService.showNotifiction(false, "Error while retrieving result.");
-                    console.log('Error: ' + res.status);
-                    return null;
-                }
-            );
-        } else {
-            return null;
-        }
-
-    };
 
     /**
      * Retrieve a result together with the team/personal standings and the
@@ -109,39 +86,6 @@ angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'Sy
     };
 
     /**
-     * Create a result by id
-     * @param {Object} result - the result to create
-     * @param {Array} resultsList - the list of results to add the new result to
-     * @return {Promise} - the promise of the created result
-     */
-    factory.createResult = async function (result) {
-        //post the result to the database
-        return results.post(result).then(
-            function (r) {
-                //simple success notification
-                NotificationService.showNotifiction(true, "Result created successfully!");
-                Analytics.event('admin_action', { action: 'result_create' });
-
-                //return the created result
-                return r;
-            },
-            function (res) {
-                NotificationService.showNotifiction(false, (res.data && res.data.error) || "Error while creating result.");
-                console.log('Error: ' + res.status);
-            }
-        );
-    };
-
-    /**
-     * Save a single result
-     * @param {Object} result - Result to save
-     * @return {Promise} - Promise that resolves with the saved result
-     */
-    factory.saveSingleResult = function (result) {
-        return results.post(result);
-    };
-
-    /**
      * Save multiple results in bulk
      * @param {Array} resultsToSave - Array of results to save
      * @param {Object} race - Race information
@@ -152,17 +96,6 @@ angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'Sy
             results: resultsToSave,
             race: race,
             seriesChoice: seriesChoice
-        });
-    };
-
-    /**
-     * Update multiple existing results in bulk
-     * @param {Array} resultsToUpdate - Array of results to update
-     * @return {Promise} - Promise that resolves with the updated results
-     */
-    factory.updateResultsBulk = function (resultsToUpdate) {
-        return Restangular.all('results/bulk').customPUT({
-            results: resultsToUpdate
         });
     };
 
@@ -244,102 +177,17 @@ angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'Sy
     // RESULTS MODALS ======================
     // =====================================
 
-    factory.showAddResultModal = function (resultParam, onResultCreatedCallback) {
-        var modalPromise;
-        if (resultParam && resultParam._id) {
-            // This is for duplicating. It gets a result first.
-            modalPromise = factory.getResultById(resultParam._id).then(function (result) {
-                return $uibModal.open({
-                    templateUrl: 'views/modals/resultModal.html',
-                    controller: 'ResultModalInstanceController',
-                    windowClass: 'result-modal-class',
-                    backdrop: 'static',
-                    resolve: {
-                        correctionRequest: null,
-                        submission: null,
-                        editmode: false,
-                        result: function () {
-                            return result;
-                        },
-                        onResultCreated: function () {
-                            return onResultCreatedCallback;
-                        }
-                    }
-                }).result; // .result is the promise we want
-            });
-        } else {
-            // This is for a new result.
-            modalPromise = $uibModal.open({
-                templateUrl: 'views/modals/resultModal.html',
-                controller: 'ResultModalInstanceController',
-                windowClass: 'result-modal-class',
-                backdrop: 'static',
-                resolve: {
-                    correctionRequest: null,
-                    submission: null,
-                    editmode: false,
-                    result: function () {
-                        return null;
-                    },
-                    onResultCreated: function () {
-                        return onResultCreatedCallback;
-                    }
-                }
-            }).result;
-        }
-        return modalPromise;
-    };
+    // The forms are Angular's (ng/pages/results/forms/result-forms.ts), for the
+    // race list of the home page. They resolve with what was saved, or nothing.
 
-    // A new result filled in from a runner's submission (the Result
-    // Submissions page), shown above the form for reference.
-    // ref: { submission, race (one already on the site to add it to, or null
-    // for the submission's own), addPhotoLink (ticked in the form) }.
-    // Resolves with the saved result.
-    factory.showAddResultFromSubmission = function (ref) {
-        return $uibModal.open({
-            templateUrl: 'views/modals/resultModal.html',
-            controller: 'ResultModalInstanceController',
-            windowClass: 'result-modal-class',
-            backdrop: 'static',
-            resolve: {
-                correctionRequest: null,
-                submission: function () {
-                    return ref;
-                },
-                editmode: false,
-                result: null,
-                onResultCreated: function () {
-                    return null;
-                }
-            }
-        }).result;
+    // Another result of the same race; added is called for each one saved
+    factory.showAddResultModal = function (result, added) {
+        return $injector.get('ngSite').open('addResults', [result && result._id, function (saved) {
+            $rootScope.$evalAsync(function () { added(saved); });
+        }]);
     };
-
-    // options.request: a member's correction request, shown above the form
-    // for reference (the corrections page)
-    factory.retrieveResultForEdit = function (resultParam, options) {
-        return factory.getResultById(resultParam._id).then(
-            function (result) {
-                return $uibModal.open({
-                    templateUrl: 'views/modals/resultModal.html',
-                    controller: 'ResultModalInstanceController',
-                    windowClass: 'result-modal-class',
-                    backdrop: 'static',
-                    resolve: {
-                        correctionRequest: function () {
-                            return options && options.request || null;
-                        },
-                        submission: null,
-                        editmode: true,
-                        result: function () {
-                            return result;
-                        },
-                        onResultCreated: function () {
-                            return null;
-                        }
-                    }
-                }).result;
-            });
+    factory.retrieveResultForEdit = function (result) {
+        return $injector.get('ngSite').open('editResult', [result._id]);
     };
 
     factory.showResultDetailsModal = function (result, race) {
@@ -363,12 +211,6 @@ angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'Sy
     // RACE MODALS =========================
     // =====================================
 
-
-    factory.getRaces = function (params) {
-        return races.getList(params).then(function (races) {
-            return races;
-        });
-    };
 
     factory.getRacesInfos = function (params) {
         return Restangular.one('raceinfos').get(params).then(
@@ -589,101 +431,16 @@ angular.module('mcrrcApp.results').factory('ResultsService', ['Restangular', 'Sy
     // (Adding, editing and removing them: ng/pages/race-types)
 
     // =====================================
-    // STATS API =====================
-    // =====================================
-    factory.getMilesRaced = function (params) {
-        return Restangular.one('milesraced').get(params).then(
-            function (sum) {
-                return sum;
-            },
-            function (res) {
-                console.log('Error: ' + res.status);
-            });
-
-    };
-
-    // =====================================
     // RACE API =====================
     // =====================================
-
-    // Get a single race by ID
-    factory.getRaceById = function (raceId) {
-        if (raceId) {
-            return Restangular.one("races", raceId).get().then(
-                function (race) {
-                    return race;
-                },
-                function (res) {
-                    NotificationService.showNotifiction(false, "Error while retrieving race.");
-                    console.log('Error: ' + res.status);
-                    return null;
-                }
-            );
-        } else {
-            return null;
-        }
-    };
-
-    // Update a race
-    factory.updateRace = function (race) {
-        if (race && race._id) {
-            return Restangular.one("races", race._id).customPUT(race).then(
-                function (updatedRace) {
-                    NotificationService.showNotifiction(true, "Race updated successfully.");
-                    Analytics.event('admin_action', { action: 'race_edit' });
-                    // System info will be updated by backend, triggering automatic cache invalidation
-                    return updatedRace;
-                },
-                function (res) {
-                    NotificationService.showNotifiction(false, "Error while updating race.");
-                    console.log('Error: ' + res.status);
-                    return null;
-                }
-            );
-        } else {
-            NotificationService.showNotifiction(false, "Invalid race data.");
-            return $q.reject("Invalid race data");
-        }
-    };
 
     // =====================================
     // RACE MODALS =====================
     // =====================================
 
-    // options.request: as for retrieveResultForEdit
-    factory.showEditRaceModal = function (raceInput, options) {
-        return factory.getRaceById(raceInput._id).then(
-            function (race) {
-                var modalInstance = $uibModal.open({
-                    templateUrl: 'views/modals/raceEditModal.html',
-                    controller: 'RaceEditModalInstanceController',
-                    size: 'lg',
-                    windowClass: 'race-edit-modal-class',
-                    backdrop: 'static',
-                    resolve: {
-                        race: function () {
-                            return race;
-                        },
-                        correctionRequest: function () {
-                            return options && options.request || null;
-                        }
-                    }
-
-                });
-
-                return modalInstance.result.then(function (updatedRace) {
-                    return updatedRace;
-                    // return factory.updateRace(updatedRace);
-                }, function () {
-                    return null;
-                });
-            });
+    factory.showEditRaceModal = function (race) {
+        return $injector.get('ngSite').open('editRace', [race._id]);
     };
-
-
-
-
-
 
     return factory;
 

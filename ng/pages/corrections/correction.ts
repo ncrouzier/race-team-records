@@ -33,6 +33,8 @@ export type Kind = 'result' | 'race';
 
 interface Rules {
     changeValue(change: Change, side: 'from' | 'to'): string;
+    // "Time: 15:57 → 15:47"
+    describeChange(change: Change): string;
     // Which edits the changes need
     editKinds(changes: Change[]): Record<Kind, boolean>;
     // Whether "keep this request open" starts ticked

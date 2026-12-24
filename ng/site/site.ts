@@ -2,7 +2,7 @@ import { InjectionToken, Signal } from '@angular/core';
 
 // What the pages moved to Angular use of the site around them, which is still
 // AngularJS (docs/ANGULAR_MIGRATION.md). The AngularJS side is
-// public/js/directives/ngPageDirective.js: the two must agree.
+// public/js/services/ngSite.js: the two must agree.
 
 export interface User {
     username: string;
@@ -10,12 +10,6 @@ export interface User {
     role: 'user' | 'captain' | 'admin';
     // Their member page's, or only its id
     member?: string | { _id: string; dateofbirth?: string; sex?: string };
-}
-
-export interface SavedThing {
-    _id: string;
-    // Of a result: its race, maybe another one now
-    race?: string;
 }
 
 export interface RequestOptions {
@@ -62,17 +56,6 @@ export interface SiteBridge {
     // back is called.
     watchUnseen(callback: (count: number) => void): () => void;
     setUnseen(count: number): void;
-    // The result and race forms, still AngularJS (ResultsService.js): what was
-    // saved, or nothing when cancelled. A request or submission is shown above
-    // the form, whose tick boxes write in it (keepOpen, addPhotoLink).
-    editResult(id: string, request?: object): PromiseLike<SavedThing | null>;
-    editRace(id: string, request?: object): PromiseLike<SavedThing | null>;
-    addResult(submission: object): PromiseLike<SavedThing | null>;
-    // Another result of the same race, or several: whether any was added
-    addResultLike(id: string): PromiseLike<boolean>;
-    // A result of any race, or of the same race as this one, or several of them:
-    // added is called for each
-    addResults(likeId: string | null, added: (saved: SavedThing) => void): PromiseLike<void>;
     // The form to suggest a correction, from what GET /api/results/:id/correction
     // answered: 'sent', 'withdrawn', 'stale' when the result changed meanwhile,
     // or nothing when cancelled

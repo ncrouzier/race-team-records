@@ -353,12 +353,12 @@ test.describe('dates and menus', () => {
         await loginAs('admin');
         await open(page, '/races/' + RACE);
         await page.getByLabel('Edit race details').click();
-        const date = dialog(page).locator('input[uib-datepicker-popup]').first();
+        const date = dialog(page).getByLabel('Race date');
         await expect(date).toHaveValue('2027-04-10');
         await dialog(page).locator('.glyphicon-calendar').first().click();
         await page.locator('.uib-datepicker-popup .uib-day button', { hasText: /^\s*17\s*$/ }).click();
         await expect(date).toHaveValue('2027-04-17');
-        await dialog(page).locator('[ng-click="save()"]').click();
+        await dialog(page).getByRole('button', { name: 'Save changes' }).click();
         await expect(dialog(page)).toHaveCount(0);
         await expect(page.locator('body')).toContainText('April 17, 2027');
         const race = async () => (await (await page.request.get('/api/raceinfos')).json()).find(r => r._id === String(RACE));
@@ -368,7 +368,7 @@ test.describe('dates and menus', () => {
         await page.getByLabel('Edit race details').click();
         await expect(date).toHaveValue('2027-04-17');
         await date.fill('2027-04-10');
-        await dialog(page).locator('[ng-click="save()"]').click();
+        await dialog(page).getByRole('button', { name: 'Save changes' }).click();
         await expect(dialog(page)).toHaveCount(0);
         expect((await race()).racedate).toBe('2027-04-10T00:00:00.000Z');
     });
@@ -1154,14 +1154,14 @@ test.describe('changes', () => {
         await open(page, '/results');
         await page.getByTitle('Add a result', { exact: true }).click();
         const form = dialog(page);
-        await form.locator('input[name=raceename]').fill('Browser Test 5K');
-        await form.locator('input[name=racedate]').fill('2027-06-12');
-        await form.locator('input[name=raceename]').click();
+        await form.locator('input[name=racename]').fill('Browser Test 5K');
+        await form.locator('input[aria-label="Race date"]').fill('2027-06-12');
+        await form.locator('input[name=racename]').click();
         await choose(form.locator('[name=racetype]'), '5k');
         await form.getByRole('button', { name: 'MD', exact: true }).click();
         await choose(form.locator('[name=member_0]'), 'Ashdown');
-        await form.locator('[ng-model="time.minutes"]').fill('21');
-        await form.locator('[ng-model="time.seconds"]').fill('30');
+        await form.locator('[name=minutes]').fill('21');
+        await form.locator('[name=seconds]').fill('30');
         await form.getByRole('button', { name: 'Save result' }).click();
         // Warnings first, when there are any (a new race, for one)
         const anyway = form.getByRole('button', { name: 'Save anyway' });
@@ -1183,7 +1183,7 @@ test.describe('changes', () => {
 
         await open(page, '/races/' + race._id);
         await page.getByTitle('Edit result').click();
-        await dialog(page).locator('[ng-model="time.seconds"]').fill('45');
+        await dialog(page).locator('[name=seconds]').fill('45');
         await dialog(page).getByRole('button', { name: 'Save changes' }).click();
         await expect.poll(async () => await dialog(page).count() === 0 || await anyway.isVisible(), { timeout: 15000 }).toBe(true);
         if (await dialog(page).count()) await anyway.click();
@@ -1213,8 +1213,8 @@ test.describe('changes', () => {
         };
         const fill = async (name, minutes) => {
             await choose(form.locator('[name=member_0]'), name);
-            await form.locator('[ng-model="time.minutes"]').fill(minutes);
-            await form.locator('[ng-model="time.seconds"]').fill('07');
+            await form.locator('[name=minutes]').fill(minutes);
+            await form.locator('[name=seconds]').fill('07');
         };
         // Two people who did not run it
         const ran = (await rows.allInnerTexts()).join();
@@ -1223,8 +1223,8 @@ test.describe('changes', () => {
         await page.getByLabel('Add a result to this race').click();
         await fill(others[0].lastname, '58');
         await form.getByRole('button', { name: 'Save and add another' }).click();
-        await settled(async () => await form.locator('[ng-model="time.minutes"]').inputValue() !== '58');
-        await expect(form.locator('[ng-model="time.minutes"]')).not.toHaveValue('58');
+        await settled(async () => await form.locator('[name=minutes]').inputValue() !== '58');
+        await expect(form.locator('[name=minutes]')).not.toHaveValue('58');
         await fill(others[1].lastname, '59');
         await form.getByRole('button', { name: 'Save result' }).click();
         await settled(async () => await form.count() === 0);
@@ -1235,7 +1235,7 @@ test.describe('changes', () => {
         await page.getByTitle('Sort by net time').click();
         await expect(rows.first()).toContainText('59:07');
         await rows.first().getByTitle('Edit result').click();
-        await form.locator('[ng-model="time.seconds"]').fill('08');
+        await form.locator('[name=seconds]').fill('08');
         await form.getByRole('button', { name: 'Save changes' }).click();
         await settled(async () => await form.count() === 0);
         await expect(rows.first()).toContainText('59:08');
@@ -1248,6 +1248,90 @@ test.describe('changes', () => {
         await expect(rows).toHaveCount(before);
     });
 
+    test('the forms opened from the home page, which is still AngularJS', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/');
+        const form = dialog(page), item = page.locator('.resultlistrow').first(), row = item.locator('.race-list-row');
+        const settled = async () => {
+            const anyway = form.getByRole('button', { name: 'Save anyway' });
+            await expect.poll(async () => await form.count() === 0 || await anyway.isVisible(), { timeout: 15000 }).toBe(true);
+            if (await form.count()) await anyway.click();
+            await expect(form).toHaveCount(0);
+        };
+        // Leaving closes the form; so does Cancel
+        await row.getByTitle('Edit race').click();
+        await expect(form).toBeVisible();
+        await page.evaluate(() => history.pushState(null, '', '/contact') || dispatchEvent(new PopStateEvent('popstate')));
+        await expect(form).toHaveCount(0);
+        await open(page, '/');
+        await row.getByTitle('Edit race').click();
+        const name = await form.locator('input[name=racename]').inputValue();
+        const rename = async text => {
+            await form.locator('input[name=racename]').fill(text);
+            await form.getByRole('button', { name: 'Save changes' }).click();
+            await expect(form).toHaveCount(0);
+            await expect(page.locator('.race-list-row', { hasText: text })).toHaveCount(1);
+        };
+        await rename('Renamed From Home');
+        await page.locator('.race-list-row', { hasText: 'Renamed From Home' }).getByTitle('Edit race').click();
+        await rename(name);
+
+        // A result of it, edited, then another added
+        const race = page.locator('.resultlistrow', { hasText: name }).first();
+        if (!await race.locator('.result-list-row').count()) await race.locator('.race-expand-toggle').first().click();
+        const results = race.locator('.result-list-row'), before = await results.count();
+        await results.first().getByTitle('Edit result').click();
+        const seconds = form.locator('[name=seconds]'), was = await seconds.inputValue(), value = was === '7' ? '8' : '7';
+        await seconds.fill(value);
+        await form.getByRole('button', { name: 'Save changes' }).click();
+        await settled();
+        await expect(race.locator('.result-list-row .resultTime', { hasText: new RegExp(':0' + value + '(\\D|$)') }).first()).toBeVisible();
+        const ran = (await results.allInnerTexts()).join();
+        const other = (await (await page.request.get('/api/members')).json()).find(m => m.memberStatus === 'current' && !ran.includes(m.lastname));
+        await race.getByTitle('Add a result for this race').click();
+        await choose(form.locator('[name=member_0]'), other.lastname);
+        await form.locator('[name=hours]').fill('5');
+        await form.getByRole('button', { name: 'Save result' }).click();
+        await settled();
+        await expect(results).toHaveCount(before + 1);
+        await results.filter({ hasText: other.lastname }).getByTitle('Remove result').click();
+        await answer(page, 'Yes');
+        await expect(results).toHaveCount(before);
+    });
+
+    test('a race\'s results are read from a page, and saved with the race', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        const url = '/api/races/' + id('c1', 5), kept = race => [race.racename, race.racedate, race.distanceName, race.order, race.isMultisport, race.clubRace, race.location, race.racetype._id];
+        const was = await (await page.request.get(url)).json();
+        await open(page, '/races/' + id('c1', 5));
+        const rows = page.locator('.rd-clickable-row'), form = dialog(page), before = await rows.count(), ran = (await rows.allInnerTexts()).join();
+        const other = (await (await page.request.get('/api/members')).json()).find(m => m.memberStatus === 'current' && !ran.includes(m.lastname));
+        await page.route('**/api/extract-table', route => route.fulfill({ json: {
+            success: true, headers: ['Name', 'Net Time', 'Sex/Tot'], tables: [{ index: 0, label: 'All', rows: 1, columns: 3 }],
+            data: [{ Name: other.firstname + ' ' + other.lastname, 'Net Time': '3:59:58', 'Sex/Tot': '98/99' }]
+        } }));
+        await page.getByLabel('Edit race details').click();
+        await form.getByRole('heading', { name: /Results/ }).click();
+        await form.getByLabel('Retrieve results from a link').fill('https://example.com/results');
+        await form.getByLabel('Retrieve results from a link').press('Enter');
+        await expect(form.locator('.change-adds')).toHaveCount(1);
+        await form.getByRole('button', { name: /Apply/ }).click();
+        await expect(form.locator('.result-row-new')).toContainText(other.lastname);
+        // One that was there already, changed by hand
+        const line = form.locator('.results-table tbody tr').first(), overall = line.getByLabel('overalltotal');
+        await overall.fill('4321');
+        await form.getByRole('button', { name: 'Save changes' }).click();
+        await expect(form).toHaveCount(0);
+        await expect(rows).toHaveCount(before + 1);
+        await expect(rows.filter({ hasText: other.lastname })).toContainText('3:59:58');
+        const stored = await (await page.request.get('/api/results', { params: { filters: JSON.stringify({ raceid: id('c1', 5) }) } })).json();
+        expect(stored.filter(({ ranking }) => ranking?.overalltotal === 4321)).toHaveLength(1);
+        expect(kept(await (await page.request.get(url)).json())).toEqual(kept(was));
+        await rows.filter({ hasText: other.lastname }).getByTitle('Delete result').click();
+        await answer(page, 'Yes');
+        await expect(rows).toHaveCount(before);
+    });
+
     test('a record is edited and removed from the list', async ({ page, loginAs }) => {
         await loginAs('admin');
         await open(page, '/records');
@@ -1256,7 +1340,7 @@ test.describe('changes', () => {
         await expect(rows).not.toHaveCount(0);
         const time = await rows.first().locator('.resultTime').innerText();
         await rows.first().getByTitle('Edit result').click();
-        const form = dialog(page), seconds = form.locator('[ng-model="time.seconds"]'), was = await seconds.inputValue();
+        const form = dialog(page), seconds = form.locator('[name=seconds]'), was = await seconds.inputValue();
         const save = async value => {
             await seconds.fill(value);
             await form.getByRole('button', { name: 'Save changes' }).click();
@@ -2075,7 +2159,7 @@ test.describe('the results, by race and by result', () => {
             await expect(dialog(page)).toHaveCount(0);
         };
         await menu('Edit result');
-        await dialog(page).locator('[ng-model="time.seconds"]').fill('07');
+        await dialog(page).locator('[name=seconds]').fill('07');
         await saved();
         await expect(first.locator('.ir-time')).toContainText(':07');
         await menu('Delete result');
@@ -2098,7 +2182,7 @@ test.describe('the results, by race and by result', () => {
         await answer(page, 'Yes');
         await expect(runners).toHaveCount(were - 2);
         await runners.first().getByTitle('Edit result').click();
-        await dialog(page).locator('[ng-model="time.seconds"]').fill('09');
+        await dialog(page).locator('[name=seconds]').fill('09');
         await saved();
         await expect(race.locator('.resultTime').filter({ hasText: ':09' }).first()).toBeVisible();
         await rows.first().getByTitle('Remove race').click();

@@ -4,6 +4,7 @@ import { Api } from '../../site/api';
 import { onlyFor } from '../../site/only-for';
 import { SITE } from '../../site/site';
 import { SiteLink } from '../../site/site-link';
+import { ResultForms } from '../results/forms/result-forms';
 import { CorrectionRequest, Kind, rules } from './correction';
 
 type Tab = 'open' | 'done';
@@ -20,6 +21,7 @@ type Tab = 'open' | 'done';
 export class CorrectionsPage {
     private readonly api = inject(Api);
     private readonly site = inject(SITE);
+    private readonly forms = inject(ResultForms);
 
     protected readonly tab = signal<Tab>(this.site.param('tab') === 'done' ? 'done' : 'open');
     protected readonly requests = signal<CorrectionRequest[] | null>(null);
@@ -52,7 +54,7 @@ export class CorrectionsPage {
         this.track('correction_edit_open', { kind });
         // The form shows it, with a "keep this request open" box that sets keepOpen
         const shown = { ...request, keepOpen: rules.keepOpenDefault(request, kind) };
-        const saved = await (kind === 'result' ? this.site.editResult(request.result, shown) : this.site.editRace(request.race._id, shown));
+        const saved = await (kind === 'result' ? this.forms.editResult(request.result, shown) : this.forms.editRace(request.race._id, shown));
         if (!saved) return;
         this.track('correction_saved', { kind, kept_open: !!shown.keepOpen });
         await this.close(request, 'saved', { kind, keepOpen: !!shown.keepOpen });

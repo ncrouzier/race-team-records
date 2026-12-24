@@ -23,7 +23,7 @@ const { detectFaces } = require('./faceDetector');
 // Banners made before 2026-11 are 2200 × 572: the same aspect, so they
 // display the same, only a little softer on retina screens at 1320.
 //
-// The badge (.banner-title in public/less/mcrrc.less) is sized in container
+// The badge (.banner-title in ng/styles/_mixins.scss) is sized in container
 // units, so it scales with the banner the same way. Its edges, measured on a
 // 1140px banner, vertically centred at y = 125:
 //   - orange block's left edge passes through (503.4, 197)

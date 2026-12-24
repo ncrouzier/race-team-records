@@ -14,6 +14,15 @@
             "browser": "ng/main.ts",
             "index": false,
             "tsConfig": "ng/tsconfig.json",
+            "styles": [
+              "node_modules/font-awesome/css/font-awesome.css",
+              "ng/styles/vendor/select2.css",
+              "ng/styles/vendor/select2-override.css",
+              "ng/styles/vendor/small-parts.css",
+              "ng/styles/vendor/bootstrap.css",
+              "ng/styles/site.scss",
+              "node_modules/nouislider/dist/nouislider.min.css"
+            ],
             "outputPath": { "base": "public/dist/ng", "browser": "" },
             "outputHashing": "none"
           },

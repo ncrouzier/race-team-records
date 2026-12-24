@@ -1,0 +1,332 @@
+// The looks several pages share. Each writes nothing by itself: @include it.
+@use 'sass:color';
+@use 'sass:math';
+@use 'tokens' as *;
+
+// Shared button look, used by the pace adjustment tool and the age grade
+// page. Defined once, so the two
+// pages cannot drift apart.
+@mixin mcrrc-btn-look {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: $brand-primary;
+    background: #fff;
+    border: 1px solid #c8dbe4;
+    border-radius: 4px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+    &:hover:not(:disabled),
+    &:focus:not(:disabled) {
+        background: $brand-primary;
+        border-color: $brand-primary;
+        color: #fff;
+        text-decoration: none;
+    }
+
+    &:disabled {
+        opacity: 0.65;
+        cursor: default;
+    }
+
+    i {
+        font-size: 14px;
+    }
+}
+
+// White rounded card with the standard shadow. Use together with the
+// page's own padding/margin (those still vary by page, so stay local).
+@mixin site-card-surface {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+// Same radius/shadow without forcing a white background — for elements
+// (Bootstrap .panel, .alert, or a selector layered on a class that
+// already sets the background) that must not have background: #fff
+// repeated or forced.
+@mixin site-card-shell {
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+// The small blue all-caps micro-label used for stat captions and field
+// labels across every redesigned page.
+@mixin site-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $brand-primary;
+}
+
+@mixin site-label-important {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $brand-primary !important;
+}
+
+// A <table> framed like the rest of the site: thin border, rounded
+// corners, soft shadow, proper spacing for the rounded corners to show.
+@mixin site-table-frame {
+    border: 1px solid #d5e1e6;
+    border-radius: 8px;
+    border-collapse: separate;
+    border-spacing: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+// Same frame for a non-table box (a <ul> results list, a scroll
+// wrapper...) — no border-collapse/spacing, since those only apply to
+// tables.
+@mixin site-framed-box {
+    border: 1px solid #d5e1e6;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+// .crf-chip buttons made square like the Team Best Times buttons (the
+// pill shape is the old look); open (green), closed (grey), danger (red)
+// and the amber filters keep their colours
+@mixin crf-chip-square {
+    .crf-chip {
+        border-width: 1px;
+        border-radius: 4px;
+        padding: 6px 12px;
+        font-size: 13px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+
+        &.crf-chip-ghost {
+            background: #fff;
+            border-color: #c8dbe4;
+            color: $brand-primary;
+
+            &:hover {
+                background: $brand-primary;
+                border-color: $brand-primary;
+                color: #fff;
+            }
+        }
+
+        &.crf-chip-danger {
+            background: #fff;
+        }
+    }
+}
+
+// Page-level menu tabs (style guide: "Tabs / page switchers -> menu
+// items"). Apply .site-menu-tabs-row() to the row and .site-menu-tab() to
+// each item; the item gets .site-menu-tab-on() when current.
+@mixin site-menu-tabs-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    border-bottom: 1px solid rgba($brand-primary, 0.25);
+}
+
+@mixin site-menu-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 -1px;
+    padding: 9px 14px 8px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: #5b707a;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.15s, border-color 0.15s;
+
+    &:hover,
+    &:focus {
+        outline: 0;
+        background: transparent;
+        color: $brand-primary-dark;
+        border-bottom-color: rgba($brand-primary, 0.35);
+        text-decoration: none;
+    }
+}
+
+@mixin site-menu-tab-on {
+    border: 0;
+    border-bottom: 3px solid $brand-primary;
+    background: transparent;
+    color: $brand-primary-dark;
+}
+
+// A pop-up in the site's look: underlined dark-blue title, quiet subtitle,
+// a thin rule over the buttons (Edit Bio / Photo, results, races, members)
+@mixin site-modal-chrome {
+    .modal-header {
+        padding: 20px 24px 14px;
+        border-bottom: none;
+        background: transparent;
+        color: inherit;
+
+        .modal-title {
+            display: inline-block;
+            margin: 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid $brand-primary;
+            font-size: 20px;
+            font-weight: 700;
+            color: $brand-primary-dark;
+        }
+    }
+
+    .modal-body {
+        padding: 6px 24px 20px;
+    }
+
+    .modal-footer {
+        padding: 14px 24px;
+        border-top: 1px solid #edf1f3;
+        background: #fff;
+    }
+}
+
+// The banner wordmark badge (see .navimg below). A mixin, so the banner
+// editor on the Banners page (.bstage-window) draws the very same badge.
+// Sized in container units: the caller is the container (container-type).
+@mixin banner-title-styles {
+    $bpx: math.div(100cqw, 1140);
+
+    .banner-title {
+        position: absolute;
+        top: 50%;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        white-space: nowrap;
+        filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+
+        &.banner-title-right {
+            right: 6%;
+            transform: translateY(-50%);
+            align-items: flex-end;
+        }
+
+        &.banner-title-left {
+            // Clear of the left edge, with room for the speed stripes
+            $stripes-room: (56 * $bpx);
+            left: calc(6% + #{$stripes-room});
+            transform: translateY(-50%);
+            align-items: flex-start;
+        }
+
+        &.banner-title-center {
+            left: 50%;
+            transform: translate(-50%, -50%);
+            align-items: center;
+        }
+
+        // The slant comes from skewing the blocks; the letters are upright
+        // inside them, so they lean with the block rather than twice over.
+        .banner-title-top,
+        .banner-title-bottom {
+            transform: skewX(-12deg);
+            text-transform: uppercase;
+            color: #fff;
+        }
+
+        .banner-title-top {
+            font-family: 'Barlow Semi Condensed', $font-family-sans-serif;
+            font-weight: 600;
+            font-size: (18 * $bpx);
+            line-height: 1;
+            letter-spacing: 0.22em;
+            background: $team-navy;
+            padding: (8 * $bpx) (18 * $bpx) (8 * $bpx) (20 * $bpx);
+            margin-right: (30 * $bpx);
+        }
+
+        &.banner-title-left .banner-title-top {
+            margin-right: 0;
+            margin-left: (30 * $bpx);
+        }
+
+        .banner-title-bottom {
+            position: relative;
+            font-family: 'Barlow Condensed', $font-family-sans-serif;
+            font-weight: 800;
+            font-size: (100 * $bpx);
+            line-height: 0.92;
+            letter-spacing: 0.01em;
+            background: $team-orange-cta;
+            padding: (8 * $bpx) (30 * $bpx) (10 * $bpx) (28 * $bpx);
+            // A lighter edge along the top, like a jersey stripe
+            box-shadow: inset 0 (4 * $bpx) 0 rgba(255, 255, 255, 0.18);
+
+            // Speed stripes trailing the block, thickening towards it
+            &::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                right: 100%;
+                margin-right: (10 * $bpx);
+                width: (46 * $bpx);
+                background: linear-gradient(90deg,
+                    transparent 0 8.7%,
+                    rgba($team-orange-cta, 0.35) 8.7% 21.7%,
+                    transparent 21.7% 39.1%,
+                    rgba($team-orange-cta, 0.6) 39.1% 56.5%,
+                    transparent 56.5% 73.9%,
+                    $team-orange-cta 73.9% 100%);
+            }
+        }
+    }
+}
+
+@mixin goldhover {
+    background: $gold;
+    background: -moz-linear-gradient(left, $gold 0%, $brand-primary-very-light 95%);
+    background: -webkit-gradient(linear, left top, right top, color-stop(0%, $gold), color-stop(95%, $brand-primary-very-light));
+    background: -webkit-linear-gradient(left, $gold 0%, $brand-primary-very-light 95);
+    background: -o-linear-gradient(left, $gold 0%, $brand-primary-very-light 95);
+    background: -ms-linear-gradient(left, $gold 0%, $brand-primary-very-light 95);
+    background: linear-gradient(to right, $gold 0%, $brand-primary-very-light 95);
+}
+
+@mixin silverhover {
+    background: $silver;
+    background: -moz-linear-gradient(left, $silver 0%, $brand-primary-very-light 75%);
+    background: -webkit-gradient(linear, left top, right top, color-stop(0%, $silver), color-stop(75%, $brand-primary-very-light));
+    background: -webkit-linear-gradient(left, $silver 0%, $brand-primary-very-light 75);
+    background: -o-linear-gradient(left, $silver 0%, $brand-primary-very-light 75);
+    background: -ms-linear-gradient(left, $silver 0%, $brand-primary-very-light 75);
+    background: linear-gradient(to right, $silver 0%, $brand-primary-very-light 75);
+}
+
+@mixin bronzehover {
+    background: $bronze;
+    background: -moz-linear-gradient(left, $bronze 0%, $brand-primary-very-light 55%);
+    background: -webkit-gradient(linear, left top, right top, color-stop(0%, $bronze), color-stop(55%, $brand-primary-very-light));
+    background: -webkit-linear-gradient(left, $bronze 0%, $brand-primary-very-light 55);
+    background: -o-linear-gradient(left, $bronze 0%, $brand-primary-very-light 55);
+    background: -ms-linear-gradient(left, $bronze 0%, $brand-primary-very-light 55);
+    background: linear-gradient(to right, $bronze 0%, $brand-primary-very-light 55);
+}
+
+// Race Types (admin): title card with tiles, framed table, surfaces card
+@mixin rt-surface-colors {
+    &.surface-track { background: $racetype-track; }
+    &.surface-trail { background: $racetype-crosscountry; }
+    &.surface-road { background: $racetype-road; }
+    &.surface-ultra { background: $racetype-ultra; }
+    &.surface-other { background: $racetype-other; }
+    &.surface-multiple { background: $racetype-multiple; }
+    &.surface-open-water { background: $racetype-open-water; }
+    &.surface-pool { background: $racetype-pool; }
+}

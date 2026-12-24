@@ -6,9 +6,8 @@ WORKDIR /app
 
 COPY package.json package-lock.json ./
 
-# devDependencies are needed here, not just in development: the CSS build
-# shells out to lessc and clean-css, and the pages are built by Angular's own
-# tools, and the site's libraries (Bootstrap, TinyMCE...) are copied into
+# devDependencies are needed here, not just in development: the pages and the
+# styles are built by Angular's own tools, and the site's libraries (Bootstrap, TinyMCE...) are copied into
 # public/dist. A production-only install would leave `npm run build` unable to run.
 RUN npm ci
 
@@ -55,8 +54,7 @@ COPY --from=build /app/public/bookmarklets ./public/bookmarklets
 # none of the folder copies above bring them in. Without the manifest, Chrome
 # says the site cannot be installed.
 COPY --from=build /app/public/manifest.webmanifest /app/public/sw.js /app/public/offline.html ./public/
-# ng and public/less are deliberately absent. They are build inputs: what
-# index.ejs loads is dist/ng and dist/css/style.min.css.
+# ng is deliberately absent. It is a build input: what index.ejs loads is dist/ng.
 COPY --from=build /app/views ./views
 COPY --from=build /app/config ./config
 COPY --from=build /app/app ./app

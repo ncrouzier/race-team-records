@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 const FOR_MS = 2000, GAP = 15, TOP = 10, SHADOW = 10;
 
 // A few words at the top right for two seconds: what went well, or not. The
-// latest is on top. (Styles: .notify-message in mcrrc.less and
+// latest is on top. (Styles: .notify-message in ng/styles/site.scss and
 // css/libs/small-parts.css, which slide and fade them.)
 @Injectable({ providedIn: 'root' })
 export class Notices {

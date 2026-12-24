@@ -19,7 +19,7 @@ import { PerformanceChart } from './performance-chart';
 import { Standard, checkOf, countingFilter, describe } from './team-requirements';
 
 const PAGES = [0, 1];
-// Between the pages of tiles: @stat-carousel-gap in mcrrc.less
+// Between the pages of tiles: $stat-carousel-gap in site.scss
 const GAP = 30;
 const FEET_PER_MILE = 5280, FOOTBALL_FIELD = 360, BLUE_WHALE = 82;
 const PER_PAGE = 10;

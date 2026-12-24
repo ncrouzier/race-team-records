@@ -6,23 +6,34 @@ admin pages (users, volunteer jobs, applications, hosted pages, banners,
 result extractor, activity log, email log). Use it for any
 page you restyle or add so the site stays consistent.
 
-All styles live in `public/less/mcrrc.less` (each page's block is at the end of
-the file, labelled with a comment). The SPA is **Bootstrap 3** — never use
-Bootstrap 5 classes. Rebuild with `npm run build:css`; `public/dist/css/*` is
-tracked, so commit it with the change.
+The styles are Sass, in `ng/styles/`:
 
-Bootstrap comes in through `public/less/bootstrap/bootswatch.less`, part by part:
-badges, breadcrumbs, carousel, media, pager, popovers, responsive-embed,
-thumbnails and all but four glyphicons are left out. Add a part's `@import` (or
-the icon) there before using it.
+| File | What is in it |
+|---|---|
+| `_tokens.scss` | Colours, sizes, `$phone` |
+| `_mixins.scss` | Looks several pages share (buttons, cards, tabs, labels...) |
+| `site.scss` | Every page's styles; each page's block has a comment |
+| `vendor/` | Bootstrap 3 and the searchable lists, as plain CSS: do not add to it |
+
+`ng build` makes one `public/dist/ng/styles.css` of them, in the order of `styles` in
+`angular.json`; `npm run dev` rebuilds it on a change (reload the page). Nothing built is
+in git. The two public forms (`/apply`, `/form/...`) are apart, on Bootstrap 5, with
+plain CSS in `public/css/`.
+
+The site is **Bootstrap 3**: never use Bootstrap 5 classes in it. Left out of `vendor/bootstrap.css`,
+as nothing uses them: badges, breadcrumbs, carousel, media, pager, popovers,
+responsive-embed, thumbnails and all but four glyphicons.
+
+In a rule, write the declarations **before** the nested blocks: Sass keeps the order, so a
+declaration after a nested `@media` would win over it.
 
 ## Colors
 
 | Use | Value |
 |---|---|
-| Titles, active text, dark accents | `@brand-primary-dark` (#006687) |
-| Accents, underlines, icons, selected buttons | `@brand-primary` (#008cba) |
-| Light tint: table headers, tiles, hover rows | `@brand-primary-very-light` (#F7FBFC) |
+| Titles, active text, dark accents | `$brand-primary-dark` (#006687) |
+| Accents, underlines, icons, selected buttons | `$brand-primary` (#008cba) |
+| Light tint: table headers, tiles, hover rows | `$brand-primary-very-light` (#F7FBFC) |
 | Body text | `#333` |
 | Muted text (subtitles, dates, inactive tabs) | `#5b707a` / `#6b7f88` |
 | Card / table frame | `#d5e1e6` |
@@ -37,7 +48,7 @@ win/loss row tints).
 
 Every section of a page is a **white card** on the grey background.
 
-```less
+```scss
 background: #fff;
 border-radius: 12px;
 box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
@@ -57,15 +68,15 @@ margin-bottom: 20px;
 
 Dark-blue title over a 2px blue underline, spanning the card's content width.
 
-```less
-color: @brand-primary-dark;
+```scss
+color: $brand-primary-dark;
 font-weight: 600;          // 700 for page-level titles
 font-size: 18–20px;        // 24px for a page title card
 padding-bottom: 10px;
-border-bottom: 2px solid @brand-primary;
+border-bottom: 2px solid $brand-primary;
 ```
 
-- Icon before the title: `color: @brand-primary`.
+- Icon before the title: `color: $brand-primary`.
 - Controls (buttons, pickers, counts) sit on the right of the same row
   (`display: flex; justify-content: space-between`).
 - A small count goes in a light pill: `.member-results-count`
@@ -78,12 +89,12 @@ border-bottom: 2px solid @brand-primary;
 
 Field labels and stat-tile captions: small, blue, all caps.
 
-```less
+```scss
 font-size: 11px;
 font-weight: 700;
 letter-spacing: 0.08em;
 text-transform: uppercase;
-color: @brand-primary;
+color: $brand-primary;
 ```
 
 ## Tabs / page switchers → menu items
@@ -92,29 +103,29 @@ Page-level navigation (member tabs, stats tabs, Race / Individual / Series
 switch, By Age / By Year, Calculate / All standards) is a **menu**, not buttons:
 
 - plain text (with icon), `font-weight: 600`, `color: #5b707a`;
-- thin line under the whole row: `border-bottom: 1px solid fade(@brand-primary, 25%)`;
-- current item: `color: @brand-primary-dark` + `border-bottom: 3px solid @brand-primary`;
-- hover: dark text + `fade(@brand-primary, 35%)` underline;
+- thin line under the whole row: `border-bottom: 1px solid rgba($brand-primary, 0.25)`;
+- current item: `color: $brand-primary-dark` + `border-bottom: 3px solid $brand-primary`;
+- hover: dark text + `rgba($brand-primary, 0.35)` underline;
 - no backgrounds, no pills, no rounded corners.
 
-In LESS use the shared mixins: `.site-menu-tabs-row()` on the row,
-`.site-menu-tab()` on each item, `.site-menu-tab-on()` for the current one
+In Sass use the shared mixins: `@include site-menu-tabs-row` on the row,
+`@include site-menu-tab` on each item, `@include site-menu-tab-on` for the current one
 (Applications, Race Series and Correction Requests use them).
 
 ## Buttons → square "Team Best Times" buttons
 
 All buttons and toggle groups use the existing `.mcrrc-btn` look
-(`.mcrrc-btn-look()` mixin):
+(`@include mcrrc-btn-look` mixin):
 
 - white, 1px `#c8dbe4` border, **4px radius** (not pills), light shadow,
   blue bold text;
-- selected / on: `.is-on` (or `.active`) → filled `@brand-primary`, white text;
+- selected / on: `.is-on` (or `.active`) → filled `$brand-primary`, white text;
 - toggle groups: separate buttons with a 4px gap, not a fused segmented bar;
 - main action of a page (e.g. Submit Volunteer Job): `.member-primary-btn`
   (same shape, filled blue).
 
 In markup prefer `class="mcrrc-btn" [class.is-on]="…"`. When a page
-already uses Bootstrap `.btn` classes, apply the mixin in a scoped LESS rule
+already uses Bootstrap `.btn` classes, apply the mixin in a scoped rule
 instead of rewriting the markup. Button text is normal case
 ("All members"), never all caps.
 
@@ -135,16 +146,16 @@ Plain `<select>` / inputs: `border-radius: 8px`.
 
 Tables sit **inside** a card, framed:
 
-```less
+```scss
 border: 1px solid #d5e1e6;
 border-radius: 8px;
 border-collapse: separate; border-spacing: 0;
 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 ```
 
-- header row: `@brand-primary-very-light` band, labels in the small blue/dark
-  all-caps style, `border-bottom: 2px solid @brand-primary`;
-- rows: `border-top: 1px solid #edf1f3`, hover tint `@brand-primary-very-light`,
+- header row: `$brand-primary-very-light` band, labels in the small blue/dark
+  all-caps style, `border-bottom: 2px solid $brand-primary`;
+- rows: `border-top: 1px solid #edf1f3`, hover tint `$brand-primary-very-light`,
   text `#333`; no zebra stripes;
 - reusable class: `.member-table`.
 - Existing results lists (`.results-list` on the bio page, race results,
@@ -177,9 +188,9 @@ box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 
 ## Stat tiles
 
-Numbers like "76 total races": light-blue tile (`@brand-primary-very-light`,
-1px `fade(@brand-primary, 15%)` border, 10px radius) or a white card,
-number in `@brand-primary-dark` bold, caption in the small blue label style.
+Numbers like "76 total races": light-blue tile (`$brand-primary-very-light`,
+1px `rgba($brand-primary, 0.15)` border, 10px radius) or a white card,
+number in `$brand-primary-dark` bold, caption in the small blue label style.
 
 ## Member page specifics
 
@@ -198,11 +209,11 @@ number in `@brand-primary-dark` bold, caption in the small blue label style.
 
 Desktop (768px and up) is the reference design and must not change. Phones
 (under 768px) get their own rules, all in the **Phones** sections at the end
-of `mcrrc.less`, under `@media @phone` (`@phone: ~"(max-width: 767px)"`).
+of `site.scss`, under `@media #{$phone}` (767px and less).
 
-- `@screen-sm-min` is **2px** in this project's `variables.less`, so
-  `@media (min-width: @screen-sm-min)` (and `@screen-xs-max`, 1px) do
-  nothing — use `@phone` for phone rules.
+- `$screen-sm-min` is **2px** in `_tokens.scss`, so
+  `@media (min-width: $screen-sm-min)` (and `$screen-xs-max`, 1px) do
+  nothing — use `$phone` for phone rules.
 - On desktop `.container` keeps `min-width: 992px`. On phones the global
   rules lift it, and `col-sm-*` columns stack one per row (a column that also
   has `col-xs-N` keeps that width). `.table-responsive` scrolls sideways.
@@ -263,7 +274,7 @@ of `mcrrc.less`, under `@media @phone` (`@phone: ~"(max-width: 767px)"`).
 ## Checklist for restyling a page
 
 1. Add a page class to the root (`<div class="jumbotron my-page">`) and scope
-   all new LESS under it so other pages are untouched.
+   all new Sass under it so other pages are untouched.
 2. Sections → cards; titles → underlined card titles.
 3. Tabs → menu; buttons → `.mcrrc-btn`; pickers → `stats-year-select`.
 4. Tables → framed inside the card (rows unchanged for results lists).

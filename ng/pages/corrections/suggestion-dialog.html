@@ -5,14 +5,14 @@
 <ng-template #before let-key>@if (changed().get(key); as was) {<div class="crq-was">{{ was }}</div>}</ng-template>
 <ng-template #clock let-time="time" let-key="key" let-short="short">
     <div class="crq-time" [class.crq-changed]="changed().has(key)" [formGroup]="time">
-        <input type="number" min="0" class="form-control input-sm" formControlName="hours" placeholder="h">
+        <input type="number" min="0" class="form-control form-control-sm" formControlName="hours" placeholder="h">
         <span>:</span>
-        <input type="number" min="0" max="59" class="form-control input-sm" formControlName="minutes" placeholder="m">
+        <input type="number" min="0" max="59" class="form-control form-control-sm" formControlName="minutes" placeholder="m">
         <span>:</span>
-        <input type="number" min="0" max="59" class="form-control input-sm" formControlName="seconds" placeholder="s">
+        <input type="number" min="0" max="59" class="form-control form-control-sm" formControlName="seconds" placeholder="s">
         @if (!short) {
             <span>.</span>
-            <input type="number" min="0" max="99" class="form-control input-sm" formControlName="centiseconds" placeholder="cs">
+            <input type="number" min="0" max="99" class="form-control form-control-sm" formControlName="centiseconds" placeholder="cs">
         }
     </div>
     <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: key }" />
@@ -30,39 +30,39 @@
     <!-- ===== The race ===== -->
     <h4 class="crq-section">The race</h4>
     <div class="row">
-        <div class="col-sm-6 form-group">
+        <div class="col-md-6 form-group">
             <label for="crqName">Race name</label>
-            <input type="text" id="crqName" class="form-control input-sm" formControlName="racename" [maxlength]="MAX" [class.crq-changed]="changed().has('racename')">
+            <input type="text" id="crqName" class="form-control form-control-sm" formControlName="racename" [maxlength]="MAX" [class.crq-changed]="changed().has('racename')">
             <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: 'racename' }" />
         </div>
-        <div class="col-sm-6 form-group">
+        <div class="col-md-6 form-group">
             <label for="crqDate">Date</label>
-            <input type="date" id="crqDate" class="form-control input-sm" formControlName="racedate" [class.crq-changed]="changed().has('racedate')">
+            <input type="date" id="crqDate" class="form-control form-control-sm" formControlName="racedate" [class.crq-changed]="changed().has('racedate')">
             <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: 'racedate' }" />
         </div>
-        <div class="col-sm-6 form-group">
+        <div class="col-md-6 form-group">
             <label>Country</label>
             <div [class.crq-changed-select]="changed().has('country')">
                 <app-place-select kind="countries" minWidth="100%" [control]="form.controls.country" />
             </div>
             <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: 'country' }" />
         </div>
-        <div class="col-sm-6 form-group">
+        <div class="col-md-6 form-group">
             <label>State</label>
             <div [class.crq-changed-select]="changed().has('state')">
                 <app-place-select kind="states" minWidth="100%" clearable [control]="form.controls.state" />
             </div>
             <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: 'state' }" />
         </div>
-        <div class="col-sm-6 form-group">
+        <div class="col-md-6 form-group">
             <label for="crqDistance">Distance</label>
-            <input type="text" id="crqDistance" class="form-control input-sm" formControlName="distance" [maxlength]="MAX" [class.crq-changed]="changed().has('distance')"
+            <input type="text" id="crqDistance" class="form-control form-control-sm" formControlName="distance" [maxlength]="MAX" [class.crq-changed]="changed().has('distance')"
                 placeholder="5k, 5.2 miles, about 10k...">
             <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: 'distance' }" />
         </div>
-        <div class="col-sm-6 form-group">
+        <div class="col-md-6 form-group">
             <label for="crqSurface">Surface</label>
-            <select id="crqSurface" class="form-control input-sm" formControlName="surface" [class.crq-changed]="changed().has('surface')">
+            <select id="crqSurface" class="form-control form-control-sm" formControlName="surface" [class.crq-changed]="changed().has('surface')">
                 <option value=""></option>
                 @for (surface of SURFACES; track surface) {<option [value]="surface">{{ surface }}</option>}
             </select>
@@ -73,18 +73,18 @@
     <!-- ===== The result ===== -->
     <h4 class="crq-section">The result</h4>
     <div class="row">
-        <div class="col-sm-6 form-group">
+        <div class="col-md-6 form-group">
             <label>Time</label>
             <ng-container [ngTemplateOutlet]="clock" [ngTemplateOutletContext]="{ time: form.controls.time, key: 'time' }" />
         </div>
-        <div class="col-sm-12 form-group">
+        <div class="col-md-12 form-group">
             <label for="crqLink">Result link</label>
-            <input type="text" id="crqLink" class="form-control input-sm" formControlName="resultlink" [maxlength]="MAX" [class.crq-changed]="changed().has('resultlink')">
+            <input type="text" id="crqLink" class="form-control form-control-sm" formControlName="resultlink" [maxlength]="MAX" [class.crq-changed]="changed().has('resultlink')">
             <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: 'resultlink' }" />
         </div>
-        <div class="col-sm-12 form-group">
+        <div class="col-md-12 form-group">
             <label for="crqComments">Comments <small class="crq-count">{{ comments().length }}/{{ MAX }}</small></label>
-            <input type="text" id="crqComments" class="form-control input-sm" formControlName="comments" [maxlength]="MAX" [class.crq-changed]="changed().has('comments')">
+            <input type="text" id="crqComments" class="form-control form-control-sm" formControlName="comments" [maxlength]="MAX" [class.crq-changed]="changed().has('comments')">
             <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: 'comments' }" />
         </div>
     </div>
@@ -99,7 +99,7 @@
                         <td>{{ place.name }}</td>
                         @for (field of [place.rank, place.total]; track field) {
                             <td>
-                                <input type="number" min="1" class="form-control input-sm" [formControlName]="field" [class.crq-changed]="changed().has(field)"
+                                <input type="number" min="1" class="form-control form-control-sm" [formControlName]="field" [class.crq-changed]="changed().has(field)"
                                     [attr.aria-label]="place.name + ($first ? ' place' : ' out of')">
                                 <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: field }" />
                             </td>
@@ -124,7 +124,7 @@
                             <td>
                                 @if (leg.isTransition) {<span class="text-muted">—</span>}
                                 @else {
-                                    <input type="text" class="form-control input-sm" formControlName="distance" [maxlength]="MAX" [class.crq-changed]="changed().has(key + ':distance')"
+                                    <input type="text" class="form-control form-control-sm" formControlName="distance" [maxlength]="MAX" [class.crq-changed]="changed().has(key + ':distance')"
                                         [attr.aria-label]="leg.legName + ' distance'">
                                 }
                                 <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: key + ':distance' }" />
@@ -149,9 +149,9 @@
     @if (error()) {<div class="alert alert-danger crq-error">{{ error() }}</div>}
 </div>
 <div class="modal-footer">
-    @if (pending()) {<button type="button" class="btn btn-link text-danger pull-left" (click)="withdraw()" [disabled]="sending()">Withdraw request</button>}
+    @if (pending()) {<button type="button" class="btn btn-link float-start crq-withdraw" (click)="withdraw()" [disabled]="sending()">Withdraw request</button>}
     <!-- (the page then shows the request that got there first) -->
-    <button type="button" class="btn btn-default" (click)="close(blocked() ? 'stale' : undefined)">{{ blocked() ? 'Close' : 'Cancel' }}</button>
+    <button type="button" class="btn btn-secondary" (click)="close(blocked() ? 'stale' : undefined)">{{ blocked() ? 'Close' : 'Cancel' }}</button>
     {{ ' ' }}
     @if (invalid()) {<span class="text-danger crq-invalid">Some values are out of range.</span>{{ ' ' }}}
     <button type="button" class="btn btn-primary" (click)="send()" [disabled]="!canSend()">

@@ -31,7 +31,7 @@
         <div class="banner-search">
             <div class="banner-search-field">
                 <i class="fa fa-search"></i>
-                <input #search type="search" class="form-control input-sm" [value]="filter().text" (input)="narrow({ text: search.value })"
+                <input #search type="search" class="form-control form-control-sm" [value]="filter().text" (input)="narrow({ text: search.value })"
                     placeholder="Search by image name or member"
                     (keydown.escape)="narrow({ text: '' })">
                 @if (filter().text) {<button type="button" class="banner-search-clear"
@@ -100,7 +100,7 @@
                     </button>
                 </div>}
                 @if (renaming()[banner._id]; as rename) {<form class="banner-rename" (submit)="$event.preventDefault(); saveRename(banner, name.value)">
-                    <input #name type="text" class="form-control input-sm" [value]="rename.name" maxlength="80"
+                    <input #name type="text" class="form-control form-control-sm" [value]="rename.name" maxlength="80"
                         (keydown.escape)="setRename(banner, null)" aria-label="Banner name">
                     <span class="banner-rename-ext">.jpg</span>
                     <button type="submit" class="crf-chip crf-chip-primary" [disabled]="rename.busy">
@@ -134,11 +134,11 @@
                     @if (missingCredit(banner)) {<div class="banner-former-note banner-credit-note">
                         <i class="fa fa-camera"></i> No photo credit: add the photographer's name (a link is optional)
                     </div>}
-                    <input type="text" class="form-control input-sm" #credit [value]="banner.copyright.name || ''" (input)="setCredit(banner, { name: credit.value })" placeholder="Name">
-                    <input type="text" class="form-control input-sm" #link [value]="banner.copyright.url || ''" (input)="setCredit(banner, { url: link.value })" placeholder="URL">
+                    <input type="text" class="form-control form-control-sm" #credit [value]="banner.copyright.name || ''" (input)="setCredit(banner, { name: credit.value })" placeholder="Name">
+                    <input type="text" class="form-control form-control-sm" #link [value]="banner.copyright.url || ''" (input)="setCredit(banner, { url: link.value })" placeholder="URL">
                     <div class="banner-color-row">
                         <input #picker type="color" aria-label="Color" [value]="banner.copyright.color || ''" (input)="setCredit(banner, { color: picker.value })">
-                        <input type="text" class="form-control input-sm" #color [value]="banner.copyright.color || ''" (input)="setCredit(banner, { color: color.value })" placeholder="Color">
+                        <input type="text" class="form-control form-control-sm" #color [value]="banner.copyright.color || ''" (input)="setCredit(banner, { color: color.value })" placeholder="Color">
                     </div>
 
                 </div>

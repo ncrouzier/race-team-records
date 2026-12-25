@@ -490,8 +490,13 @@
         border-bottom: 1px solid rgba($brand-primary, 0.25);
         margin-bottom: 16px;
 
+        // (an empty first one: the tabs start one gap in)
+        &::before {
+            content: '';
+        }
+
         > li {
-            > a {
+            > .nav-link {
                 &:hover,
                 &:focus {
                     background: transparent;
@@ -500,9 +505,9 @@
                 }
             }
 
-            &.active > a,
-            &.active > a:hover,
-            &.active > a:focus {
+            > .nav-link.active,
+            > .nav-link.active:hover,
+            > .nav-link.active:focus {
                 border: 0;
                 border-bottom: 3px solid $brand-primary;
                 background: transparent;

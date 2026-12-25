@@ -1,10 +1,10 @@
 <div class="jumbotron">
     <div class="row">
-        <div class="col-sm-12">
+        <div class="col-md-12">
             @if (member(); as member) {
                 <div class="detailscontainer">
-                    <div class="row text-center member-page-header" [appMemberHeader]="member" (edited)="reload()"></div>
-                    <div class="row text-center member-navigation-buttons" [appMemberTabs]="member" active="volunteer-jobs"></div>
+                    <div class="wide-line text-center member-page-header" [appMemberHeader]="member" (edited)="reload()"></div>
+                    <div class="wide-line text-center member-navigation-buttons" [appMemberTabs]="member" active="volunteer-jobs"></div>
 
                     @if (failed()) {
                         <div class="alert alert-danger">Could not load the volunteer jobs. Try again in a moment.</div>
@@ -20,7 +20,7 @@
                             <div class="member-volunteer-filters">
                                 <label>
                                     Year
-                                    <select #field class="form-control input-sm" (change)="pickYear(field.value)">
+                                    <select #field class="form-control form-control-sm" (change)="pickYear(field.value)">
                                         <option value="" [selected]="year() === null">All</option>
                                         @for (one of years(); track one) {<option [value]="one" [selected]="one === year()">{{ one }}</option>}
                                     </select>

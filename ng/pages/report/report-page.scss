@@ -8,11 +8,6 @@
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-
-        &::before,
-        &::after {
-            display: none;
-        }
     }
 
     .report-subtitle {

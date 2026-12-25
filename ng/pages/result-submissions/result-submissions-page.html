@@ -150,7 +150,7 @@
 
                     @if (dismissing() === s._id) {
                         <form class="crq-dismiss" (submit)="dismiss($event, s, reason.value)">
-                            <input #reason type="text" class="form-control input-sm" placeholder="Reason (optional, for your records)" maxlength="1000">
+                            <input #reason type="text" class="form-control form-control-sm" placeholder="Reason (optional, for your records)" maxlength="1000">
                             <button type="submit" class="mcrrc-btn is-danger">Dismiss</button>
                             <button type="button" class="mcrrc-btn" (click)="dismissing.set(null)">Cancel</button>
                         </form>

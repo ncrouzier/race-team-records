@@ -1,4 +1,4 @@
-<div class="jumbotron ">
+<div class="jumbotron">
 
     @if (reviewYear && known() && !me()) {
     <div class="feed-card yir-promo">
@@ -32,7 +32,7 @@
         </a>}
         <div class="feed-card-body">
             <div class="row dashboard-grid">
-                <div class="col-sm-4 dashboard-col">
+                <div class="col-md-4 dashboard-col">
                     <div class="dashboard-section-title"><i class="fa fa-flag-checkered"></i> Latest Race</div>
                     @if (latest(); as latest) {
                     <div class="dashboard-section-body">
@@ -54,11 +54,11 @@
                 </div>
 
                 @if (check(); as check) {
-                <div class="col-sm-8 dashboard-col">
+                <div class="col-md-8 dashboard-col">
                     <div class="dashboard-section-title"><i class="fa fa-check-square-o"></i> {{ year }}
                         Requirements</div>
                     <div class="row dashboard-section-body">
-                        <div class="col-sm-6 requirement-block" [class]="check.meetsRaces ? 'requirement-met' : 'requirement-unmet'">
+                        <div class="col-md-6 requirement-block" [class]="check.meetsRaces ? 'requirement-met' : 'requirement-unmet'">
                             <div class="requirement-icon">
                                 <i class="fa" [class]="check.meetsRaces ? 'fa-check-circle' : 'fa-circle-o'"></i>
                             </div>
@@ -73,7 +73,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-sm-6 requirement-block" [class]="check.meetsAgeGrade ? 'requirement-met' : 'requirement-unmet'">
+                        <div class="col-md-6 requirement-block" [class]="check.meetsAgeGrade ? 'requirement-met' : 'requirement-unmet'">
                             <div class="requirement-icon">
                                 <i class="fa" [class]="check.meetsAgeGrade ? 'fa-check-circle' : 'fa-circle-o'"></i>
                             </div>
@@ -93,7 +93,7 @@
                             </div>
                         </div>
                         <!-- On the team before 2027, in 2027: next year's standard -->
-                        @if (check.inTransition) {<div class="col-xs-12 requirement-next" [class.requirement-next-met]="check.next.meetsAgeGrade">
+                        @if (check.inTransition) {<div class="col-12 requirement-next" [class.requirement-next-met]="check.next.meetsAgeGrade">
                             <i class="fa fa-info-circle"></i>
                             From {{ check.next.firstYear }} the standard is
                             {{ describe(check.next.standardRules) }}.
@@ -137,12 +137,12 @@
     }
 
     <div class="row">
-        <div class="col-md-12">
+        <div class="col-lg-12">
             <app-on-this-day />
         </div>
     </div>
     <div class="row">
-        <div class="col-md-12">
+        <div class="col-lg-12">
             <div class="feed-card feed-card-races">
                 <div class="feed-card-header">
                     <h4>
@@ -157,7 +157,7 @@
         </div>
     </div>
     <div class="row">
-        <div class="col-md-6">
+        <div class="col-lg-6">
             <div class="feed-card feed-card-compact">
                 <div class="feed-card-header">
                     <h4><i class="fa fa-trophy"></i> The team's latest achievements</h4>
@@ -185,7 +185,7 @@
                                     <li>
                                         @switch (feat.kind) {
                                             @case ('pb') {<span>🧨 New {{ one.race.racetype.name }} ({{ one.race.racetype.surface }}) PR of <span class="time bold">{{ timeText(feat.value.time!) }}</span>.</span>}
-                                            @case ('racecount') {<span><i class=" fa fa-hashtag"></i> {{ feat.value.raceCount }}{{ ordinalSuffix(feat.value.raceCount!) }} race with the team. </span>}
+                                            @case ('racecount') {<span><i class="fa fa-hashtag"></i> {{ feat.value.raceCount }}{{ ordinalSuffix(feat.value.raceCount!) }} race with the team. </span>}
                                             @case ('agegrade') {<span>🎖️ New age grade best of <span class="bold">{{ feat.value.agegrade }}%</span>.</span>}
                                             @case ('teamrecord') {<span>🔥 New {{ feat.category }} {{ feat.value.sex }} team record of <span class="time bold">{{ timeText(feat.value.time!) }}</span> for {{ one.race.racetype.name }} ({{ one.race.racetype.surface }}).</span>}
                                         }
@@ -206,7 +206,7 @@
                 <app-feed-pager [paging]="achievedPaging" />
             </div>
         </div>
-        <div class="col-md-6">
+        <div class="col-lg-6">
             <div class="feed-card">
                 <div class="feed-card-header">
                     <h4><i class="fa fa-exchange"></i> Latest Ins &amp; Outs <small>(last 60 days)</small></h4>

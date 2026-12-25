@@ -19,12 +19,14 @@
               "ng/styles/vendor/select2.css",
               "ng/styles/vendor/select2-override.css",
               "ng/styles/vendor/small-parts.css",
-              "ng/styles/vendor/bootstrap.css",
+              "ng/styles/bootstrap.scss",
+              "ng/styles/theme.scss",
               "ng/styles/site.scss",
               "node_modules/nouislider/dist/nouislider.min.css"
             ],
             "stylePreprocessorOptions": {
-              "includePaths": ["ng/styles"]
+              "includePaths": ["ng/styles", "node_modules"],
+              "sass": { "silenceDeprecations": ["import", "global-builtin", "color-functions", "if-function"] }
             },
             "outputPath": { "base": "public/dist/ng", "browser": "" },
             "outputHashing": "none"

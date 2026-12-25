@@ -67,14 +67,14 @@
                 <!-- Edit mode -->
                 @if (fields(); as fields) {<div class="crf-edit-form" [formGroup]="fields">
                     <div class="row">
-                        <div class="col-sm-8">
+                        <div class="col-md-8">
                             <div class="form-group">
                                 <label class="crf-edit-label">Title <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control input-sm" formControlName="title"
+                                <input type="text" class="form-control form-control-sm" formControlName="title"
                                     placeholder="Form title">
                             </div>
                         </div>
-                        <div class="col-sm-4">
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <label class="crf-edit-label">Status</label>
                                 <div style="display:flex; gap:6px;">
@@ -93,7 +93,7 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-sm-12">
+                        <div class="col-md-12">
                             <div class="form-group">
                                 <label class="crf-edit-label">Existing Race <span
                                         class="text-muted">(optional)</span></label>
@@ -109,24 +109,24 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-sm-4">
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <label class="crf-edit-label">Race name</label>
-                                <input type="text" class="form-control input-sm" formControlName="racename"
+                                <input type="text" class="form-control form-control-sm" formControlName="racename"
                                     placeholder="e.g. Cherry Blossom 10M">
                             </div>
                         </div>
-                        <div class="col-sm-4">
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <label class="crf-edit-label">Race date</label>
-                                <input type="date" class="form-control input-sm" formControlName="racedate">
+                                <input type="date" class="form-control form-control-sm" formControlName="racedate">
                             </div>
                         </div>
-                        <div class="col-sm-4">
+                        <div class="col-md-4">
                             <label class="crf-edit-label">Race Type <span class="text-muted"></span></label>
                             @if (!raceTypes()) {<span class="text-muted"><i class="fa fa-spinner fa-spin"></i>
                                 Loading…</span>}
-                            @if (raceTypes()) {<select class="form-control input-sm"
+                            @if (raceTypes()) {<select class="form-control form-control-sm"
                                 formControlName="racetypeId">
                                 <option value="">— No age grade calculation —</option>
                                 @for (type of raceTypes(); track type._id) {<option [value]="type._id">{{ type.name }} ({{ type.surface }})</option>}
@@ -136,7 +136,7 @@
 
                     <div class="form-group">
                         <label class="crf-edit-label">Description (HTML allowed)</label>
-                        <textarea class="form-control input-sm" formControlName="description" rows="3"
+                        <textarea class="form-control form-control-sm" formControlName="description" rows="3"
                             placeholder="Optional notes for members… (HTML allowed)"></textarea>
                     </div>
 
@@ -145,7 +145,7 @@
                         <label class="crf-edit-label"><i class="fa fa-clock-o"></i> Closes at <span
                                 class="text-muted">(optional — Eastern Time)</span></label>
                         <div style="display:flex; gap:6px; align-items:center;">
-                            <input type="datetime-local" class="form-control input-sm" formControlName="closesAt">
+                            <input type="datetime-local" class="form-control form-control-sm" formControlName="closesAt">
                             @if (fields.value.closesAt) {<button class="crf-chip crf-chip-ghost"
                                 (click)="fields.controls.closesAt.setValue('')" appTooltip="Clear deadline" type="button">
                                 <i class="fa fa-times"></i>
@@ -155,25 +155,25 @@
                     <div class="form-group">
                         <label class="crf-edit-label">Form URL ID</label>
                         <div class="input-group input-group-sm">
-                            <span class="input-group-addon" style="font-size:12px; color:#888;">/form/</span>
+                            <span class="input-group-text" style="font-size:12px; color:#888;">/form/</span>
                             <input type="text" class="form-control" formControlName="uniqueId"
                                 #uniqueId (input)="typeId(uniqueId.value)" style="font-family: monospace;">
                         </div>
-                        <p class="help-block" style="font-size: 11px; margin-top: 4px;">Only lowercase letters, numbers,
+                        <p class="form-text" style="font-size: 11px; margin-top: 4px;">Only lowercase letters, numbers,
                             and hyphens.</p>
                     </div>
 
                     <div class="form-group">
                         <label class="crf-edit-label"><i class="fa fa-image"></i> Banner Image URL <span
                                 class="text-muted">(optional — full-screen background on the signup page)</span></label>
-                        <input type="url" class="form-control input-sm" formControlName="bannerImageUrl"
+                        <input type="url" class="form-control form-control-sm" formControlName="bannerImageUrl"
                             placeholder="https://…">
                     </div>
                     <div class="form-group">
                         <label class="crf-edit-label"><i class="fa fa-history"></i> Look back <span
                                 class="text-muted">(how far back a member's own results can be pulled from, in
                                 months)</span></label>
-                        <input type="number" class="form-control input-sm" style="max-width: 120px;"
+                        <input type="number" class="form-control form-control-sm" style="max-width: 120px;"
                             formControlName="resultsLookbackMonths" min="1" placeholder="6">
                     </div>
                     @if (saveError()) {<div class="alert alert-danger" style="margin-bottom: 8px;">{{ saveError() }}</div>}
@@ -314,11 +314,11 @@
                 <div class="feed-card-header-row">
                     <span><i class="fa fa-table"></i> Responses ({{ responses().length }})</span>
                     <div class="crf-responses-toolbar">
-                        <input type="text" class="form-control input-sm crf-toolbar-search"
+                        <input type="text" class="form-control form-control-sm crf-toolbar-search"
                             #query (input)="search.set(query.value)" placeholder="Search by name or race…">
                         <div class="crf-toolbar-sort">
                             <label class="crf-sort-label">Sort:</label>
-                            <select class="form-control input-sm crf-sort-select" #sort [value]="method()" (change)="sortBy(sort.value)">
+                            <select class="form-control form-control-sm crf-sort-select" #sort [value]="method()" (change)="sortBy(sort.value)">
                                 @for (one of methods; track one.id) {<option [value]="one.id" [selected]="one.id === method()">{{ one.label }}</option>}
                             </select>
                             @if (method() === 'random') {<button class="crf-chip crf-chip-ghost crf-reroll-btn" (click)="reroll()"
@@ -358,7 +358,7 @@
                             @if (formData.race?.linkedRace) {<th class="text-center">Actual Time</th>}
                             @if (formData.race?.linkedRace) {<th class="text-center">Actual AG%</th>}
                             <th class="text-center"><i class="fa fa-comment" style="color:#aaa;"></i></th>
-                            <th class="pc-sortable crf-th-sortable text-right" (click)="sortByColumn('submitted')">Submitted <i
+                            <th class="pc-sortable crf-th-sortable text-end" (click)="sortByColumn('submitted')">Submitted <i
                                     class="fa" [class]="iconOf('submitted')"></i></th>
                             <th></th>
                         </tr>
@@ -459,7 +459,7 @@
                                     appTooltip="{{ r.comments }}" tooltipClass="crf-comment-tooltip"></i>}
                                 @if (!r.comments) {<span class="text-muted">—</span>}
                             </td>
-                            <td class="crf-td-num text-right crf-td-submitted pc-detail" data-label="Sent">
+                            <td class="crf-td-num text-end crf-td-submitted pc-detail" data-label="Sent">
                                 @if (r.submittedAt) {<span>{{ r.submittedAt | date:'M/d/yy' }}<br><span
                                         class="crf-submitted-time">{{ r.submittedAt | date:'h:mm a' }}</span></span>}
                                 @if (!r.submittedAt) {<span class="text-muted">—</span>}

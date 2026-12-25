@@ -1,23 +1,6 @@
-.navbar-collapse.collapse {
-    @media (min-width: 768px) {
-        display: block !important;
-        visibility: visible !important;
-        height: auto !important;
-        padding-bottom: 0;
-        overflow: visible !important;
-        padding-right: 0px;
-        padding-left: 0px;
-    }
-}
-
+// (the account's menu, at the other end)
 .nav-submit-admin {
-    @media (min-width: 768px) {
-        float: right;
-    }
-
-    @media (max-width: 768px) {
-        float: left;
-    }
+    margin-left: auto;
 }
 
 // Navbar item that is both a link and a menu: the name goes to the page,

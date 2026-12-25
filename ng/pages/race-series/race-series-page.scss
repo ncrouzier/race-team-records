@@ -13,7 +13,12 @@
     // To review / All series / Ungrouped / Possible merges as a menu
     .rs-tabs {
         @include site-menu-tabs-row;
-        margin-top: 12px
+        margin-top: 12px;
+
+        // (an empty first one: the tabs start one gap in)
+        &::before {
+            content: '';
+        }
     }
 
     .rs-toolbar {

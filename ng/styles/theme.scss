@@ -1,0 +1,959 @@
+// The site's look on Bootstrap 5, where bootstrap.scss has no setting for it.
+// After Bootstrap, before the site's own styles (site.scss).
+@use 'tokens' as *;
+
+// ==================== Text ====================
+
+body {
+    overflow-wrap: normal;
+}
+
+h1,
+h2,
+h3 {
+    margin-top: 21px;
+}
+
+h4,
+h5,
+h6 {
+    margin-top: 10.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    small {
+        font-weight: normal;
+        line-height: 1;
+        color: #999;
+    }
+}
+
+h1 small,
+h2 small,
+h3 small {
+    font-size: 65%;
+}
+
+h4 small,
+h5 small,
+h6 small {
+    font-size: 75%;
+}
+
+// (also after a click, unlike Bootstrap's)
+@mixin focus-ring {
+    outline: 5px auto -webkit-focus-ring-color;
+    outline-offset: -2px;
+}
+
+a:hover {
+    color: #00526e;
+}
+
+a:focus {
+    @include focus-ring;
+    color: #00526e;
+    text-decoration: underline;
+}
+
+dl {
+    margin-bottom: 21px;
+}
+
+dd {
+    margin-bottom: 0;
+}
+
+code {
+    padding: 2px 4px;
+    background-color: #f9f2f4;
+}
+
+pre {
+    padding: 10px;
+    margin-bottom: 10.5px;
+    font-size: 14px;
+    color: #333;
+    word-break: break-all;
+    background-color: #f5f5f5;
+    border: 1px solid #ccc;
+}
+
+iframe {
+    border: 2px inset;
+}
+
+kbd {
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+
+ul,
+ol {
+    margin-bottom: 10.5px;
+    padding-left: 40px;
+}
+
+// The big grey-blue box around most pages
+.jumbotron {
+    padding: 48px 60px;
+    margin-bottom: 30px;
+
+    h1 {
+        font-size: 68px;
+    }
+
+    p {
+        margin-bottom: 15px;
+        font-size: 23px;
+        font-weight: 200;
+    }
+}
+
+// As wide as a row of columns, without columns in it
+.wide-line {
+    display: flow-root;
+    margin-right: -15px;
+    margin-left: -15px;
+}
+
+// Columns as tall as what is in them, not as the tallest of the row (a row that
+// wants them equal: align-items: stretch). An empty one still takes its place.
+.row {
+    align-items: flex-start;
+
+    > * {
+        min-height: 1px;
+    }
+}
+
+// On a phone the columns are one under the other: plain blocks, whose margins
+// meet. (Rows with columns for phones, .col-6..., stay as they are.)
+@media #{$phone} {
+    .row:where(:not(:has(> .col-4, > .col-6))) {
+        display: flow-root;
+    }
+}
+
+// (on its line, not in the middle of it)
+svg {
+    vertical-align: baseline;
+}
+
+// ==================== Tables ====================
+
+td,
+th {
+    padding: 0;
+}
+
+table {
+    font-size: 12px;
+}
+
+// Instead of Bootstrap's own tables, which colour every cell: here a row or a
+// cell can have a colour of the site's (.is-mine, .text-muted...). The names
+// are Bootstrap's.
+.table {
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 21px;
+
+    .table {
+        background-color: #fff;
+    }
+
+    > thead,
+    > tbody,
+    > tfoot {
+        > tr > th,
+        > tr > td {
+            padding: 8px;
+            line-height: 1.4;
+            vertical-align: top;
+            border-top: 1px solid $table-border-color;
+        }
+    }
+
+    > thead > tr > th {
+        vertical-align: bottom;
+        border-bottom: 2px solid $table-border-color;
+    }
+
+    > thead:first-child > tr:first-child > th {
+        border-top: 0;
+    }
+
+    > tbody + tbody {
+        border-top: 2px solid $table-border-color;
+    }
+}
+
+.table-sm {
+    > thead,
+    > tbody,
+    > tfoot {
+        > tr > th,
+        > tr > td {
+            padding: 5px;
+        }
+    }
+}
+
+.table-bordered {
+    border: 1px solid $table-border-color;
+
+    > thead,
+    > tbody,
+    > tfoot {
+        > tr > th,
+        > tr > td {
+            border: 1px solid $table-border-color;
+        }
+    }
+
+    > thead > tr > th {
+        border-bottom-width: 2px;
+    }
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) {
+    background-color: #f9f9f9;
+}
+
+.table-hover > tbody > tr:hover {
+    background-color: #f5f5f5;
+}
+
+@mixin row-colour($name, $colour, $hover) {
+    .table > tbody > tr.table-#{$name} > td {
+        background-color: $colour;
+    }
+
+    .table-hover > tbody > tr.table-#{$name}:hover > td {
+        background-color: $hover;
+    }
+}
+
+@include row-colour(success, #dff0d8, #d0e9c6);
+@include row-colour(info, #d9edf7, #c4e3f3);
+
+.table-responsive {
+    overflow-x: auto;
+    min-height: 0.01%;
+}
+
+// ==================== Forms ====================
+
+input,
+button,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button:disabled {
+    cursor: default;
+}
+
+label {
+    max-width: 100%;
+    margin-bottom: 5px;
+    font-size: 12px;
+    font-weight: normal;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-control {
+    height: 39px;
+
+    &:focus {
+        box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(102, 175, 233, 0.6);
+    }
+
+    &[readonly] {
+        background-color: #eee;
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+    }
+}
+
+.form-control-sm,
+.input-group-sm > .form-control {
+    height: 36px;
+    min-height: 0;
+    line-height: 1.5;
+}
+
+textarea {
+    resize: both;
+
+    &.form-control {
+        height: auto;
+    }
+}
+
+// The browser's own room around the parts of a date, a colour and a number
+::-webkit-datetime-edit-fields-wrapper,
+::-webkit-datetime-edit-text,
+::-webkit-datetime-edit-minute-field,
+::-webkit-datetime-edit-hour-field,
+::-webkit-datetime-edit-day-field,
+::-webkit-datetime-edit-month-field,
+::-webkit-datetime-edit-year-field,
+::-webkit-color-swatch-wrapper {
+    padding: revert;
+}
+
+::-webkit-inner-spin-button {
+    height: revert;
+}
+
+::file-selector-button {
+    font: revert;
+}
+
+// The browser's own arrow
+select.form-control {
+    appearance: auto;
+}
+
+.form-text {
+    display: block;
+    margin-bottom: 10px;
+}
+
+.checkbox,
+.radio {
+    position: relative;
+    display: block;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+
+    + .checkbox,
+    + .radio {
+        margin-top: -5px;
+    }
+
+    label {
+        min-height: 21px;
+        padding-left: 20px;
+        margin-bottom: 0;
+        cursor: pointer;
+    }
+}
+
+.checkbox-inline {
+    position: relative;
+    display: inline-block;
+    padding-left: 20px;
+    margin-bottom: 0;
+    vertical-align: middle;
+    cursor: pointer;
+
+    + .checkbox-inline {
+        margin-left: 10px;
+    }
+}
+
+input[type='radio'],
+input[type='checkbox'] {
+    margin: 1px 0 0;
+    line-height: normal;
+}
+
+.checkbox input[type='checkbox'],
+.checkbox-inline input[type='checkbox'],
+.radio input[type='radio'] {
+    position: absolute;
+    margin-left: -20px;
+}
+
+input[type='file']:focus {
+    @include focus-ring;
+}
+
+input[type='radio'],
+input[type='checkbox'] {
+    &:focus {
+        @include focus-ring;
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+    }
+}
+
+.btn-group {
+    flex-wrap: wrap;
+}
+
+// The field, its buttons and its label touch: square corners between them
+.input-group,
+.btn-group {
+    > .form-control:not(:first-child),
+    > .btn:not(:first-child):not(.dropdown-toggle),
+    > .input-group-text:not(:first-child) {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+
+    > .form-control:not(:last-child),
+    > .btn:not(:last-child):not(.dropdown-toggle),
+    > .input-group-text:not(:last-child) {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+}
+
+.input-group-text {
+    line-height: 1;
+
+    &:first-child {
+        border-right: 0;
+    }
+
+    .input-group-sm > & {
+        line-height: 1.5;
+    }
+}
+
+.form-inline {
+    .input-group {
+        display: inline-flex;
+        width: auto;
+        vertical-align: middle;
+    }
+
+    .form-group {
+        display: inline-block;
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .form-control {
+        display: inline-block;
+        width: auto;
+        vertical-align: middle;
+    }
+
+    .form-label {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+}
+
+// Something to correct in a form
+.has-error {
+    .form-label,
+    .form-text,
+    .checkbox,
+    .checkbox-inline,
+    .radio {
+        color: $brand-danger;
+    }
+
+    .form-control {
+        border-color: $brand-danger;
+
+        &:focus {
+            border-color: #d32a0e;
+            box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 6px #f79483;
+        }
+    }
+}
+
+// ==================== Buttons ====================
+
+.btn {
+    &:focus {
+        @include focus-ring;
+        text-decoration: none;
+
+        &:not(:focus-visible) {
+            @include focus-ring;
+        }
+    }
+
+    // (Bootstrap would leave it without a cursor and without a tooltip)
+    &:disabled {
+        pointer-events: auto;
+        cursor: not-allowed;
+    }
+}
+
+// Darker under the pointer; darker still, with a darker edge, once clicked
+@mixin btn-colors($text, $edge, $dark, $dark-edge, $focus-edge, $darker: $dark-edge) {
+    --bs-btn-color: #{$text};
+    --bs-btn-border-color: #{$edge};
+    --bs-btn-hover-color: #{$text};
+    --bs-btn-hover-bg: #{$dark};
+    --bs-btn-hover-border-color: #{$dark-edge};
+    --bs-btn-active-color: #{$text};
+    --bs-btn-active-bg: #{$dark};
+    --bs-btn-active-border-color: #{$dark-edge};
+    --bs-btn-disabled-color: #{$text};
+    --bs-btn-disabled-border-color: #{$edge};
+
+    &:focus:not(:disabled) {
+        color: $text;
+        background-color: $dark;
+        border-color: $focus-edge;
+    }
+
+    &.active:hover,
+    &.active:focus:not(:disabled) {
+        background-color: $darker;
+        border-color: $focus-edge;
+    }
+}
+
+.btn-secondary {
+    @include btn-colors(#333, #ccc, #cecece, #adadad, #8c8c8c, #bcbcbc);
+}
+
+.btn-primary {
+    @include btn-colors(#fff, #0079a1, #006687, #004b63, #001921);
+}
+
+.btn-success {
+    @include btn-colors(#fff, #3c9a5f, #358753, #2b6e44, #183e26);
+}
+
+.btn-info {
+    @include btn-colors(#fff, #46b8da, #31b0d5, #269abc, #1b6d85);
+}
+
+.btn-danger {
+    @include btn-colors(#fff, #ea2f10, #d32a0e, #b1240c, #731708);
+}
+
+.btn-sm,
+.btn-group-sm > .btn {
+    line-height: 1.5;
+}
+
+.btn-link {
+    box-shadow: none;
+
+    &:focus {
+        color: #00526e;
+        text-decoration: underline;
+    }
+}
+
+.btn-lg {
+    line-height: 1.3333333;
+}
+
+.btn-xs,
+.btn-group-xs > .btn {
+    padding: 4px 6px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+// The "x" that closes a dialog or a message, as a letter
+.btn-close {
+    float: right;
+    width: auto;
+    height: auto;
+    padding: 0;
+    font-size: 22.5px;
+    font-weight: bold;
+    line-height: 1;
+    color: #fff;
+    background: transparent;
+    opacity: 0.4;
+
+    &:hover,
+    &:focus {
+        color: #fff;
+        box-shadow: none;
+        opacity: 1;
+    }
+
+    .modal-header & {
+        margin: -2px 0 0;
+        padding: 0;
+    }
+
+    .modal &,
+    .card & {
+        color: $gray-darker;
+    }
+}
+
+// (each as wide as its name, not sharing the width out)
+.btn-group > .btn {
+    flex: 0 1 auto;
+}
+
+// ==================== Menus and tabs ====================
+
+// The small triangle after a menu's name (Bootstrap would put it after
+// everything that opens a menu)
+.caret {
+    display: inline-block;
+    width: 0;
+    height: 0;
+    margin-left: 2px;
+    vertical-align: middle;
+    border-top: 4px solid;
+    border-right: 4px solid transparent;
+    border-left: 4px solid transparent;
+
+    .btn & {
+        margin-left: 0;
+    }
+}
+
+.dropdown-toggle:focus,
+.btn.dropdown-toggle:focus:not(:focus-visible),
+.btn.dropdown-toggle:focus {
+    outline: 0;
+}
+
+a.dropdown-toggle {
+    white-space: inherit;
+}
+
+.dropdown-menu {
+    top: 100%;
+    left: 0;
+
+    > li > .dropdown-item {
+        clear: both;
+        padding: 12px 15px;
+        font-weight: normal;
+        line-height: 1.4;
+        color: #555;
+
+        &:hover,
+        &:focus {
+            color: #262626;
+        }
+
+        &:focus {
+            @include focus-ring;
+            background-color: #eee;
+        }
+
+        &.active {
+            outline: 0;
+            color: #fff;
+            background-color: $brand-primary;
+        }
+    }
+
+    // Opened by a class on what holds it (ng/frame/dropdown.ts)
+    .show > & {
+        display: block;
+    }
+}
+
+.dropdown-item {
+    font-weight: inherit;
+}
+
+.dropdown-menu-end {
+    right: 0;
+    left: auto;
+}
+
+.nav-tabs {
+    .nav-link.active {
+        cursor: default;
+
+        &:hover {
+            border-bottom-color: transparent;
+        }
+    }
+
+    > li > .nav-link {
+        margin-right: 2px;
+        margin-bottom: 0;
+    }
+
+    > li {
+        margin-bottom: -1px;
+    }
+}
+
+.navbar-collapse {
+    align-items: flex-start;
+}
+
+.navbar {
+    min-height: 45px;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 300;
+    background-color: $brand-primary;
+
+    .nav-link {
+        padding: 12px 15px;
+        line-height: 21px;
+        color: #fff;
+
+        &:hover,
+        &:focus,
+        &.active {
+            color: #fff;
+            background-color: $brand-primary-dark;
+        }
+    }
+
+    .show > .nav-link {
+        color: #fff;
+        background-color: $brand-primary-dark;
+    }
+
+    .dropdown-menu {
+        border: 0;
+        background-color: $brand-primary;
+    }
+
+    .dropdown-menu > li > .dropdown-item {
+        font-size: 13px;
+        font-weight: 300;
+        color: #fff;
+
+        &:hover,
+        &.active {
+            background-color: $brand-primary-dark;
+        }
+
+        &:focus:not(.active) {
+            background-color: transparent;
+        }
+
+    }
+}
+
+// Page numbers
+.pagination {
+    display: inline-block;
+    margin: 21px 0;
+    font-size: 12px;
+    font-weight: 300;
+    color: #999;
+}
+
+.page-item {
+    float: left;
+}
+
+.page-link {
+    border-radius: 3px;
+
+    &:hover {
+        text-decoration: none;
+    }
+
+    &:focus {
+        @include focus-ring;
+        text-decoration: none;
+    }
+
+    .active > & {
+        cursor: default;
+    }
+
+    .disabled > & {
+        pointer-events: auto;
+        cursor: not-allowed;
+    }
+}
+
+// ==================== Tooltips ====================
+
+// The site's own (ng/shared/tooltip.ts): Bootstrap's need its script to place
+// them. The side it is on is a class: top, right, bottom or left.
+.tooltip {
+    position: absolute;
+    z-index: 1070;
+    display: block;
+    font-family: $font-family-sans-serif;
+    font-size: 12px;
+    font-weight: normal;
+    line-height: 1.4;
+    text-align: start;
+    white-space: normal;
+    opacity: 0;
+
+    &.top {
+        padding: 5px 0;
+        margin-top: -3px;
+    }
+
+    &.right {
+        padding: 0 5px;
+        margin-left: 3px;
+    }
+
+    &.bottom {
+        padding: 5px 0;
+        margin-top: 3px;
+    }
+
+    &.left {
+        padding: 0 5px;
+        margin-left: -3px;
+    }
+}
+
+.tooltip-inner {
+    padding: 3px 8px;
+    color: #fff;
+    background-color: #333;
+}
+
+.tooltip-arrow {
+    position: absolute;
+    width: 0;
+    height: 0;
+    border: 5px solid transparent;
+
+    .top > & {
+        bottom: 0;
+        left: 50%;
+        margin-left: -5px;
+        border-bottom: 0;
+        border-top-color: #333;
+    }
+
+    .right > & {
+        top: 50%;
+        left: 0;
+        margin-top: -5px;
+        border-left: 0;
+        border-right-color: #333;
+    }
+
+    .bottom > & {
+        top: 0;
+        left: 50%;
+        margin-left: -5px;
+        border-top: 0;
+        border-bottom-color: #333;
+    }
+
+    .left > & {
+        top: 50%;
+        right: 0;
+        margin-top: -5px;
+        border-right: 0;
+        border-left-color: #333;
+    }
+}
+
+// ==================== Dialogs, messages, cards ====================
+
+.badge {
+    display: inline;
+    padding: 0.2em 1em 0.3em;
+}
+
+.text-bg-secondary {
+    color: #333 !important;
+}
+
+.list-group {
+    margin-bottom: 20px;
+    font-size: 12px;
+    font-weight: 300;
+}
+
+.list-group-item {
+    margin-bottom: -1px;
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+
+    + .list-group-item {
+        border-top-width: 1px;
+    }
+}
+
+.modal-header {
+    display: block;
+}
+
+.modal-title {
+    margin: 0;
+}
+
+.modal-footer {
+    display: block;
+    padding: 20px;
+    text-align: right;
+
+    > * {
+        margin: 0;
+    }
+
+    > .btn + .btn {
+        margin-left: 5px;
+    }
+}
+
+.alert {
+    font-size: 12px;
+    font-weight: 300;
+    color: #fff;
+}
+
+.alert-success {
+    background-color: $brand-success;
+    border-color: #3c9a5f;
+}
+
+.alert-info {
+    background-color: #5bc0de;
+    border-color: #3db5d8;
+}
+
+.alert-warning {
+    background-color: $brand-warning;
+    border-color: #d08002;
+}
+
+.alert-danger {
+    background-color: $brand-danger;
+    border-color: #ea2f10;
+}
+
+.card {
+    margin-bottom: 21px;
+    color: inherit;
+    overflow-wrap: normal;
+}
+
+.card-body {
+    flex: none;
+}
+
+.progress {
+    margin-bottom: 21px;
+    padding: 2px;
+    border: 1px solid #ccc;
+}
+
+.progress-bar {
+    justify-content: flex-start;
+    line-height: 21px;
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+}

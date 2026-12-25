@@ -37,8 +37,8 @@
 .birthdays-panel {
     margin-bottom: 25px;
 
-    .panel {
-        .panel-body {
+    .card {
+        .card-body {
             padding: 20px;
 
             .birthdays-list {
@@ -74,8 +74,8 @@
 .age-distribution-panel {
     margin-bottom: 25px;
 
-    .panel {
-        .panel-heading {
+    .card {
+        .card-header {
             .age-bucket-selector {
                 label {
                     color: $gray-dark;
@@ -93,7 +93,7 @@
             }
         }
 
-        .panel-body {
+        .card-body {
             padding: 20px;
         }
     }
@@ -186,7 +186,7 @@
     }
 
     .birthdays-panel {
-        .panel-body {
+        .card-body {
             padding: 15px;
 
             .birthdays-list {
@@ -228,7 +228,7 @@
 // ---------- Members and Participation stats ----------
 @media #{$phone} {
     // A birthday: the gift, the name, then the age and day on the right
-    .birthdays-panel .panel-body .birthdays-list .birthday-item {
+    .birthdays-panel .card-body .birthdays-list .birthday-item {
         flex-direction: row;
         flex-wrap: wrap;
         align-items: baseline;

@@ -57,11 +57,11 @@
 
         <!-- Calculate vs. browse -->
         <ul class="nav nav-tabs ag-tabs" appTabRow>
-            <li [class.active]="tab() === 'calculator'">
-                <a href="" (click)="tab.set('calculator'); $event.preventDefault()"><i class="fa fa-calculator"></i> Calculate my age grade</a>
+            <li class="nav-item">
+                <a class="nav-link" [class.active]="tab() === 'calculator'" href="" (click)="tab.set('calculator'); $event.preventDefault()"><i class="fa fa-calculator"></i> Calculate my age grade</a>
             </li>
-            <li [class.active]="tab() === 'table'">
-                <a href="" (click)="tab.set('table'); $event.preventDefault()"><i class="fa fa-table"></i> All standards</a>
+            <li class="nav-item">
+                <a class="nav-link" [class.active]="tab() === 'table'" href="" (click)="tab.set('table'); $event.preventDefault()"><i class="fa fa-table"></i> All standards</a>
             </li>
         </ul>
 
@@ -246,7 +246,7 @@
 
                             <td class="ag-col-yourtime">
                                 <div class="ag-row-time-wrap">
-                                    <input type="text" class="form-control input-sm ag-row-time" appStopwatch [time]="d.time"
+                                    <input type="text" class="form-control form-control-sm ag-row-time" appStopwatch [time]="d.time"
                                         (timeChange)="typeRow(d.key, $event)" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="—"
                                         [class.ag-time-invalid]="d.wrong" [attr.aria-label]="'Your time for ' + d.name">
                                     @if (d.time) {<button type="button" class="ag-row-time-clear" (click)="typeRow(d.key, '')" aria-label="Clear time">

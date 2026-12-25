@@ -69,7 +69,7 @@
                         <button class="crf-chip crf-chip-ghost" (click)="copy(form)"
                             appTooltip="Copy signup link">
                             <i class="fa" [class]="copied() === form._id ? 'fa-check' : 'fa-link'"></i>
-                            <span class="hidden-xs"> {{ copied() === form._id ? 'Copied!' : 'Copy Link' }}</span>
+                            <span> {{ copied() === form._id ? 'Copied!' : 'Copy Link' }}</span>
                         </button>
 
                         <a class="crf-chip crf-chip-ghost" href="{{ addressOf(form) }}" target="_blank"
@@ -79,7 +79,7 @@
 
                         <button class="crf-chip crf-chip-ghost" (click)="show(form, true)" appTooltip="Edit form">
                             <i class="fa fa-pencil"></i>
-                            <span class="hidden-xs"> Edit</span>
+                            <span> Edit</span>
                         </button>
 
                         <button class="crf-chip crf-chip-danger" (click)="remove(form)" appTooltip="Delete form">

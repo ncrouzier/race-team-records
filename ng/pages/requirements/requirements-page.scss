@@ -10,10 +10,17 @@
 
     .row {
         display: flex;
-        flex-wrap: wrap;
+        align-items: stretch;
+
+        // (narrower than Bootstrap's lg: each as wide as what is in it)
+        @media (max-width: $screen-sm-max) {
+            > * {
+                width: auto;
+            }
+        }
     }
 
-    .col-md-3 {
+    .col-lg-3 {
         display: flex;
     }
 
@@ -31,7 +38,7 @@
 }
 
 .requirements-content {
-    .panel-body {
+    .card-body {
         &.no-padding {
             padding: 0;
         }
@@ -233,7 +240,7 @@
         }
     }
 
-    .requirements-content .panel-body.no-padding {
+    .requirements-content .card-body.no-padding {
         padding: 14px 15px 16px;
     }
 

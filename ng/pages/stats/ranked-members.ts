@@ -20,13 +20,13 @@ export interface Ranked { id: string; name: string; username: string }
     host: { 'class': 'list-group', 'style': 'margin: 0; border: none;' },
     template: `
         @for (member of rows(); track member.id) {
-            <li class="list-group-item text-left" style="border: none;" appHoverLit [class.my-member-row]="member.id === own()">
+            <li class="list-group-item text-start" style="border: none;" appHoverLit [class.my-member-row]="member.id === own()">
                 <div class="row">
-                    <div class="col-sm-8">
+                    <div class="col-md-8">
                         <strong>{{ $index + 1 }}. <a siteLink [href]="'/members/' + member.username">{{ member.name }}</a></strong>
                         @if (under(); as under) {<br><small><ng-container [ngTemplateOutlet]="under" [ngTemplateOutletContext]="{ $implicit: member }" /></small>}
                     </div>
-                    <div class="col-sm-4 text-right"><ng-container [ngTemplateOutlet]="beside()" [ngTemplateOutletContext]="{ $implicit: member }" /></div>
+                    <div class="col-md-4 text-end"><ng-container [ngTemplateOutlet]="beside()" [ngTemplateOutletContext]="{ $implicit: member }" /></div>
                 </div>
             </li>
         }

@@ -13,7 +13,7 @@ import {
 } from './series';
 
 const EDITIONS_PER_PAGE = 20, MEMBERS_PER_PAGE = 25;
-const COLUMNS = ['', 'col-md-6', 'col-md-6', 'col-md-4', 'col-md-3'];
+const COLUMNS = ['', 'col-lg-6', 'col-lg-6', 'col-lg-4', 'col-lg-3'];
 
 // One race series: its editions, best performances, and everyone who ran it
 @Component({

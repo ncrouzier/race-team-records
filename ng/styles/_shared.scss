@@ -101,7 +101,7 @@
     gap: 2px;
     white-space: nowrap;
 
-    // A narrow Bootstrap column (col-sm-1): its gutters are most of its
+    // A narrow Bootstrap column (col-md-1): its gutters are most of its
     // width, so three buttons need them back
     &[class*="col-"] {
         padding-left: 4px;
@@ -407,7 +407,7 @@ member-avatar {
     line-height: 1.4;
 }
 
-.tooltip.in {
+.tooltip.show {
     opacity: 1;
     filter: alpha(opacity=100);
 }
@@ -474,7 +474,7 @@ member-avatar {
 }
 
 .nav-tabs {
-    >li>a {
+    >li>.nav-link {
         margin-bottom: 0px;
         margin-right: 1px;
 
@@ -488,13 +488,13 @@ member-avatar {
         }
     }
 
-    >li.active>a:focus {
+    >li > .nav-link.active:focus {
         background-color: $brand-primary-dark;
         color: white;
         margin-bottom: 0px;
     }
 
-    >li.active>a {
+    >li > .nav-link.active {
         color: white;
         background-color: $brand-primary-dark;
 
@@ -530,13 +530,13 @@ member-avatar {
 }
 
 // Panel enhancements for statistics
-.panel {
+.card {
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     border: none;
     margin-bottom: 20px;
 
-    .panel-heading {
+    .card-header {
         background: linear-gradient(135deg, $brand-primary 0%, color.adjust($brand-primary, $lightness: -10%) 100%);
         color: white;
         border-radius: 8px 8px 0 0;
@@ -553,7 +553,7 @@ member-avatar {
         }
     }
 
-    .panel-body {
+    .card-body {
         padding: 20px;
         background-color: white;
         border-radius: 0 0 8px 8px;
@@ -674,7 +674,7 @@ member-avatar {
 
         &:focus {
             border-color: $brand-primary;
-            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
         }
     }
 
@@ -694,12 +694,6 @@ member-avatar {
 
 .text-danger {
     font-size: 12px;
-    margin-top: 4px;
-}
-
-.form-text {
-    font-size: 12px;
-    color: #6c757d;
     margin-top: 4px;
 }
 
@@ -1528,8 +1522,8 @@ member-avatar {
 }
 
 .racing-stats-page {
-    .panel {
-        > .panel-heading {
+    .card {
+        > .card-header {
             .series-stats-info {
                 color: rgba($brand-primary, 0.6);
             }
@@ -1544,7 +1538,7 @@ member-avatar {
             }
         }
 
-        > .panel-body {
+        > .card-body {
             border-radius: 0 0 12px 12px;
         }
     }
@@ -1779,30 +1773,6 @@ member-avatar {
         }
     }
 
-    // Bootstrap's small columns: one per row, as Bootstrap means them to be
-    // below 768px (unless they have an extra-small width: col-xs-6...)
-    [class*="col-sm-"]:not([class*="col-xs-"]) {
-        float: none;
-        width: auto;
-    }
-
-    // ...whose width $screen-sm-min (2px here) would otherwise override
-    @for $i from $grid-columns through 1 {
-        .col-xs-#{$i}[class*="col-sm-"] {
-            width: math.percentage(math.div($i, $grid-columns));
-        }
-    }
-
-    [class*="col-sm-offset-"] {
-        margin-left: 0;
-    }
-
-    [class*="col-sm-push-"],
-    [class*="col-sm-pull-"] {
-        left: auto;
-        right: auto;
-    }
-
     // Page links: smaller, so a row of them fits
     .pagination > li > a,
     .pagination > li > span {
@@ -1825,6 +1795,11 @@ member-avatar {
         align-items: center;
         gap: 4px 14px;
         margin: 0;
+
+        // (an empty first one: the strip starts one gap in)
+        &::before {
+            content: '';
+        }
 
         > div {
             width: auto;
@@ -1852,6 +1827,7 @@ member-avatar {
         column-gap: 10px;
         row-gap: 3px;
         margin: 0;
+        padding-bottom: 3px;
 
         > div {
             width: auto;
@@ -2231,16 +2207,6 @@ member-avatar {
     }
 }
 
-// ---------- Wide tables (.table-responsive) ----------
-// Bootstrap scrolls these sideways below $screen-xs-max, which is 1px here:
-// on phones they were cut off instead. Card tables (.pc-wrap) don't need it.
-@media #{$phone} {
-    .table-responsive:not(.pc-wrap) {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-}
-
 // ---------- Form fields on phones ----------
 // iOS zooms the page into any field under 16px when it's focused
 @media #{$phone} {
@@ -2300,9 +2266,8 @@ member-avatar {
             display: none;
         }
 
-        // Bootstrap's clearfix would take a flex cell
-        &::before,
-        &::after {
+        // (the empty first one of the row on a computer)
+        &::before {
             display: none;
         }
 
@@ -2312,7 +2277,7 @@ member-avatar {
             color: #8aa0aa;
         }
 
-        > li.active .nav-tab-icon {
+        > li > .nav-link.active .nav-tab-icon {
             color: $brand-primary;
         }
 

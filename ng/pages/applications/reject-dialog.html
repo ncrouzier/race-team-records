@@ -29,7 +29,7 @@
         </label>
         <textarea class="form-control" id="reject-notes" rows="4" #notes
             placeholder="Why was this application turned down? Visible to captains and admins only."></textarea>
-        <p class="help-block">
+        <p class="form-text">
             This note stays on the application for the other captains — it is <strong>not</strong> sent to the
             applicant.
         </p>
@@ -53,7 +53,7 @@
 </div>
 
 <div class="modal-footer">
-    <button class="btn btn-default" (click)="close()">Cancel</button>
+    <button class="btn btn-secondary" (click)="close()">Cancel</button>
     <button class="btn btn-danger" (click)="confirm(notes.value)" [disabled]="saving()">
         @if (saving()) {<i class="fa fa-spinner fa-spin"></i>}
         @if (!saving()) {<i class="fa fa-times"></i>}

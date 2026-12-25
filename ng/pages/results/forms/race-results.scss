@@ -1,3 +1,8 @@
+// A time or a place, in small boxes on one line: wider than it says when they need it
+.line-numbers {
+    display: table;
+}
+
 .agegradeCell {
     &.customtime {
         text-align: left;

@@ -8,31 +8,31 @@
     <div class="modal-body" style="overflow: visible;">
         <form [formGroup]="form">
             <div class="row">
-                <div class="col-sm-6">
+                <div class="col-md-6">
                     <div class="form-group" [class.has-error]="wrong(form.controls.firstname)">
-                        <label class="text-left" for="memberFirstname">Firstname</label>
-                        <input type="text" class="form-control input-md text-left" id="memberFirstname" name="firstname" formControlName="firstname">
+                        <label class="text-start" for="memberFirstname">Firstname</label>
+                        <input type="text" class="form-control input-md text-start" id="memberFirstname" name="firstname" formControlName="firstname">
                     </div>
                 </div>
-                <div class="col-sm-6">
+                <div class="col-md-6">
                     <div class="form-group" [class.has-error]="wrong(form.controls.lastname)">
-                        <label class="text-left" for="memberLastname">Lastname</label>
-                        <input type="text" class="form-control input-md text-left" id="memberLastname" name="lastname" formControlName="lastname">
+                        <label class="text-start" for="memberLastname">Lastname</label>
+                        <input type="text" class="form-control input-md text-start" id="memberLastname" name="lastname" formControlName="lastname">
                     </div>
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-6">
+                <div class="col-md-6">
                     <div class="form-group">
-                        <label class="text-left" for="memberUsername">Username</label>
-                        <input type="text" class="form-control input-md text-left" id="memberUsername" name="username" formControlName="username" placeholder="Leave empty for default (firstname+lastname)">
+                        <label class="text-start" for="memberUsername">Username</label>
+                        <input type="text" class="form-control input-md text-start" id="memberUsername" name="username" formControlName="username" placeholder="Leave empty for default (firstname+lastname)">
                     </div>
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-12">
+                <div class="col-md-12">
                     <div class="form-group">
-                        <label class="text-left" for="memberOtherNames">Alternate Full Names</label>
+                        <label class="text-start" for="memberOtherNames">Alternate Full Names</label>
                         <div class="bubble-input">
                             @if (names().length) {
                                 <div class="bubble-container">
@@ -45,27 +45,27 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-6">
-                    <label class="text-left">Date of Birth</label>
+                <div class="col-md-6">
+                    <label class="text-start">Date of Birth</label>
                     <div class="row">
-                        <div class="col-sm-12"><p appDatePicker formControlName="dateofbirth" label="Date of Birth"></p></div>
+                        <div class="col-md-12"><p appDatePicker formControlName="dateofbirth" label="Date of Birth"></p></div>
                     </div>
                     <div class="row">
-                        <div class="col-sm-12">
+                        <div class="col-md-12">
                             {{ form.value.firstname }} is a <span class="bold">{{ member()?.memberStatus ?? 'current' }}</span> member!<br>
-                            <label class="text-left">Membership Dates</label> <i class="hoverhand fa fa-plus" style="color:#03C03C;" (click)="addStay()" title="Add dates"></i><br>
+                            <label class="text-start">Membership Dates</label> <i class="hoverhand fa fa-plus" style="color:#03C03C;" (click)="addStay()" title="Add dates"></i><br>
                             <ng-container formArrayName="stays">
                                 @for (stay of form.controls.stays.controls; track stay) {
                                     <div class="row" style="margin-bottom:5px" [formGroupName]="$index">
-                                        <div class="col-sm-9 daterangecol">
+                                        <div class="col-md-9 daterangecol">
                                             <div class="input-group">
                                                 <div appDatePicker formControlName="start" label="Start"></div>
                                                 <div appDatePicker formControlName="end" label="End"></div>
                                             </div>
                                         </div>
-                                        <div class="col-sm-3 daterangeoptioncol">
-                                            @if ($last) { <button type="button" class="btn btn-default daterangeoptionbutton" (click)="stay.controls.end.setValue(null)">Ongoing</button> }
-                                            @if ($index) { <button type="button" class="btn btn-default daterangeoptionbutton" (click)="form.controls.stays.removeAt($index)"><i class="hoverhand fa fa-times" title="Delete these dates"></i></button> }
+                                        <div class="col-md-3 daterangeoptioncol">
+                                            @if ($last) { <button type="button" class="btn btn-secondary daterangeoptionbutton" (click)="stay.controls.end.setValue(null)">Ongoing</button> }
+                                            @if ($index) { <button type="button" class="btn btn-secondary daterangeoptionbutton" (click)="form.controls.stays.removeAt($index)"><i class="hoverhand fa fa-times" title="Delete these dates"></i></button> }
                                         </div>
                                     </div>
                                 }
@@ -73,21 +73,21 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-6">
+                <div class="col-md-6">
                     <div class="row">
-                        <div class="col-sm-12">
-                            <label class="text-left">Sex</label>
+                        <div class="col-md-12">
+                            <label class="text-start">Sex</label>
                             <br>
                             <div class="btn-group">
                                 @for (sex of [['Male', 'Men'], ['Female', 'Women']]; track sex[0]) {
-                                    <label class="btn btn-default" [class.active]="form.value.sex === sex[0]" (click)="form.controls.sex.setValue(sex[0])">{{ sex[1] }}</label>
+                                    <label class="btn btn-secondary" [class.active]="form.value.sex === sex[0]" (click)="form.controls.sex.setValue(sex[0])">{{ sex[1] }}</label>
                                 }
                             </div>
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-sm-12">
-                            <label class="text-left" for="memberBio">Member bio</label>
+                        <div class="col-md-12">
+                            <label class="text-start" for="memberBio">Member bio</label>
                             <textarea class="form-control" id="memberBio" formControlName="bio" rows="3"></textarea>
                         </div>
                     </div>
@@ -95,36 +95,34 @@
                 </div>
             </div>
             <div class="row" style="margin-top: 10px;">
-                <div class="col-sm-12" formArrayName="awards">
-                    <label class="text-left">Achievements</label>
+                <div class="col-md-12" formArrayName="awards">
+                    <label class="text-start">Achievements</label>
                     <i class="hoverhand fa fa-plus" style="color:#03C03C;" (click)="addAward()" title="Add achievement"></i>
                     @for (award of form.controls.awards.controls; track award) {
                         <div [formGroupName]="$index" style="border: 1px solid #ddd; border-radius: 4px; padding: 10px; margin-bottom: 8px; background: #f9f9f9;">
                             <div class="row">
-                                <div class="col-sm-4">
-                                    <label class="text-left" style="font-weight: normal; font-size: 12px;">Name</label>
+                                <div class="col-md-4">
+                                    <label class="text-start" style="font-weight: normal; font-size: 12px;">Name</label>
                                     <div class="input-group">
-                                        <div class="input-group-btn dropdown" [class.open]="presetsOf() === $index" (keydown.escape)="escape($event)">
-                                            <button type="button" class="btn btn-default dropdown-toggle" aria-label="Known awards" aria-haspopup="true" [attr.aria-expanded]="presetsOf() === $index"
+                                        <div class="dropdown" [class.show]="presetsOf() === $index" (keydown.escape)="escape($event)">
+                                            <button type="button" class="btn btn-secondary dropdown-toggle" aria-label="Known awards" aria-haspopup="true" [attr.aria-expanded]="presetsOf() === $index"
                                                 (click)="openPresets($event, $index)"><span class="caret"></span></button>
                                             <ul class="dropdown-menu">
-                                                @for (preset of presets; track preset.name) {<li><a (click)="award.setValue(preset)">{{ preset.name }}</a></li>}
+                                                @for (preset of presets; track preset.name) {<li><a class="dropdown-item" (click)="award.setValue(preset)">{{ preset.name }}</a></li>}
                                             </ul>
                                         </div>
                                         <input type="text" class="form-control" formControlName="name" aria-label="Name" placeholder="e.g. ROY, MUTROY, or custom">
                                     </div>
                                 </div>
-                                <div class="col-sm-5">
-                                    <label class="text-left" style="font-weight: normal; font-size: 12px;">Text</label>
+                                <div class="col-md-5">
+                                    <label class="text-start" style="font-weight: normal; font-size: 12px;">Text</label>
                                     <input type="text" class="form-control" formControlName="text" aria-label="Text" placeholder="Description text">
                                 </div>
-                                <div class="col-sm-3">
-                                    <label class="text-left" style="font-weight: normal; font-size: 12px;">Icon Value</label>
+                                <div class="col-md-3">
+                                    <label class="text-start" style="font-weight: normal; font-size: 12px;">Icon Value</label>
                                     <div class="input-group">
                                         <input type="text" class="form-control" formControlName="icon" aria-label="Icon value" [placeholder]="iconExample">
-                                        <span class="input-group-btn">
-                                            <button type="button" class="btn btn-danger btn-sm" (click)="form.controls.awards.removeAt($index)" title="Remove achievement" style="height: 34px;"><i class="fa fa-times"></i></button>
-                                        </span>
+                                        <button type="button" class="btn btn-danger btn-sm" (click)="form.controls.awards.removeAt($index)" title="Remove achievement" style="height: 34px;"><i class="fa fa-times"></i></button>
                                     </div>
                                 </div>
                             </div>

@@ -87,7 +87,7 @@
             </div>
         </div>
 
-        <p class="help-block">
+        <p class="form-text">
             HTML — links are supported, e.g.
             <code>&lt;a href="https://raceteam.mcrrc.org"&gt;the team site&lt;/a&gt;</code>.
             Anything the email client can't be trusted with is stripped when you save.
@@ -101,12 +101,12 @@
 </div>
 
 <div class="modal-footer">
-    <button class="btn btn-danger pull-left" (click)="reset()"
+    <button class="btn btn-danger float-start" (click)="reset()"
         [disabled]="saving() || !current()?.isCustom"
         appTooltip="Delete this edited version and go back to the built-in wording">
         <i class="fa fa-undo"></i> Reset to default
     </button>
-    <button class="btn btn-default" (click)="close()">Close</button>
+    <button class="btn btn-secondary" (click)="close()">Close</button>
     <button class="btn btn-primary" (click)="save()" [disabled]="saving() || loading() || !changed()">
         @if (saving()) {<i class="fa fa-spinner fa-spin"></i>}
         @if (!saving()) {<i class="fa fa-save"></i>}

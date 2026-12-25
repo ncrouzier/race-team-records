@@ -17,7 +17,11 @@
     .result-checks-title {
         font-weight: 700;
         color: #8a5a00;
-        margin-bottom: 4px
+        margin-bottom: 4px;
+
+        .fa {
+            margin-right: 4px;
+        }
     }
 
     li {
@@ -47,7 +51,12 @@
             float: left;
             width: 25%;
             padding-left: 3px;
-            padding-right: 3px
+            padding-right: 3px;
+
+            label {
+                font-size: 9px;
+                white-space: nowrap;
+            }
         }
     }
 }

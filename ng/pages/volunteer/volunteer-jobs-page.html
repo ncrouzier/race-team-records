@@ -13,7 +13,7 @@
             <div class="site-filters vj-filters">
                 <label>
                     Year
-                    <select #years class="form-control input-sm" (change)="year.set(years.value)">
+                    <select #years class="form-control form-control-sm" (change)="year.set(years.value)">
                         @for (option of yearOptions(); track option) {
                             <option [value]="option" [selected]="option === year()">{{ option }}</option>
                         }
@@ -70,7 +70,7 @@
                                 <td class="member-table-date pc-side">{{ job.jobDate | date:'yyyy-MM-dd':'UTC' }}</td>
                                 <td class="pc-line">{{ job.description }}</td>
                                 @if (isAdmin()) {
-                                    <td class="text-right nowrap pc-actions">
+                                    <td class="text-end nowrap pc-actions">
                                         <button type="button" class="mcrrc-btn site-icon-btn" (click)="edit(job)"
                                             title="Edit volunteer job"><i class="fa fa-pencil"></i></button>
                                         <button type="button" class="mcrrc-btn site-icon-btn" (click)="add(job)"

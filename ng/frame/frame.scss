@@ -27,15 +27,6 @@
     // in banners made in the editor (app/bannerRender.js) stays lined up with
     // the stripes at every width.
 
-    &::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: var(--banner-gradient, linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5)));
-        z-index: 0;
-        pointer-events: none;
-    }
-
     @media (min-width: $screen-md-min) {
         height: 250px;
         width: 100%;

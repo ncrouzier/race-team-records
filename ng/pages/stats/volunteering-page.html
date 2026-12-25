@@ -2,10 +2,10 @@
 
     <div>
         <div class="row vs-toolbar">
-            <div class="col-sm-9 text-left">
+            <div class="col-md-9 text-start">
                 <h3 class="vs-title">Team volunteering <small>{{ yearText() }}</small></h3>
             </div>
-            <div class="col-sm-3">
+            <div class="col-md-3">
                 <div style="float:right;">
                     <app-search-select class="stats-year-select" [formControl]="yearPicked" [options]="years()" [searchable]="false" label="Year" placeholder="Select a year" (picked)="load($event)" />
                 </div>
@@ -48,12 +48,12 @@
                 } @else {
                     <div class="row">
                         <!-- Who volunteered -->
-                        <div class="col-md-7">
-                            <div class="panel panel-default">
-                                <div class="panel-heading">
+                        <div class="col-lg-7">
+                            <div class="card">
+                                <div class="card-header">
                                     <h4><i class="fa fa-heart"></i> Volunteers</h4>
                                 </div>
-                                <div class="panel-body vs-flush">
+                                <div class="card-body vs-flush">
                                     <table class="table vs-table member-table pc-table">
                                         <thead>
                                             <tr>
@@ -61,7 +61,7 @@
                                                 <th>Member</th>
                                                 <th class="vs-bar-col">Jobs</th>
                                                 <th class="text-center">Events</th>
-                                                <th class="text-right">Last job</th>
+                                                <th class="text-end">Last job</th>
                                             </tr>
                                         </thead>
                                         @for (row of stats.volunteers; track row.member._id) {
@@ -80,7 +80,7 @@
                                                         </div>
                                                     </td>
                                                     <td class="text-center pc-detail" data-label="Events">{{ row.eventCount }}</td>
-                                                    <td class="text-right vs-muted vs-nowrap pc-detail" data-label="Last job">{{ row.lastDate | date:'MMM d, y':'UTC' }}</td>
+                                                    <td class="text-end vs-muted vs-nowrap pc-detail" data-label="Last job">{{ row.lastDate | date:'MMM d, y':'UTC' }}</td>
                                                 </tr>
                                                 @if (open) {
                                                     <tr class="vs-jobs-row pc-block">
@@ -104,23 +104,23 @@
                             </div>
                         </div>
 
-                        <div class="col-md-5">
+                        <div class="col-lg-5">
                             <!-- When -->
-                            <div class="panel panel-default">
-                                <div class="panel-heading">
+                            <div class="card">
+                                <div class="card-header">
                                     <h4><i class="fa fa-calendar"></i> Jobs by {{ stats.year ? 'month' : 'year' }}</h4>
                                 </div>
-                                <div class="panel-body">
+                                <div class="card-body">
                                     <div class="vs-chart"><canvas [appChart]="chart()"></canvas></div>
                                 </div>
                             </div>
 
                             <!-- Where -->
-                            <div class="panel panel-default">
-                                <div class="panel-heading">
+                            <div class="card">
+                                <div class="card-header">
                                     <h4><i class="fa fa-flag-checkered"></i> Events helped</h4>
                                 </div>
-                                <div class="panel-body vs-flush">
+                                <div class="card-body vs-flush">
                                     <table class="table vs-table member-table">
                                         <tbody>
                                             @for (event of events(); track $index) {
@@ -134,7 +134,7 @@
                                                             <span class="vs-bar-value">{{ event.jobs }}</span>
                                                         </div>
                                                     </td>
-                                                    <td class="text-right vs-muted vs-nowrap" title="{{ event.volunteers }} member{{ event.volunteers === 1 ? '' : 's' }}">
+                                                    <td class="text-end vs-muted vs-nowrap" title="{{ event.volunteers }} member{{ event.volunteers === 1 ? '' : 's' }}">
                                                         <i class="fa fa-user"></i> {{ event.volunteers }}
                                                     </td>
                                                 </tr>

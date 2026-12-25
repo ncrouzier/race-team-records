@@ -9,13 +9,13 @@
             <app-race-fields [form]="form.controls.race" [types]="types()" />
 
             <div class="row">
-                <div class="col-md-12"><app-series-picker [race]="race()" [edit]="true" (choice)="chose($event)" /></div>
+                <div class="col-lg-12"><app-series-picker [race]="race()" [edit]="true" (choice)="chose($event)" /></div>
             </div>
 
             <div class="row" [formGroup]="form.controls.race">
-                <div class="col-md-12">
+                <div class="col-lg-12">
                     <div class="form-group">
-                        <label class="text-left">Is MultiSport?</label>
+                        <label class="text-start">Is MultiSport?</label>
                         <div class="checkbox">
                             <label>
                                 <input type="checkbox" formControlName="isMultisport">
@@ -49,19 +49,19 @@
                         @for (link of form.controls.photoLinks.controls; track link) {
                             <div class="photo-link-item" [formGroup]="link">
                                 <div class="row">
-                                    <div class="col-md-7">
+                                    <div class="col-lg-7">
                                         <div class="form-group">
                                             <label>URL</label>
                                             <input type="text" class="form-control" formControlName="url" aria-label="URL" placeholder="https://photos.example.com/album">
                                         </div>
                                     </div>
-                                    <div class="col-md-4">
+                                    <div class="col-lg-4">
                                         <div class="form-group">
                                             <label>Label</label>
                                             <input type="text" class="form-control" formControlName="label" aria-label="Label" placeholder="Photos">
                                         </div>
                                     </div>
-                                    <div class="col-md-1">
+                                    <div class="col-lg-1">
                                         <div class="form-group">
                                             <label>&nbsp;</label>
                                             <button type="button" class="btn btn-sm btn-danger" aria-label="Remove this link" (click)="form.controls.photoLinks.removeAt($index)">
@@ -93,7 +93,7 @@
                         @for (option of form.controls.customOptions.controls; track option) {
                             <div class="custom-option-item" [formGroup]="option">
                                 <div class="row">
-                                    <div class="col-md-3">
+                                    <div class="col-lg-3">
                                         <div class="form-group">
                                             <label>Option Name</label>
                                             <div class="input-group">
@@ -102,19 +102,19 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-3">
+                                    <div class="col-lg-3">
                                         <div class="form-group">
                                             <label>Option Text</label>
                                             <input type="text" class="form-control" formControlName="text" aria-label="Option text">
                                         </div>
                                     </div>
-                                    <div class="col-md-5">
+                                    <div class="col-lg-5">
                                         <div class="form-group">
                                             <label>Value (JSON)</label>
                                             <textarea class="form-control" rows="3" formControlName="written" aria-label="Value" placeholder="Enter JSON value..."></textarea>
                                         </div>
                                     </div>
-                                    <div class="col-md-1">
+                                    <div class="col-lg-1">
                                         <div class="form-group">
                                             <label>&nbsp;</label>
                                             <button type="button" class="btn btn-sm btn-danger" aria-label="Remove this option" (click)="form.controls.customOptions.removeAt($index)">
@@ -146,25 +146,25 @@
                         @for (achievement of form.controls.achievements.controls; track achievement) {
                             <div class="achievement-item" [formGroup]="achievement">
                                 <div class="row">
-                                    <div class="col-md-3">
+                                    <div class="col-lg-3">
                                         <div class="form-group">
                                             <label>Achievement Name</label>
                                             <input type="text" class="form-control" formControlName="name" aria-label="Achievement name">
                                         </div>
                                     </div>
-                                    <div class="col-md-3">
+                                    <div class="col-lg-3">
                                         <div class="form-group">
                                             <label>Achievement Text</label>
                                             <input type="text" class="form-control" formControlName="text" aria-label="Achievement text">
                                         </div>
                                     </div>
-                                    <div class="col-md-5">
+                                    <div class="col-lg-5">
                                         <div class="form-group">
                                             <label>Value (JSON)</label>
                                             <textarea class="form-control" rows="3" formControlName="written" aria-label="Value" placeholder="Enter JSON value..."></textarea>
                                         </div>
                                     </div>
-                                    <div class="col-md-1">
+                                    <div class="col-lg-1">
                                         <div class="form-group">
                                             <label>&nbsp;</label>
                                             <button type="button" class="btn btn-sm btn-danger" aria-label="Remove this achievement" (click)="form.controls.achievements.removeAt($index)">

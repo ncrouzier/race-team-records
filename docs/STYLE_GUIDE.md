@@ -11,6 +11,8 @@ The styles are Sass. What only one component draws is in a file beside it
 
 | File | What is in it |
 |---|---|
+| `bootstrap.scss` | Bootstrap 5: its settings, and the parts of it the site uses |
+| `theme.scss` | The site's look on Bootstrap where it has no setting for it; the site's own tables |
 | `_tokens.scss` | Colours, sizes, `$phone` |
 | `_mixins.scss` | Looks several pages share (buttons, cards, tabs, labels...) |
 | `site.scss` | The list of the files below, in the order they are read |
@@ -18,16 +20,42 @@ The styles are Sass. What only one component draws is in a file beside it
 | `_frame.scss`, `_dialogs.scss` | The banner, menus and footer; the window of every dialog |
 | `_members.scss`, `_results.scss`, `_records.scss`, `_series.scss`, `_stats.scss`, `_tools.scss`, `_submit.scss`, `_admin.scss` | What several components of these pages draw |
 | `_overrides.scss` | Rules as heavy as some above that must win over them: always last. Add here only for that |
-| `vendor/` | Bootstrap 3 and the searchable lists, as plain CSS: do not add to it |
+| `vendor/` | The searchable lists, as plain CSS: do not add to it |
 
 `ng build` makes one `public/dist/ng/styles.css` of them, in the order of `styles` in
 `angular.json`; `npm run dev` rebuilds it on a change (reload the page). Nothing built is
-in git. The two public forms (`/apply`, `/form/...`) are apart, on Bootstrap 5, with
-plain CSS in `public/css/`.
+in git. The two public forms (`/apply`, `/form/...`) are apart: the
+same Bootstrap from a CDN (change its version in both `views/*.ejs` with the one in
+`package.json`), with plain CSS in `public/css/`.
 
-The site is **Bootstrap 3**: never use Bootstrap 5 classes in it. Left out of `vendor/bootstrap.css`,
-as nothing uses them: badges, breadcrumbs, carousel, media, pager, popovers,
-responsive-embed, thumbnails and all but four glyphicons.
+### Bootstrap
+
+The site is on **Bootstrap 5.3**, set to look as it always has (square corners, its blues, 15px
+text). What to know before using something of it:
+
+- **Only the parts listed at the end of `bootstrap.scss` are there.** Accordions, offcanvas,
+  popovers, spinners, `.form-check`, `.form-select`, the borders and flex utilities... are not:
+  add the part's `@import` line (or the family in the list of utilities) to use one.
+- **No Bootstrap script.** Menus, dialogs, tooltips and the calendar are the site's own
+  (`ng/frame/dropdown.ts`, `ng/shared/dialogs.ts`, `tooltip.ts`, `calendar.ts`): `data-bs-*` does nothing.
+  Tooltips are styled in `theme.scss`.
+- **Tables are the site's own**, in `theme.scss`, under Bootstrap's names (`.table`, `-sm`,
+  `-bordered`, `-striped`, `-hover`, `-responsive`): Bootstrap's colour every cell and
+  would cover the site's row colours.
+- **Columns:** `col-md-*` from 768px, `col-lg-*` from 992px, `col-xl-*` from 1200px. Under 768px
+  they go one under the other, as plain blocks. Columns only work directly in a `.row`. They are as
+  tall as what is in them; for equal ones, `align-items: stretch` on the row. For a line as wide as a
+  row without columns in it: `.wide-line`.
+- **Utilities are not `!important`** (`.text-end`, `.d-none`, `.mb-3`...): a rule of the site can win over them.
+- **`btn-secondary` is the plain grey button.** `.active` goes on the link of a tab or a menu
+  (`.nav-link`, `.dropdown-item`), and on the `li.page-item` of page numbers.
+- **Kept from before, in `theme.scss`:** `.jumbotron`, `.form-group`, `.has-error`, `.checkbox`,
+  `.radio`, `.checkbox-inline`, `.form-inline`, `.btn-xs`, `.caret`.
+- Write sizes in px: Bootstrap 5 made `1rem` 16px (it was 10px).
+- Icons are FontAwesome 4 (`fa fa-...`).
+
+Another look for all buttons, fields or cards: first see if `bootstrap.scss` has a setting
+for it (`node_modules/bootstrap/scss/_variables.scss` lists them all), then `theme.scss`.
 
 ### Styles beside a component
 
@@ -78,7 +106,7 @@ margin-bottom: 20px;
 ```
 
 - Reusable class: `.member-card` (with `.member-card-header` for its title row).
-- Restyling Bootstrap `.panel`s instead: drop the border and gradient heading,
+- Restyling Bootstrap `.card`s instead: drop the border and gradient heading,
   apply the card values above.
 - **No coloured stripes** — no top border bar, no left accent bar (users
   rejected both).

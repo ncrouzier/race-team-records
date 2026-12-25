@@ -39,18 +39,18 @@
                         <app-race-picker field="event" listId="event-list" hint="Start typing the race, or name the event…" [control]="form.controls.eventName"
                             [races]="data.races" [linked]="!!race()" (picked)="pick($event)" (typed)="race.set(null)" />
                         @if (race(); as race) {<div class="srf-linked"><i class="fa fa-check-circle"></i> Race on the site, {{ dayLabel(race.racedate) }}</div>}
-                        @else {<p class="help-block">Pick the race from the list if it's there. Anything else (a clinic, a group run…): just type its name.</p>}
+                        @else {<p class="form-text">Pick the race from the list if it's there. Anything else (a clinic, a group run…): just type its name.</p>}
                         @if (errors()['event']) {<div class="srf-field-error">{{ errors()['event'] }}</div>}
                     </div>
                     <div class="row">
-                        <div class="col-sm-7 form-group" [class.has-error]="errors()['jobDate']">
+                        <div class="col-md-7 form-group" [class.has-error]="errors()['jobDate']">
                             <label class="srf-label" for="jobdate">Date you volunteered <span class="srf-required">*</span></label>
                             <div class="srf-date-row">
                                 <input type="date" class="form-control" id="jobdate" formControlName="jobDate">
                                 <button type="button" class="mcrrc-btn srf-today" [class.is-on]="isToday()" [attr.aria-pressed]="isToday()" (click)="setToday()">Today</button>
                             </div>
                             @if (notRaceDay()) {
-                                <p class="help-block">
+                                <p class="form-text">
                                     Not race day ({{ dayLabel(race()!.racedate) }}). That's fine for set-up or packet pickup.
                                     <button type="button" class="srf-link-btn srf-inline" (click)="setDay(race()!.racedate)">Use race day</button>
                                 </p>
@@ -82,10 +82,10 @@
                         </div>
                     }
                     <div class="form-group" [class.has-error]="errors()['description']">
-                        <label class="sr-only" for="description">What did you do?</label>
+                        <label class="visually-hidden" for="description">What did you do?</label>
                         <textarea class="form-control" id="description" rows="3" formControlName="description" maxlength="1000"
                             placeholder="e.g. Course marshal at mile 2, then helped take down the finish line."></textarea>
-                        <p class="help-block">Tap a common job, or describe it in your own words.</p>
+                        <p class="form-text">Tap a common job, or describe it in your own words.</p>
                         @if (errors()['description']) {<div class="srf-field-error">{{ errors()['description'] }}</div>}
                     </div>
 

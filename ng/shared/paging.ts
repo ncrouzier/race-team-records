@@ -44,14 +44,14 @@ export function pageLinks(page: number, last: number, links = LINKS): PageLink[]
     template: `
         @if (paging().last() > 1) {
             <ul class="pagination">
-                @if (ends()) {<li [class.disabled]="paging().page() === 1"><a href="" aria-label="First page" (click)="go($event, 1)">&laquo;</a></li>}
-                <li [class.disabled]="paging().page() === 1"><a href="" aria-label="Previous page" (click)="go($event, paging().page() - 1)">&lsaquo;</a></li>
+                @if (ends()) {<li class="page-item" [class.disabled]="paging().page() === 1"><a class="page-link" href="" aria-label="First page" (click)="go($event, 1)">&laquo;</a></li>}
+                <li class="page-item" [class.disabled]="paging().page() === 1"><a class="page-link" href="" aria-label="Previous page" (click)="go($event, paging().page() - 1)">&lsaquo;</a></li>
                 @for (link of numbers(); track $index) {
-                    <li [class.active]="link === paging().page()" [class.disabled]="link === '...'"
-                        ><a href="" [attr.aria-current]="link === paging().page() ? 'page' : null" (click)="go($event, link)">{{ link }}</a></li>
+                    <li class="page-item" [class.active]="link === paging().page()" [class.disabled]="link === '...'"
+                        ><a class="page-link" href="" [attr.aria-current]="link === paging().page() ? 'page' : null" (click)="go($event, link)">{{ link }}</a></li>
                 }
-                <li [class.disabled]="paging().page() === paging().last()"><a href="" aria-label="Next page" (click)="go($event, paging().page() + 1)">&rsaquo;</a></li>
-                @if (ends()) {<li [class.disabled]="paging().page() === paging().last()"><a href="" aria-label="Last page" (click)="go($event, paging().last())">&raquo;</a></li>}
+                <li class="page-item" [class.disabled]="paging().page() === paging().last()"><a class="page-link" href="" aria-label="Next page" (click)="go($event, paging().page() + 1)">&rsaquo;</a></li>
+                @if (ends()) {<li class="page-item" [class.disabled]="paging().page() === paging().last()"><a class="page-link" href="" aria-label="Last page" (click)="go($event, paging().last())">&raquo;</a></li>}
             </ul>
         }
     `

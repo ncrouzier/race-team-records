@@ -8,13 +8,13 @@
 <div class="modal-body" style="overflow: visible;">
     <form [formGroup]="form">
         <div class="row">
-            <div class="col-sm-6">
+            <div class="col-md-6">
                 <div class="form-group" [class.has-error]="wrong(form.controls.username)">
                     <label for="editUsername">Username</label>
                     <input id="editUsername" type="text" name="username" class="form-control" formControlName="username">
                 </div>
             </div>
-            <div class="col-sm-6">
+            <div class="col-md-6">
                 <div class="form-group" [class.has-error]="wrong(form.controls.email)">
                     <label for="editEmail">Email</label>
                     <input id="editEmail" type="email" name="email" class="form-control" formControlName="email">
@@ -22,7 +22,7 @@
             </div>
         </div>
         <div class="row">
-            <div class="col-sm-6">
+            <div class="col-md-6">
                 <div class="form-group">
                     <label for="editRole">Role</label>
                     <select id="editRole" name="role" class="form-control" formControlName="role">
@@ -30,7 +30,7 @@
                     </select>
                 </div>
             </div>
-            <div class="col-sm-6">
+            <div class="col-md-6">
                 <div class="form-group">
                     <label>Account status</label>
                     <div class="user-status-toggle" role="group">

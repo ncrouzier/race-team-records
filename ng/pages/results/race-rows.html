@@ -1,29 +1,29 @@
 <div class="row">
-    <div class="col-md-12">
+    <div class="col-lg-12">
         <ul class="results-list list-group">
             @if (races().length) {
-            <li class="list-group-item text-left resultlistheader">
+            <li class="list-group-item text-start resultlistheader">
                 <div class="row race-list-head">
-                    <div class="rl-name" [class]="admin() ? 'col-sm-4' : 'col-sm-5'">
-                        <div class="btn-group" style="margin-right: 10px;">
+                    <div class="rl-name" [class]="admin() ? 'col-md-4' : 'col-md-5'">
+                        <div class="rl-expand">
                             <i class="fa hoverhand" [class]="allOpen() ? 'fa-compress' : 'fa-expand'" (click)="toggleAll()" title="Expand/Collapse all races"></i>
                         </div>
                         <span class="listheader hoverhand" title="Event" (click)="sortOn('racedate')">EVENT ({{ races().length }})</span>
                     </div>
-                    <div class="col-sm-2 rl-dist" style="text-align: center;">
+                    <div class="col-md-2 rl-dist" style="text-align: center;">
                         <span class="listheader hoverhand" title="Event Distance" (click)="sortOn('distance')"> DISTANCE</span>
                     </div>
-                    <div class="col-sm-1 rl-count" style="text-align: center;">
+                    <div class="col-md-1 rl-count" style="text-align: center;">
                         <span class="listheader hoverhand" title="Number of team members racing" (click)="sortOn('participation')"># RACERS</span>
                     </div>
-                    <div class="rl-time col-sm-2" style="text-align: center;">
+                    <div class="rl-time col-md-2" style="text-align: center;">
                         <span class="listheader" title="Best time">BEST TIME</span>
                     </div>
-                    <div class="col-sm-2 rl-ach" style="text-align: center;">
+                    <div class="col-md-2 rl-ach" style="text-align: center;">
                         <span class="listheader" title="Achievements">ACHIEVEMENTS</span>
                     </div>
                     @if (admin()) {
-                        <div class="col-sm-1 rl-admin" style="text-align: center;">
+                        <div class="col-md-1 rl-admin" style="text-align: center;">
                             <span class="listheader" title="Edit">EDIT</span>
                         </div>
                     }
@@ -31,12 +31,12 @@
             </li>
             }
             @for (row of rows(); track row.race._id) {
-            <li class="list-group-item text-left resultlistrow" [class]="row.open ? 'expanded' : 'collapsed'" appHoverLit
+            <li class="list-group-item text-start resultlistrow" [class]="row.open ? 'expanded' : 'collapsed'" appHoverLit
                 style="padding-right: 0px; padding-left:0px; padding-bottom: 0px;">
                 <!-- The row opens the race's page; only the arrow, its results here -->
                 <div style="cursor: pointer;" (click)="openRace(row.race)" title="Open race details">
                     <div class="row race-list-row">
-                        <div class="rl-name" [class]="admin() ? 'col-sm-4' : 'col-sm-5'" style="padding-left:30px">
+                        <div class="rl-name" [class]="admin() ? 'col-md-4' : 'col-md-5'" style="padding-left:30px">
                             <span class="race-expand-toggle" (click)="toggle($event, row.race)" [title]="row.open ? 'Hide results' : 'Show results'">
                                 <i class="fa" [class]="row.open ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
                             </span>
@@ -47,21 +47,21 @@
                             <br>
                             <small style="margin-left: 5px;">{{ row.race.racedate | date:'longDate':'UTC' }} <span>-- {{ row.race.location.state ?? row.race.location.country }}</span></small>
                         </div>
-                        <div class="col-sm-2 rl-dist" style="text-align: center;">
+                        <div class="col-md-2 rl-dist" style="text-align: center;">
                             @if (row.sports; as sports) {<div><span>@for (sport of sports; track $index) {<span class="hoverhand" [title]="sport.title">{{ sport.icon }}</span>}</span></div>}
                             @else {<div>{{ row.race.racetype.isVariable ? row.race.distanceName : row.race.racetype.name }}</div>}
                         </div>
-                        <div class="col-sm-1 rl-count" style="text-align: center;">
+                        <div class="col-md-1 rl-count" style="text-align: center;">
                             {{ row.race.results.length }}<span class="rl-phone-only"> {{ row.race.results.length === 1 ? 'racer' : 'racers' }}</span>
                         </div>
-                        <div class="rl-time col-sm-2" style="text-align: center;">
+                        <div class="rl-time col-md-2" style="text-align: center;">
                             <span class="resultTime">{{ row.race.results.length ? timeText(row.race.results[0].time) : '' }}</span>
                         </div>
-                        <div class="col-sm-2 rl-ach" style="text-align: center;">
+                        <div class="col-md-2 rl-ach" style="text-align: center;">
                             <span>@for (won of row.won; track won.tip) {@if (won.flag) {<img class="achievement-flag" [src]="won.flag" alt="Location flag" [appTooltip]="won.tip" tap="race_achievement" [delay]="100">} @else if (won.icon) {<i [class]="won.icon" [appTooltip]="won.tip" tap="race_achievement" [delay]="100"></i>} @else {<span [appTooltip]="won.tip" tap="race_achievement" [delay]="100">{{ won.emoji }}</span>}}</span>
                         </div>
                         @if (admin()) {
-                            <div class="col-sm-1 site-admin-actions rl-admin">
+                            <div class="col-md-1 site-admin-actions rl-admin">
                                 <button type="button" class="mcrrc-btn site-icon-btn is-compact" (click)="editRace($event, row.race)" title="Edit race"><i class="fa fa-pencil"></i></button>
                                 <button type="button" class="mcrrc-btn site-icon-btn is-compact" (click)="addResult($event, row.race)" title="Add a result for this race"><i class="fa fa-plus"></i></button>
                                 <button type="button" class="mcrrc-btn site-icon-btn is-compact is-danger" (click)="removeRace($event, row.race)" title="Remove race"><i class="fa fa-trash"></i></button>
@@ -72,33 +72,33 @@
                 @if (row.open) {
                 <div class="results-section" style="margin-top: 0px; background-color: #006687; border-radius: 0px; padding: 15px;">
                     <div class="row">
-                        <div class="col-md-12">
+                        <div class="col-lg-12">
                             <ul style="padding-left:0; margin-bottom: 0;" class="results-list list-group">
                                 @if (row.results.length) {
-                                <li class="list-group-item text-left resultlistheader"
+                                <li class="list-group-item text-start resultlistheader"
                                     style="background-color: #e9ecef; border: none; border-radius: 6px 6px 0 0; padding: 12px 15px;">
                                     <div class="row result-list-head" style="font-size: 0.9em; color: #495057;">
-                                        <div class="col-sm-3 rr-name">
+                                        <div class="col-md-3 rr-name">
                                             <span class="listheader" title="Racer's name">RACER</span>
                                         </div>
-                                        <div class="col-sm-1 rr-place" style="text-align: center;">
+                                        <div class="col-md-1 rr-place" style="text-align: center;">
                                             <span class="listheader" title="Age Group Ranking">AGE</span>
                                         </div>
-                                        <div class="col-sm-1 rr-place" style="text-align: center;">
+                                        <div class="col-md-1 rr-place" style="text-align: center;">
                                             <span class="listheader" title="Gender Ranking">GENDER</span>
                                         </div>
-                                        <div class="col-sm-1 rr-place" style="text-align: center;">
+                                        <div class="col-md-1 rr-place" style="text-align: center;">
                                             <span class="listheader" title="Overall Ranking">OVERALL</span>
                                         </div>
-                                        <div class="col-sm-2 rr-pace" style="text-align: center;">
+                                        <div class="col-md-2 rr-pace" style="text-align: center;">
                                             <span class="listheader hoverhand" title="Sort by pace" (click)="sortResults(row.race, 'pace')">PACE</span>
                                             <i class="hoverhand agesort fa fa-star" title="Sort by age grading" (click)="sortResults(row.race, 'agegrade')"></i>
                                         </div>
-                                        <div class="rr-time" [class]="admin() ? 'col-sm-2' : 'col-sm-4'" style="text-align: center;">
+                                        <div class="rr-time" [class]="admin() ? 'col-md-2' : 'col-md-4'" style="text-align: center;">
                                             <span class="listheader hoverhand" title="Sort by net time" (click)="sortResults(row.race, 'time')">NET TIME</span>
                                         </div>
                                         @if (admin()) {
-                                            <div class="col-sm-2 rr-admin" style="text-align: center;">
+                                            <div class="col-md-2 rr-admin" style="text-align: center;">
                                                 <span class="listheader" title="Edit">EDIT</span>
                                                 <i class="hoverhand fa" [class]="row.ticked.length === row.results.length ? 'fa-check-square' : 'fa-square-o'" (click)="tickAll(row.race)"
                                                     title="Select/Unselect all" style="margin-left: 8px;"></i>
@@ -109,33 +109,33 @@
                                 </li>
                                 }
                                 @for (result of row.results; track result._id) {
-                                <li class="list-group-item text-left resultlistrow" [class.my-result-row]="isMine(result)" appHoverLit #lit="lit"
+                                <li class="list-group-item text-start resultlistrow" [class.my-result-row]="isMine(result)" appHoverLit #lit="lit"
                                     (click)="openResult(result)" title="Open this result"
                                     style="border: none; border-bottom: 1px solid #e9ecef; transition: background-color 0.2s ease; cursor: pointer;"
                                     [style.background-color]="lit.on() ? '#f0f7fa' : isMine(result) ? '#fff8e1' : 'white'">
                                     <div class="row result-list-row" style="display: flex; align-items: center; font-size: 0.95em;">
-                                        <div class="col-sm-3 rr-name">
+                                        <div class="col-md-3 rr-name">
                                             <result-members-names [members]="result.members" [date]="row.race.racedate" [cut]="namesCut" />
                                             <result-icon [result]="result" />
                                             @if (result.comments) {<i class="fa fa-comment-o hoverhand" [appTooltip]="{ html: result.comments }" tap="comment"></i>}
                                         </div>
                                         @for (place of placesOf(result); track place.label) {
-                                            <div class="col-sm-1 rr-place" [attr.data-label]="place.label" [class.rr-empty]="!place.rank" style="text-align: center;">
+                                            <div class="col-md-1 rr-place" [attr.data-label]="place.label" [class.rr-empty]="!place.rank" style="text-align: center;">
                                                 @if (place.rank) {<span class="hoverhand" [title]="place.title" [appTooltip]="{ html: placesHtml(result.ranking) }" tap="rank" (click)="$event.stopPropagation()"><app-ordinal [n]="place.rank" /></span>}
                                             </div>
                                         }
-                                        <div class="col-sm-2 rr-pace" style="text-align: center;">
+                                        <div class="col-md-2 rr-pace" style="text-align: center;">
                                             @if (row.race.isMultisport) {<span class="hoverhandandunderline resultPace" title="View details" (click)="showLegs($event, row.race, result)">View details</span>}
                                             @else {<result-pace [result]="result" [race]="row.race" />}
                                         </div>
-                                        <div class="rr-time" [class]="admin() ? 'col-sm-2' : 'col-sm-4'" style="text-align: center;">
+                                        <div class="rr-time" [class]="admin() ? 'col-md-2' : 'col-md-4'" style="text-align: center;">
                                             <span class="resultTime">{{ timeText(result.time) }}</span>
                                             @if (result.resultlink) { <a [href]="result.resultlink" target="_blank" (click)="$event.stopPropagation()">
                                                 <i class="fa fa-link hoverhand" title="view result"></i>
                                             </a>}
                                         </div>
                                         @if (admin()) {
-                                            <div class="col-sm-2 site-admin-actions rr-admin">
+                                            <div class="col-md-2 site-admin-actions rr-admin">
                                                 <button type="button" class="mcrrc-btn site-icon-btn is-compact" (click)="editResult($event, row.race, result)" title="Edit result"><i class="fa fa-pencil"></i></button>
                                                 <button type="button" class="mcrrc-btn site-icon-btn is-compact is-danger" (click)="removeResult($event, row.race, result)" title="Remove result"><i class="fa fa-trash"></i></button>
                                                 <input type="checkbox" class="result-checkbox" [checked]="ticked().has(result._id)" (click)="$event.stopPropagation()" (change)="tick(result)" title="Select for bulk changes">

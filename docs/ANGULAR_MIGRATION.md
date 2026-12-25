@@ -60,10 +60,10 @@ instead of staying blank (`#not-loaded`).
   later by a promise.
 - **`preserveWhitespaces` is on.** Angular normally drops the blank space
   between elements, and buttons and labels would move by a few pixels.
-- **Bootstrap 3 and the site's own classes.** What one component draws is styled in a
+- **Bootstrap 5 and the site's own classes.** What one component draws is styled in a
   `.scss` beside it, the rest in `ng/styles/`: `docs/STYLE_GUIDE.md` has the rules.
 - **The libraries come from npm**, at exact versions: those the site had with
-  bower for Bootstrap 3, FontAwesome, noUiSlider and datamaps, and TinyMCE 8. `scripts/copy-libs.mjs`
+  bower for Bootstrap, FontAwesome, noUiSlider and datamaps, and TinyMCE 8. `scripts/copy-libs.mjs`
   copies what the browser asks for to `public/dist/`; add a TinyMCE plugin there too.
 
 ## Commands
@@ -557,5 +557,4 @@ same day with the same start date, which was the database's.
 
 Nothing of AngularJS. For later, each on its own:
 
-- A newer Bootstrap.
 - Titles for a few admin pages that only have the site's (Email Log, for one).

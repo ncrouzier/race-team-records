@@ -25,7 +25,7 @@ import { OffTeam } from './submit';
             <p class="srf-already-question"><strong>Send it anyway?</strong></p>
         </div>
         <div class="modal-footer">
-            <button type="button" class="btn btn-default" (click)="close()" autoFocus>Don't send</button>
+            <button type="button" class="btn btn-secondary" (click)="close()" autoFocus>Don't send</button>
             <button type="button" class="btn btn-primary" (click)="close(true)">
                 <i class="fa fa-paper-plane"></i> Send anyway
             </button>

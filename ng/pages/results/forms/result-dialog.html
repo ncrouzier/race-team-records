@@ -12,18 +12,18 @@
             <app-race-fields [form]="form.controls.race" [types]="types()" [ofResult]="true" />
             <!-- Whether saving makes a new race, and if so, is it a club race -->
             <div class="row">
-                <div class="col-md-12"><app-club-flag [race]="race()" [flag]="form.controls.race.controls.clubRace" [edit]="edit()" /></div>
+                <div class="col-lg-12"><app-club-flag [race]="race()" [flag]="form.controls.race.controls.clubRace" [edit]="edit()" /></div>
             </div>
             <!-- New results only: an edit keeps the race's series (app/raceSeriesSync.js) -->
             @if (!edit()) {
                 <div class="row">
-                    <div class="col-md-12"><app-series-picker [race]="race()" (choice)="seriesChoice.set($event)" /></div>
+                    <div class="col-lg-12"><app-series-picker [race]="race()" (choice)="seriesChoice.set($event)" /></div>
                 </div>
             }
             <div class="row">
-                <div class="col-md-5">
+                <div class="col-lg-5">
                     <div class="form-group">
-                        <label class="control-label text-left">Racer</label> <i class="hoverhand fa fa-user-plus" (click)="addRunner()" title="Add a racer"></i>
+                        <label class="form-label text-start">Racer</label> <i class="hoverhand fa fa-user-plus" (click)="addRunner()" title="Add a racer"></i>
                         <br>
                         @for (member of form.controls.members.controls; track member) {
                             <span>
@@ -35,25 +35,25 @@
                 </div>
                 <ng-container formGroupName="clock">
                     @for (part of clockParts; track part.name) {
-                        <div class="col-md-1 time-entry">
-                            <label class="text-left">{{ part.label }}</label>
-                            <input type="number" min="0" appDigits [max]="part.max" [formControlName]="part.name" [attr.name]="part.name" [attr.aria-label]="part.label" class="form-control input-md text-left" placeholder="0">
+                        <div class="col-lg-1 time-entry">
+                            <label class="text-start">{{ part.label }}</label>
+                            <input type="number" min="0" appDigits [max]="part.max" [formControlName]="part.name" [attr.name]="part.name" [attr.aria-label]="part.label" class="form-control input-md text-start" placeholder="0">
                         </div>
                     }
                 </ng-container>
             </div>
             <div class="row" formGroupName="ranking">
                 @for (place of places; track place.rank) {
-                    <div class="col-md-4">
-                        <label class="text-left">{{ place.label }}</label>
-                        <input type="text" inputmode="numeric" appDigits [formControlName]="place.rank" [attr.name]="place.rank" [attr.aria-label]="place.label + ' place'" class="form-inline input-md text-left" style="width: 50px;">
-                        <input type="text" inputmode="numeric" appDigits [formControlName]="place.total" [attr.name]="place.total" [attr.aria-label]="place.label + ', out of'" class="form-inline input-md text-left" style="width: 50px;">
+                    <div class="col-lg-4">
+                        <label class="text-start">{{ place.label }}</label>
+                        <input type="text" inputmode="numeric" appDigits [formControlName]="place.rank" [attr.name]="place.rank" [attr.aria-label]="place.label + ' place'" class="form-inline input-md text-start" style="width: 50px;">
+                        <input type="text" inputmode="numeric" appDigits [formControlName]="place.total" [attr.name]="place.total" [attr.aria-label]="place.label + ', out of'" class="form-inline input-md text-start" style="width: 50px;">
                     </div>
                 }
             </div>
             <div class="row" [formGroup]="form.controls.race">
-                <div class="col-md-12">
-                    <label class="text-left" for="resultMultisport">Is MultiSport?</label>
+                <div class="col-lg-12">
+                    <label class="text-start" for="resultMultisport">Is MultiSport?</label>
                     <input type="checkbox" id="resultMultisport" name="isMultisport" formControlName="isMultisport" (change)="severalToggled()">
                     @if (form.controls.race.controls.isMultisport.value) {
                         <i class="fa fa-plus hoverhand" title="Add a leg" (click)="addLeg()"></i>
@@ -63,59 +63,59 @@
             </div>
             @for (leg of form.controls.legs.controls; track leg) {
                 <div class="row" [class.lightbluebg]="$even" [formGroup]="leg">
-                    <div class="col-md-12">
+                    <div class="col-lg-12">
                         <div class="row">
-                            <div class="col-md-1 text-center">
+                            <div class="col-lg-1 text-center">
                                 <div class="form-group">
-                                    <label class="text-left">Transition?</label>
+                                    <label class="text-start">Transition?</label>
                                     <input type="checkbox" formControlName="isTransition" aria-label="Transition?" (change)="lockLegs()">
                                 </div>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-lg-3">
                                 <div class="form-group">
-                                    <label class="text-left">Leg name</label>
-                                    <input type="text" name="legname" class="form-control text-left" formControlName="legName" aria-label="Leg name">
+                                    <label class="text-start">Leg name</label>
+                                    <input type="text" name="legname" class="form-control text-start" formControlName="legName" aria-label="Leg name">
                                 </div>
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-lg-2">
                                 <div class="form-group">
-                                    <label class="text-left">Sport type</label>
+                                    <label class="text-start">Sport type</label>
                                     <div>
                                         <app-search-select formControlName="legType" [options]="sports" keepAll label="Sport type" placeholder="Sport?" style="min-width: 60px; width: 100%;" />
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-lg-2">
                                 <div class="form-group">
-                                    <label class="text-left">Miles</label>
-                                    <input type="text" name="miles" class="form-control text-left" formControlName="miles" aria-label="Miles" (input)="milesTyped(leg)">
+                                    <label class="text-start">Miles</label>
+                                    <input type="text" name="miles" class="form-control text-start" formControlName="miles" aria-label="Miles" (input)="milesTyped(leg)">
                                 </div>
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-lg-2">
                                 <div class="form-group">
-                                    <label class="text-left">Meters</label>
-                                    <input type="text" name="meters" class="form-control text-left" formControlName="meters" aria-label="Meters" (input)="metersTyped(leg)">
+                                    <label class="text-start">Meters</label>
+                                    <input type="text" name="meters" class="form-control text-start" formControlName="meters" aria-label="Meters" (input)="metersTyped(leg)">
                                 </div>
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-lg-2">
                                 <div class="form-group">
-                                    <label class="text-left">Distance Name</label>
-                                    <input type="text" name="distanceName" class="form-control text-left" formControlName="distanceName" aria-label="Distance name" autoFocus>
+                                    <label class="text-start">Distance Name</label>
+                                    <input type="text" name="distanceName" class="form-control text-start" formControlName="distanceName" aria-label="Distance name" autoFocus>
                                 </div>
                             </div>
                         </div>
                         <div class="row" formGroupName="clock">
                             @for (part of clockParts; track part.name) {
-                                <div class="col-md-2">
+                                <div class="col-lg-2">
                                     <div class="form-group">
-                                        <label class="text-left">{{ part.label }}</label>
-                                        <input type="text" inputmode="numeric" appDigits [max]="part.max" [formControlName]="part.name" [attr.aria-label]="part.label" class="form-control input-md text-left" placeholder="0">
+                                        <label class="text-start">{{ part.label }}</label>
+                                        <input type="text" inputmode="numeric" appDigits [max]="part.max" [formControlName]="part.name" [attr.aria-label]="part.label" class="form-control input-md text-start" placeholder="0">
                                     </div>
                                 </div>
                             }
-                            <div class="col-md-4">
+                            <div class="col-lg-4">
                                 <div class="form-group">
-                                    <label class="text-left">Controls</label><br>
+                                    <label class="text-start">Controls</label><br>
                                     @if ($index) {<i class="red hoverhand fa fa-trash-o" (click)="form.controls.legs.removeAt($index)" title="Remove leg"></i>}
                                 </div>
                             </div>
@@ -124,49 +124,49 @@
                 </div>
             }
             <div class="row">
-                <div class="col-md-12">
-                    <label class="text-left" for="resultComments">Comments/remarks</label>
+                <div class="col-lg-12">
+                    <label class="text-start" for="resultComments">Comments/remarks</label>
                     <textarea class="form-control" rows="3" id="resultComments" name="message" formControlName="comments"></textarea>
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-12">
-                    <label class="text-left" for="resultLink">Result web link</label>
-                    <input type="text" id="resultLink" name="resultlink" formControlName="resultlink" class="form-control input-md text-left">
+                <div class="col-lg-12">
+                    <label class="text-start" for="resultLink">Result web link</label>
+                    <input type="text" id="resultLink" name="resultlink" formControlName="resultlink" class="form-control input-md text-start">
                 </div>
             </div>
             @if (more()) {<span class="hoverhand" (click)="more.set(false)"><i class="fa fa-chevron-up"></i>show less<i class="fa fa-chevron-up"></i></span>}
             @else {<span class="hoverhand" (click)="more.set(true)"><i class="fa fa-chevron-down"></i>show more<i class="fa fa-chevron-down"></i></span>}
             @if (more()) {
                 <div class="row">
-                    <div class="col-md-3">
-                        <div class="row">
-                            <label class="text-left" for="resultEligible">Include result in records</label>
+                    <div class="col-lg-3">
+                        <div class="wide-line">
+                            <label class="text-start" for="resultEligible">Include result in records</label>
                             <input type="checkbox" id="resultEligible" formControlName="isRecordEligible">
                         </div>
                     </div>
-                    <div class="col-md-9">
-                        <label class="text-left">Custom Options</label>
+                    <div class="col-lg-9">
+                        <label class="text-start">Custom Options</label>
                         <i class="hoverhand fa fa-plus" style="color:#03C03C;" (click)="addOption()" title="Add custom option"></i>
                         @for (option of form.controls.customOptions.controls; track option) {
                             <div [formGroup]="option" style="border: 1px solid #ddd; border-radius: 4px; padding: 8px; margin-bottom: 6px; background: #f9f9f9;">
                                 <div class="row">
-                                    <div class="col-sm-3">
+                                    <div class="col-md-3">
                                         <label style="font-weight: normal; font-size: 12px;">Name</label>
                                         <div class="input-group">
                                             <div [appPresets]="presets" [small]="true" (picked)="option.setValue({ name: $event, text: '', written: '' })"></div>
-                                            <input type="text" class="form-control input-sm" formControlName="name" aria-label="Name" placeholder="e.g. resultIcon">
+                                            <input type="text" class="form-control form-control-sm" formControlName="name" aria-label="Name" placeholder="e.g. resultIcon">
                                         </div>
                                     </div>
-                                    <div class="col-sm-4">
+                                    <div class="col-md-4">
                                         <label style="font-weight: normal; font-size: 12px;">Text (tooltip)</label>
-                                        <input type="text" class="form-control input-sm" formControlName="text" aria-label="Text" placeholder="Tooltip text">
+                                        <input type="text" class="form-control form-control-sm" formControlName="text" aria-label="Text" placeholder="Tooltip text">
                                     </div>
-                                    <div class="col-sm-4">
+                                    <div class="col-md-4">
                                         <label style="font-weight: normal; font-size: 12px;">Value</label>
-                                        <input type="text" class="form-control input-sm" formControlName="written" aria-label="Value" placeholder="Value (URL or text)">
+                                        <input type="text" class="form-control form-control-sm" formControlName="written" aria-label="Value" placeholder="Value (URL or text)">
                                     </div>
-                                    <div class="col-sm-1">
+                                    <div class="col-md-1">
                                         <label style="font-weight: normal; font-size: 12px;">&nbsp;</label>
                                         <button type="button" class="btn btn-danger btn-sm" (click)="form.controls.customOptions.removeAt($index)" title="Remove" style="display:block;">
                                             <i class="fa fa-times"></i>

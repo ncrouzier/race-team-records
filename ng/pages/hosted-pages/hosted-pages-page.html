@@ -61,7 +61,7 @@
                                             {{ page.updatedAt | date:'MMM d, y' }}
                                             @if (page.updatedBy?.username) {<div>by {{ page.updatedBy?.username }}</div>}
                                         </td>
-                                        <td class="text-right nowrap pc-actions">
+                                        <td class="text-end nowrap pc-actions">
                                             <button class="mcrrc-btn site-icon-btn" (click)="copyLink(page)" appTooltip="Copy link" aria-label="Copy link">
                                                 <i class="fa" [class]="copied() === page._id ? 'fa-check' : 'fa-link'"></i>
                                             </button>

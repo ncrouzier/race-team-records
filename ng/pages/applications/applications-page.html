@@ -7,12 +7,12 @@
                 <button class="crf-chip crf-chip-ghost ta-header-first" (click)="editTemplates()"
                     appTooltip="Edit the wording of the approval and rejection emails">
                     <i class="fa fa-file-code-o"></i>
-                    <span class="hidden-xs"> Email templates</span>
+                    <span> Email templates</span>
                 </button>
                 <a class="crf-chip crf-chip-ghost" href="/apply" target="_blank"
                     appTooltip="Open the public application form">
                     <i class="fa fa-external-link"></i>
-                    <span class="hidden-xs"> View form</span>
+                    <span> View form</span>
                 </a>
             </h4>
         </div>
@@ -77,7 +77,7 @@
                             <i class="fa"
                                 [class]="emailSent(application) ? 'fa-envelope-o' : 'fa-paper-plane'"
                                 [style.color]="emailSent(application) ? null : 'white'"></i>
-                            <span class="hidden-xs">
+                            <span>
                                 {{ emailSent(application) ? 'Email sent' : (application.status === 'rejected' ? 'Send
                                 rejection' : 'Send approval') }}
                             </span>
@@ -90,7 +90,7 @@
                             [disabled]="busy() === application._id"
                             appTooltip="{{ application[flag.field] ? 'Done — click to untick' : 'Tick once ' + flag.tip }}">
                             <i class="fa" [class]="application[flag.field] ? 'fa-check-square-o' : 'fa-square-o'"></i>
-                            <span class="hidden-xs"> {{ flag.label }}</span>
+                            <span> {{ flag.label }}</span>
                         </button>}}
 
                         <!-- Signal group chat invite — an email, done once sent -->
@@ -100,20 +100,20 @@
                             [disabled]="busy() === application._id"
                             appTooltip="{{ application.signalInvited ? 'Invited to Signal by ' + (application.signalInvitedByUsername || 'a captain') + ' — click to review, resend or untick' : 'Email the Signal group chat invite link to the member' }}">
                             <i class="fa" [class]="application.signalInvited ? 'fa-check-square-o' : 'fa-square-o'"></i>
-                            <span class="hidden-xs"> Signal</span>
+                            <span> Signal</span>
                         </button>}
 
                         @if (application.status !== 'approved') {<button class="crf-chip crf-chip-primary" (click)="approve(application)"
                             [disabled]="busy() === application._id" appTooltip="Approve and create the member">
                             <i class="fa fa-check" style="color: white;"></i>
-                            <span class="hidden-xs"> Approve</span>
+                            <span> Approve</span>
                         </button>}
 
                         @if (application.status === 'pending') {<button class="crf-chip crf-chip-ghost"
                             (click)="reject(application)" [disabled]="busy() === application._id"
                             appTooltip="Reject this application">
                             <i class="fa fa-times"></i>
-                            <span class="hidden-xs"> Reject</span>
+                            <span> Reject</span>
                         </button>}
 
                         @if (isAdmin() && application.status === 'rejected') {<button class="crf-chip crf-chip-ghost"
@@ -191,8 +191,8 @@
                                     <th>Race</th>
                                     <th>Date</th>
                                     <th>Distance</th>
-                                    <th class="text-right">Time</th>
-                                    <th class="text-right">Age grade</th>
+                                    <th class="text-end">Time</th>
+                                    <th class="text-end">Age grade</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -207,8 +207,8 @@
                                     </td>
                                     <td>{{ race.racedate | date:'mediumDate':'UTC' }}</td>
                                     <td>{{ race.racetype?.name }}</td>
-                                    <td class="text-right ta-race-time">{{ clockText(race.timeCentiseconds) }}</td>
-                                    <td class="text-right">
+                                    <td class="text-end ta-race-time">{{ clockText(race.timeCentiseconds) }}</td>
+                                    <td class="text-end">
                                         @if (race.agegrade != null) {<span class="ta-ag"
                                             [class]="race.agegrade >= standardOf(application).minAgeGrade ? 'ta-ag-good' : 'ta-ag-low'">
                                             {{ race.agegrade | number:'1.1-1' }}%

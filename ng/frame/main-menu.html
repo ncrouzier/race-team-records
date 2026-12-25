@@ -1,38 +1,38 @@
 <div class="collapse navbar-collapse">
     <ul class="nav navbar-nav">
-        <li [class.active]="page.on('/')"><a menuLink="/">Home</a></li>
-        <li [class.active]="page.on('/records')" appDropdown>
-            <a href="" style="padding:12px 5px 12px 5px;" appDropdownToggle>Records <i class="fa fa-trophy"></i> <span class="caret"></span></a>
+        <li class="nav-item"><a class="nav-link" [class.active]="page.on('/')" menuLink="/">Home</a></li>
+        <li class="nav-item" appDropdown>
+            <a class="nav-link" [class.active]="page.on('/records')" href="" style="padding:12px 5px 12px 5px;" appDropdownToggle>Records <i class="fa fa-trophy"></i> <span class="caret"></span></a>
             <ul class="dropdown-menu">
-                <li [class.active]="page.on('/records')"><a menuLink="/records"> <i class="fa fa-trophy"></i> Best Performances</a></li>
-                <li [class.active]="page.on('/records/age')"><a menuLink="/records/age"> <i class="fa fa-th"></i> Records by Age</a></li>
-                <li [class.active]="page.on('/records/year')"><a menuLink="/records/year"> <i class="fa fa-th"></i> Records by Year</a></li>
+                <li><a class="dropdown-item" [class.active]="page.on('/records')" menuLink="/records"> <i class="fa fa-trophy"></i> Best Performances</a></li>
+                <li><a class="dropdown-item" [class.active]="page.on('/records/age')" menuLink="/records/age"> <i class="fa fa-th"></i> Records by Age</a></li>
+                <li><a class="dropdown-item" [class.active]="page.on('/records/year')" menuLink="/records/year"> <i class="fa fa-th"></i> Records by Year</a></li>
             </ul>
         </li>
         <!-- Split: the name goes to the race list, the caret opens the menu -->
-        <li [class.active]="page.results()" class="nav-split-dropdown" appDropdown>
-            <a menuLink="/results" class="nav-split-main">Team Results <i class="fa fa-list"></i></a>
-            <a href="" class="nav-split-caret" appDropdownToggle title="More ways to see results"><span class="caret"></span></a>
+        <li class="nav-item nav-split-dropdown" appDropdown>
+            <a menuLink="/results" class="nav-link nav-split-main" [class.active]="page.results()">Team Results <i class="fa fa-list"></i></a>
+            <a href="" class="nav-link nav-split-caret" [class.active]="page.results()" appDropdownToggle title="More ways to see results"><span class="caret"></span></a>
             <ul class="dropdown-menu">
-                <li [class.active]="page.on('/individualresults')"><a menuLink="/individualresults" [anew]="true" (click)="toIndividualResults()">Individual Results <i class="fa fa-user"></i></a></li>
-                <li [class.active]="page.series()"><a menuLink="/series">Race Series <i class="fa fa-calendar-check-o"></i></a></li>
+                <li><a class="dropdown-item" [class.active]="page.on('/individualresults')" menuLink="/individualresults" [anew]="true" (click)="toIndividualResults()">Individual Results <i class="fa fa-user"></i></a></li>
+                <li><a class="dropdown-item" [class.active]="page.series()" menuLink="/series">Race Series <i class="fa fa-calendar-check-o"></i></a></li>
             </ul>
         </li>
-        <li [class.active]="page.on('/members')"><a menuLink="/members">Team Members <i class="fa fa-users"></i></a></li>
-        <li [class.active]="page.stats()"><a menuLink="/stats">Stats <i class="fa fa-bar-chart"></i></a></li>
-        <li [class.active]="page.tools()" appDropdown>
-            <a href="" style="padding:12px 5px 12px 5px;" appDropdownToggle>Tools <i class="fa fa-wrench"></i> <span class="caret"></span>
+        <li class="nav-item"><a class="nav-link" [class.active]="page.on('/members')" menuLink="/members">Team Members <i class="fa fa-users"></i></a></li>
+        <li class="nav-item"><a class="nav-link" [class.active]="page.stats()" menuLink="/stats">Stats <i class="fa fa-bar-chart"></i></a></li>
+        <li class="nav-item" appDropdown>
+            <a class="nav-link" [class.active]="page.tools()" href="" style="padding:12px 5px 12px 5px;" appDropdownToggle>Tools <i class="fa fa-wrench"></i> <span class="caret"></span>
             </a>
             <ul class="dropdown-menu">
-                <li [class.active]="page.on('/tools/agegrade')"><a menuLink="/tools/agegrade">Age Grade</a></li>
-                <li [class.active]="page.on('/tools/paceAdjustment')"><a menuLink="/tools/paceAdjustment">Temperature + Dew Point adjustment</a></li>
+                <li><a class="dropdown-item" [class.active]="page.on('/tools/agegrade')" menuLink="/tools/agegrade">Age Grade</a></li>
+                <li><a class="dropdown-item" [class.active]="page.on('/tools/paceAdjustment')" menuLink="/tools/paceAdjustment">Temperature + Dew Point adjustment</a></li>
             </ul>
         </li>
         @if (user?.role === 'admin') {
             <!-- In labelled groups (not fly-out submenus, which need hover) -->
-            <li appDropdown [class.active]="page.on('/tools/resultExtractor', '/racetypes', '/race-series', '/race-series-detail', '/corrections', '/result-submissions', '/volunteer-submissions',
-                '/agegrading-tables', '/applications', '/stats/requirements', '/comp-race-forms', '/volunteer-jobs', '/hosted-pages', '/banners', '/users', '/report', '/activitylogs', '/email-log')">
-                <a href="" appDropdownToggle>
+            <li class="nav-item" appDropdown>
+                <a class="nav-link" [class.active]="page.on('/tools/resultExtractor', '/racetypes', '/race-series', '/race-series-detail', '/corrections', '/result-submissions', '/volunteer-submissions',
+                '/agegrading-tables', '/applications', '/stats/requirements', '/comp-race-forms', '/volunteer-jobs', '/hosted-pages', '/banners', '/users', '/report', '/activitylogs', '/email-log')" href="" appDropdownToggle>
                     Admin tools @if (waiting.toDo()) {<span class="crf-nav-dot" [appTooltip]="waiting.text()" side="bottom"></span>&ngsp;}<span class="caret"></span>
                 </a>
                 <!-- A 2x2 grid (.admin-menu in ng/styles/_frame.scss) -->
@@ -40,86 +40,86 @@
                     <li class="admin-menu-group">
                         <div class="admin-menu-heading"><i class="fa fa-flag-checkered fa-fw"></i> Results &amp; Races</div>
                         <ul>
-                            <li [class.active]="page.on('/tools/resultExtractor')"><a menuLink="/tools/result-extractor">Result Extractor</a></li>
-                            <li [class.active]="page.on('/racetypes')"><a menuLink="/racetypes">Race Types</a></li>
-                            <li [class.active]="page.on('/race-series', '/race-series-detail')"><a menuLink="/race-series">Race Series
+                            <li><a class="dropdown-item" [class.active]="page.on('/tools/resultExtractor')" menuLink="/tools/result-extractor">Result Extractor</a></li>
+                            <li><a class="dropdown-item" [class.active]="page.on('/racetypes')" menuLink="/racetypes">Race Types</a></li>
+                            <li><a class="dropdown-item" [class.active]="page.on('/race-series', '/race-series-detail')" menuLink="/race-series">Race Series
                                 @if (waiting.series()) {<span class="crf-unseen-badge" appTooltip="Series with suggestions to review">{{ waiting.series() }}</span>}</a></li>
-                            <li [class.active]="page.on('/result-submissions')"><a menuLink="/result-submissions">Result Submissions
+                            <li><a class="dropdown-item" [class.active]="page.on('/result-submissions')" menuLink="/result-submissions">Result Submissions
                                 @if (waiting.submissions()) {<span class="crf-unseen-badge" appTooltip="Results runners submitted, waiting to be added">{{ waiting.submissions() }}</span>}</a></li>
-                            <li [class.active]="page.on('/corrections')"><a menuLink="/corrections">Correction Requests
+                            <li><a class="dropdown-item" [class.active]="page.on('/corrections')" menuLink="/corrections">Correction Requests
                                 @if (waiting.corrections()) {<span class="crf-unseen-badge" appTooltip="Members' correction requests waiting">{{ waiting.corrections() }}</span>}</a></li>
-                            <li [class.active]="page.on('/agegrading-tables')"><a menuLink="/agegrading-tables">Age Grading Tables</a></li>
+                            <li><a class="dropdown-item" [class.active]="page.on('/agegrading-tables')" menuLink="/agegrading-tables">Age Grading Tables</a></li>
                         </ul>
                     </li>
                     <li class="admin-menu-group">
                         <div class="admin-menu-heading"><i class="fa fa-users fa-fw"></i> Team</div>
                         <ul>
-                            <li [class.active]="page.on('/applications')"><a menuLink="/applications">Team Applications</a></li>
-                            <li [class.active]="page.on('/stats/requirements')"><a menuLink="/stats/requirements">Team Requirements</a></li>
-                            <li [class.active]="page.on('/comp-race-forms')"><a menuLink="/comp-race-forms">Comp Race Forms</a></li>
-                            <li [class.active]="page.on('/volunteer-jobs')"><a menuLink="/volunteer-jobs">Volunteer Jobs</a></li>
-                            <li [class.active]="page.on('/volunteer-submissions')"><a menuLink="/volunteer-submissions">Volunteer Submissions
+                            <li><a class="dropdown-item" [class.active]="page.on('/applications')" menuLink="/applications">Team Applications</a></li>
+                            <li><a class="dropdown-item" [class.active]="page.on('/stats/requirements')" menuLink="/stats/requirements">Team Requirements</a></li>
+                            <li><a class="dropdown-item" [class.active]="page.on('/comp-race-forms')" menuLink="/comp-race-forms">Comp Race Forms</a></li>
+                            <li><a class="dropdown-item" [class.active]="page.on('/volunteer-jobs')" menuLink="/volunteer-jobs">Volunteer Jobs</a></li>
+                            <li><a class="dropdown-item" [class.active]="page.on('/volunteer-submissions')" menuLink="/volunteer-submissions">Volunteer Submissions
                                 @if (waiting.volunteer()) {<span class="crf-unseen-badge" appTooltip="Volunteer jobs members submitted, waiting to be added">{{ waiting.volunteer() }}</span>}</a></li>
                         </ul>
                     </li>
                     <li class="admin-menu-group">
                         <div class="admin-menu-heading"><i class="fa fa-globe fa-fw"></i> Site</div>
                         <ul>
-                            <li [class.active]="page.on('/hosted-pages')"><a menuLink="/hosted-pages">Hosted Pages</a></li>
-                            <li [class.active]="page.on('/banners')"><a menuLink="/banners">Banners</a></li>
-                            <li [class.active]="page.on('/users')"><a menuLink="/users">Users</a></li>
+                            <li><a class="dropdown-item" [class.active]="page.on('/hosted-pages')" menuLink="/hosted-pages">Hosted Pages</a></li>
+                            <li><a class="dropdown-item" [class.active]="page.on('/banners')" menuLink="/banners">Banners</a></li>
+                            <li><a class="dropdown-item" [class.active]="page.on('/users')" menuLink="/users">Users</a></li>
                         </ul>
                     </li>
                     <li class="admin-menu-group">
                         <div class="admin-menu-heading"><i class="fa fa-file-text-o fa-fw"></i> Reports &amp; Logs</div>
                         <ul>
-                            <li [class.active]="page.on('/report')"><a menuLink="/report">Create Report</a></li>
-                            <li [class.active]="page.on('/activitylogs')"><a menuLink="/activitylogs">Activity Log
+                            <li><a class="dropdown-item" [class.active]="page.on('/report')" menuLink="/report">Create Report</a></li>
+                            <li><a class="dropdown-item" [class.active]="page.on('/activitylogs')" menuLink="/activitylogs">Activity Log
                                 @if (waiting.activity()) {<span class="crf-unseen-badge">{{ waiting.activity() }}</span>}</a></li>
-                            <li [class.active]="page.on('/email-log')"><a menuLink="/email-log">Email Log</a></li>
+                            <li><a class="dropdown-item" [class.active]="page.on('/email-log')" menuLink="/email-log">Email Log</a></li>
                         </ul>
                     </li>
                 </ul>
             </li>
         } @else if (user?.role === 'captain') {
-            <li appDropdown [class.active]="page.on('/volunteer-jobs', '/stats/requirements', '/comp-race-forms', '/applications', '/email-log')">
-                <a href="" appDropdownToggle>
+            <li class="nav-item" appDropdown>
+                <a class="nav-link" [class.active]="page.on('/volunteer-jobs', '/stats/requirements', '/comp-race-forms', '/applications', '/email-log')" href="" appDropdownToggle>
                     Captain tools <span class="caret"></span>
                 </a>
                 <ul class="dropdown-menu">
-                    <li [class.active]="page.on('/volunteer-jobs')"><a menuLink="/volunteer-jobs">Volunteer Jobs</a></li>
-                    <li [class.active]="page.on('/stats/requirements')"><a menuLink="/stats/requirements">Team Requirements</a></li>
-                    <li [class.active]="page.on('/comp-race-forms')"><a menuLink="/comp-race-forms">Comp Race Forms</a></li>
-                    <li [class.active]="page.on('/applications')"><a menuLink="/applications">Team Applications</a></li>
-                    <li [class.active]="page.on('/email-log')"><a menuLink="/email-log">Email Log</a></li>
+                    <li><a class="dropdown-item" [class.active]="page.on('/volunteer-jobs')" menuLink="/volunteer-jobs">Volunteer Jobs</a></li>
+                    <li><a class="dropdown-item" [class.active]="page.on('/stats/requirements')" menuLink="/stats/requirements">Team Requirements</a></li>
+                    <li><a class="dropdown-item" [class.active]="page.on('/comp-race-forms')" menuLink="/comp-race-forms">Comp Race Forms</a></li>
+                    <li><a class="dropdown-item" [class.active]="page.on('/applications')" menuLink="/applications">Team Applications</a></li>
+                    <li><a class="dropdown-item" [class.active]="page.on('/email-log')" menuLink="/email-log">Email Log</a></li>
                 </ul>
             </li>
         }
-        <li class="submitmenu"><a href="https://www.instagram.com/mcrrc_racing" target="_blank">Instagram <img src="/images/instagramicon.svg" width="13" height="100%"></a></li>
+        <li class="nav-item submitmenu"><a class="nav-link" href="https://www.instagram.com/mcrrc_racing" target="_blank">Instagram <img src="/images/instagramicon.svg" width="13" height="100%"></a></li>
     </ul>
     <ul class="nav navbar-nav nav-submit-admin">
         @if (user) {
-            <li [class.active]="page.on('/profile')" appDropdown>
-                <a href="" style="padding:12px 5px 12px 5px;" appDropdownToggle>
+            <li class="nav-item" appDropdown>
+                <a class="nav-link" [class.active]="page.on('/profile')" href="" style="padding:12px 5px 12px 5px;" appDropdownToggle>
                     <span appUserAvatar></span> <span class="nav-username">{{ user.username }}</span>
                     @if (user.role === 'admin' && waiting.activity()) {<span class="crf-nav-dot" title="New activity log entries"></span>&ngsp;}<span class="caret"></span>
                 </a>
                 <ul class="dropdown-menu">
                     @if (user.member) {
-                        <li><a siteLink [href]="'/members/' + user.member.username">My Page</a></li>
+                        <li><a class="dropdown-item" siteLink [href]="'/members/' + user.member.username">My Page</a></li>
                     }
-                    <li><a menuLink="/profile">My Account</a></li>
+                    <li><a class="dropdown-item" menuLink="/profile">My Account</a></li>
                     @if (user.role === 'admin' && waiting.activity()) {
-                        <li><a menuLink="/activitylogs">
+                        <li><a class="dropdown-item" menuLink="/activitylogs">
                             <i class="fa fa-list-alt"></i> New activity log entries
                             <span class="crf-unseen-badge">{{ waiting.activity() }}</span>
                         </a></li>
                     }
-                    <li><a href="/logout">Logout</a></li>
+                    <li><a class="dropdown-item" href="/logout">Logout</a></li>
                 </ul>
             </li>
         } @else {
-            <li><a menuLink="/login">Login <i class="fa fa-sign-in"></i></a></li>
+            <li class="nav-item"><a class="nav-link" menuLink="/login">Login <i class="fa fa-sign-in"></i></a></li>
         }
     </ul>
 </div>

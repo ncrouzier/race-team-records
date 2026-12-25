@@ -113,13 +113,13 @@
                 @if (row.best) {<span data-tip="Personal best">🧨</span>}@if (row.record) {<span data-tip="Team record">🔥</span>}@if (row.bestAgeGrade) {<span data-tip="Age grade best">🎖️</span>}
             </span>
             @if (admin()) {
-                <span class="ir-admin dropdown" [class.open]="menu() === row._id" (click)="$event.stopPropagation()">
-                    <button type="button" class="btn btn-xs btn-default dropdown-toggle" aria-haspopup="true" [attr.aria-expanded]="menu() === row._id" (click)="toggleMenu($event, row)" title="Edit or delete">
+                <span class="ir-admin dropdown" [class.show]="menu() === row._id" (click)="$event.stopPropagation()">
+                    <button type="button" class="btn btn-xs btn-secondary dropdown-toggle" aria-haspopup="true" [attr.aria-expanded]="menu() === row._id" (click)="toggleMenu($event, row)" title="Edit or delete">
                         <i class="fa fa-ellipsis-v"></i>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-right">
-                        <li><a class="hoverhand" (click)="menu.set(null); edit(row)"><i class="fa fa-pencil fa-fw"></i> Edit result</a></li>
-                        <li><a class="hoverhand ir-admin-delete" (click)="menu.set(null); delete(row)"><i class="fa fa-trash fa-fw"></i> Delete result</a></li>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item hoverhand" (click)="menu.set(null); edit(row)"><i class="fa fa-pencil fa-fw"></i> Edit result</a></li>
+                        <li><a class="dropdown-item hoverhand ir-admin-delete" (click)="menu.set(null); delete(row)"><i class="fa fa-trash fa-fw"></i> Delete result</a></li>
                     </ul>
                 </span>
             }

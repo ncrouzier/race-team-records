@@ -8,7 +8,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, inpu
     host: { class: 'results-search' },
     template: `
         <i class="fa fa-search"></i>
-        <input #field type="text" class="form-control input-sm" (input)="typed(field.value)" [placeholder]="placeholder()" [attr.aria-label]="placeholder()" autofocus>
+        <input #field type="text" class="form-control form-control-sm" (input)="typed(field.value)" [placeholder]="placeholder()" [attr.aria-label]="placeholder()" autofocus>
         <span class="searchclear fa fa-times-circle" [class.is-hidden]="!text()" title="Clear the search" (click)="now('')"></span>
     `
 })

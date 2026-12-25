@@ -78,7 +78,7 @@
         height: auto;
     }
 
-    .help-block {
+    .form-text {
         margin: 5px 0 0;
         font-size: 12px;
         color: #6b7f88;
@@ -422,12 +422,6 @@
         // 16px keeps iPhones from zooming into the field on focus
         .form-control {
             font-size: 16px;
-        }
-
-        // Side by side from $screen-sm-min, which is 2px here: one per row
-        .row > [class*="col-sm-"] {
-            float: none;
-            width: auto;
         }
     }
 }

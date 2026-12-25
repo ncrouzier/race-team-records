@@ -19,8 +19,8 @@ import { StatsSwipe } from './stats-swipe';
             <ul class="nav nav-tabs" appTabRow #row>
                 @for (tab of tabs; track tab.name) {
                     @if (!tab.team || user()?.role === 'admin' || user()?.role === 'captain') {
-                        <li role="presentation" [class.active]="place()?.name === tab.name">
-                            <a [menuLink]="tab.name"><i [class]="tab.icon + ' nav-tab-icon'" aria-hidden="true"></i>{{ tab.text }}</a>
+                        <li role="presentation" class="nav-item">
+                            <a class="nav-link" [class.active]="place()?.name === tab.name" [menuLink]="tab.name"><i [class]="tab.icon + ' nav-tab-icon'" aria-hidden="true"></i>{{ tab.text }}</a>
                         </li>
                     }
                 }

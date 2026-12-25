@@ -1,6 +1,6 @@
 <div class="jumbotron">
     <div class="row">
-        <div class="col-sm-12">
+        <div class="col-md-12">
             @if (member(); as member) {
                 <div class="detailscontainer" style="position: relative;">
 
@@ -23,13 +23,13 @@
                         </div>
                     }
 
-                    <div class="row text-center member-page-header" [appMemberHeader]="member" (edited)="reload()"></div>
-                    <div class="row text-center member-navigation-buttons" [appMemberTabs]="member" active="bio"></div>
+                    <div class="wide-line text-center member-page-header" [appMemberHeader]="member" (edited)="reload()"></div>
+                    <div class="wide-line text-center member-navigation-buttons" [appMemberTabs]="member" active="bio"></div>
 
                     <div class="row">
-                        <div class="col-sm-5">
-                            <div class="row ">
-                                <div class="col-sm-12">
+                        <div class="col-md-5">
+                            <div class="row">
+                                <div class="col-md-12">
                                     @if (member.pictureLink) {
                                         <div>
                                             @if (pictureLoading()) {
@@ -51,7 +51,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-sm-7">
+                        <div class="col-md-7">
                             <div class="member-card member-bio-card">
                                 <div class="member-card-header">
                                     <h3>About {{ member.firstname }}</h3>
@@ -66,7 +66,7 @@
                         </div>
                     </div>
                     <div id="member-list" class="row">
-                        <div class="col-md-12">
+                        <div class="col-lg-12">
                             @if (results(); as results) {<app-member-results-card [member]="member" [results]="results" (changed)="loadRaces()" />}
                             @else if (failed()) {<div class="alert alert-danger">Could not load the results. Try again in a moment.</div>}
                         </div>

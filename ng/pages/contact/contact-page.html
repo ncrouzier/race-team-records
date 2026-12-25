@@ -1,41 +1,41 @@
-<div class="jumbotron ">
-    <div class="col-lg-12 col-md-12 col-sm-12">
+<div class="jumbotron">
+    <div style="display: flow-root; padding: 0 15px;">
         <div class="row" style="padding-left:15px;padding-bottom:15px;">
             Any comments, question or request? Please leave a message!
         </div>
         @if (error()) {
             <div class="alert alert-danger">
-                <button type="button" class="close" aria-label="Close" (click)="error.set('')">x</button>
+                <button type="button" class="btn-close" aria-label="Close" (click)="error.set('')">x</button>
                 <strong>Error!</strong> {{ error() }}
             </div>
         }
         @if (sent()) {
             <div class="alert alert-success">
-                <button type="button" class="close" aria-label="Close" (click)="sent.set(false)">x</button>
+                <button type="button" class="btn-close" aria-label="Close" (click)="sent.set(false)">x</button>
                 <strong>Success! </strong> Your message was successfully sent.
             </div>
         }
         <form [formGroup]="form" (ngSubmit)="send()">
             <div class="row">
-                <div class="col-sm-6 form-group">
+                <div class="col-md-6 form-group">
                     <label for="contactName">Full Name</label>
                     <input class="form-control" type="text" id="contactName" name="name" formControlName="name" placeholder="Your name">
-                    @if (form.controls.name.hasError('required')) {<span class="help-block">Required</span>}
+                    @if (form.controls.name.hasError('required')) {<span class="form-text">Required</span>}
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-6 form-group">
+                <div class="col-md-6 form-group">
                     <label for="contactEmail">Email</label>
                     <input class="form-control" type="email" id="contactEmail" name="email" formControlName="email" placeholder="Your email address">
-                    @if (form.controls.email.hasError('required')) {<span class="help-block">Required</span>}
-                    @else if (form.controls.email.hasError('email')) {<span class="help-block">Invalid email address</span>}
+                    @if (form.controls.email.hasError('required')) {<span class="form-text">Required</span>}
+                    @else if (form.controls.email.hasError('email')) {<span class="form-text">Invalid email address</span>}
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-10 form-group">
+                <div class="col-md-10 form-group">
                     <label for="contactMessage">Message</label>
                     <textarea class="form-control" rows="6" id="contactMessage" name="message" formControlName="message" placeholder="Your messsage"></textarea>
-                    @if (form.controls.message.hasError('required')) {<span class="help-block">Required</span>}
+                    @if (form.controls.message.hasError('required')) {<span class="form-text">Required</span>}
                 </div>
             </div>
             <button class="btn btn-primary btn-lg" type="submit" [disabled]="form.invalid || sending()">{{ sending() ? 'Sending…' : 'Send' }}</button>

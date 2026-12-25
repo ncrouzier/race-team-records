@@ -1,12 +1,12 @@
 <div class="jumbotron racing-stats-page progress-stats-page">
 
-    <div class="row text-left" style="margin-top: 15px;">
-        <div class="col-sm-6">
+    <div class="row text-start" style="margin-top: 15px;">
+        <div class="col-md-6">
             <h2><img src="/images/route.svg" alt="" style="width: 1em; height: 1em; vertical-align: top;"> Team Progress Map
             </h2>
             <div class="text-muted">{{ choice().description }}</div>
         </div>
-        <div class="col-sm-6 text-right" style="margin-top: 20px;">
+        <div class="col-md-6 text-end" style="margin-top: 20px;">
             <div style="display: inline-block; vertical-align: top; margin-left: 10px;">
                 <app-search-select class="stats-year-select" [formControl]="yearPicked" [options]="years" keepAll label="Year" placeholder="Select a year" (picked)="year.set($event)" />
             </div>
@@ -24,41 +24,41 @@
     } @else if (progress(); as progress) {
         <div>
             <div class="row" style="margin-bottom: 15px;">
-                <div class="col-sm-3 col-xs-6">
-                    <div class="panel panel-default text-center progress-figure">
-                        <div class="panel-body">
+                <div class="col-md-3 col-6">
+                    <div class="card text-center progress-figure">
+                        <div class="card-body">
                             <h3 style="margin: 5px 0;">{{ progress.miles | number:'1.0-0' }}</h3>
                             <p class="text-muted" style="margin: 0;">Team Miles</p>
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-3 col-xs-6">
-                    <div class="panel panel-default text-center progress-figure">
-                        <div class="panel-body">
+                <div class="col-md-3 col-6">
+                    <div class="card text-center progress-figure">
+                        <div class="card-body">
                             <h3 style="margin: 5px 0;">{{ progress.routeMiles | number:'1.0-0' }}</h3>
                             <p class="text-muted" style="margin: 0;">Route Miles</p>
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-2 col-xs-4">
-                    <div class="panel panel-default text-center progress-figure">
-                        <div class="panel-body">
+                <div class="col-md-2 col-4">
+                    <div class="card text-center progress-figure">
+                        <div class="card-body">
                             <h3 style="margin: 5px 0;">{{ progress.percent }}%</h3>
                             <p class="text-muted" style="margin: 0;">Progress</p>
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-2 col-xs-4">
-                    <div class="panel panel-default text-center progress-figure">
-                        <div class="panel-body">
+                <div class="col-md-2 col-4">
+                    <div class="card text-center progress-figure">
+                        <div class="card-body">
                             <h3 style="margin: 5px 0;">{{ reached() }} / {{ progress.waypoints.length }}</h3>
                             <p class="text-muted" style="margin: 0;">Waypoints Reached</p>
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-2 col-xs-4">
-                    <div class="panel panel-default text-center progress-figure">
-                        <div class="panel-body">
+                <div class="col-md-2 col-4">
+                    <div class="card text-center progress-figure">
+                        <div class="card-body">
                             <h3 style="margin: 5px 0;">{{ segments().length }}</h3>
                             <p class="text-muted" style="margin: 0;">{{ byMember() ? 'Members' : 'Races' }}</p>
                         </div>
@@ -67,7 +67,7 @@
             </div>
 
             <div class="progress" style="height: 25px; margin-bottom: 15px;">
-                <div class="progress-bar" role="progressbar" [style.width.%]="progress.percent" [class.progress-bar-success]="progress.done" [class.progress-bar-info]="!progress.done">
+                <div class="progress-bar" role="progressbar" [style.width.%]="progress.percent" [class.bg-success]="progress.done" [class.bg-info]="!progress.done">
                     {{ progress.percent }}%
                 </div>
             </div>
@@ -140,11 +140,11 @@
             </ng-template>
 
             @if (table() === 'segments' && segments().length) {
-                <div class="panel panel-default">
-                    <div class="panel-heading">
+                <div class="card">
+                    <div class="card-header">
                         <h4 style="margin: 0;">@if (byMember()) {<i class="fa fa-users"></i> Member Segments} @else {<i class="fa fa-list"></i> Race Segments}</h4>
                     </div>
-                    <div class="panel-body">
+                    <div class="card-body">
                         @if (byMember()) {
                             <table class="table member-table pc-table pc-ranked">
                                 <thead>
@@ -217,11 +217,11 @@
             }
 
             @if (table() === 'waypoints') {
-                <div class="panel panel-default">
-                    <div class="panel-heading">
+                <div class="card">
+                    <div class="card-header">
                         <h4 style="margin: 0;"><i class="fa fa-map-marker"></i> Route Waypoints</h4>
                     </div>
-                    <div class="panel-body">
+                    <div class="card-body">
                         <table class="table member-table pc-table pc-ranked">
                             <thead>
                                 <tr>
@@ -235,7 +235,7 @@
                             </thead>
                             <tbody>
                                 @for (stop of progress.waypoints; track stop.order) {
-                                    <tr [class.success]="stop.reached" [class.my-member-row]="byMember() && !!own() && stop.byMember?.member?._id === own()">
+                                    <tr [class.table-success]="stop.reached" [class.my-member-row]="byMember() && !!own() && stop.byMember?.member?._id === own()">
                                         <td>{{ stop.order }}</td>
                                         <td class="pc-main">
                                             <a class="hoverhandandunderline" (click)="map.center(stop)">{{ stop.name }}</a>
@@ -243,11 +243,11 @@
                                         <td class="pc-detail" data-label="Mile">{{ stop.mileMarker | number:'1.0-0' }}</td>
                                         <td class="pc-side">
                                             @if (stop.reached) {
-                                                <span class="label label-success">
+                                                <span class="badge text-bg-success">
                                                     <i class="fa fa-check"></i> Reached
                                                 </span>
                                             } @else {
-                                                <span class="label label-default">
+                                                <span class="badge text-bg-secondary">
                                                     Not yet
                                                 </span>
                                             }

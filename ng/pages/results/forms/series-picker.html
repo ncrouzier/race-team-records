@@ -1,6 +1,6 @@
 @if (loading() || found()) {
     <div class="race-series-picker">
-        <label class="control-label">Race series
+        <label class="form-label">Race series
             <i class="fa fa-question-circle text-muted" tooltipClass="tooltip-wrap"
                 appTooltip="Groups this race with its other editions (the same race in other years, or the same parkrun). Only an admin's pick counts in series stats."></i>
             @if (loading()) {<i class="fa fa-spinner fa-spin text-muted"></i>}
@@ -38,9 +38,9 @@
                             <input type="radio" name="rspSeries" [checked]="picked() === one._id" (change)="pick(one._id)">
                             <strong>{{ one.name }}</strong>
                             <span class="text-muted">{{ one.racetype }} · {{ one.total }} races</span>
-                            @if (one.match === 'similar') {<span class="label label-default" [appTooltip]="one.reason">similar name</span>}
-                            @if (odd(one)) {<span class="label label-warning">{{ one.reason }}</span>}
-                            @if (one.offDistance && one.match === 'similar') {<span class="label label-warning">other distance</span>}
+                            @if (one.match === 'similar') {<span class="badge text-bg-secondary" [appTooltip]="one.reason">similar name</span>}
+                            @if (odd(one)) {<span class="badge text-bg-warning">{{ one.reason }}</span>}
+                            @if (one.offDistance && one.match === 'similar') {<span class="badge text-bg-warning">other distance</span>}
                         </label>
                     </div>
                 }
@@ -52,7 +52,7 @@
                             @for (race of series.races; track race._id) {<span>{{ race.racename }} ({{ race.racedate | date:'y':'UTC' }}){{ $last ? '' : ', ' }}</span>}
                         </label>
                         @if (picked() === 'new') {
-                            <input #name class="form-control input-sm rsp-new-name" [value]="newName()" (input)="rename(name.value)" placeholder="Series name" aria-label="Series name">
+                            <input #name class="form-control form-control-sm rsp-new-name" [value]="newName()" (input)="rename(name.value)" placeholder="Series name" aria-label="Series name">
                         }
                     </div>
                 }

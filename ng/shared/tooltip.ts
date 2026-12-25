@@ -84,7 +84,7 @@ export class Tooltip implements OnDestroy {
         else tip.children[1].append(this.box(content));
         document.body.append(tip);
         PLACES[this.side()](tip, this.host.nativeElement);
-        tip.classList.add('in');
+        tip.classList.add('show');
     }
 
     private box(lines: readonly TipLine[]): HTMLElement {

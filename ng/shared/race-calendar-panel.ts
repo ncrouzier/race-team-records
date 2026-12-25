@@ -4,7 +4,7 @@ import { Tooltip } from './tooltip';
 
 // The days of the year raced on, as a grid; a click on one picks it. What it
 // holds is said beside the count:
-//   <div class="panel-body cal-panel" [appRaceCalendar]="calendar" unit="race" (picked)="open($event)">...</div>
+//   <div class="card-body cal-panel" [appRaceCalendar]="calendar" unit="race" (picked)="open($event)">...</div>
 @Component({
     selector: '[appRaceCalendar]',
     changeDetection: ChangeDetectionStrategy.OnPush,

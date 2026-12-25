@@ -5,7 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 // A menu that opens under what one clicks, until the next click anywhere,
 // Escape or another page:
 //   <li appDropdown><a href="" appDropdownToggle>Tools</a><ul class="dropdown-menu">
-@Directive({ selector: '[appDropdown]', host: { 'class': 'dropdown', '[class.open]': 'open()' } })
+@Directive({ selector: '[appDropdown]', host: { 'class': 'dropdown', '[class.show]': 'open()' } })
 export class Dropdown {
     readonly open = signal(false);
     toggle: HTMLElement | null = null;

@@ -15,7 +15,7 @@ import { Listed, NOBODY, Runner, named } from './submit';
                     <label class="srf-label" for="runner-name">Your full name</label>
                     <input #name type="text" class="form-control srf-runner-name-input" id="runner-name" [value]="runner().runnerName" (input)="write(name.value)"
                         autocomplete="name" maxlength="300">
-                    <p class="help-block">Can't find your name? This submission is for team members only. If for some reason you're not on the list, just type your name here.</p>
+                    <p class="form-text">Can't find your name? This submission is for team members only. If for some reason you're not on the list, just type your name here.</p>
                     <button type="button" class="srf-link-btn" (click)="setNotListed(false)">Pick my name from the list instead</button>
                 </div>
             } @else if (runner().memberId) {
@@ -28,7 +28,7 @@ import { Listed, NOBODY, Runner, named } from './submit';
             } @else {
                 <div class="srf-picker">
                     <label class="srf-label" for="runner-search">{{ past() ? 'Past team members' : 'Your name' }}</label>
-                    @if (past()) {<p class="help-block srf-past-hint">Raced for the team before? Find your name here.</p>}
+                    @if (past()) {<p class="form-text srf-past-hint">Raced for the team before? Find your name here.</p>}
                     <input #search type="text" class="form-control srf-runner-search" id="runner-search" [value]="typed()" (input)="typed.set(search.value); list.show()"
                         (focus)="list.open.set(true)" (keydown)="list.press($event)" (blur)="list.closeSoon()"
                         [placeholder]="past() ? 'Search past team members…' : 'Start typing your name…'" autocomplete="off" spellcheck="false"

@@ -27,7 +27,7 @@ export class TabRow implements OnDestroy {
     }
 
     private showCurrent(): void {
-        const tab = this.row.querySelector<HTMLElement>('li.active');
+        const tab = this.row.querySelector<HTMLElement>('li:has(> .active)');
         if (tab) this.center(tab, false);
         this.update();
     }

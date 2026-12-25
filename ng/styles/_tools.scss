@@ -3,6 +3,11 @@
 @use 'sass:color';
 @use 'tokens' as *;
 
+// (Leaflet's own is in rem: 12px with Bootstrap 5)
+div.leaflet-container {
+    font-size: 7.5px;
+}
+
 .temp-adjustment-tool {
   table {
     td {
@@ -424,7 +429,7 @@
             float: none;
             margin-bottom: -1px;
 
-            > a {
+            > .nav-link {
                 margin: 0;
                 border: 0;
                 border-bottom: 3px solid transparent;

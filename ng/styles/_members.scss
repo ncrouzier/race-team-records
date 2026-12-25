@@ -239,6 +239,10 @@
         box-shadow: none;
         transition: color 0.15s, border-color 0.15s;
 
+        + .btn {
+            margin-left: 0;
+        }
+
         .fa {
             margin-right: 3px;
         }
@@ -295,18 +299,9 @@
     border: 4px solid #fff;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
 
-    @media (min-width: $screen-sm-min) {
-        max-width: 347px;
-        // max-width: 227.5px;
-    }
-
-    @media (min-width: $screen-md-min) {
-        // max-width: 310px;
-        max-width: 347px;
-    }
+    max-width: 347px;
 
     @media (min-width: $screen-lg-min) {
-        // max-width: 385px;
         max-width: 421px;
     }
 
@@ -376,13 +371,13 @@
         display: contents;
     }
 
-    > .input-group > .input-group:first-child > .input-group-btn > .btn.btn-default,
+    > .input-group > .input-group:first-child > .btn.btn-secondary,
     > .input-group > .input-group:last-child > input.form-control {
         border-radius: 2px;
     }
 }
 
-.activePbTab .nav>li>a {
+.activePbTab .nav>li>.nav-link {
     padding: 5px 5px;
     // color: white;
     // background-color: $brand-primary-dark;
@@ -628,7 +623,7 @@
         color: #6b7f88;
     }
 
-    .panel {
+    .card {
         border: 0;
         @include site-card-surface;
         margin-bottom: 20px;
@@ -636,7 +631,7 @@
         overflow: visible;
     }
 
-    .panel-heading {
+    .card-header {
         background: transparent;
         border: 0;
         padding: 18px 24px 0;
@@ -659,7 +654,7 @@
         }
     }
 
-    .panel-body {
+    .card-body {
         padding: 16px 24px 20px;
     }
 
@@ -677,7 +672,7 @@
         margin-right: 4px !important
     }
 
-    .panel-heading {
+    .card-header {
         h4 {
             .fa {
                 color: $brand-primary;
@@ -714,16 +709,6 @@
             border-radius: 8px;
         }
     }
-
-    .member-volunteer-search {
-        position: relative;
-        flex: 1;
-        min-width: 200px;
-
-        .form-control {
-            padding-right: 26px;
-        }
-    }
 }
 
 .jumbotron.racing-stats-page.awards-stats-page {
@@ -750,12 +735,6 @@
 }
 
 .jumbotron.members-list-page {
-    // radio labels from uib-btn-radio keep the button look
-    label.mcrrc-btn {
-        margin: 0;
-        cursor: pointer
-    }
-
     .members-avatar {
         img {
             position: absolute;
@@ -929,7 +908,7 @@
         font-size: 15px;
     }
 
-    .help-block {
+    .form-text {
         font-size: 12px;
     }
 
@@ -1043,20 +1022,15 @@
 
 @media #{$phone} {
     // Stat tiles two to a row, the same height, the numbers smaller
-    .row:has(> [class*="col-sm-"] > .stat-box),
-    .row:has(> [class*="col-sm-"] > .parkrun-stat-box) {
+    .row:has(> [class*="col-md-"] > .stat-box),
+    .row:has(> [class*="col-md-"] > .parkrun-stat-box) {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
+        align-items: stretch;
         margin: 0 0 8px;
 
-        // Bootstrap's clearfix would take a grid cell
-        &::before,
-        &::after {
-            display: none;
-        }
-
-        > [class*="col-sm-"] {
+        > [class*="col-md-"] {
             float: none;
             width: auto;
             padding: 0;
@@ -1087,7 +1061,7 @@
             display: contents !important;
         }
 
-        [class*="col-sm-"] {
+        [class*="col-md-"] {
             float: none;
             width: auto;
             padding: 0;
@@ -1127,10 +1101,6 @@
         .form-control {
             flex: 1 1 0;
             min-width: 0;
-        }
-
-        .input-group-btn {
-            width: auto;
         }
     }
 }
@@ -1784,6 +1754,27 @@
     .member-records-page {
         .member-records-allheld {
             display: none;
+        }
+    }
+}
+
+// The volunteer page's search: its box is a component of its own
+.member-volunteer-card {
+    .member-volunteer-search {
+        position: relative;
+        flex: 1;
+        min-width: 200px;
+
+        .form-control {
+            padding-right: 26px;
+        }
+
+        .fa {
+            position: absolute;
+            right: 9px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
         }
     }
 }

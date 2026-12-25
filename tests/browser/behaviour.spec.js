@@ -66,7 +66,7 @@ test.describe('addresses', () => {
             const active = selector => [...document.querySelectorAll(selector)].map(text).join(' > ');
             return {
                 ends: own(location.href), title: document.title,
-                menu: active('.navbar li.active > a:first-child'), tabs: active('.mobile-tabbar .active'), stats: active('.stats-shell li.active > a'),
+                menu: active('.navbar .navbar-nav > li > .nav-link.active:not(.nav-split-caret), .navbar .dropdown-item.active'), tabs: active('.mobile-tabbar .active'), stats: active('.stats-shell .nav-link.active'),
                 counted: window.counted.map(([template, location, title]) => [template, own(location), title])
             };
         });
@@ -274,7 +274,7 @@ test.describe('getting around', () => {
     test('a menu closes with a click elsewhere, Escape or another page', async ({ page }) => {
         await open(page, '/');
         const tools = page.locator('nav').getByRole('button', { name: 'Tools' });
-        const list = page.locator('nav .dropdown.open .dropdown-menu');
+        const list = page.locator('nav .dropdown.show .dropdown-menu');
         await tools.click();
         await expect(list).toBeVisible();
         await tools.click();
@@ -299,7 +299,7 @@ test.describe('getting around', () => {
         const rows = page.locator('body');
         await expect(rows).toContainText('Cherry Pit 5K');
         // The menu's entry for the page one is on leaves it as it is
-        await page.locator('nav .navbar-nav > li.active > a').first().click();
+        await page.locator('nav .navbar-nav > li > .nav-link.active').first().click();
         await page.waitForTimeout(300);
         await expect(page).toHaveURL(/q=cherry/);
         await page.locator('nav').getByRole('link', { name: 'Team Members' }).click();
@@ -470,7 +470,7 @@ test.describe('dates and menus', () => {
         await page.getByLabel('Edit race details').click();
         const date = dialog(page).getByLabel('Race date');
         await expect(date).toHaveValue('2027-04-10');
-        await dialog(page).locator('.glyphicon-calendar').first().click();
+        await dialog(page).locator('.btn .fa-calendar').first().click();
         await page.locator('.uib-datepicker-popup .uib-day button', { hasText: /^\s*17\s*$/ }).click();
         await expect(date).toHaveValue('2027-04-17');
         await dialog(page).getByRole('button', { name: 'Save changes' }).click();
@@ -493,10 +493,10 @@ test.describe('dates and menus', () => {
         await open(page, '/stats/participation');
         const start = page.locator('.date-range-panel input').first();
         await expect(start).toHaveValue('2027-01-01');
-        await page.locator('.glyphicon-calendar, .fa-calendar').locator('visible=true').nth(1).click();
+        await page.locator('.btn .fa-calendar').locator('visible=true').first().click();
         await page.locator('.uib-datepicker-popup').getByRole('button', { name: 'Today' }).click();
         await expect(start).toHaveValue('2027-06-15');
-        await page.locator('.glyphicon-calendar, .fa-calendar').locator('visible=true').nth(1).click();
+        await page.locator('.btn .fa-calendar').locator('visible=true').first().click();
         await page.locator('.uib-datepicker-popup').getByRole('button', { name: 'Jan 1st' }).click();
         await expect(start).toHaveValue('2027-01-01');
     });
@@ -636,7 +636,7 @@ test.describe('member pages', () => {
         await dialog(page).locator('.caret').click();
         // Escape closes the menu, not the form
         await page.keyboard.press('Escape');
-        await expect(dialog(page).locator('.dropdown.open')).toHaveCount(0);
+        await expect(dialog(page).locator('.dropdown.show')).toHaveCount(0);
         await dialog(page).locator('.caret').click();
         await dialog(page).getByText('ROY', { exact: true }).click();
         await save(page).click();
@@ -2033,7 +2033,7 @@ test.describe('the public pages', () => {
     });
 
     // The Stats pages, and what they open
-    const statsPanel = (page, title) => page.locator('.panel').filter({ has: page.locator('h4', { hasText: title }) }).first();
+    const statsPanel = (page, title) => page.locator('.card').filter({ has: page.locator('h4', { hasText: title }) }).first();
     const params = page => Object.fromEntries(new URL(page.url()).searchParams);
     // (the all-time panels go with the rest of the old figures)
     const pickYear = async (page, year) => {
@@ -2066,7 +2066,7 @@ test.describe('the public pages', () => {
         expect(params(page).types).toContain('5k|road');
         await open(page, '/stats/team');
         const best = statsPanel(page, 'Team Best Times');
-        await best.locator('.list-group-item').first().locator('.text-right').first().click();
+        await best.locator('.list-group-item').first().locator('.text-end').first().click();
         await expect(best.locator('.best-times')).toHaveCount(1);
         await best.locator('.best-times-time a').first().click();
         await expect(page).toHaveURL(/\/results\/\w+/);

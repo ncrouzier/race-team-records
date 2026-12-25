@@ -45,12 +45,6 @@
         padding: 16px 24px 18px;
         text-align: left;
 
-        // laid out by the flex row, not the grid columns
-        &::before,
-        &::after {
-            display: none;
-        }
-
         @media (max-width: 1199px) {
             gap: 16px 14px;
             padding-left: 18px;
@@ -116,6 +110,7 @@
             column-gap: 8px;
             row-gap: 2px;
             margin: 0;
+            padding-bottom: 2px;
 
             .rc-rank {
                 grid-column: 1;

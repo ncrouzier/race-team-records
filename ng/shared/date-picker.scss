@@ -3,3 +3,9 @@
 .redbg {
     background-color: $red-bg;
 }
+
+// As wide as its size, whichever icon it is
+.btn > .fa {
+    width: 1em;
+    text-align: center;
+}

@@ -24,7 +24,7 @@
                     </div>
                 </div>
                 <div class="yir-hero-actions">
-                    <select #yearField class="form-control input-sm yir-year" aria-label="Year" (change)="pickYear(yearField.value)">
+                    <select #yearField class="form-control form-control-sm yir-year" aria-label="Year" (change)="pickYear(yearField.value)">
                         @for (one of years(); track one) {<option [value]="one" [selected]="one === year">{{ one }}</option>}
                     </select>
                 </div>
@@ -63,7 +63,7 @@
                 </div>
 
                 <div class="row yir-columns">
-                    <div class="col-md-7">
+                    <div class="col-lg-7">
                         @if (y.fun.miles || y.fun.stats?.length) {
                             <div class="member-card yir-card yir-fun">
                                 <div class="member-card-header"><h3>Fun facts</h3></div>
@@ -199,7 +199,7 @@
                         }
                     </div>
 
-                    <div class="col-md-5">
+                    <div class="col-lg-5">
                         <div class="member-card yir-card">
                             <div class="member-card-header"><h3>Month by month</h3></div>
                             <div class="yir-months" role="img" aria-label="Races each month">
@@ -277,7 +277,7 @@
                                         @if (mine.fun.raceChoices?.length) {
                                             <div class="form-group">
                                                 <label for="yirRace">Best race</label>
-                                                <select #race id="yirRace" class="form-control input-sm" (change)="pickRace(race.value)">
+                                                <select #race id="yirRace" class="form-control form-control-sm" (change)="pickRace(race.value)">
                                                     @for (choice of mine.fun.raceChoices; track choice.resultId) {<option [value]="choice.resultId" [selected]="choice.resultId === picks.race">{{ raceText(choice) }}</option>}
                                                 </select>
                                                 <div class="yir-place-picker" role="group" aria-label="Place">
@@ -292,7 +292,7 @@
                                         @if (mine.fun.stats?.length) {
                                             <div class="form-group">
                                                 <label for="yirStat">Stat</label>
-                                                <select #stat id="yirStat" class="form-control input-sm" (change)="pickStat(stat.value)">
+                                                <select #stat id="yirStat" class="form-control form-control-sm" (change)="pickStat(stat.value)">
                                                     @for (fact of mine.fun.stats; track fact.key) {<option [value]="fact.key" [selected]="fact.key === picks.stat">{{ fact.key === 'miles' ? 'Miles comparison' : fact.label }}: {{ fact.text }}</option>}
                                                 </select>
                                             </div>
@@ -307,7 +307,7 @@
                                         </div>
                                         <div class="form-group">
                                             <label for="yirFood">Fuel burned as</label>
-                                            <select #food id="yirFood" class="form-control input-sm" (change)="pickFood(food.value)">
+                                            <select #food id="yirFood" class="form-control form-control-sm" (change)="pickFood(food.value)">
                                                 @for (one of mine.foods; track one.key) {<option [value]="one.key" [selected]="one.key === picks.food">{{ one.label }}</option>}
                                             </select>
                                         </div>

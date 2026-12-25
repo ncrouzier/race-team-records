@@ -21,12 +21,10 @@ import { placeBelow } from './place';
     template: `
         <input #field type="text" class="form-control" [id]="fieldId()" [class.redbg]="marked()" autocomplete="off" [placeholder]="placeholder()" [attr.aria-label]="label()" [disabled]="disabled()"
             (input)="typed(field.value)" (blur)="touched()" (keydown)="key($event)">
-        <span class="input-group-btn">
-            <ng-content />
-            <button type="button" class="btn btn-default" aria-label="Open the calendar" [disabled]="disabled()" (click)="open()">
-                <i [class]="icon()"></i>
-            </button>
-        </span>
+        <ng-content />
+        <button type="button" class="btn btn-secondary" aria-label="Open the calendar" [disabled]="disabled()" (click)="open()">
+            <i [class]="icon()"></i>
+        </button>
     `,
     styleUrl: './date-picker.scss'
 })
@@ -37,7 +35,7 @@ export class DatePicker implements ControlValueAccessor, Validator, OnDestroy {
     readonly fieldId = input('');
     // Red: to look at again
     readonly marked = input(false);
-    readonly icon = input('glyphicon glyphicon-calendar');
+    readonly icon = input('fa fa-calendar');
 
     protected readonly disabled = signal(false);
     protected touched: () => void = () => {};

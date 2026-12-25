@@ -29,11 +29,11 @@
                 </h2>
                 @if (admin()) {
                     <div class="rd-hero-actions">
-                        <button class="btn btn-xs btn-default rd-edit-btn" aria-label="Edit race details" (click)="editRace()" appTooltip="Edit race details">
+                        <button class="btn btn-xs btn-secondary rd-edit-btn" aria-label="Edit race details" (click)="editRace()" appTooltip="Edit race details">
                             <i class="fa fa-pencil"></i>
                         </button>
                         @if (race.results.length) {
-                            <button class="btn btn-xs btn-default rd-edit-btn" aria-label="Add a result to this race" (click)="add()" appTooltip="Add a result to this race">
+                            <button class="btn btn-xs btn-secondary rd-edit-btn" aria-label="Add a result to this race" (click)="add()" appTooltip="Add a result to this race">
                                 <i class="fa fa-plus"></i>
                             </button>
                         }
@@ -138,22 +138,22 @@
         }
 
         <!-- Team results -->
-        <div class="panel panel-default rd-panel">
-            <div class="panel-heading rd-chart-heading">
+        <div class="card rd-panel">
+            <div class="card-header rd-chart-heading">
                 <span>
                     Team results
                     <small>— {{ shown().length }} of {{ race.results.length }}</small>
                 </span>
                 <span class="btn-group btn-group-xs rd-scope-toggle">
-                    <button type="button" class="btn btn-default" [class.active]="!women()" (click)="women.set(false)">
+                    <button type="button" class="btn btn-secondary" [class.active]="!women()" (click)="women.set(false)">
                         <i class="fa fa-users"></i> All members
                     </button>
-                    <button type="button" class="btn btn-default" [class.active]="women()" (click)="women.set(true)" appTooltip="Here for the women's race">
+                    <button type="button" class="btn btn-secondary" [class.active]="women()" (click)="women.set(true)" appTooltip="Here for the women's race">
                         <i class="fa fa-venus"></i> Women only
                     </button>
                 </span>
             </div>
-            <div class="panel-body rd-table-body">
+            <div class="card-body rd-table-body">
                 @if (!race.results.length) {
                     <div class="rd-nodata">
                         No team results recorded for this race.
@@ -180,7 +180,7 @@
                                 } @else {
                                     <th class="text-center">LEGS</th>
                                 }
-                                <th class="text-right pc-sortable">
+                                <th class="text-end pc-sortable">
                                     <span class="hoverhand" (click)="sortOn('time')" title="Sort by net time">NET
                                         TIME</span>
                                 </th>
@@ -205,14 +205,14 @@
                                     @if (!race.isMultisport) {<result-pace [race]="race" [result]="result" />}
                                     @else {<span class="hoverhandandunderline" title="View leg breakdown" (click)="showLegs($event, result)">View details</span>}
                                 </td>
-                                <td class="text-right pc-side">
+                                <td class="text-end pc-side">
                                     <span class="resultTime">{{ timeText(result.time) }}</span>
                                     @if (result.resultlink) { <a [href]="result.resultlink" target="_blank" (click)="$event.stopPropagation()">
                                         <i class="fa fa-link hoverhand" title="View official result"></i>
                                     </a>}
                                 </td>
                                 @if (admin()) {
-                                    <td class="text-right rd-admin-cell pc-actions">
+                                    <td class="text-end rd-admin-cell pc-actions">
                                         <button type="button" class="mcrrc-btn site-icon-btn" (click)="edit($event, result)" title="Edit result">
                                             <i class="fa fa-pencil"></i>
                                         </button>
@@ -232,12 +232,12 @@
 
         <!-- Every team finish time on one axis -->
         @if (race.results.length > 1) {
-            <div class="panel panel-default rd-panel">
-                <div class="panel-heading">
+            <div class="card rd-panel">
+                <div class="card-header">
                     Finish times
                     <small>— one dot per racer; click a dot to open that result</small>
                 </div>
-                <div class="panel-body">
+                <div class="card-body">
                     <div class="rd-strip-container" [style.height.px]="chartHeight()">
                         <canvas [appChart]="chart()"></canvas>
                     </div>
@@ -247,13 +247,13 @@
 
         <!-- Team members who volunteered at this race -->
         @if (jobs().length) {
-            <div class="panel panel-default rd-panel">
-                <div class="panel-heading">
+            <div class="card rd-panel">
+                <div class="card-header">
                     Volunteers
                     <small>— {{ volunteers() }} team member{{ volunteers() === 1 ? '' : 's' }}
                         helped at this race</small>
                 </div>
-                <div class="panel-body rd-table-body">
+                <div class="card-body rd-table-body">
                     <table class="table rd-results-table">
                         <thead>
                             <tr>

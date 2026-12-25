@@ -19,24 +19,24 @@
             <!-- Name, distance -->
             <div class="feed-card-body rs-details">
                 <form class="row" [formGroup]="details" ngNativeValidate (ngSubmit)="saveDetails()">
-                    <div class="col-sm-8 form-group rs-field">
+                    <div class="col-md-8 form-group rs-field">
                         <label for="seriesName">Name</label>
                         <input id="seriesName" class="form-control" formControlName="name" maxlength="200" required>
                     </div>
-                    <div class="col-sm-3 form-group rs-field">
+                    <div class="col-md-3 form-group rs-field">
                         <label for="seriesDistance">Usual distance</label>
                         <select id="seriesDistance" class="form-control" formControlName="racetypeId">
                             @for (type of raceTypes(); track type._id) {<option [value]="type._id">{{ type.name }} ({{ type.surface }})</option>}
                         </select>
                     </div>
-                    <div class="col-sm-1 form-group rs-field">
+                    <div class="col-md-1 form-group rs-field">
                         <label>&nbsp;</label>
                         <button type="submit" class="member-primary-btn rs-save-btn" aria-label="Save" appTooltip="Save">
                             <i class="fa" [class]="saved() ? 'fa-check' : 'fa-save'"></i>
                         </button>
                     </div>
                 </form>
-                <p class="help-block">Editions at another distance are marked off-distance and left out of time comparisons.</p>
+                <p class="form-text">Editions at another distance are marked off-distance and left out of time comparisons.</p>
             </div>
 
             <div class="feed-card-body">
@@ -77,7 +77,7 @@
                             <button class="mcrrc-btn" (click)="move({ targetId: target.value!._id })" [disabled]="!targetChosen()">Move</button>
                         </div>
                         <div class="rs-selection-row">
-                            <input #split class="form-control input-sm" [value]="newName()" (input)="newName.set(split.value)" placeholder="…or split into a new series named">
+                            <input #split class="form-control form-control-sm" [value]="newName()" (input)="newName.set(split.value)" placeholder="…or split into a new series named">
                             <button class="mcrrc-btn" (click)="move({ name: newName().trim() })" [disabled]="!newName().trim()">Split off</button>
                         </div>
                     </div>
@@ -101,7 +101,7 @@
                         </thead>
                         <tbody>
                             @for (link of one.races; track link.race._id) {
-                                <tr [class.info]="selected().has(link.race._id)" [class.rs-pending]="link.status === 'suggested'">
+                                <tr [class.table-info]="selected().has(link.race._id)" [class.rs-pending]="link.status === 'suggested'">
                                     <td class="rs-check"><input type="checkbox" [attr.aria-label]="link.race.racename" [checked]="selected().has(link.race._id)"
                                         (change)="selected.set(toggled(selected(), link.race._id))"></td>
                                     <td class="rs-date pc-side">{{ link.race.racedate | date:'MMM d, y':'UTC' }}</td>
@@ -124,7 +124,7 @@
                                         @if (link.status === 'suggested') {<div class="text-muted rs-meta">{{ link.reason }}</div>}
                                         @if (link.status === 'confirmed' && link.confirmedBy) {<div class="text-muted rs-meta">by {{ link.confirmedBy }}</div>}
                                     </td>
-                                    <td class="text-right rs-actions pc-actions">
+                                    <td class="text-end rs-actions pc-actions">
                                         @if (link.status === 'suggested') {<button class="mcrrc-btn site-icon-btn" aria-label="Confirm"
                                             (click)="confirm([link.race._id])" appTooltip="Confirm"><i class="fa fa-check"></i></button> }
                                         <button class="mcrrc-btn site-icon-btn is-danger" aria-label="Remove from series" (click)="reject([link.race._id])"
@@ -140,9 +140,9 @@
             <!-- Add races -->
             <div class="feed-card-body rs-section">
                 <h4 class="rs-section-title">Add races</h4>
-                <input #races class="form-control input-sm rs-search" [value]="search()" (input)="searchFor(races.value)" placeholder="Search races that are in no series">
+                <input #races class="form-control form-control-sm rs-search" [value]="search()" (input)="searchFor(races.value)" placeholder="Search races that are in no series">
                 @if (racesFound().length) {
-                    <table class="table table-condensed rs-table pc-table pc-ranked">
+                    <table class="table table-sm rs-table pc-table pc-ranked">
                         <tbody>
                             @for (race of racesFound(); track race._id) {
                                 <tr>

@@ -24,14 +24,14 @@ function shuffled<T>(list: readonly T[]): T[] {
     selector: 'div[appBirthdays]',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Dropdown, DropdownToggle, MemberAvatar, SiteLink],
-    host: { class: 'row birthday-ribbon', '(window:resize)': 'measureSoon()' },
+    host: { class: 'wide-line birthday-ribbon', '(window:resize)': 'measureSoon()' },
     // (no line breaks between the names: they would be spaces before the commas)
     template: `<span class="birthday-ribbon-cake" aria-hidden="true">🎂</span> <span class="birthday-ribbon-hello">Happy birthday</span>&ngsp;
         @for (part of parts(way()); track $index) {<span><a siteLink [href]="'/members/' + part.member['username']">{{ part.name }}</a>{{ part.after }}</span>}@if (way() === 'short') {<span
             class="birthday-ribbon-more" appDropdown><a href="" appDropdownToggle title="Everyone with a birthday today">+{{ members().length - 3 }}&nbsp;<span class="caret"></span></a><ul
             class="dropdown-menu birthday-ribbon-list">
             @for (member of byChance(); track member['_id']) {
-                <li><a siteLink [href]="'/members/' + member['username']"><member-avatar [member]="$any(member)" [size]="28" /> {{ member['firstname'] }} {{ member['lastname'] }}</a></li>
+                <li><a class="dropdown-item" siteLink [href]="'/members/' + member['username']"><member-avatar [member]="$any(member)" [size]="28" /> {{ member['firstname'] }} {{ member['lastname'] }}</a></li>
             }
         </ul></span>}!`
 })

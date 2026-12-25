@@ -48,7 +48,7 @@
 
     <div class="member-card race-results-card">
         <div class="row">
-            <div class="col-md-12">
+            <div class="col-lg-12">
                 @if (failed()) {
                     <div class="text-center" style="padding: 40px;">
                         <i class="fa fa-exclamation-triangle fa-3x" style="color: #dc3545;"></i>
@@ -74,7 +74,7 @@
                 @if (list(); as rows) {<app-pages [paging]="rows.paging" />}
                 <label class="results-page-size">
                     Show
-                    <select #choice class="form-control input-sm" (change)="resize(+choice.value)">
+                    <select #choice class="form-control form-control-sm" (change)="resize(+choice.value)">
                         @for (one of sizes; track one) {<option [value]="one" [selected]="one === size()">{{ one }}</option>}
                     </select>
                     per page

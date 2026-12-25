@@ -34,10 +34,10 @@ let ids = 0;
                         <table role="grid" [attr.aria-labelledby]="id + '-title'" [attr.aria-activedescendant]="id + '-active'">
                             <thead>
                                 <tr>
-                                    <th><button type="button" class="btn btn-default btn-sm pull-left uib-left" tabindex="-1" (click)="move(-1)"><i aria-hidden="true" class="glyphicon glyphicon-chevron-left"></i><span class="sr-only">previous</span></button></th>
-                                    <th [attr.colspan]="titleSpan()"><button type="button" class="btn btn-default btn-sm uib-title" tabindex="-1" aria-live="assertive" aria-atomic="true"
+                                    <th><button type="button" class="btn btn-secondary btn-sm float-start uib-left" tabindex="-1" (click)="move(-1)"><i aria-hidden="true" class="fa fa-chevron-left"></i><span class="visually-hidden">previous</span></button></th>
+                                    <th [attr.colspan]="titleSpan()"><button type="button" class="btn btn-secondary btn-sm uib-title" tabindex="-1" aria-live="assertive" aria-atomic="true"
                                         [id]="id + '-title'" [disabled]="mode() === 'year'" (click)="changeMode(1)"><strong>{{ title() }}</strong></button></th>
-                                    <th><button type="button" class="btn btn-default btn-sm pull-right uib-right" tabindex="-1" (click)="move(1)"><i aria-hidden="true" class="glyphicon glyphicon-chevron-right"></i><span class="sr-only">next</span></button></th>
+                                    <th><button type="button" class="btn btn-secondary btn-sm float-end uib-right" tabindex="-1" (click)="move(1)"><i aria-hidden="true" class="fa fa-chevron-right"></i><span class="visually-hidden">next</span></button></th>
                                 </tr>
                                 @if (mode() === 'day') {
                                     <tr>
@@ -56,7 +56,7 @@ let ids = 0;
                                         }
                                         @for (cell of row; track cell.day) {
                                             <td role="gridcell" [class]="'text-center uib-' + mode()" [id]="cell.active ? id + '-active' : null" [attr.aria-selected]="cell.selected">
-                                                <button type="button" class="btn btn-default" tabindex="-1" [class.btn-sm]="mode() === 'day'" [class.btn-info]="cell.selected" [class.active]="cell.active"
+                                                <button type="button" class="btn btn-secondary" tabindex="-1" [class.btn-sm]="mode() === 'day'" [class.btn-info]="cell.selected" [class.active]="cell.active"
                                                     (click)="choose(cell.day)"><span [class.text-muted]="cell.secondary" [class.text-info]="cell.current">{{ cell.label }}</span></button>
                                             </td>
                                         }
@@ -68,12 +68,12 @@ let ids = 0;
                 </div>
             </li>
             <li class="uib-button-bar">
-                <span class="btn-group pull-left">
+                <span class="btn-group float-start">
                     <button type="button" class="btn btn-sm btn-info uib-datepicker-current" (click)="picked.emit(today)">Today</button>
                     <button type="button" class="btn btn-sm btn-info uib-datepicker-current" (click)="picked.emit(firstOfYear)">Jan 1st</button>
                     <button type="button" class="btn btn-sm btn-danger uib-clear" (click)="picked.emit(null)">Clear</button>
                 </span>
-                <button type="button" class="btn btn-sm btn-success pull-right uib-close" (click)="closed.emit()">Close</button>
+                <button type="button" class="btn btn-sm btn-success float-end uib-close" (click)="closed.emit()">Close</button>
             </li>
         </ul>
     `,

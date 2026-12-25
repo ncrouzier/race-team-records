@@ -22,11 +22,11 @@
 .date-range-panel {
     margin-bottom: 25px;
 
-    .panel {
-        .panel-body {
+    .card {
+        .card-body {
             padding: 20px;
 
-            .control-label {
+            .form-label {
                 font-weight: 600;
                 color: $gray-dark;
                 margin-bottom: 8px;
@@ -139,7 +139,7 @@
     }
 
     .date-range-panel {
-        .panel-body {
+        .card-body {
             padding: 15px;
 
             .row>div {

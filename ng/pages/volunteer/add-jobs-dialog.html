@@ -33,19 +33,19 @@
         @for (row of rows.controls; track row; let i = $index) {
             <div style="margin-bottom: 10px; padding: 10px; border: 1px solid #eee; border-radius: 4px; background-color: #fafafa;">
                 <div class="row">
-                    <div class="col-md-5">
+                    <div class="col-lg-5">
                         <div class="form-group" style="margin-bottom: 0;">
-                            <label class="control-label text-left">Member:</label>
+                            <label class="form-label text-start">Member:</label>
                             <app-member-select [control]="row.controls.member" [members]="members()" minWidth="200px" appendToBody />
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-lg-6">
                         <div class="form-group" style="margin-bottom: 0;">
-                            <label class="text-left">Description:</label>
+                            <label class="text-start">Description:</label>
                             <input type="text" class="form-control" [formControl]="row.controls.description" aria-label="Description" placeholder="Job description">
                         </div>
                     </div>
-                    <div class="col-md-1" style="padding-top: 25px;">
+                    <div class="col-lg-1" style="padding-top: 25px;">
                         <button type="button" class="btn btn-sm btn-danger" [disabled]="rows.length === 1" title="Remove this row" (click)="rows.removeAt(i)">
                             <i class="fa fa-trash"></i>
                         </button>

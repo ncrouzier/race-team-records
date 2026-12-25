@@ -4,10 +4,10 @@
     <!-- Header -->
     <div class="requirements-header">
         <div class="row">
-            <div class="col-md-8">
+            <div class="col-lg-8">
                 <h2><i class="fa fa-trophy"></i> Team Requirements Dashboard</h2>
             </div>
-            <div class="col-md-4 text-right">
+            <div class="col-lg-4 text-end">
                 <div class="form-group">
                     <label for="requirementsYear">Select Year:</label>
                     <select #select id="requirementsYear" class="form-control" (change)="chooseYear(+select.value)">
@@ -41,25 +41,25 @@
     @if (tab() === 'status' ? summary() : null; as totals) {
         <div class="requirements-summary">
             <div class="row">
-                <div class="col-md-3">
+                <div class="col-lg-3">
                     <div class="stat-box">
                         <h3>{{ totals.complete }}/{{ totals.total }}</h3>
                         <p>Members Complete ({{ totals.percentage }}%)</p>
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-lg-3">
                     <div class="stat-box">
                         <h3>{{ totals.avgRaces }}</h3>
                         <p>Average Races</p>
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-lg-3">
                     <div class="stat-box">
                         <h3>{{ totals.avgVolunteer }}</h3>
                         <p>Average Volunteer Jobs</p>
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-lg-3">
                     <div class="stat-box">
                         <h4>Requirements</h4>
                         <p class="requirements-text">
@@ -80,12 +80,12 @@
 
     <!-- Requirements Table -->
     <div class="requirements-content">
-        <div class="panel panel-default">
-            <div class="panel-heading">
+        <div class="card">
+            <div class="card-header">
                 @if (tab() === 'ready') {<h4><i class="fa fa-flag-checkered"></i> Ready for {{ goal.year }}? - {{ year() }} results</h4>}
                 @else {<h4><i class="fa fa-list"></i> Member Requirements Status - {{ year() }}</h4>}
             </div>
-            <div class="panel-body no-padding">
+            <div class="card-body no-padding">
                 @if (loading()) {
                     <div class="text-center loading-container">
                         <i class="fa fa-spinner fa-spin fa-3x"></i>

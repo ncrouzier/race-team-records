@@ -12,7 +12,7 @@ import { ReportRace, htmlReport } from './report';
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <div class="jumbotron">
-            <div class="col-md-12">
+            <div style="display: flow-root; padding: 0 15px;">
                 Report
                 <div #table style="background-color:#FFF;width:430px;height:600px;overflow: scroll;" (click)="selectAll(table)" [innerHTML]="html()"></div>
             </div>

@@ -121,7 +121,7 @@ footer {
     margin-bottom: 10px;
 }
 
-.navbar-inverse .navbar-nav>li>a {
+.navbar .navbar-nav .nav-link {
     @media (max-width: $screen-md-min) {
         padding: 12.5px 10px;
     }
@@ -169,7 +169,7 @@ footer {
 // =====================================
 // Four labelled groups in a 2x2 grid, so the menu stays short. Colours and
 // hover follow the theme's other dropdowns; rows are a little tighter.
-.navbar .open > .admin-menu {
+.navbar .show > .admin-menu {
     display: grid;
     grid-template-columns: repeat(2, minmax(190px, auto));
 }
@@ -213,7 +213,7 @@ footer {
             }
         }
 
-        > li.active > a {
+        > li > .dropdown-item.active {
             background-color: $brand-primary-dark;
         }
     }
@@ -230,11 +230,16 @@ footer {
     border-bottom: 1px solid rgba($brand-primary, 0.25);
     margin-bottom: 18px;
 
+    // (an empty first one: the tabs start one gap in)
+    &::before {
+        content: '';
+    }
+
     > li {
         float: none;
         margin-bottom: -1px;
 
-        > a {
+        > .nav-link {
             margin: 0;
             border: 0;
             border-bottom: 3px solid transparent;
@@ -253,9 +258,9 @@ footer {
             }
         }
 
-        &.active > a,
-        &.active > a:hover,
-        &.active > a:focus {
+        > .nav-link.active,
+        > .nav-link.active:hover,
+        > .nav-link.active:focus {
             border: 0;
             border-bottom: 3px solid $brand-primary;
             background: transparent;
@@ -302,8 +307,8 @@ footer {
         padding: 12px 15px 10px;
         text-align: center;
 
-        .text-left,
-        .text-right {
+        .text-start,
+        .text-end {
             text-align: center;
         }
 

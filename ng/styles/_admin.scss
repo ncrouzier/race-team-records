@@ -431,7 +431,7 @@
 
     // The page sits in a .jumbotron, which enlarges every <p>
     p,
-    .help-block {
+    .form-text {
         font-size: 13px;
         margin-bottom: 6px;
     }
@@ -454,13 +454,13 @@
             float: none;
             margin-bottom: -1px;
 
-            > a {
+            > .nav-link {
                 @include site-menu-tab;
             }
 
-            &.active > a,
-            &.active > a:hover,
-            &.active > a:focus {
+            > .nav-link.active,
+            > .nav-link.active:hover,
+            > .nav-link.active:focus {
                 @include site-menu-tab-on;
             }
         }
@@ -525,7 +525,7 @@
             background: #fffaf0;
         }
 
-        > tbody > tr.info > td {
+        > tbody > tr.table-info > td {
             background: rgba($brand-primary, 0.1);
         }
     }
@@ -575,11 +575,12 @@
     // taller instead of snagging the floats around it
     .row {
         display: flex;
-        flex-wrap: wrap;
+        align-items: stretch;
 
-        &::before,
-        &::after {
-            display: none;
+        @media #{$phone} {
+            > * {
+                width: auto;
+            }
         }
     }
 
@@ -1147,12 +1148,7 @@
             border-radius: 8px 0 0 8px;
         }
 
-        .input-group-btn {
-            display: flex;
-            width: auto;
-        }
-
-        .input-group-btn .btn {
+        > .btn {
             height: auto;
             border-radius: 0;
             border-color: #c8dbe4;
@@ -1323,7 +1319,7 @@
 
         // the page sits in a .jumbotron, which enlarges every <p>
         p,
-        .help-block {
+        .form-text {
             font-size: 13px;
             margin-bottom: 6px;
         }
@@ -1337,12 +1333,12 @@
 
     .hp-editor {
         .form-control,
-        .input-group-addon {
+        .input-group-text {
             border-radius: 8px;
         }
 
         .input-group {
-            .input-group-addon {
+            .input-group-text {
                 border-radius: 8px 0 0 8px;
                 color: #5b707a;
                 background: #fff;
@@ -1500,12 +1496,7 @@
             border-radius: 8px 0 0 8px;
         }
 
-        .input-group-btn {
-            display: flex;
-            width: auto;
-        }
-
-        .input-group-btn .btn {
+        > .btn {
             height: auto;
             border-radius: 0 8px 8px 0;
             border-color: #c8dbe4;

@@ -78,7 +78,7 @@ export class Dialogs {
                 document.removeEventListener('keydown', onKey);
                 hidden.forEach(el => el.removeAttribute('aria-hidden'));
                 if (!this.stack.length) document.body.classList.remove('modal-open');
-                [modal, backdrop].forEach(el => el.classList.remove('in'));
+                [modal, backdrop].forEach(el => el.classList.remove('show'));
                 setTimeout(() => {
                     ref.destroy();
                     modal.remove();
@@ -94,8 +94,8 @@ export class Dialogs {
             modal.addEventListener('click', event => { if (event.target === modal && !keepOpen) close(); });
             this.app.attachView(ref.hostView);
             ref.changeDetectorRef.detectChanges();
-            void modal.offsetWidth; // (drawn once without "in", or it would not fade in)
-            [modal, backdrop].forEach(el => el.classList.add('in'));
+            void modal.offsetWidth; // (drawn once without "show", or it would not fade in)
+            [modal, backdrop].forEach(el => el.classList.add('show'));
             modal.focus();
         });
     }

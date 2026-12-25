@@ -5,14 +5,14 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, 
 @Component({
     selector: 'div[appPresets]',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { 'class': 'input-group-btn dropdown', '[class.open]': 'open()', '(document:click)': 'elsewhere($event)', '(keydown.escape)': 'escape($event)' },
+    host: { 'class': 'dropdown', '[class.show]': 'open()', '(document:click)': 'elsewhere($event)', '(keydown.escape)': 'escape($event)' },
     template: `
-        <button type="button" class="btn btn-default dropdown-toggle" [class.btn-sm]="small()" aria-label="Known names" aria-haspopup="true" [attr.aria-expanded]="open()"
+        <button type="button" class="btn btn-secondary dropdown-toggle" [class.btn-sm]="small()" aria-label="Known names" aria-haspopup="true" [attr.aria-expanded]="open()"
             (click)="open.set(!open())">
             <span class="caret"></span>
         </button>
         <ul class="dropdown-menu">
-            @for (name of appPresets(); track name) {<li><a (click)="pick(name)">{{ name }}</a></li>}
+            @for (name of appPresets(); track name) {<li><a class="dropdown-item" (click)="pick(name)">{{ name }}</a></li>}
         </ul>
     `
 })

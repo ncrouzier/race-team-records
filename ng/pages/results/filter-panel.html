@@ -16,7 +16,7 @@
 
     <div class="filter-content" [class.is-hidden]="!expanded()">
         <div class="row">
-            <div class="col-sm-3">
+            <div class="col-md-3">
                 <div class="form-group">
                     <label class="filter-label">
                         <i class="fa fa-calendar"></i> Date Range
@@ -32,7 +32,7 @@
                 </div>
             </div>
 
-            <div class="col-sm-3">
+            <div class="col-md-3">
                 <div class="form-group">
                     <label class="filter-label">
                         <i class="fa fa-road"></i> Distance Range (miles)
@@ -43,7 +43,7 @@
             </div>
 
             <!-- Results outside it are left out, and by race, the races left with none -->
-            <div class="col-sm-3">
+            <div class="col-md-3">
                 <div class="form-group">
                     <label class="filter-label">
                         <i class="fa fa-percent"></i> Age Grade Range
@@ -54,7 +54,7 @@
             </div>
 
             <!-- The same; relays, and runners with no birth date on file, are out -->
-            <div class="col-sm-3">
+            <div class="col-md-3">
                 <div class="form-group">
                     <label class="filter-label">
                         <i class="fa fa-birthday-cake"></i> Age on Race Day
@@ -66,7 +66,7 @@
         </div>
 
         <div class="row">
-            <div class="col-sm-3">
+            <div class="col-md-3">
                 <div class="form-group">
                     <label class="filter-label">
                         <i class="fa fa-flag-checkered"></i> Race Type @if (added() === 'types') {<span class="feedback-message">Added to filter </span>}
@@ -79,7 +79,7 @@
                     </app-search-select>
                 </div>
             </div>
-            <div class="col-sm-3">
+            <div class="col-md-3">
                 <div class="form-group">
                     <label class="filter-label">
                         <i class="fa fa-map-marker"></i> Countries @if (added() === 'countries') {<span class="feedback-message">Added to filter </span>}
@@ -88,7 +88,7 @@
                         label="Country" placeholder="Add a country" (picked)="pickCountry($event)" />
                 </div>
             </div>
-            <div class="col-sm-3">
+            <div class="col-md-3">
                 <div class="form-group">
                     <label class="filter-label">
                         <i class="fa fa-map-marker"></i> States @if (added() === 'states') {<span class="feedback-message">Added to filter </span>}
@@ -97,7 +97,7 @@
                         label="State" placeholder="Add a state" (picked)="pickState($event)" />
                 </div>
             </div>
-            <div class="col-sm-3">
+            <div class="col-md-3">
                 <div class="form-group">
                     <label class="hoverhand filter-label" [appTooltip]="membersTip()">
                         <i class="fa fa-users"></i>Members @if (added() === 'members') {<span class="feedback-message">Added to filter </span>}
@@ -115,7 +115,7 @@
         <!-- To find what still has to be filled in -->
         @if (admin()) {
             <div class="row">
-                <div class="col-sm-4">
+                <div class="col-md-4">
                     <div class="form-group">
                         <label class="hoverhand filter-label" for="missingRanking" [appTooltip]="missingTip()">
                             <i class="fa fa-exclamation-triangle"></i> Missing Ranking Data

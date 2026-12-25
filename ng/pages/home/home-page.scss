@@ -239,14 +239,7 @@
     // (the 2027 standard's "one 5k or longer"). Phones have their own grid.
     @media (min-width: 768px) {
         .row.dashboard-section-body:has(> .requirement-block) {
-            display: flex;
-            flex-wrap: wrap;
-
-            // Bootstrap's clearfix would take a flex slot
-            &::before,
-            &::after {
-                display: none;
-            }
+            align-items: stretch;
         }
     }
 
@@ -301,13 +294,8 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 8px;
+        align-items: stretch;
         margin: 0;
-
-        // Bootstrap's clearfix would take a grid cell
-        &::before,
-        &::after {
-            display: none;
-        }
 
         > .requirement-block {
             gap: 8px;

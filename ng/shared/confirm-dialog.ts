@@ -7,12 +7,12 @@ import { DialogContent } from './dialogs';
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <div class="modal-header dialog-header-confirm">
-            <button type="button" class="close" aria-label="Close" (click)="close(false)">&times;</button>
-            <h4 class="modal-title"><span class="glyphicon glyphicon-check"></span> {{ title() }}</h4>
+            <button type="button" class="btn-close" aria-label="Close" (click)="close(false)">&times;</button>
+            <h4 class="modal-title"><span class="fa fa-check-square-o"></span> {{ title() }}</h4>
         </div>
         <div class="modal-body">{{ before() }}@if (bold()) {<strong>{{ bold() }}</strong>}{{ after() }}</div>
         <div class="modal-footer">
-            <button type="button" class="btn btn-default" (click)="close(true)">Yes</button
+            <button type="button" class="btn btn-secondary" (click)="close(true)">Yes</button
             ><button type="button" class="btn btn-primary" (click)="close(false)">No</button>
         </div>
     `

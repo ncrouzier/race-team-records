@@ -1,0 +1,224 @@
+// Bootstrap 5, with the site's settings. What the settings cannot say is in theme.scss.
+//
+// Only the parts the site uses are here: to use another (badges with links,
+// accordions...), add its line below. Bootstrap is still written with @import.
+
+@import 'bootstrap/scss/functions';
+
+// ---------- What it writes ----------
+$enable-rounded: false;
+$enable-shadows: true;
+$enable-caret: false; // (.caret, in theme.scss)
+$enable-important-utilities: false; // (a style of the site's own may change them)
+$enable-rfs: false; // (sizes that shrink with the window)
+$enable-dark-mode: false;
+$enable-smooth-scroll: false;
+
+// ---------- Colours ----------
+$primary: #008cba;
+$secondary: #e7e7e7; // the plain grey button
+$success: #43ac6a;
+$info: #5bc0de;
+$warning: #e99002;
+$danger: #f04124;
+$theme-colors: ('primary': $primary, 'secondary': $secondary, 'success': $success, 'info': $info, 'warning': $warning, 'danger': $danger);
+// (white text on all of them but the grey, as it always was)
+$min-contrast-ratio: 1.8;
+
+// ---------- Text ----------
+$font-family-sans-serif: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+$font-size-base: 15px;
+$line-height-base: 1.4;
+$body-color: #222;
+$body-secondary-color: #999;
+$link-decoration: none;
+$link-hover-color: #00526e;
+$link-hover-decoration: underline;
+$paragraph-margin-bottom: 10.5px;
+$font-family-monospace: Menlo, Monaco, Consolas, 'Courier New', monospace;
+$headings-font-family: $font-family-sans-serif;
+$headings-margin-bottom: 10.5px;
+$headings-font-weight: 300;
+$headings-line-height: 1.1;
+$font-weight-bolder: 700;
+$code-font-size: 90%;
+$code-color: #c7254e;
+$kbd-font-size: 90%;
+$kbd-padding-y: 2px;
+$kbd-padding-x: 4px;
+$kbd-color: #fff;
+$kbd-bg: #333;
+$h1-font-size: 39px;
+$h2-font-size: 32px;
+$h3-font-size: 26px;
+$h4-font-size: 19px;
+$h5-font-size: 15px;
+$h6-font-size: 13px;
+$small-font-size: 80%;
+$hr-margin-y: 21px;
+$hr-border-color: #ddd;
+$hr-opacity: 1;
+
+// ---------- Columns ----------
+// Bootstrap's own sizes: md from 768px (below it: phones, $phone in
+// _tokens.scss), lg from 992px, xl from 1200px, xxl from 1400px
+$grid-gutter-width: 30px;
+$container-max-widths: (lg: 992px, xl: 1170px, xxl: 1350px);
+
+// ---------- Forms ----------
+$form-label-margin-bottom: 5px;
+$form-label-font-size: 12px;
+$form-text-margin-top: 5px;
+$form-text-font-size: 12px;
+$form-text-color: #626262;
+$input-padding-y: 8px;
+$input-padding-x: 12px;
+$input-color: #6f6f6f;
+$input-font-weight: inherit;
+$input-border-color: #ccc;
+$input-placeholder-color: #999;
+$input-disabled-bg: #eee;
+$input-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+$input-focus-border-color: #66afe9;
+$input-focus-box-shadow: 0 0 8px rgba(102, 175, 233, 0.6);
+$input-height: 39px;
+$input-height-sm: 36px;
+$input-padding-y-sm: 8px;
+$input-padding-x-sm: 12px;
+$input-font-size-sm: 12px;
+$input-group-addon-bg: #eee;
+
+// ---------- Buttons ----------
+$btn-padding-y: 8px;
+$btn-padding-x: 12px;
+$btn-padding-y-sm: 8px;
+$btn-padding-x-sm: 12px;
+$btn-font-size-sm: 12px;
+$btn-padding-y-lg: 16px;
+$btn-padding-x-lg: 20px;
+$btn-font-size-lg: 19px;
+$btn-white-space: nowrap;
+$btn-box-shadow: none;
+$btn-focus-width: 0;
+$btn-link-focus-shadow-rgb: 0, 0, 0;
+$btn-active-box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+$btn-transition: none;
+$btn-link-disabled-color: #999;
+
+// ---------- Menus, tabs, pages ----------
+$dropdown-font-size: 12px;
+$dropdown-color: inherit;
+$dropdown-padding-y: 0;
+$dropdown-spacer: 0;
+$dropdown-border-color: rgba(0, 0, 0, 0.15);
+$dropdown-box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
+$dropdown-link-color: #555;
+$dropdown-link-hover-color: #262626;
+$dropdown-link-hover-bg: #eee;
+$dropdown-item-padding-y: 12px;
+$dropdown-item-padding-x: 15px;
+$nav-link-padding-y: 10px;
+$nav-link-padding-x: 15px;
+$navbar-nav-link-padding-x: 15px;
+$nav-tabs-border-color: #006687;
+$nav-tabs-link-hover-border-color: #eee #eee #006687;
+$nav-tabs-link-active-color: #6f6f6f;
+$nav-tabs-link-active-border-color: #006687 #006687 transparent;
+$pagination-font-size: 12px;
+$pagination-padding-y: 8px;
+$pagination-padding-x: 12px;
+$pagination-focus-box-shadow: none;
+$pagination-padding-y-sm: 0;
+$pagination-padding-x-sm: 5px;
+$pagination-font-size-sm: 12px;
+$pagination-margin-start: 4px;
+$pagination-color: #999;
+$pagination-border-color: transparent;
+$pagination-hover-bg: #eee;
+$pagination-hover-border-color: transparent;
+$pagination-active-border-color: transparent;
+$pagination-disabled-color: #999;
+$pagination-disabled-bg: #fff;
+$pagination-disabled-border-color: transparent;
+$pagination-transition: none;
+
+// ---------- Cards, lists, messages ----------
+$card-spacer-y: 15px;
+$card-spacer-x: 15px;
+$card-cap-padding-y: 10px;
+$card-cap-padding-x: 15px;
+$card-cap-bg: #f5f5f5;
+$card-cap-color: #333;
+$card-border-color: #ddd;
+$card-box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+$list-group-color: inherit;
+$list-group-item-padding-y: 10px;
+$list-group-item-padding-x: 15px;
+$list-group-border-color: #ddd;
+$alert-padding-y: 15px;
+$alert-padding-x: 15px;
+$alert-margin-bottom: 21px;
+$badge-font-size: 75%;
+$badge-font-weight: 300;
+$badge-padding-y: 0.2em;
+$badge-padding-x: 1em;
+$progress-height: 22px;
+$progress-font-size: 12px;
+$progress-bg: #f6f6f6;
+$progress-box-shadow: none;
+
+// ---------- Dialogs ----------
+$modal-md: 600px;
+$modal-lg: 900px;
+$modal-content-color: inherit;
+$modal-inner-padding: 20px;
+$modal-header-padding: 15px;
+$modal-header-border-color: #e5e5e5;
+$modal-footer-border-color: #e5e5e5;
+$modal-title-line-height: 1.4;
+$modal-content-box-shadow-sm-up: 0 5px 15px rgba(0, 0, 0, 0.5);
+$modal-backdrop-opacity: 0.5;
+$modal-transition: transform 0.3s ease-out;
+
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+
+// ---------- The parts ----------
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/type';
+@import 'bootstrap/scss/containers';
+@import 'bootstrap/scss/grid';
+@import 'bootstrap/scss/forms/labels';
+@import 'bootstrap/scss/forms/form-text';
+@import 'bootstrap/scss/forms/form-control';
+@import 'bootstrap/scss/forms/input-group';
+@import 'bootstrap/scss/buttons';
+@import 'bootstrap/scss/transitions';
+@import 'bootstrap/scss/dropdown';
+@import 'bootstrap/scss/button-group';
+@import 'bootstrap/scss/nav';
+@import 'bootstrap/scss/navbar';
+@import 'bootstrap/scss/card';
+@import 'bootstrap/scss/pagination';
+@import 'bootstrap/scss/badge';
+@import 'bootstrap/scss/alert';
+@import 'bootstrap/scss/progress';
+@import 'bootstrap/scss/list-group';
+@import 'bootstrap/scss/close';
+@import 'bootstrap/scss/modal';
+@import 'bootstrap/scss/helpers/color-bg';
+@import 'bootstrap/scss/helpers/visually-hidden';
+
+// (before the other text colours: it gives way to them)
+.text-muted {
+    color: $body-secondary-color;
+}
+
+// The utilities: these families only (.d-*, .float-*, .text-*, .bg-*, .m-*, .p-*...)
+$utilities: map-get-multiple($utilities, ('float', 'display', 'text-align', 'color', 'background-color', 'align-items', 'justify-content', 'gap', 'margin', 'margin-x', 'margin-y', 'margin-top', 'margin-end', 'margin-bottom', 'margin-start', 'padding', 'padding-x', 'padding-y'));
+$utilities: map-merge($utilities, ('color': map-merge(map-get($utilities, 'color'), ('values': map-remove(map-get(map-get($utilities, 'color'), 'values'), 'muted')))));
+@import 'bootstrap/scss/utilities/api';

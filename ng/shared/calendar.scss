@@ -11,8 +11,18 @@
     min-width: 100%;
 }
 
+.uib-left .fa,
+.uib-right .fa {
+    width: 12px;
+}
+
 .uib-button-bar {
     padding: 10px 9px 2px;
+
+    // Apart, not one bar
+    .btn-group > .btn {
+        margin-left: 5px;
+    }
 }
 
 .uib-datepicker-popup.dropdown-menu {

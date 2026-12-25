@@ -45,7 +45,7 @@
                     </h2>
                     @if (admin()) {
                         <div class="rd-hero-actions">
-                            <button type="button" class="btn btn-xs btn-default rd-edit-btn" aria-label="Edit result" (click)="edit()" appTooltip="Edit result">
+                            <button type="button" class="btn btn-xs btn-secondary rd-edit-btn" aria-label="Edit result" (click)="edit()" appTooltip="Edit result">
                                 <i class="fa fa-pencil"></i>
                             </button>
                         </div>
@@ -133,11 +133,11 @@
 
         <!-- Where this race falls in each runner's history, then what the run earned -->
         @if (counts().length || earned().length) {
-            <div class="panel panel-default rd-panel" [class.rd-counts-team]="counts().length > 1">
-                <div class="panel-heading">
+            <div class="card rd-panel" [class.rd-counts-team]="counts().length > 1">
+                <div class="card-header">
                     <span>{{ counts().length > 1 ? "In each runner's racing" : counts().length ? 'In ' + counts()[0].member.firstname + "'s racing" : 'Achievements' }}</span>
                 </div>
-                <div class="panel-body">
+                <div class="card-body">
                     @for (one of counts(); track one.member._id) {
                         <div class="rd-counts-runner">
                             @if (counts().length > 1) {
@@ -205,10 +205,10 @@
         <div class="row">
 
             <!-- The whole row when there are no standings beside it -->
-            <div class="{{ result.race.racetype.isVariable ? 'col-md-12' : 'col-md-6' }}">
-                <div class="panel panel-default rd-panel">
-                    <div class="panel-heading">Placement in the field</div>
-                    <div class="panel-body">
+            <div class="{{ result.race.racetype.isVariable ? 'col-lg-12' : 'col-lg-6' }}">
+                <div class="card rd-panel">
+                    <div class="card-header">Placement in the field</div>
+                    <div class="card-body">
                         @for (placement of placements(); track placement.label) {
                             <div class="rd-placement">
                                 <div class="rd-placement-head">
@@ -238,10 +238,10 @@
             <!-- Races of no set length ("Odd road distance") cannot be ranked
                  against each other: no panel at all -->
             @if (!result.race.racetype.isVariable) {
-                <div class="col-md-6">
-                    <div class="panel panel-default rd-panel">
-                        <div class="panel-heading">How this time stands</div>
-                        <div class="panel-body">
+                <div class="col-lg-6">
+                    <div class="card rd-panel">
+                        <div class="card-header">How this time stands</div>
+                        <div class="card-body">
                             @if (stats(); as stats) {
                                 <div>
                                     <ul class="rd-standings">
@@ -284,12 +284,12 @@
 
         <!-- Its age grade as a time at the road distances, at the runner's age that day -->
         @if (equivalents(); as equivalents) {
-            <div class="panel panel-default rd-panel rd-equiv">
-                <div class="panel-heading">
+            <div class="card rd-panel rd-equiv">
+                <div class="card-header">
                     This time is equivalent to
                     <small>{{ equivalents.basis.agegrade | number:'1.2-2' }}% age grade, at {{ result.members[0].firstname }}'s age that day</small>
                 </div>
-                <div class="panel-body">
+                <div class="card-body">
                     <div class="rd-equiv-tiles">
                         @for (row of equivalents.rows; track row.distance) {
                             <div class="rd-equiv-tile" [class.rd-equiv-current]="isThisDistance(row.distance)">
@@ -312,13 +312,13 @@
 
         <!-- The runner at every edition of this race -->
         @if (years(); as history) {
-            <div class="panel panel-default rd-panel rd-years">
-                <div class="panel-heading">
+            <div class="card rd-panel rd-years">
+                <div class="card-header">
                     {{ history.member.firstname }} at
                     <a siteLink [href]="'/series/' + history.series._id">{{ history.series.name }}</a>
                     through the years
                 </div>
-                <div class="panel-body">
+                <div class="card-body">
                     <!-- Run more than once a year (a parkrun): a row per year, its runs on a click -->
                     @for (y of history.years; track y.year) {
                         <div class="rd-years-group" [class.is-open]="openYears().has(y.year)">
@@ -371,8 +371,8 @@
 
         <!-- Where this time falls among the team's times at this distance -->
         @if (times(); as times) {
-            <div class="panel panel-default rd-panel">
-                <div class="panel-heading rd-chart-heading">
+            <div class="card rd-panel">
+                <div class="card-header rd-chart-heading">
                     <span>
                         {{ texts().heading }}
                         <small>— {{ times.total }} results; this one highlighted</small>
@@ -380,13 +380,13 @@
                     @if (populations().length > 1) {
                         <span class="btn-group btn-group-xs rd-scope-toggle">
                             @for (option of populations(); track option.key) {
-                                <button type="button" class="btn btn-default" [class.active]="population() === option.key"
+                                <button type="button" class="btn btn-secondary" [class.active]="population() === option.key"
                                     (click)="population.set(option.key)">{{ option.label }}</button>
                             }
                         </span>
                     }
                 </div>
-                <div class="panel-body">
+                <div class="card-body">
                     <div class="rd-chart-container">
                         <canvas [appChart]="chart()"></canvas>
                     </div>
@@ -400,15 +400,15 @@
         }
 
         @if (legs().length) {
-            <div class="panel panel-default rd-panel">
-                <div class="panel-heading">Legs</div>
-                <div class="panel-body">
-                    <table class="table table-condensed rd-legs">
+            <div class="card rd-panel">
+                <div class="card-header">Legs</div>
+                <div class="card-body">
+                    <table class="table table-sm rd-legs">
                         <thead>
                             <tr>
                                 <th>Leg</th>
                                 <th>Distance</th>
-                                <th class="text-right">Time</th>
+                                <th class="text-end">Time</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -416,7 +416,7 @@
                                 <tr [class.rd-leg-transition]="leg.isTransition">
                                     <td>{{ leg.legName }}</td>
                                     <td>{{ leg.distanceName }}</td>
-                                    <td class="text-right">{{ timeText(leg.time ?? 0) }}</td>
+                                    <td class="text-end">{{ timeText(leg.time ?? 0) }}</td>
                                 </tr>
                             }
                         </tbody>

@@ -7,7 +7,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, inpu
     selector: 'span[appSearchBox]',
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <input #field type="text" class="form-control input-sm" [placeholder]="placeholder()" (input)="typed(field.value)">
+        <input #field type="text" class="form-control form-control-sm" [placeholder]="placeholder()" (input)="typed(field.value)">
         @if (value()) {<span class="fa fa-times-circle hoverhand" title="Clear the search" (click)="clear()"></span>}
     `
 })

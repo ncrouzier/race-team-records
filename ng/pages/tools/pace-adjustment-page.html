@@ -1,13 +1,13 @@
 <div class="temp-adjustment-tool jumbotron">
 
     <div class="temp-adjustment-input-panel">
-        <h2 class="mb-4">Pace Adjustment Calculator</h2>
+        <h2>Pace Adjustment Calculator</h2>
 
-        <div class="card">
-            <div class="card-body">
+        <div>
+            <div>
                 <form class="form-inline" (submit)="$event.preventDefault()">
                     <div class="form-group mr-4">
-                        <label for="tempInput" class="d-block mb-2 text-muted">Temperature (°F)</label>
+                        <label for="tempInput" class="text-muted">Temperature (°F)</label>
                         <div class="input-group">
                             <input id="tempInput" type="number" class="form-control" #inputTempField [value]="temp() ?? ''" (input)="typeTemp(inputTempField.value)"
                                 [class.border-danger]="inputError()" style="width: 100px;">
@@ -15,7 +15,7 @@
                     </div>
 
                     <div class="form-group mr-4">
-                        <label for="dewInput" class="d-block mb-2 text-muted">Dew Point (°F)</label>
+                        <label for="dewInput" class="text-muted">Dew Point (°F)</label>
                         <div class="input-group">
                             <input id="dewInput" type="number" class="form-control" #inputDewField [value]="dew() ?? ''" (input)="typeDew(inputDewField.value)"
                                 [class.border-danger]="inputError()" style="width: 100px;">
@@ -23,7 +23,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="paceInput" class="d-block mb-2 text-muted">Pace (min:sec)</label>
+                        <label for="paceInput" class="text-muted">Pace (min:sec)</label>
                         <div class="input-group">
                             <input id="paceInput" type="text" class="form-control" #paceField [value]="pace()" (input)="typePace(paceField.value)" style="width: 120px;"
                                 placeholder="e.g., 7:30" (keydown)="nudge($event)">
@@ -31,7 +31,7 @@
                     </div>
                 </form>
 
-                <div class="mt-3">
+                <div>
                     <button type="button" class="weather-locate-btn" (click)="useMyLocation()"
                         [disabled]="weatherLoading()">
                         <i [class]="weatherLoading() ? 'fa fa-spinner fa-spin' : 'fa fa-location-arrow'"></i>
@@ -42,11 +42,11 @@
                     </span>
                 </div>
 
-                @if (weatherError()) {<div class="text-danger mt-2" style="font-size: 14px; font-weight: 500;">
+                @if (weatherError()) {<div class="text-danger" style="font-size: 14px; font-weight: 500;">
                     <i class="fa fa-exclamation-circle mr-2"></i>{{ weatherError() }}
                 </div> }
 
-                @if (weather(); as weather) {<div class="weather-readout mt-3">
+                @if (weather(); as weather) {<div class="weather-readout">
                     <div class="weather-readout-head">
                         <span class="weather-readout-conditions">
                             <strong>{{ weather.temperature | number:'1.0-0' }}°F</strong>
@@ -100,14 +100,14 @@
                     </div>
                 </div> }
 
-                @if (inputError()) {<div class="text-danger mt-2" style="font-size: 14px; font-weight: 500;">
+                @if (inputError()) {<div class="text-danger" style="font-size: 14px; font-weight: 500;">
                     <i class="fa fa-exclamation-circle mr-2"></i>{{ inputError() }}
                 </div> }
 
-                @if (!inputError()) {<div class="mt-4 p-3 border rounded bg-light">
-                    <label class="mb-0">
+                @if (!inputError()) {<div>
+                    <label>
                         Adjusted Pace: <strong>{{ adjusted()?.text }}</strong>
-                        @if (adjusted(); as adjusted) {<span class="ml-2" style="font-size: 1.5rem;">{{ adjusted.emoji }}</span> }
+                        @if (adjusted(); as adjusted) {<span style="font-size: 15px;">{{ adjusted.emoji }}</span> }
                     </label>
                 </div> }
             </div>
@@ -132,7 +132,7 @@
                 @for (t of temps(); track t) {<td [class]="classOf(t, d)" (mouseenter)="hover(t, d)" (mouseleave)="hovered.set(null)" (click)="choose(t, d)"
                     [class.highlight-cell]="hovered()?.temp === t && hovered()?.dew === d || temp() === t && dew() === d"
                     [class.highlight-row]="hovered()?.dew === d" [class.highlight-col]="hovered()?.temp === t"
-                    [appTooltip]="tipOf(t, d)" linesClass="text-left" side="right">
+                    [appTooltip]="tipOf(t, d)" linesClass="text-start" side="right">
 
                 @if (d <= t) {<span>
                 {{ shortText(t, d) }}

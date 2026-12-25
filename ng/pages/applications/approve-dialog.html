@@ -109,7 +109,7 @@
 </div>
 
 <div class="modal-footer">
-    <button class="btn btn-default" (click)="close()">Cancel</button>
+    <button class="btn btn-secondary" (click)="close()">Cancel</button>
     <button class="btn btn-primary" (click)="confirm()" [disabled]="saving() || loading()">
         @if (saving()) {<i class="fa fa-spinner fa-spin"></i>}
         @if (!saving()) {<i class="fa fa-check"></i>}

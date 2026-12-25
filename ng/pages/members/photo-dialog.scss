@@ -130,11 +130,6 @@
         display: flex;
         align-items: center;
         gap: 4px;
-
-        &::before,
-        &::after {
-            display: none;
-        }
     }
 
     .thumb-crop-spacer {

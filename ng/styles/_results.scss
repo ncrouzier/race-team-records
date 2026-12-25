@@ -608,18 +608,6 @@
                     }
                 }
             }
-
-            // Mobile responsiveness
-            @media (max-width: $screen-sm) {
-                .nouislider-container {
-                    margin: 0 5px;
-
-                    .range-slider .noUi-handle {
-                        width: 28px;
-                        height: 28px;
-                    }
-                }
-            }
         }
 
         // Active filters styling
@@ -970,7 +958,7 @@
         overflow: hidden;
         color: $gray-dark;
 
-        > .panel-heading {
+        > .card-header {
             padding: 13px 18px;
             border-bottom: 1px solid #dbe8ee;
             border-radius: 0;
@@ -1549,7 +1537,7 @@
 }
 
 .race-series-picker {
-    .label {
+    .badge {
         font-weight: 600;
         margin-left: 4px;
     }
@@ -1621,7 +1609,7 @@
         @include site-card-shell;
         overflow: visible;
 
-        > .panel-heading {
+        > .card-header {
             margin: 0 18px;
             padding: 16px 0 10px;
             background: transparent;
@@ -1714,14 +1702,14 @@
             margin-left: 0;
             margin-right: 0;
 
-            > [class*="col-md-"]:not(.time-entry) {
+            > [class*="col-lg-"]:not(.time-entry) {
                 padding-left: 0;
                 padding-right: 0;
             }
         }
 
         // Age group, gender, overall: label, place, out of
-        .row > .col-md-4:has(> input[name$="rank"]) {
+        .row > .col-lg-4:has(> input[name$="rank"]) {
             display: flex;
             align-items: center;
             gap: 6px;

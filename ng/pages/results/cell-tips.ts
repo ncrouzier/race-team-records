@@ -61,7 +61,7 @@ export class CellTips implements OnDestroy {
         else element.children[1].textContent = content.text ?? '';
         document.body.append(element);
         placeAbove(element, over as HTMLElement);
-        element.classList.add('in');
+        element.classList.add('show');
         this.tip = { over, element };
     }
 }

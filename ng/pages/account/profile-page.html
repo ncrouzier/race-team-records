@@ -12,7 +12,7 @@
         <div class="row">
 
             <!-- PROFILE INFORMATION -->
-            <div class="col-sm-6">
+            <div class="col-md-6">
                 <div class="member-card">
                     <div class="member-card-header">
                         <h3><i class="fa fa-user"></i> Profile</h3>
@@ -76,7 +76,7 @@
             </div>
 
             <!-- CHANGE PASSWORD -->
-            <div class="col-sm-6">
+            <div class="col-md-6">
                 <div class="member-card">
                     <div class="member-card-header">
                         <h3><i class="fa fa-lock"></i> Change Password</h3>
@@ -99,7 +99,7 @@
                                     formControlName="next" required
                                     maxlength="64">
                                 @if (tooShort(password.controls.next)) {
-                                <p class="help-block">
+                                <p class="form-text">
                                     Password must be at least 8 characters.
                                 </p>
                                 }

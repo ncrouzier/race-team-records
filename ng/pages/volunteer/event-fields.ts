@@ -16,32 +16,32 @@ import { EventForm } from './volunteer-job';
     template: `
         <div class="vj-event-fields" [formGroup]="form()">
             <div class="btn-group btn-group-sm vj-event-type">
-                <button type="button" class="btn btn-default" [class.active]="isRace()" (click)="form().controls.type.setValue('race')"><i class="fa fa-flag-checkered"></i> At a race</button>
-                <button type="button" class="btn btn-default" [class.active]="!isRace()" (click)="form().controls.type.setValue('other')"><i class="fa fa-pencil"></i> Other event</button>
+                <button type="button" class="btn btn-secondary" [class.active]="isRace()" (click)="form().controls.type.setValue('race')"><i class="fa fa-flag-checkered"></i> At a race</button>
+                <button type="button" class="btn btn-secondary" [class.active]="!isRace()" (click)="form().controls.type.setValue('other')"><i class="fa fa-pencil"></i> Other event</button>
             </div>
             <div class="row">
-                <div class="col-md-7">
+                <div class="col-lg-7">
                     @if (isRace()) {
                         <div class="form-group">
-                            <label class="text-left">Race:</label>
+                            <label class="text-start">Race:</label>
                             <app-race-select [control]="form().controls.race" (picked)="useRaceDate($event)" />
-                            <p class="help-block vj-help">Only races with team results are listed. For any other
+                            <p class="form-text vj-help">Only races with team results are listed. For any other
                                 event, use <a class="hoverhand" (click)="form().controls.type.setValue('other')">Other event</a>.</p>
                         </div>
                     } @else {
                         <div class="form-group">
-                            <label class="text-left">Event Name:</label>
-                            <input type="text" class="form-control input-md text-left" formControlName="name" aria-label="Event name"
+                            <label class="text-start">Event Name:</label>
+                            <input type="text" class="form-control input-md text-start" formControlName="name" aria-label="Event name"
                                 placeholder="e.g. Course measurement, club clinic">
                         </div>
                     }
                 </div>
-                <div class="col-md-5">
+                <div class="col-lg-5">
                     <div class="form-group">
-                        <label class="text-left">Job Date:</label>
+                        <label class="text-start">Job Date:</label>
                         <p appDatePicker formControlName="day" label="Job date"></p>
                         @if (otherDay(); as race) {
-                            <p class="help-block vj-help">
+                            <p class="form-text vj-help">
                                 <i class="fa fa-info-circle"></i> Not race day ({{ race.racedate | date:'mediumDate':'UTC' }}).
                                 <a class="hoverhand" (click)="useRaceDate(race)">Use race date</a>
                             </p>

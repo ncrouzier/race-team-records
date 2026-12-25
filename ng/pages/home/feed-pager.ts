@@ -7,12 +7,12 @@ import { Paging } from '../../shared/paging';
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `@if (paging().last() > 1) {<div class="feed-pagination">
         <ul class="pagination pagination-sm">
-            <li [class.disabled]="paging().page() === 1">
-                <a href="" aria-label="Previous page" (click)="go($event, -1)">&laquo;</a>
+            <li class="page-item" [class.disabled]="paging().page() === 1">
+                <a class="page-link" href="" aria-label="Previous page" (click)="go($event, -1)">&laquo;</a>
             </li>
-            <li class="active"><a>{{ paging().page() }} / {{ paging().last() }}</a></li>
-            <li [class.disabled]="paging().page() === paging().last()">
-                <a href="" aria-label="Next page" (click)="go($event, 1)">&raquo;</a>
+            <li class="page-item active"><a class="page-link">{{ paging().page() }} / {{ paging().last() }}</a></li>
+            <li class="page-item" [class.disabled]="paging().page() === paging().last()">
+                <a class="page-link" href="" aria-label="Next page" (click)="go($event, 1)">&raquo;</a>
             </li>
         </ul>
     </div>}`

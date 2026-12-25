@@ -42,13 +42,13 @@ import { RaceMap } from './race-map';
             <div class="member-card map-card">
                 <div [appRaceMap]="kind()" [counts]="member()?.places ?? team()" [runner]="member()?.username ?? null" style="min-height:700px;"></div>
             </div>
-            <div class="row text-left" style="margin-top: 20px;">
-                <div class="col-md-8 col-md-offset-2">
-                    <div class="panel panel-default">
-                        <div class="panel-heading">
+            <div class="row text-start" style="margin-top: 20px;">
+                <div class="col-lg-8 offset-lg-2">
+                    <div class="card">
+                        <div class="card-header">
                             <h4><i class="fa" [class.fa-list]="kind() === 'state'" [class.fa-globe]="kind() === 'country'"></i> {{ title() }}</h4>
                         </div>
-                        <div class="panel-body">
+                        <div class="card-body">
                             <table class="table member-table">
                                 <thead>
                                     <tr>

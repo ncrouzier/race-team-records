@@ -17,7 +17,7 @@
                     <!-- Its own row on a phone, so From and To share one -->
                     <label class="site-filters-wide">
                         Action
-                        <select #actions class="form-control input-sm activity-log-action" (change)="filter(action, actions.value)">
+                        <select #actions class="form-control form-control-sm activity-log-action" (change)="filter(action, actions.value)">
                             <option value="" [selected]="!action()">All actions</option>
                             @for (option of actionOptions(); track option) {
                                 <option [value]="option" [selected]="option === action()">{{ actionLabel(option) }}</option>
@@ -26,11 +26,11 @@
                     </label>
                     <label>
                         From
-                        <input #first type="date" class="form-control input-sm" [value]="from()" (input)="filter(from, first.value)">
+                        <input #first type="date" class="form-control form-control-sm" [value]="from()" (input)="filter(from, first.value)">
                     </label>
                     <label>
                         To
-                        <input #last type="date" class="form-control input-sm" [value]="to()" (input)="filter(to, last.value)">
+                        <input #last type="date" class="form-control form-control-sm" [value]="to()" (input)="filter(to, last.value)">
                     </label>
                     <!-- Half a row on a phone: Clear goes beside it -->
                     <label class="site-search site-filters-half">
@@ -65,7 +65,7 @@
                                 </td>
                                 <td class="pc-detail" data-label="By">{{ log.username }}</td>
                                 <td class="pc-main">
-                                    <span class="label label-info"
+                                    <span class="badge text-bg-info"
                                         style="display: inline-block; min-width: 75px; text-align: center;">{{ log.action }}</span>
                                 </td>
                                 <td class="pc-line al-desc">{{ log.description }}</td>

@@ -115,7 +115,7 @@
     display: inline-block;
 }
 
-.parkrun-list-item .text-right {
+.parkrun-list-item .text-end {
     color: #2b233d;
     font-weight: 600;
 }
@@ -150,12 +150,12 @@
     color: #ffffff;
 }
 
-.parkrun-card-header .btn-group .btn-default {
+.parkrun-card-header .btn-group .btn-secondary {
     background-color: rgba(255, 255, 255, 0.15);
     color: #ffffff;
 }
 
-.parkrun-card-header .btn-group .btn-default:hover {
+.parkrun-card-header .btn-group .btn-secondary:hover {
     background-color: rgba(255, 255, 255, 0.25);
 }
 

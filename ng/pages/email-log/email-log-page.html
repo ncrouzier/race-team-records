@@ -14,7 +14,7 @@
             <div class="site-filters site-filters-stack email-log-filters">
                 <label>
                     Type
-                    <select #kinds class="form-control input-sm email-log-type" (change)="filter({ kind: kinds.value })">
+                    <select #kinds class="form-control form-control-sm email-log-type" (change)="filter({ kind: kinds.value })">
                         <option value="" [selected]="!filters().kind">All types</option>
                         @for (option of kindOptions(); track option.kind) {
                             <option [value]="option.kind" [selected]="option.kind === filters().kind">{{ option.label }}</option>
@@ -23,7 +23,7 @@
                 </label>
                 <label>
                     Status
-                    <select #statuses class="form-control input-sm" (change)="filter({ status: statuses.value })">
+                    <select #statuses class="form-control form-control-sm" (change)="filter({ status: statuses.value })">
                         <option value="" [selected]="!filters().status">Any</option>
                         @for (option of statusOptions; track option.key) {
                             <option [value]="option.key" [selected]="option.key === filters().status">{{ option.label }}</option>
@@ -32,11 +32,11 @@
                 </label>
                 <label>
                     From
-                    <input #first type="date" class="form-control input-sm" [value]="filters().from" (input)="filter({ from: first.value })">
+                    <input #first type="date" class="form-control form-control-sm" [value]="filters().from" (input)="filter({ from: first.value })">
                 </label>
                 <label>
                     To
-                    <input #last type="date" class="form-control input-sm" [value]="filters().to" (input)="filter({ to: last.value })">
+                    <input #last type="date" class="form-control form-control-sm" [value]="filters().to" (input)="filter({ to: last.value })">
                 </label>
                 <!-- Search, Hide automatic and Clear stay together: the row only
                      breaks before them, never leaving Clear on its own line -->

@@ -383,12 +383,13 @@
 // Member Head-to-Head tab: same white cards, headings and framed tables as
 // the bio and statistics pages
 .head-to-head-page {
-    .well {
+    .h2h-pickers {
         @include site-card-surface;
         border: 0;
+        margin-bottom: 20px;
         padding: 16px 20px;
 
-        .control-label {
+        .form-label {
             color: $brand-primary-dark;
             font-weight: 600;
         }
@@ -402,7 +403,7 @@
         }
     }
 
-    .panel {
+    .card {
         border: 0;
         @include site-card-surface;
         margin-bottom: 20px;
@@ -410,7 +411,7 @@
         overflow: visible;
     }
 
-    .panel-heading {
+    .card-header {
         background: transparent;
         border: 0;
         padding: 18px 24px 0;
@@ -433,7 +434,7 @@
         }
     }
 
-    .panel-body {
+    .card-body {
         padding: 16px 24px 20px;
     }
 
@@ -514,13 +515,9 @@
     // Head-to-head: the two runners side by side, VS between them
     .h2h-record-row {
         display: flex;
+        flex-wrap: nowrap;
         align-items: flex-start;
         margin: 0;
-
-        &::before,
-        &::after {
-            display: none;
-        }
 
         member-avatar {
             zoom: 0.7;

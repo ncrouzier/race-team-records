@@ -16,7 +16,7 @@
             <div class="site-filters users-filters">
                 <label>
                     Role
-                    <select #role class="form-control input-sm" (change)="showRole(role.value)">
+                    <select #role class="form-control form-control-sm" (change)="showRole(role.value)">
                         <option value="">All</option>
                         @for (option of roles; track option) {
                             <option [value]="option">{{ option }}</option>
@@ -86,7 +86,7 @@
                                     @if (u.lastActive) {<span>{{ u.lastActive | date:'yyyy-MM-dd' }}<span class="users-time">{{ u.lastActive | date:'HH:mm' }}</span></span>}
                                     @else {<span>-</span>}
                                 </td>
-                                <td class="text-right nowrap pc-actions">
+                                <td class="text-end nowrap pc-actions">
                                     <button class="mcrrc-btn site-icon-btn" [disabled]="!members()" (click)="edit(u)" title="Edit user">
                                         <i class="fa fa-pencil"></i>
                                     </button>

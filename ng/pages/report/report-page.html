@@ -63,14 +63,14 @@
                         <h3><i class="fa fa-envelope-o"></i> Email table</h3>
                     </div>
                     <div class="row">
-                        <div class="col-md-6 report-field">
+                        <div class="col-lg-6 report-field">
                             <div class="report-field-head">
                                 <label>HTML</label>
                                 <app-copy-button [text]="html()" />
                             </div>
                             <textarea #code class="form-control report-code report-box" aria-label="HTML" [value]="html()" (input)="html.set(code.value)"></textarea>
                         </div>
-                        <div class="col-md-6 report-field">
+                        <div class="col-lg-6 report-field">
                             <div class="report-field-head">
                                 <label>Rendered</label>
                                 <app-copy-button [copy]="copyRendered(table)" />

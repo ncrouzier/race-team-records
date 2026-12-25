@@ -2,11 +2,11 @@
 
     <div class="members-header">
         <div class="row">
-            <div class="col-md-8">
+            <div class="col-lg-8">
                 <h2><i class="fa fa-users"></i> Team Members Statistics</h2>
                 <p class="text-muted">View and manage team member information and upcoming birthdays</p>
             </div>
-            <div class="col-md-4 text-right">
+            <div class="col-lg-4 text-end">
                 <div class="member-status-toggle">
                     @for (one of statuses; track one.name) {
                         <label class="status-toggle-option">
@@ -33,11 +33,11 @@
     } @else {
         <div>
             <div class="birthdays-panel">
-                <div class="panel panel-default">
-                    <div class="panel-heading">
+                <div class="card">
+                    <div class="card-header">
                         <h4><i class="fa fa-birthday-cake"></i> {{ statusName() }} Members - Upcoming Birthdays</h4>
                     </div>
-                    <div class="panel-body">
+                    <div class="card-body">
                         <div class="birthdays-list">
                             @for (one of birthdays(); track one.member._id) {
                                 <div class="birthday-item">
@@ -60,17 +60,17 @@
 
             @if (groups().length) {
                 <div class="age-distribution-panel">
-                    <div class="panel panel-default">
-                        <div class="panel-heading" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                    <div class="card">
+                        <div class="card-header" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
                             <h4 style="margin:0;"><i class="fa fa-bar-chart"></i> {{ statusName() }} Members Age Distribution</h4>
                             <div class="age-bucket-selector" style="display:flex; align-items:center; gap:6px;">
                                 <label style="margin:0; font-weight:normal; font-size:12px;">Bucket size:</label>
-                                <select #sizePicked class="form-control input-sm" style="width:auto; display:inline-block;" (change)="size.set(+sizePicked.value)">
+                                <select #sizePicked class="form-control form-control-sm" style="width:auto; display:inline-block;" (change)="size.set(+sizePicked.value)">
                                     @for (one of sizes; track one) {<option [value]="one" [selected]="one === size()">{{ one }}</option>}
                                 </select>
                             </div>
                         </div>
-                        <div class="panel-body">
+                        <div class="card-body">
                             @if (summary(); as summary) {
                                 <div class="age-stats-summary" style="margin-bottom:8px; font-size:13px;">
                                     <span><strong>Average age:</strong> {{ summary.mean }}</span>
@@ -83,12 +83,12 @@
                 </div>
 
                 <div class="age-distribution-panel">
-                    <div class="panel panel-default">
-                        <div class="panel-heading" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                    <div class="card">
+                        <div class="card-header" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
                             <h4 style="margin:0;"><i class="fa fa-line-chart"></i> {{ statusName() }} {{ metric().label }} by Age</h4>
                             <div class="age-bucket-selector" style="display:flex; align-items:center; gap:6px;">
                                 <label style="margin:0; font-weight:normal; font-size:12px;">Metric:</label>
-                                <select #metricPicked class="form-control input-sm" style="width:auto; display:inline-block;" (change)="metric.set(metrics[metricPicked.selectedIndex])">
+                                <select #metricPicked class="form-control form-control-sm" style="width:auto; display:inline-block;" (change)="metric.set(metrics[metricPicked.selectedIndex])">
                                     @for (one of metrics; track one.of) {<option [value]="one.of" [selected]="one === metric()">{{ one.label }}</option>}
                                 </select>
                                 <button type="button" class="mcrrc-btn" [class.is-on]="zoomed()" appTooltip="Zoom the y-axis to fit the data shown" (click)="zoomed.set(!zoomed())">
@@ -97,7 +97,7 @@
                                 </button>
                             </div>
                         </div>
-                        <div class="panel-body">
+                        <div class="card-body">
                             <div style="position: relative; height: 250px;"><canvas [appChart]="gradesChart()"></canvas></div>
                         </div>
                     </div>
@@ -105,11 +105,11 @@
             }
 
             <div class="members-table-container">
-                <div class="panel panel-default">
-                    <div class="panel-heading">
+                <div class="card">
+                    <div class="card-header">
                         <h4><i class="fa fa-list"></i> {{ statusName() }} Team Members</h4>
                     </div>
-                    <div class="panel-body admin-table-body">
+                    <div class="card-body admin-table-body">
                         <div class="table-responsive pc-wrap">
                             <table class="table table-hover members-table pc-table">
                                 <thead>

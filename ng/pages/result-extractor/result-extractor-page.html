@@ -25,10 +25,10 @@
 
             <form (submit)="$event.preventDefault(); load()" novalidate>
                 <div class="row" [formGroup]="race">
-                    <div class="col-md-4 rx-field">
+                    <div class="col-lg-4 rx-field">
                         <label for="rxRaceDate">Race date</label>
                         <div appDatePicker class="rx-date" fieldId="rxRaceDate" label="Race date" formControlName="racedate">
-                            <button type="button" class="btn btn-default rx-today" (click)="setToday()" appTooltip="Set to today's date">Today</button>
+                            <button type="button" class="btn btn-secondary rx-today" (click)="setToday()" appTooltip="Set to today's date">Today</button>
                         </div>
                         @if (date()) {
                             <small class="rx-hint rx-hint-ok">
@@ -45,12 +45,12 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-md-6 rx-field">
+                    <div class="col-lg-6 rx-field">
                         <label for="urlInput">URL of results page</label>
                         <input #address type="url" class="form-control" id="urlInput" [value]="url()" (input)="url.set(address.value.trim())"
                             placeholder="Enter URL of the results page" [disabled]="!!source()">
                     </div>
-                    <div class="col-md-6 rx-field">
+                    <div class="col-lg-6 rx-field">
                         <label for="htmlSourceInput">Page source code</label>
                         <button type="button" class="mcrrc-btn rx-btn-sm rx-clear-source" [class.is-hidden]="!source()" (click)="source.set('')" title="Empty the box">
                             <i class="fa fa-times"></i> Clear
@@ -126,7 +126,7 @@
                             <tr>
                                 @for (header of table.headers; track $index) {
                                     <th class="rx-col-map" [class.is-hidden]="hidden().has(header)">
-                                        <select #field class="form-control input-sm" [class.is-mapped]="mapping()[header]" [attr.aria-label]="header + ' holds'" (change)="map(header, field.value)">
+                                        <select #field class="form-control form-control-sm" [class.is-mapped]="mapping()[header]" [attr.aria-label]="header + ' holds'" (change)="map(header, field.value)">
                                             <option value="" [selected]="!mapping()[header]">??</option>
                                             @for (one of FIELDS; track one.value) {<option [value]="one.value" [selected]="mapping()[header] === one.value">{{ one.label }}</option>}
                                         </select>
@@ -147,11 +147,11 @@
                 <h4 class="rx-section-title">Race details</h4>
 
                 <div class="row">
-                    <div class="col-md-6 rx-field">
+                    <div class="col-lg-6 rx-field">
                         <label for="rxRaceName">Race name</label>
                         <input type="text" id="rxRaceName" class="form-control" formControlName="racename">
                     </div>
-                    <div class="col-md-6 rx-field">
+                    <div class="col-lg-6 rx-field">
                         <label>Race date</label>
                         @if (date()) {
                             <p class="rx-static">
@@ -169,7 +169,7 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-md-12 rx-field">
+                    <div class="col-lg-12 rx-field">
                         <label>Race type</label>
                         <div class="rx-racetype-row">
                             <app-race-type-select style="display: contents" minWidth="" [control]="race.controls.racetype" [types]="types()" selectClass="stats-year-select rx-select-wide" />
@@ -193,30 +193,30 @@
                 </div>
 
                 <div class="row" [class.is-hidden]="!odd()">
-                    <div class="col-md-4 rx-field">
+                    <div class="col-lg-4 rx-field">
                         <label for="rxDistance">Distance display name: {{ is.distanceName }}</label>
                         <input type="text" id="rxDistance" class="form-control" formControlName="distanceName">
                     </div>
-                    <div class="col-md-4 rx-field">
+                    <div class="col-lg-4 rx-field">
                         <label for="rxMeters">Distance in meters</label>
                         <input type="text" id="rxMeters" class="form-control" formControlName="meters">
                     </div>
-                    <div class="col-md-4 rx-field">
+                    <div class="col-lg-4 rx-field">
                         <label for="rxMiles">Distance in miles</label>
                         <input type="text" id="rxMiles" class="form-control" formControlName="miles">
                     </div>
                 </div>
 
                 <div class="row">
-                    <div class="col-md-5 rx-field">
+                    <div class="col-lg-5 rx-field">
                         <label>Country</label>
                         <app-place-select kind="countries" minWidth="" selectClass="stats-year-select rx-select" [control]="race.controls.country" />
                     </div>
-                    <div class="col-md-3 rx-field">
+                    <div class="col-lg-3 rx-field">
                         <label>State</label>
                         <app-place-select kind="states" minWidth="" selectClass="stats-year-select rx-select" [control]="race.controls.state" />
                     </div>
-                    <div class="col-md-4 rx-field">
+                    <div class="col-lg-4 rx-field">
                         <label>Shortcuts</label>
                         <div class="rx-btn-row">
                             @for (state of QUICK_STATES; track state) {
@@ -227,7 +227,7 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-md-8 rx-field">
+                    <div class="col-lg-8 rx-field">
                         <label for="rxResultLink">Result web link @if (!is.noResultLink) {<span class="rx-required">*</span>}</label>
                         <input type="text" id="rxResultLink" class="form-control" formControlName="resultlink"
                             [placeholder]="is.noResultLink ? 'No result link online' : 'https://… the race\'s results page'">
@@ -235,7 +235,7 @@
                             <input type="checkbox" formControlName="noResultLink"> No result link online
                         </label>
                     </div>
-                    <div class="col-md-4 rx-field">
+                    <div class="col-lg-4 rx-field">
                         <label>&nbsp;</label>
                         <label class="rx-check">
                             <input type="checkbox" formControlName="isRecordEligible"> Record eligible
@@ -315,7 +315,7 @@
                                             </span>
                                         </td>
                                     }
-                                    <td class="text-right">
+                                    <td class="text-end">
                                         <button type="button" class="mcrrc-btn rx-btn-sm" (click)="debug(line)" title="Debug">
                                             <i class="fa fa-code"></i> Debug
                                         </button>

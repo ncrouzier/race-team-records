@@ -5,7 +5,7 @@
         <div class="results-filter-bar">
             <div class="results-search">
                 <i class="fa fa-search"></i>
-                <input #field type="text" class="form-control input-sm" (input)="type(field.value)" placeholder="Race series..." autofocus>
+                <input #field type="text" class="form-control form-control-sm" (input)="type(field.value)" placeholder="Race series..." autofocus>
                 <span class="searchclear fa fa-times-circle" [class.is-hidden]="!text()" (click)="field.value = ''; search('')"></span>
             </div>
             <button type="button" class="mcrrc-btn" [class.is-on]="clubOnly()" (click)="toggleClub()" [attr.aria-pressed]="clubOnly()">

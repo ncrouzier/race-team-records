@@ -83,7 +83,7 @@
     cursor: help;
 }
 
-.panel-heading.most-races-heading {
+.card-header.most-races-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -144,12 +144,12 @@
 }
 
 .date-range-panel {
-    .panel {
+    .card {
         border: none;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         border-radius: 8px;
 
-        .panel-heading {
+        .card-header {
             background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
             border-bottom: 1px solid #dee2e6;
             border-radius: 8px 8px 0 0;
@@ -168,7 +168,7 @@
             }
         }
 
-        .panel-body {
+        .card-body {
             .input-group {
                 .form-control {
                     border-radius: 6px 0 0 6px;
@@ -177,11 +177,11 @@
 
                     &:focus {
                         border-color: $brand-primary;
-                        box-shadow: 0 0 0 0.2rem rgba(0, 140, 186, 0.25);
+                        box-shadow: 0 0 0 2px rgba(0, 140, 186, 0.25);
                     }
                 }
 
-                .input-group-btn .btn {
+                .btn {
                     border-radius: 0 6px 6px 0;
                     border: 1px solid #ced4da;
                     border-left: none;
@@ -222,12 +222,12 @@
 }
 
 .participation-table-container {
-    .panel {
+    .card {
         border: none;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         border-radius: 8px;
 
-        .panel-heading {
+        .card-header {
             background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
             border-bottom: 1px solid #dee2e6;
             border-radius: 8px 8px 0 0;
@@ -481,12 +481,12 @@
 }
 
 .birthdays-panel {
-    .panel {
+    .card {
         border: none;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         border-radius: 8px;
 
-        .panel-heading {
+        .card-header {
             background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
             border-bottom: 1px solid #dee2e6;
             border-radius: 8px 8px 0 0;
@@ -505,7 +505,7 @@
             }
         }
 
-        .panel-body {
+        .card-body {
             .birthdays-list {
                 .birthday-item {
                     i {
@@ -541,12 +541,12 @@
 }
 
 .age-distribution-panel {
-    .panel {
+    .card {
         border: none;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         border-radius: 8px;
 
-        .panel-heading {
+        .card-header {
             background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
             border-bottom: 1px solid #dee2e6;
             border-radius: 8px 8px 0 0;
@@ -568,12 +568,12 @@
 }
 
 .members-table-container {
-    .panel {
+    .card {
         border: none;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         border-radius: 8px;
 
-        .panel-heading {
+        .card-header {
             background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
             border-bottom: 1px solid #dee2e6;
             border-radius: 8px 8px 0 0;
@@ -878,10 +878,10 @@
         }
     }
 
-    .panel {
+    .card {
         @include site-card-shell;
 
-        > .panel-heading {
+        > .card-header {
             background: transparent;
             border-radius: 0;
 
@@ -935,7 +935,7 @@
         padding: 16px;
         text-align: center;
 
-        .text-right {
+        .text-end {
             text-align: center;
         }
     }
@@ -985,27 +985,25 @@
 // Name (and its small detail) on the left, the figure on the right, rather
 // than the figure alone on a second line: the top-10 lists half as tall
 @media #{$phone} {
-    .list-group-item > .row:has(> [class*="col-sm-"]:first-child + .text-right:last-child),
-    .parkrun-list-item > .row:has(> [class*="col-sm-"]:first-child + .text-right:last-child) {
+    .list-group-item > .row:has(> [class*="col-md-"]:first-child + .text-end:last-child),
+    .parkrun-list-item > .row:has(> [class*="col-md-"]:first-child + .text-end:last-child) {
         display: flex;
+        flex-wrap: nowrap;
         align-items: baseline;
         gap: 10px;
         margin: 0;
 
-        &::before,
-        &::after {
-            display: none;
-        }
-
         > :first-child {
             flex: 1 1 auto;
+            width: auto;
             min-width: 0;
             padding: 0;
         }
 
         // The figure stays whole ("601 results (56 members)"); the name wraps
-        > .text-right {
+        > .text-end {
             flex: 0 0 auto;
+            width: auto;
             max-width: 62%;
             padding: 0;
             white-space: nowrap;

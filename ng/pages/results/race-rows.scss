@@ -106,7 +106,7 @@
         column-gap: 10px;
         row-gap: 2px;
         margin: 0;
-        padding: 0 12px 8px 0;
+        padding: 0 12px 10px 0;
 
         .rl-name {
             grid-column: 1 / 4;
@@ -162,4 +162,11 @@
     .results-section {
         padding: 8px !important;
     }
+}
+
+// Beside "EVENT": opens or closes every race
+.rl-expand {
+    display: inline-block;
+    margin-right: 10px;
+    vertical-align: middle;
 }

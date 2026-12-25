@@ -2,25 +2,13 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
-.member-volunteer-card {
-    .member-volunteer-search {
-        .fa {
-            position: absolute;
-            right: 9px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #999;
-        }
-    }
-}
-
 .racing-stats-page {
-    .panel {
+    .card {
         @include site-card-surface;
         // visible, so open dropdowns can hang outside the card
         overflow: visible;
 
-        > .panel-heading {
+        > .card-header {
             background: transparent;
             color: $brand-primary-dark;
             border-radius: 0;
@@ -85,20 +73,10 @@
     }
 }
 
-.jumbotron.members-list-page {
-    label.mcrrc-btn {
-        &.active {
-            background: $brand-primary;
-            border-color: $brand-primary;
-            color: #fff;
-        }
-    }
-}
-
 .modal .site-modal {
     // Field labels: small, blue, all caps
     label,
-    .control-label {
+    .form-label {
         @include site-label;
         margin-bottom: 5px;
     }
@@ -114,31 +92,12 @@
     }
 }
 
-.result-checks {
-    .result-checks-title {
-        .fa {
-            margin-right: 4px;
-        }
-    }
-}
-
 @media #{$phone} {
     .container {
         .jumbotron {
             min-height: 0;
             margin-bottom: 0;
             padding: 12px 15px 18px;
-        }
-    }
-}
-
-@media #{$phone} {
-    .result-modal {
-        .time-entry {
-            label {
-                font-size: 9px;
-                white-space: nowrap;
-            }
         }
     }
 }
@@ -163,9 +122,9 @@
             flex: 0 0 auto;
             margin: 0;
 
-            > a,
-            > a:hover,
-            > a:focus {
+            > .nav-link,
+            > .nav-link:hover,
+            > .nav-link:focus {
                 display: flex;
                 flex-direction: column;
                 align-items: center;
@@ -183,9 +142,9 @@
                 white-space: nowrap;
             }
 
-            &.active > a,
-            &.active > a:hover,
-            &.active > a:focus {
+            > .nav-link.active,
+            > .nav-link.active:hover,
+            > .nav-link.active:focus {
                 border: 0;
                 border-bottom: 3px solid $brand-primary;
                 background: transparent;
@@ -236,9 +195,9 @@
 @media #{$phone} {
     // One underline for the row, gliding to the tab being opened
     .nav-tabs.nav-tabs-glide {
-        > li.active > a,
-        > li.active > a:hover,
-        > li.active > a:focus {
+        > li > .nav-link.active,
+        > li > .nav-link.active:hover,
+        > li > .nav-link.active:focus {
             border-bottom-color: transparent;
         }
     }

@@ -7,13 +7,13 @@
 <div class="modal-body" style="overflow: visible;">
     <form [formGroup]="form">
         <div class="row">
-            <div class="col-sm-6">
+            <div class="col-md-6">
                 <div class="form-group" [class.has-error]="wrong(form.controls.username)">
                     <label for="addUsername">Username</label>
                     <input id="addUsername" type="text" name="username" class="form-control" formControlName="username">
                 </div>
             </div>
-            <div class="col-sm-6">
+            <div class="col-md-6">
                 <div class="form-group" [class.has-error]="wrong(form.controls.email)">
                     <label for="addEmail">Email</label>
                     <input id="addEmail" type="email" name="email" class="form-control" formControlName="email">
@@ -21,16 +21,16 @@
             </div>
         </div>
         <div class="row">
-            <div class="col-sm-6">
+            <div class="col-md-6">
                 <div class="form-group" [class.has-error]="wrong(form.controls.password)">
                     <label for="addPassword">Password</label>
                     <input id="addPassword" type="password" name="password" class="form-control" formControlName="password" maxlength="64">
-                    @if (tooShort(form.controls.password)) {<p class="help-block">
+                    @if (tooShort(form.controls.password)) {<p class="form-text">
                         At least 8 characters.
                     </p>}
                 </div>
             </div>
-            <div class="col-sm-6">
+            <div class="col-md-6">
                 <div class="form-group">
                     <label for="addRole">Role</label>
                     <select id="addRole" name="role" class="form-control" formControlName="role">

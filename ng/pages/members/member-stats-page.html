@@ -1,43 +1,43 @@
 <div class="jumbotron">
     <div class="row">
-        <div class="col-sm-12">
+        <div class="col-md-12">
             @if (member(); as member) {
                 <div class="detailscontainer">
-                    <div class="row text-center member-page-header" [appMemberHeader]="member" [sinceTip]="days()" (edited)="reload()"></div>
-                    <div class="row text-center member-navigation-buttons" [appMemberTabs]="member" active="stats"></div>
+                    <div class="wide-line text-center member-page-header" [appMemberHeader]="member" [sinceTip]="days()" (edited)="reload()"></div>
+                    <div class="wide-line text-center member-navigation-buttons" [appMemberTabs]="member" active="stats"></div>
 
                     <div class="row">
-                        <div class="col-sm-12">
+                        <div class="col-md-12">
                             <div class="detailscontainer member-stats-page">
-                                <div class="row text-center">
+                                <div class="wide-line text-center">
                                     <h2 class="member-stats-title">Statistics as a team member</h2>
                                     <a class="yir-link" siteLink href="/members/{{ member.username }}/year-in-review">
                                         <i class="fa fa-star"></i> {{ member.firstname }}'s year in review</a>
                                 </div>
                                 @if (stats(); as stats) {
                                     <div class="row">
-                                        <div class="col-md-12">
-                                            <div class="panel panel-default">
-                                                <div class="panel-heading">
+                                        <div class="col-lg-12">
+                                            <div class="card">
+                                                <div class="card-header">
                                                     <h4><i class="fa fa-calendar"></i> Racing Activity</h4>
                                                 </div>
-                                                <div class="panel-body stat-carousel">
+                                                <div class="card-body stat-carousel">
                                                     <div class="stat-carousel-track" [style.transform]="offset()">
                                                         <div class="stat-carousel-page">
                                                             <div class="row">
-                                                                <div class="col-sm-4">
+                                                                <div class="col-md-4">
                                                                     <div class="stat-box text-center hoverhand" (click)="openYear('activity_total_races')">
                                                                         <div class="stat-number">{{ stats.totalRaces }}</div>
                                                                         <div class="stat-label">Total Races</div>
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-sm-4">
+                                                                <div class="col-md-4">
                                                                     <div class="stat-box text-center hoverhand" (click)="openThisYear()">
                                                                         <div class="stat-number">{{ stats.racesThisYear }}</div>
                                                                         <div class="stat-label">Races This Year</div>
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-sm-4">
+                                                                <div class="col-md-4">
                                                                     <div class="stat-box text-center">
                                                                         <div class="stat-number">{{ stats.avgRacesPerYear | number:'1.1-1' }}</div>
                                                                         <div class="stat-label">Avg Races/Year</div>
@@ -45,7 +45,7 @@
                                                                 </div>
                                                             </div>
                                                             <div class="row">
-                                                                <div class="col-sm-4">
+                                                                <div class="col-md-4">
                                                                     <div class="stat-box text-center hoverhand" (click)="openYear('activity_busiest_year', stats.busiestYear?.year)">
                                                                         <div class="stat-number">{{ stats.busiestYear?.year }}</div>
                                                                         <div class="stat-label">Busiest Year</div>
@@ -53,7 +53,7 @@
                                                                     </div>
                                                                 </div>
                                                                 @if (requirement(); as need) {
-                                                                    <div class="col-sm-4">
+                                                                    <div class="col-md-4">
                                                                         <div class="stat-box text-center hoverhand" [class.requirement-met]="need.meetsAll" (click)="openYear('activity_races_requirement', need.year)">
                                                                             <div class="stat-number">{{ need.raceCount || 0 }} / {{ need.minRaceCount }}@if (need.meetsRaces) { <i class="fa fa-check text-success" style="font-size: 16px;"></i>}</div>
                                                                             <div class="stat-label">{{ need.year }} Races Requirement</div>
@@ -62,7 +62,7 @@
                                                                             }
                                                                         </div>
                                                                     </div>
-                                                                    <div class="col-sm-4">
+                                                                    <div class="col-md-4">
                                                                         <div class="stat-box text-center hoverhand" [class.requirement-met]="need.meetsAll" (click)="openCounting('activity_age_grade_requirement', need.standardRules)"
                                                                             [appTooltip]="'Needs ' + describe(need.standardRules) + '. Best: ' + need.maxAgeGrade + (need.maxAgeGrade === 'N/A' ? '' : '%')">
                                                                             <div class="stat-number">{{ need.qualifyingCount }} / {{ need.standardRules.minQualifying }}@if (need.meetsAgeGrade) { <i class="fa fa-check text-success" style="font-size: 16px;"></i>}</div>
@@ -80,8 +80,8 @@
                                                                         </div>
                                                                     </div>
                                                                 } @else {
-                                                                    <div class="col-sm-4"><ng-container [ngTemplateOutlet]="miles" /></div>
-                                                                    <div class="col-sm-4"><ng-container [ngTemplateOutlet]="time" /></div>
+                                                                    <div class="col-md-4"><ng-container [ngTemplateOutlet]="miles" /></div>
+                                                                    <div class="col-md-4"><ng-container [ngTemplateOutlet]="time" /></div>
                                                                 }
                                                             </div>
                                                         </div>
@@ -89,23 +89,23 @@
                                                             <div>
                                                                 @if (requirement()) {
                                                                     <div class="row">
-                                                                        <div class="col-sm-4"><ng-container [ngTemplateOutlet]="miles" /></div>
-                                                                        <div class="col-sm-4"><ng-container [ngTemplateOutlet]="time" /></div>
-                                                                        <div class="col-sm-4"><ng-container [ngTemplateOutlet]="ageGrade" /></div>
+                                                                        <div class="col-md-4"><ng-container [ngTemplateOutlet]="miles" /></div>
+                                                                        <div class="col-md-4"><ng-container [ngTemplateOutlet]="time" /></div>
+                                                                        <div class="col-md-4"><ng-container [ngTemplateOutlet]="ageGrade" /></div>
                                                                     </div>
                                                                     <div class="row">
-                                                                        <div class="col-sm-4"><ng-container [ngTemplateOutlet]="beaten" /></div>
-                                                                        <div class="col-sm-4"><ng-container [ngTemplateOutlet]="beatenBy" /></div>
-                                                                        <div class="col-sm-4"><ng-container [ngTemplateOutlet]="streak" /></div>
+                                                                        <div class="col-md-4"><ng-container [ngTemplateOutlet]="beaten" /></div>
+                                                                        <div class="col-md-4"><ng-container [ngTemplateOutlet]="beatenBy" /></div>
+                                                                        <div class="col-md-4"><ng-container [ngTemplateOutlet]="streak" /></div>
                                                                     </div>
                                                                 } @else {
                                                                     <div class="row">
-                                                                        <div class="col-sm-6"><ng-container [ngTemplateOutlet]="beaten" /></div>
-                                                                        <div class="col-sm-6"><ng-container [ngTemplateOutlet]="beatenBy" /></div>
+                                                                        <div class="col-md-6"><ng-container [ngTemplateOutlet]="beaten" /></div>
+                                                                        <div class="col-md-6"><ng-container [ngTemplateOutlet]="beatenBy" /></div>
                                                                     </div>
                                                                     <div class="row">
-                                                                        <div class="col-sm-6"><ng-container [ngTemplateOutlet]="ageGrade" /></div>
-                                                                        <div class="col-sm-6"><ng-container [ngTemplateOutlet]="streak" /></div>
+                                                                        <div class="col-md-6"><ng-container [ngTemplateOutlet]="ageGrade" /></div>
+                                                                        <div class="col-md-6"><ng-container [ngTemplateOutlet]="streak" /></div>
                                                                     </div>
                                                                 }
                                                             </div>
@@ -170,16 +170,16 @@
                                     </ng-template>
 
                                     <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="panel panel-default">
-                                                <div class="panel-heading">
+                                        <div class="col-lg-6">
+                                            <div class="card">
+                                                <div class="card-header">
                                                     <h4 appTooltip="Personal bests as an MCRRC race team member"><i class="fa fa-trophy"></i> Personal Bests <span style="font-size: 75%;">(as MCRRC race team member)</span></h4>
                                                 </div>
-                                                <div class="panel-body">
+                                                <div class="card-body">
                                                     <div class="activePbTab">
                                                         <ul class="nav nav-tabs">
                                                             @for (one of bests(); track one.surface) {
-                                                                <li class="uib-tab nav-item" [class.active]="one.surface === surface()"><a href="" class="nav-link" (click)="$event.preventDefault(); surface.set(one.surface)">{{ one.surface }}</a></li>
+                                                                <li class="uib-tab nav-item"><a href="" class="nav-link" [class.active]="one.surface === surface()" (click)="$event.preventDefault(); surface.set(one.surface)">{{ one.surface }}</a></li>
                                                             }
                                                         </ul>
                                                         <div class="tab-content">
@@ -200,20 +200,20 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
-                                            <div class="panel panel-default">
-                                                <div class="panel-heading">
+                                        <div class="col-lg-6">
+                                            <div class="card">
+                                                <div class="card-header">
                                                     <h4><i class="fa fa-trophy"></i> Performance Highlights</h4>
                                                 </div>
-                                                <div class="panel-body">
+                                                <div class="card-body">
                                                     <div class="row">
-                                                        <div class="col-sm-6">
+                                                        <div class="col-md-6">
                                                             <div class="stat-box text-center hoverhand" (click)="openRanked('highlights_wins', '1')">
                                                                 <div class="stat-number">{{ stats.wins }}</div>
                                                                 <div class="stat-label">Wins</div>
                                                             </div>
                                                         </div>
-                                                        <div class="col-sm-6">
+                                                        <div class="col-md-6">
                                                             <div class="stat-box text-center hoverhand" (click)="openRanked('highlights_top3', '1-3')">
                                                                 <div class="stat-number">{{ stats.top3Finishes }}</div>
                                                                 <div class="stat-label">Top 3 Finishes</div>
@@ -221,13 +221,13 @@
                                                         </div>
                                                     </div>
                                                     <div class="row">
-                                                        <div class="col-sm-6">
+                                                        <div class="col-md-6">
                                                             <div class="stat-box text-center">
                                                                 <div class="stat-number">{{ stats.ageGroupWins }}</div>
                                                                 <div class="stat-label">Age Group Wins</div>
                                                             </div>
                                                         </div>
-                                                        <div class="col-sm-6">
+                                                        <div class="col-md-6">
                                                             <div class="stat-box text-center hoverhand" title="Open this result" (click)="openBestAgeGrade()">
                                                                 <div class="stat-number">{{ stats.bestAgeGrade | number:'1.2-2' }}%</div>
                                                                 <div class="stat-label">Best Age Grade</div>
@@ -241,22 +241,22 @@
                                     </div>
 
                                     <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="panel panel-default">
-                                                <div class="panel-heading">
+                                        <div class="col-lg-6">
+                                            <div class="card">
+                                                <div class="card-header">
                                                     <h4><i class="fa fa-pie-chart"></i> Race Distance Distribution</h4>
                                                 </div>
-                                                <div class="panel-body">
+                                                <div class="card-body">
                                                     @if (distances().length) {<app-distance-pie [slices]="distances()" (picked)="openSlice($event)" />}
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
-                                            <div class="panel panel-default">
-                                                <div class="panel-heading">
+                                        <div class="col-lg-6">
+                                            <div class="card">
+                                                <div class="card-header">
                                                     <h4><i class="fa fa-map-marker"></i> Racing Locations</h4>
                                                 </div>
-                                                <div class="panel-body">
+                                                <div class="card-body">
                                                     <div class="location-stats">
                                                         @for (place of places.rows(); track $index) {
                                                             <div class="location-item">
@@ -281,12 +281,12 @@
                                     </div>
 
                                     <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="panel panel-default">
-                                                <div class="panel-heading">
+                                        <div class="col-lg-6">
+                                            <div class="card">
+                                                <div class="card-header">
                                                     <h4><i class="fa fa-users"></i> Top Team Members Raced With</h4>
                                                 </div>
-                                                <div class="panel-body">
+                                                <div class="card-body">
                                                     <div class="team-members-stats">
                                                         @for (mate of teammates.rows(); track mate._id) {
                                                             <div class="team-member-item">
@@ -309,23 +309,23 @@
                                     </div>
 
                                     <div class="row">
-                                        <div class="col-md-12">
-                                            <div class="panel panel-default">
-                                                <div class="panel-heading">
+                                        <div class="col-lg-12">
+                                            <div class="card">
+                                                <div class="card-header">
                                                     <h4><i class="fa fa-line-chart"></i>Performances Over Time</h4>
                                                 </div>
-                                                <div class="panel-body"><app-performance-chart [results]="results()!" /></div>
+                                                <div class="card-body"><app-performance-chart [results]="results()!" /></div>
                                             </div>
                                         </div>
                                     </div>
 
                                     <div class="row">
-                                        <div class="col-md-12">
-                                            <div class="panel panel-default">
-                                                <div class="panel-heading">
+                                        <div class="col-lg-12">
+                                            <div class="card">
+                                                <div class="card-header">
                                                     <h4><i class="fa fa-calendar-check-o"></i> Racing Calendar</h4>
                                                 </div>
-                                                <div class="panel-body cal-panel" [appRaceCalendar]="calendar()" unit="race" (picked)="openDay($event)">{{ member.firstname }} has raced on {{ calendar().daysRaced }} of the {{ calendar().totalDays }} days in the year.</div>
+                                                <div class="card-body cal-panel" [appRaceCalendar]="calendar()" unit="race" (picked)="openDay($event)">{{ member.firstname }} has raced on {{ calendar().daysRaced }} of the {{ calendar().totalDays }} days in the year.</div>
                                             </div>
                                         </div>
                                     </div>

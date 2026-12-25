@@ -13,8 +13,8 @@
                 admin confirms it. Only confirmed links count in series stats.
             </p>
             <ul class="nav nav-tabs rs-tabs">
-                @for (one of tabs; track one.key) {<li [class.active]="tab() === one.key">
-                    <a href="" (click)="show($event, one.key)">{{ one.label }}
+                @for (one of tabs; track one.key) {<li class="nav-item">
+                    <a class="nav-link" [class.active]="tab() === one.key" href="" (click)="show($event, one.key)">{{ one.label }}
                         @if (one.key === 'review' && pendingTotal()) {<span class="crf-unseen-badge">{{ pendingTotal() }}</span> }
                     </a>
                 </li>}
@@ -29,7 +29,7 @@
             <!-- ============ To review ============ -->
             @if (tab() === 'review' && state() === 'loaded') {
                 <div class="rs-toolbar">
-                    <input #filter class="form-control input-sm rs-search" [value]="text()" (input)="text.set(filter.value)" placeholder="Filter by name">
+                    <input #filter class="form-control form-control-sm rs-search" [value]="text()" (input)="text.set(filter.value)" placeholder="Filter by name">
                     <label class="checkbox-inline">
                         <input #flagged type="checkbox" [checked]="onlyFlagged()" (change)="onlyFlagged.set(flagged.checked)"> Only series with flagged editions
                     </label>
@@ -76,7 +76,7 @@
                                                 <span class="site-tag site-tag-warning" appTooltip="Different distance or state: worth a look before confirming">{{ one.flagged }} flagged</span>
                                             }
                                         </td>
-                                        <td class="text-right rs-actions pc-actions">
+                                        <td class="text-end rs-actions pc-actions">
                                             <button class="member-primary-btn rs-btn-sm" (click)="confirmAll(one)" [disabled]="busy().has(one._id)"
                                                 appTooltip="Confirm every suggested edition">
                                                 <i class="fa" [class]="busy().has(one._id) ? 'fa-spinner fa-spin' : 'fa-check'"></i>
@@ -96,7 +96,7 @@
             <!-- ============ All series ============ -->
             @if (tab() === 'all' && state() === 'loaded') {
                 <div class="rs-toolbar">
-                    <input #filter class="form-control input-sm rs-search" [value]="allText()" (input)="allText.set(filter.value)" placeholder="Filter by name">
+                    <input #filter class="form-control form-control-sm rs-search" [value]="allText()" (input)="allText.set(filter.value)" placeholder="Filter by name">
                     <label class="checkbox-inline"><input #club type="checkbox" [checked]="clubOnly()" (change)="clubOnly.set(club.checked)"> MCRRC club races only</label>
                     <span class="member-results-count rs-toolbar-end">{{ all().length }} series</span>
                 </div>
@@ -148,7 +148,7 @@
                     Races in no series. Most are one-offs; pick editions of the same race to group them.
                 </p>
                 <div class="rs-toolbar">
-                    <input #filter class="form-control input-sm rs-search" [defaultValue]="search()" (input)="searchFor(filter.value)" placeholder="Search race names">
+                    <input #filter class="form-control form-control-sm rs-search" [defaultValue]="search()" (input)="searchFor(filter.value)" placeholder="Search race names">
                     @if (ungrouped(); as found) {
                         <span class="member-results-count rs-toolbar-end">
                             {{ found.total }} races@if (found.total > found.races.length) {<span>, showing the latest {{ found.races.length }}</span>}
@@ -160,7 +160,7 @@
                     <div class="rs-selection">
                         <strong>{{ selected().size }} selected</strong>
                         <div class="rs-selection-row">
-                            <input #name class="form-control input-sm" [value]="newName()" (input)="newName.set(name.value)" placeholder="New series name">
+                            <input #name class="form-control form-control-sm" [value]="newName()" (input)="newName.set(name.value)" placeholder="New series name">
                             <button class="member-primary-btn" (click)="createSeries()" [disabled]="!newName().trim()">
                                 Create series
                             </button>
@@ -179,7 +179,7 @@
                         <table class="table member-table rs-table pc-table pc-ranked">
                             <tbody>
                                 @for (race of ungrouped()!.races; track race._id) {
-                                    <tr [class.info]="selected().has(race._id)">
+                                    <tr [class.table-info]="selected().has(race._id)">
                                         <td class="rs-check"><input type="checkbox" [attr.aria-label]="race.racename" [checked]="selected().has(race._id)" (change)="toggleRace(race)"></td>
                                         <td class="text-muted rs-date pc-side">{{ race.racedate | date:'MMM d, y':'UTC' }}</td>
                                         <td class="pc-main"><a [href]="'/races/' + race._id" target="_blank">{{ race.racename }}</a></td>
@@ -229,7 +229,7 @@
                                             <div class="text-muted rs-meta">{{ pair.distance }} · {{ pair.why }}</div>
                                             @if (pairErrors().get(pair); as error) {<div class="text-danger rs-meta">{{ error }}</div>}
                                         </td>
-                                        <td class="text-right rs-actions pc-actions">
+                                        <td class="text-end rs-actions pc-actions">
                                             <button class="member-primary-btn rs-btn-sm" (click)="merge(pair)" [disabled]="busyPairs().has(pair)">
                                                 {{ pair.second.type === 'series' ? 'Merge into ' + pair.first.name : 'Add to series' }}
                                             </button>

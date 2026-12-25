@@ -41,11 +41,11 @@
                         <app-race-picker field="racename" listId="race-list" hint="Start typing the race, e.g. Turkey Chase 10K" [control]="form.controls.racename"
                             [races]="data.races ?? []" [linked]="!!race()" (picked)="pick($event)" (typed)="unlink()" />
                         @if (race(); as race) {<div class="srf-linked"><i class="fa fa-check-circle"></i> Race on the site, {{ dayLabel(race.racedate) }}</div>}
-                        @else {<p class="help-block">A teammate's race already on the site? Pick it from the list. Otherwise, just type its name.</p>}
+                        @else {<p class="form-text">A teammate's race already on the site? Pick it from the list. Otherwise, just type its name.</p>}
                         @if (wrong['racename']) {<div class="srf-field-error">{{ wrong['racename'] }}</div>}
                     </div>
                     <div class="row">
-                        <div class="col-sm-6 form-group" [class.has-error]="wrong['racedate']">
+                        <div class="col-md-6 form-group" [class.has-error]="wrong['racedate']">
                             <label class="srf-label" for="racedate">Date <span class="srf-required">*</span></label>
                             <div class="srf-date-row">
                                 <input type="date" class="form-control" id="racedate" formControlName="racedate">
@@ -53,7 +53,7 @@
                             </div>
                             @if (wrong['racedate']) {<div class="srf-field-error">{{ wrong['racedate'] }}</div>}
                         </div>
-                        <div class="col-sm-6 form-group" [class.has-error]="wrong['country']">
+                        <div class="col-md-6 form-group" [class.has-error]="wrong['country']">
                             <label class="srf-label" for="country">Country <span class="srf-required">*</span></label>
                             <select class="form-control" id="country" formControlName="country">
                                 <option value="USA">United States</option>
@@ -86,17 +86,17 @@
                 <div class="srf-section">
                     <h4 class="srf-section-title"><i class="fa fa-clock-o"></i> Your result</h4>
                     <div class="row">
-                        <div class="col-sm-6 form-group" [class.has-error]="wrong['distance'] && is.racetypeId !== OTHER">
+                        <div class="col-md-6 form-group" [class.has-error]="wrong['distance'] && is.racetypeId !== OTHER">
                             <label class="srf-label" for="distance">Distance and surface <span class="srf-required">*</span></label>
                             <app-distance-picker [chosen]="is.racetypeId" (chosenChange)="setDistance($event)" [types]="data.racetypes" [popular]="data.popularRacetypeIds" />
-                            <p class="help-block">Not in the list? Pick <strong>Other</strong> and describe it.</p>
+                            <p class="form-text">Not in the list? Pick <strong>Other</strong> and describe it.</p>
                             @if (wrong['distance'] && is.racetypeId !== OTHER) {<div class="srf-field-error">{{ wrong['distance'] }}</div>}
                         </div>
-                        <div class="col-sm-6 form-group" [class.has-error]="wrong['time']">
+                        <div class="col-md-6 form-group" [class.has-error]="wrong['time']">
                             <label class="srf-label" for="time">Finish time <span class="srf-required">*</span></label>
                             <input type="text" class="form-control srf-time" id="time" formControlName="time"
                                 placeholder="e.g. 35:54" inputmode="decimal" autocomplete="off" maxlength="12">
-                            <p class="help-block">Net (chip) time. Type the digits: <strong>3554</strong> becomes 35:54.</p>
+                            <p class="form-text">Net (chip) time. Type the digits: <strong>3554</strong> becomes 35:54.</p>
                             @if (wrong['time']) {<div class="srf-field-error">{{ wrong['time'] }}</div>}
                         </div>
                     </div>
@@ -204,7 +204,7 @@
                     <div class="form-group" [class.has-error]="wrong['photoLink']">
                         <label class="srf-label" for="photolink">Photo gallery <span class="srf-optional">optional</span></label>
                         <input type="text" class="form-control" id="photolink" formControlName="photoLink" placeholder="https://…" inputmode="url" autocomplete="off" spellcheck="false">
-                        <p class="help-block">For races outside MCRRC: a link to the race's photos, to share on the site.</p>
+                        <p class="form-text">For races outside MCRRC: a link to the race's photos, to share on the site.</p>
                         @if (wrong['photoLink']) {<div class="srf-field-error">{{ wrong['photoLink'] }}</div>}
                     </div>
                 </div>
@@ -216,13 +216,13 @@
                         <label class="srf-label" for="comments">Remarks</label>
                         <textarea class="form-control" id="comments" rows="2" formControlName="comments" maxlength="1000"
                             placeholder="e.g. Hot and hilly! First race back from injury."></textarea>
-                        <p class="help-block">Shown next to your result on the site.</p>
+                        <p class="form-text">Shown next to your result on the site.</p>
                     </div>
                     <div class="form-group">
                         <label class="srf-label" for="highlight">Feature it in the Ins &amp; Outs highlights?</label>
                         <textarea class="form-control" id="highlight" rows="2" formControlName="highlight" maxlength="1000"
                             placeholder="What makes it special? A PR, a podium, a comeback…"></textarea>
-                        <p class="help-block">For the club newsletter. Not shown on the site.</p>
+                        <p class="form-text">For the club newsletter. Not shown on the site.</p>
                     </div>
                 </div>
 

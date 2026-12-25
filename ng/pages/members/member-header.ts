@@ -10,8 +10,8 @@ import { MemberDialog } from './member-dialog';
 import { membershipText } from './membership';
 
 // The top of each page about a member: who they are, and the tabs to the others
-//   <div class="row text-center member-page-header" [appMemberHeader]="member" (edited)="reload()"></div>
-//   <div class="row text-center member-navigation-buttons" [appMemberTabs]="member" active="bio"></div>
+//   <div class="wide-line text-center member-page-header" [appMemberHeader]="member" (edited)="reload()"></div>
+//   <div class="wide-line text-center member-navigation-buttons" [appMemberTabs]="member" active="bio"></div>
 @Component({
     selector: '[appMemberHeader]',
     changeDetection: ChangeDetectionStrategy.OnPush,

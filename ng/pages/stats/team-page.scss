@@ -3,22 +3,16 @@
 
 .row.stats-flow {
     display: flex;
-    flex-wrap: wrap;
-
-    // Bootstrap's clearfix would be a flex item of its own
-    &:before,
-    &:after {
-        display: none;
-    }
+    align-items: stretch;
 
     @media (min-width: $screen-md-min) {
-        > .col-md-6 {
+        > .col-lg-6 {
             width: 50%;
         }
     }
 }
 
-.panel-heading.most-races-heading {
+.card-header.most-races-heading {
     select {
         width: auto;
         color: $gray-dark;

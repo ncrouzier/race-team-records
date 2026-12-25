@@ -29,9 +29,9 @@ export interface JobChanges {
         <div class="modal-body" style="overflow: visible;">
             <form [formGroup]="form">
                 <div class="row">
-                    <div class="col-md-12">
+                    <div class="col-lg-12">
                         <div class="form-group">
-                            <label class="control-label text-left">Member:</label>
+                            <label class="form-label text-start">Member:</label>
                             <br>
                             <app-member-select [control]="form.controls.member" [members]="members()" minWidth="300px" />
                         </div>
@@ -39,9 +39,9 @@ export interface JobChanges {
                 </div>
                 <app-event-fields [form]="form.controls.event" />
                 <div class="row">
-                    <div class="col-md-12">
+                    <div class="col-lg-12">
                         <div class="form-group" [class.has-error]="wrong(form.controls.description)">
-                            <label class="text-left">Description:</label>
+                            <label class="text-start">Description:</label>
                             <textarea name="description" class="form-control" rows="3" aria-label="Description" formControlName="description"></textarea>
                         </div>
                     </div>

@@ -4,32 +4,32 @@
         <label>HTML file</label>
         <input #files type="file" accept=".html,.htm,text/html" aria-label="HTML file" (change)="choose(files.files?.[0])">
         @if (file(); as file) {
-            <p class="help-block">
+            <p class="form-text">
                 <i class="fa fa-check text-success"></i> {{ file.name }} ({{ formatSize(file.html.length) }}) ready
             </p>
         } @else if (page()) {
-            <p class="help-block">
+            <p class="form-text">
                 Current file: {{ page()?.filename || 'uploaded page' }}. Choose a file only to replace it.
             </p>
         }
-        <p class="help-block">
+        <p class="form-text">
             One self-contained file: images and styles inside it, or linked from elsewhere on the web. Up to 10 MB.
         </p>
     </div>
 
     <div class="row">
-        <div class="col-sm-6 hp-field">
+        <div class="col-md-6 hp-field">
             <label>Title</label>
             <input class="form-control" aria-label="Title" formControlName="title" (input)="titleChanged()" maxlength="200" required>
         </div>
-        <div class="col-sm-6 hp-field">
+        <div class="col-md-6 hp-field">
             <label>Address</label>
             <div class="input-group">
-                <span class="input-group-addon">/pages/</span>
+                <span class="input-group-text">/pages/</span>
                 <input class="form-control" aria-label="Address" formControlName="slug" (input)="slugChanged()" maxlength="80"
                     placeholder="team-handbook">
             </div>
-            <p class="help-block">Lowercase letters, numbers and dashes. Changing it breaks links already shared.</p>
+            <p class="form-text">Lowercase letters, numbers and dashes. Changing it breaks links already shared.</p>
         </div>
     </div>
 

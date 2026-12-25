@@ -62,15 +62,15 @@ abstract class SeriesPanel {
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [RankedMembers, SiteLink, Tooltip],
     template: `
-        <div class="panel panel-default">
-            <div class="panel-heading most-races-heading">
+        <div class="card">
+            <div class="card-header most-races-heading">
                 <h4>Most Loyal Racers
                     <i class="fa fa-info-circle series-stats-info" tooltipClass="tooltip-wrap" appTooltip="The most editions of a single race, counting each member's most-run race."></i></h4>
                 <span class="series-stats-toggle">
                     <label class="checkbox-inline series-stats-filter"><input #no type="checkbox" (change)="noParkruns.set(no.checked)"> No parkruns</label>
                 </span>
             </div>
-            <div class="panel-body" style="padding: 0;">
+            <div class="card-body" style="padding: 0;">
                 @if (loading()) {<p class="text-muted series-stats-note"><i class="fa fa-spinner fa-spin"></i> Loading…</p>}
                 @if (series.failed()) {<p class="text-muted series-stats-note">Could not load the race series stats.</p>}
                 @if (rows(); as rows) {
@@ -92,8 +92,8 @@ export class LoyalRacers extends SeriesPanel {
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [HoverLit, SiteLink, Tooltip],
     template: `
-        <div class="panel panel-default">
-            <div class="panel-heading most-races-heading">
+        <div class="card">
+            <div class="card-header most-races-heading">
                 <h4>Fastest &amp; Toughest Courses
                     <i class="fa fa-info-circle series-stats-info" tooltipClass="tooltip-wrap" appTooltip="Members' age grade at the race against their usual at the same distance and surface elsewhere. Races with at least 10 comparable results; results 20 or more points below a member's usual are left out (not raced)."></i></h4>
                 <span class="series-stats-toggle">
@@ -102,18 +102,18 @@ export class LoyalRacers extends SeriesPanel {
                     <label class="checkbox-inline series-stats-filter"><input #no type="checkbox" (change)="noParkruns.set(no.checked)"> No parkruns</label>
                 </span>
             </div>
-            <div class="panel-body" style="padding: 0;">
+            <div class="card-body" style="padding: 0;">
                 @if (loading()) {<p class="text-muted series-stats-note"><i class="fa fa-spinner fa-spin"></i> Loading…</p>}
                 @if (stats(); as stats) {
                     <ul class="list-group" style="margin: 0; border: none;">
                         @for (course of toughest() ? stats.toughestCourses : stats.fastestCourses; track course.series._id) {
-                            <li class="list-group-item text-left" style="border: none;" appHoverLit>
+                            <li class="list-group-item text-start" style="border: none;" appHoverLit>
                                 <div class="row">
-                                    <div class="col-sm-8">
+                                    <div class="col-md-8">
                                         <strong>{{ $index + 1 }}. <a siteLink [href]="'/series/' + course.series._id">{{ course.series.name }}</a></strong>
                                         <br><small>{{ course.results }} results</small>
                                     </div>
-                                    <div class="col-sm-4 text-right" [appTooltip]="course.diff > 0 ? 'Members run better here than usual' : 'Members run worse here than usual'">
+                                    <div class="col-md-4 text-end" [appTooltip]="course.diff > 0 ? 'Members run better here than usual' : 'Members run worse here than usual'">
                                         {{ signed(course.diff) }}
                                     </div>
                                 </div>
@@ -135,8 +135,8 @@ export class Courses extends SeriesPanel {
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [HoverLit, SiteLink, Tooltip],
     template: `
-        <div class="panel panel-default">
-            <div class="panel-heading most-races-heading">
+        <div class="card">
+            <div class="card-header most-races-heading">
                 <h4>Team Best Times
                     <i class="fa fa-info-circle series-stats-info" tooltipClass="tooltip-wrap" appTooltip="The fastest time by a team member at each race series, men and women apart, at its usual distance and from runners on their own. Members by the number of races they hold it at."></i></h4>
                 <span class="series-stats-toggle">
@@ -146,35 +146,35 @@ export class Courses extends SeriesPanel {
                     <label class="checkbox-inline series-stats-filter"><input #no type="checkbox" (change)="noParkruns.set(no.checked)"> No parkruns</label>
                 </span>
             </div>
-            <div class="panel-body" style="padding: 0;">
+            <div class="card-body" style="padding: 0;">
                 @if (loading()) {<p class="text-muted series-stats-note"><i class="fa fa-spinner fa-spin"></i> Loading…</p>}
                 @if (stats(); as stats) {
                     <ul class="list-group" style="margin: 0; border: none;">
                         @for (holder of stats.recordHolders[sex()]; track holder.member._id) {
-                            <li class="list-group-item text-left hoverhand" style="border: none;" appHoverLit [class.my-member-row]="holder.member._id === own()" (click)="toggle(holder)">
+                            <li class="list-group-item text-start hoverhand" style="border: none;" appHoverLit [class.my-member-row]="holder.member._id === own()" (click)="toggle(holder)">
                                 <div class="row">
-                                    <div class="col-sm-8">
+                                    <div class="col-md-8">
                                         <strong>{{ $index + 1 }}. <a siteLink [href]="'/members/' + holder.member.username" (click)="$event.stopPropagation()">{{ nameOf(holder.member) }}</a></strong>
                                         <br>@if (!isOpen(holder)) {<small>{{ first(holder) }}@if (holder.records.length > 3) {<span> and {{ holder.records.length - 3 }} more</span>}</small>}
                                     </div>
-                                    <div class="col-sm-4 text-right">{{ holder.count }} {{ holder.count === 1 ? 'race' : 'races' }}</div>
+                                    <div class="col-md-4 text-end">{{ holder.count }} {{ holder.count === 1 ? 'race' : 'races' }}</div>
                                 </div>
                                 <!-- Every race this member holds the team's best time at -->
                                 @if (isOpen(holder)) {
                                     <div class="best-times" (click)="$event.stopPropagation()">
-                                        <table class="table table-condensed">
+                                        <table class="table table-sm">
                                             <thead>
-                                                <tr><th>Race</th><th>Distance</th><th class="text-right">Time</th><th class="text-right">Year</th></tr>
+                                                <tr><th>Race</th><th>Distance</th><th class="text-end">Time</th><th class="text-end">Year</th></tr>
                                             </thead>
                                             <tbody>
                                                 @for (best of holder.records; track best.resultId) {
                                                     <tr>
                                                         <td><a siteLink [href]="'/series/' + best.series._id">{{ best.series.name }}</a></td>
                                                         <td class="text-muted">{{ best.distance }}</td>
-                                                        <td class="text-right best-times-time">
+                                                        <td class="text-end best-times-time">
                                                             <a siteLink [href]="'/results/' + best.resultId" title="Open this result">{{ timeText(best.time) }}</a>
                                                         </td>
-                                                        <td class="text-right text-muted">{{ best.year }}</td>
+                                                        <td class="text-end text-muted">{{ best.year }}</td>
                                                     </tr>
                                                 }
                                             </tbody>
@@ -210,12 +210,12 @@ export class BestTimes extends SeriesPanel {
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [RankedMembers, SiteLink, Tooltip],
     template: `
-        <div class="panel panel-default">
-            <div class="panel-heading most-races-heading">
+        <div class="card">
+            <div class="card-header most-races-heading">
                 <h4><img class="club-mark" src="/images/mcrrc_logo_256.png" alt=""> Club Race Participation
                     <i class="fa fa-info-circle series-stats-info" tooltipClass="tooltip-wrap" [appTooltip]="about()"></i></h4>
             </div>
-            <div class="panel-body" style="padding: 0;">
+            <div class="card-body" style="padding: 0;">
                 @if (!club() && !failed()) {<p class="text-muted series-stats-note"><i class="fa fa-spinner fa-spin"></i> Loading…</p>}
                 @if (failed()) {<p class="text-muted series-stats-note">Could not load club race participation.</p>}
                 @if (club() && !rows().length) {<p class="text-muted series-stats-note">No club race results for this period.</p>}

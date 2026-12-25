@@ -10,16 +10,16 @@
         @if (lines().length) {
             <div class="result-extraction">
                 <div class="row">
-                    <div class="col-md-9">
+                    <div class="col-lg-9">
                         <div class="form-group">
-                            <label class="control-label text-left" for="raceResultsLink">Retrieve results from a link</label>
+                            <label class="form-label text-start" for="raceResultsLink">Retrieve results from a link</label>
                             <input #link type="text" id="raceResultsLink" class="form-control" [value]="url()" (input)="url.set(link.value)" (keydown.enter)="$event.preventDefault(); read(false)"
                                 placeholder="https://mcrrc.org/race-results/... (MCRRC, RunSignUp, Athlinks, parkrun)">
                         </div>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-lg-3">
                         <div class="form-group">
-                            <label class="control-label text-left">&nbsp;</label><br>
+                            <label class="form-label text-start">&nbsp;</label><br>
                             <button type="button" class="btn btn-primary" (click)="read(false)" [disabled]="!url() || reading()">
                                 <i class="fa {{ reading() ? 'fa-spinner fa-spin' : 'fa-download' }}"></i>
                                 Retrieve
@@ -61,11 +61,11 @@
 
                 @if (tables().length > 1) {
                     <div class="table-choice">
-                        <label class="control-label text-left">
+                        <label class="form-label text-start">
                             {{ tables().length }} tables found on that page — using
                             <strong>{{ tables()[tableIndex() || 0].label }}</strong>
                         </label>
-                        <select #choice class="form-control input-sm" aria-label="Table" (change)="useTable(+choice.value)">
+                        <select #choice class="form-control form-control-sm" aria-label="Table" (change)="useTable(+choice.value)">
                             @if (tableIndex() === null) {<option value="" selected></option>}
                             @for (one of tables(); track one.index) {
                                 <option [value]="one.index" [selected]="one.index === tableIndex()">{{ one.label }} — {{ one.rows }} rows, {{ one.columns }} columns</option>
@@ -89,7 +89,7 @@
                                     Set what each column holds. Changes update the proposals below
                                     straight away.
                                 </p>
-                                <table class="table table-condensed column-mapping-table">
+                                <table class="table table-sm column-mapping-table">
                                     <thead>
                                         <tr>
                                             <th>Column</th>
@@ -103,7 +103,7 @@
                                                 <td><strong>{{ header }}</strong></td>
                                                 <td class="text-muted">{{ example(header) }}</td>
                                                 <td>
-                                                    <select #field class="form-control input-sm" [attr.aria-label]="header + ' holds'" (change)="map(header, field.value)">
+                                                    <select #field class="form-control form-control-sm" [attr.aria-label]="header + ' holds'" (change)="map(header, field.value)">
                                                         <option value="" [selected]="!table()!.mapping[header]">— ignore —</option>
                                                         @for (one of fieldsFor(header); track one.value) {
                                                             <option [value]="one.value" [selected]="one.value === table()!.mapping[header]">{{ one.label }}</option>
@@ -132,12 +132,12 @@
                         <span class="item-count">({{ some(edits(), 'edit') }}, {{ some(news(), 'new result') }} selected)</span>
                     </h5>
                     <div>
-                        <button type="button" class="btn btn-xs btn-default" (click)="tickAll(true)">Select all</button>
-                        <button type="button" class="btn btn-xs btn-default" (click)="tickAll(false)">Select none</button>
+                        <button type="button" class="btn btn-xs btn-secondary" (click)="tickAll(true)">Select all</button>
+                        <button type="button" class="btn btn-xs btn-secondary" (click)="tickAll(false)">Select none</button>
                     </div>
                 </div>
                 @if (proposals().length) {
-                    <table class="table table-condensed proposed-changes-table">
+                    <table class="table table-sm proposed-changes-table">
                         <thead>
                             <tr>
                                 <th>Runner</th>
@@ -173,7 +173,7 @@
                             <small class="text-muted">on the team on race day and in these results,
                                 but not stored yet</small>
                         </h5>
-                        <table class="table table-condensed proposed-changes-table">
+                        <table class="table table-sm proposed-changes-table">
                             <thead>
                                 <tr>
                                     <th>Runner</th>
@@ -203,7 +203,7 @@
                         {{ edits() && news() ? 'and' : '' }}
                         {{ news() ? some(news(), 'new result') : '' }}
                     </button>
-                    <button type="button" class="btn btn-default" (click)="discard()">
+                    <button type="button" class="btn btn-secondary" (click)="discard()">
                         <i class="fa fa-times"></i> Discard
                     </button>
                     <span class="text-muted">Nothing is written until you save the race.</span>
@@ -232,27 +232,27 @@
                                     <td>
                                         {{ line.result.members[0]?.firstname }} {{ line.result.members[0]?.lastname }}
                                         @if (line.isNew) {
-                                            <span class="label label-success" appTooltip="Will be created when you save the race">new</span>
+                                            <span class="badge text-bg-success" appTooltip="Will be created when you save the race">new</span>
                                             <i class="fa fa-times hoverhand text-danger" (click)="remove(line)" appTooltip="Remove before saving"></i>
                                         }
                                     </td>
                                     <td><span class="resultTime">{{ timeText(line.time) }}</span></td>
                                     <td class="agegradeCell customtime nowrap">
-                                        <div class="input-group input-group-sm" style="width: 100px;" formGroupName="clock">
-                                            @for (part of clockParts; track part.name) {<input type="number" min="0" style="width: 29px;" appDigits [max]="part.max" [formControlName]="part.name" class="text-left" placeholder="0" [attr.aria-label]="part.name">{{ part.after }}}
+                                        <div class="line-numbers" style="width: 100px;" formGroupName="clock">
+                                            @for (part of clockParts; track part.name) {<input type="number" min="0" style="width: 29px;" appDigits [max]="part.max" [formControlName]="part.name" class="text-start" placeholder="0" [attr.aria-label]="part.name">{{ part.after }}}
                                         </div>
                                     </td>
                                     @for (place of places; track place.rank) {
                                         <td>
-                                            <div class="input-group input-group-sm" style="width: 120px;" formGroupName="ranking">
-                                                <input type="text" inputmode="numeric" appDigits [formControlName]="place.rank" [attr.aria-label]="place.rank" class="form-inline input-md text-left" style="width: 50px;">
+                                            <div class="line-numbers" style="width: 120px;" formGroupName="ranking">
+                                                <input type="text" inputmode="numeric" appDigits [formControlName]="place.rank" [attr.aria-label]="place.rank" class="form-inline input-md text-start" style="width: 50px;">
                                                 <span>/</span>
-                                                <input type="text" inputmode="numeric" appDigits [formControlName]="place.total" [attr.aria-label]="place.total" class="form-inline input-md text-left" style="width: 50px;">
+                                                <input type="text" inputmode="numeric" appDigits [formControlName]="place.total" [attr.aria-label]="place.total" class="form-inline input-md text-start" style="width: 50px;">
                                             </div>
                                         </td>
                                     }
                                     <td class="result-link-cell">
-                                        <input type="text" class="form-control input-sm" formControlName="resultlink" placeholder="Result link" aria-label="Result link" [appTooltip]="line.form.controls.resultlink.value">
+                                        <input type="text" class="form-control form-control-sm" formControlName="resultlink" placeholder="Result link" aria-label="Result link" [appTooltip]="line.form.controls.resultlink.value">
                                         @if (line.form.controls.resultlink.value; as url) {
                                             <a [href]="url" target="_blank" rel="noopener" appTooltip="Open result link"><i class="fa fa-external-link"></i></a>
                                         }

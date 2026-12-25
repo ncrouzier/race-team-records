@@ -26,7 +26,7 @@
                 <input id="signupPassword" type="password" class="form-control" name="password" formControlName="password" required
                     maxlength="64" autocomplete="new-password">
                 @if (tooShort(form.controls.password)) {
-                <p class="help-block">
+                <p class="form-text">
                     Password must be at least 8 characters.
                 </p>
                 }

@@ -12,14 +12,14 @@ import { PhotoLink } from '../../shared/result';
                 <i class="fa fa-camera"></i> <span class="rd-photo-text">{{ albums()[0].label || 'Photos' }}</span>
             </a>
         } @else if (albums().length) {
-            <span class="rd-meta-item dropdown" [class.open]="open()">
+            <span class="rd-meta-item dropdown" [class.show]="open()">
                 <a class="rd-photo-link hoverhand" href="" role="button" aria-haspopup="true" [attr.aria-expanded]="open()" (click)="toggle($event)" (mousedown)="$event.preventDefault()">
                     <i class="fa fa-camera"></i> <span class="rd-photo-text">Photos ({{ albums().length }})</span>
                     <span class="caret"></span>
                 </a>
                 <ul class="dropdown-menu">
                     @for (album of albums(); track $index) {
-                        <li><a [href]="album.url" target="_blank" rel="noopener">{{ album.label || 'Album ' + ($index + 1) }}</a></li>
+                        <li><a class="dropdown-item" [href]="album.url" target="_blank" rel="noopener">{{ album.label || 'Album ' + ($index + 1) }}</a></li>
                     }
                 </ul>
             </span>

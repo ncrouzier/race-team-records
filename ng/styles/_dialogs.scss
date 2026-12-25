@@ -655,15 +655,6 @@
         text-align: left;
     }
 
-    // Bootstrap's clearfix pseudo-elements would count as flex items
-    .site-modal-header,
-    .site-modal-footer {
-        &::before,
-        &::after {
-            display: none;
-        }
-    }
-
     // Small inline number boxes (rankings, leg times)
     input.form-inline {
         height: 32px;
@@ -708,7 +699,7 @@
     .checkbox label,
     .radio label,
     .checkbox-inline,
-    label.text-left[style*="font-weight: normal"] {
+    label.text-start[style*="font-weight: normal"] {
         font-size: 13px;
         font-weight: 600;
         letter-spacing: 0;
@@ -729,11 +720,11 @@
             border-radius: 0 8px 8px 0;
         }
 
-        > .input-group-btn:last-child > .btn {
+        > .btn:last-child {
             border-radius: 0 8px 8px 0;
         }
 
-        > .input-group-btn:first-child > .btn {
+        > .dropdown:first-child > .btn {
             border-radius: 8px 0 0 8px;
         }
     }
@@ -786,7 +777,8 @@
         }
     }
 
-    .input-group-btn > .btn {
+    .input-group > .btn,
+    .dropdown > .btn {
         display: inline-block;
         height: 39px;
         box-shadow: none;

@@ -16,7 +16,7 @@
             <div class="rs-preview-note">
                 Saved for {{ female() ? 'women' : 'men' }} and remembered next time.
             </div>
-            <button type="button" class="btn btn-default btn-sm rs-shuffle" (click)="roll()">
+            <button type="button" class="btn btn-secondary btn-sm rs-shuffle" (click)="roll()">
                 <i class="fa fa-random"></i> Re-roll the random ones
             </button>
         </div>
@@ -73,7 +73,7 @@
 </div>
 
 <div class="modal-footer">
-    <button type="button" class="btn btn-link pull-left" (click)="reset()">Reset to all random</button>
-    <button type="button" class="btn btn-default" (click)="close()">Cancel</button>
+    <button type="button" class="btn btn-link float-start" (click)="reset()">Reset to all random</button>
+    <button type="button" class="btn btn-secondary" (click)="close()">Cancel</button>
     <button type="button" class="btn btn-primary" (click)="save()">Save</button>
 </div>

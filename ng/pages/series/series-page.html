@@ -17,7 +17,7 @@
                         @if (series.clubRace) {<img class="club-mark" src="/images/mcrrc_logo_256.png" alt="MCRRC club race" appTooltip="MCRRC club race"> }
                     </h2>
                     @if (user()?.role === 'admin') {<div class="rd-hero-actions">
-                        <a class="btn btn-xs btn-default rd-edit-btn"
+                        <a class="btn btn-xs btn-secondary rd-edit-btn"
                             siteLink [href]="'/race-series/' + series._id" appTooltip="Edit this series"
                             track="admin_action" [trackParams]="{action: 'series_edit_open', source: 'series_page'}">
                             <i class="fa fa-pencil"></i>
@@ -83,9 +83,9 @@
         </div>
 
         <!-- Editions -->
-        <div class="panel panel-default rd-panel">
-            <div class="panel-heading">Editions</div>
-            <div class="panel-body rd-table-body">
+        <div class="card rd-panel">
+            <div class="card-header">Editions</div>
+            <div class="card-body rd-table-body">
                 <div class="table-responsive pc-wrap">
                     <table class="table rd-results-table pc-table">
                         <thead>
@@ -132,9 +132,9 @@
         <!-- Best performances -->
         <div class="row">
             @for (list of bestLists(); track list.title) {<div [class]="bestColumn()">
-                <div class="panel panel-default rd-panel">
-                    <div class="panel-heading">{{ list.title }}</div>
-                    <div class="panel-body rd-table-body">
+                <div class="card rd-panel">
+                    <div class="card-header">{{ list.title }}</div>
+                    <div class="card-body rd-table-body">
                         @if (!list.solo.length && !list.teams) {<p class="rd-nodata">No results yet.</p>}
                         @else {<table class="table sd-best-table">
                             <tbody>
@@ -145,13 +145,13 @@
                                         <td [class.sd-team-names]="list.teams">
                                             @for (person of people; track person._id) {<span><a siteLink [href]="'/members/' + person.username">{{ person.firstname }} {{ person.lastname }}</a>{{ $last ? '' : ', ' }}</span> }
                                         </td>
-                                        <td class="text-right sd-value">
+                                        <td class="text-end sd-value">
                                             <a siteLink [href]="'/results/' + b.resultId" title="Open this result"
                                                 track="select_content" [trackParams]="{content_type: 'result', item_id: b.resultId, source: 'series_bests'}">
                                                 {{ list.ageGrade && 'agegrade' in b ? (b.agegrade | number:'1.2-2') + '%' : timeText(b.time) }}
                                             </a>
                                         </td>
-                                        <td class="text-muted text-right">{{ b.date | date:'y':'UTC' }}</td>
+                                        <td class="text-muted text-end">{{ b.date | date:'y':'UTC' }}</td>
                                     </tr>
                                 }
                             </tbody>
@@ -165,13 +165,13 @@
         </p>}
 
         <!-- Members -->
-        <div class="panel panel-default rd-panel">
-            <div class="panel-heading rd-chart-heading">
+        <div class="card rd-panel">
+            <div class="card-header rd-chart-heading">
                 <span>Members <small>— {{ stats.members.length }} who ran it</small>
                     @if (myRow() !== -1) { <a class="sd-show-me" href="" (click)="showMe($event)">Show me</a> }</span>
-                <input class="form-control input-sm sd-member-search" #find (input)="search(find.value)" placeholder="Find a member">
+                <input class="form-control form-control-sm sd-member-search" #find (input)="search(find.value)" placeholder="Find a member">
             </div>
-            <div class="panel-body rd-table-body">
+            <div class="card-body rd-table-body">
                 <div class="table-responsive pc-wrap">
                     <table class="table rd-results-table sd-members-table pc-table">
                         <thead>
@@ -199,16 +199,16 @@
                             <!-- Every time this member ran it, newest first -->
                             @if (open().has(m.member._id)) {<tr class="sd-history pc-block">
                                 <td [attr.colspan]="stats.summary.hasAgeGrades ? 5 : 4">
-                                    <table class="table table-condensed sd-history-table pc-table">
+                                    <table class="table table-sm sd-history-table pc-table">
                                         <thead>
                                             <tr>
                                                 <th>DATE</th>
                                                 <th>EDITION</th>
-                                                <th class="text-right">TIME</th>
-                                                <th class="text-right" title="Behind this member's best time here">VS BEST</th>
-                                                <th class="text-right">PACE</th>
-                                                @if (stats.summary.hasAgeGrades) {<th class="text-right" title="Age grade">AG</th>}
-                                                <th class="text-right" title="Overall place">PLACE</th>
+                                                <th class="text-end">TIME</th>
+                                                <th class="text-end" title="Behind this member's best time here">VS BEST</th>
+                                                <th class="text-end">PACE</th>
+                                                @if (stats.summary.hasAgeGrades) {<th class="text-end" title="Age grade">AG</th>}
+                                                <th class="text-end" title="Overall place">PLACE</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -229,20 +229,20 @@
                                                         appTooltip="Run at another distance: not compared on time">({{ h.distance }})</span> }
                                                 </td>
                                                 <!-- Every value sits in the same box, so shading the best moves nothing -->
-                                                <td class="text-right sd-num sd-time pc-side">
+                                                <td class="text-end sd-num sd-time pc-side">
                                                     @if (h.time > 0) {<span class="sd-val" [class.sd-val-best]="h.bestTime"
                                                         [appTooltip]="h.bestTime ? 'Best time here' : null">{{ timeText(h.time) }}</span> }
                                                 </td>
-                                                <td class="text-right sd-num text-muted pc-detail pc-order-2">
+                                                <td class="text-end sd-num text-muted pc-detail pc-order-2">
                                                     @if (h.behindBest > 0) {<span>+{{ timeText(h.behindBest) }}</span> }
                                                     @if (h.bestTime) {<span>best</span> }
                                                 </td>
-                                                <td class="text-right sd-num pc-detail pc-order-2">{{ perMile(h.pace) }}</td>
-                                                @if (stats.summary.hasAgeGrades) {<td class="text-right sd-num pc-detail pc-order-2">
+                                                <td class="text-end sd-num pc-detail pc-order-2">{{ perMile(h.pace) }}</td>
+                                                @if (stats.summary.hasAgeGrades) {<td class="text-end sd-num pc-detail pc-order-2">
                                                     @if (h.agegrade) {<span class="sd-val" [class.sd-val-best]="h.bestAgeGrade"
                                                         [appTooltip]="h.bestAgeGrade ? 'Best age grade here' : null">{{ h.agegrade | number:'1.2-2' }}%</span> }
                                                 </td>}
-                                                <td class="text-right sd-num pc-detail pc-order-2" data-label="Place">
+                                                <td class="text-end sd-num pc-detail pc-order-2" data-label="Place">
                                                     @if (h.place; as place) {<span [appTooltip]="placeText(place)">
                                                         @if (place.overallrank) {<span>{{ place.overallrank }}@if (place.overalltotal) {<small>/{{ place.overalltotal }}</small>}</span> }
                                                         @if (!place.overallrank && place.genderrank) {<span>{{ place.genderrank }}@if (place.gendertotal) {<small>/{{ place.gendertotal }}</small> } <small>(gender)</small></span> }

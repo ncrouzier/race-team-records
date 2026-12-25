@@ -140,7 +140,7 @@
                         </div>
                         <div class="about-ag-control">
                             <label for="agxDistance">Distance</label>
-                            <select #list id="agxDistance" class="form-control input-sm" (change)="distance.set(list.value)">
+                            <select #list id="agxDistance" class="form-control form-control-sm" (change)="distance.set(list.value)">
                                 @for (d of between; track d.key) {<option [value]="d.key" [selected]="d.key === distance()">{{ d.label }}</option>}
                             </select>
                         </div>

@@ -1,7 +1,7 @@
 <div class="rx-parkrun-bar">
     <label for="rxParkrunDate">Results of</label>
     <div appDatePicker class="rx-date rx-parkrun-date" fieldId="rxParkrunDate" label="Results of" placeholder="the latest event" [formControl]="day">
-        @if (checkedDay()) {<button type="button" class="btn btn-default" (click)="day.setValue(null)" appTooltip="Back to the latest event">Latest</button>}
+        @if (checkedDay()) {<button type="button" class="btn btn-secondary" (click)="day.setValue(null)" appTooltip="Back to the latest event">Latest</button>}
     </div>
     <button type="button" class="mcrrc-btn" (click)="checkAll()" [disabled]="running() || !lines().length">
         <i [class]="'fa ' + (running() ? 'fa-spinner fa-spin' : 'fa-refresh')"></i> Check all

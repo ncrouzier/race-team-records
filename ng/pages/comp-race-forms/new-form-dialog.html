@@ -5,14 +5,14 @@
     @if (error()) {<div class="alert alert-danger">{{ error() }}</div>}
 
     <div class="row">
-        <div class="col-sm-8">
+        <div class="col-md-8">
             <div class="form-group">
                 <label>Form Title <span class="text-danger">*</span></label>
                 <input type="text" class="form-control" formControlName="title"
                     placeholder="e.g. Suds & Soles 2054 Comp Request Form" autoFocus>
             </div>
         </div>
-        <div class="col-sm-4">
+        <div class="col-md-4">
             <div class="form-group">
                 <label>Status</label>
                 <div style="display:flex; gap:6px;">
@@ -32,19 +32,19 @@
     
 
     <div class="row">
-        <div class="col-sm-4">
+        <div class="col-md-4">
             <div class="form-group">
                 <label>Race Name <span class="text-danger">*</span></label>
                 <input type="text" class="form-control" formControlName="racename" placeholder="e.g. Suds & Soles 5K">
             </div>
         </div>
-        <div class="col-sm-4">
+        <div class="col-md-4">
             <div class="form-group">
                 <label>Race Date <span class="text-muted">(optional)</span></label>
                 <input type="date" class="form-control" formControlName="racedate">
             </div>
         </div>
-        <div class="col-sm-4">
+        <div class="col-md-4">
             <div class="form-group">
                 <label>Race Type <span class="text-muted">(optional)</span></label>
                 @if (!raceTypes()) {<span class="text-muted"><i class="fa fa-spinner fa-spin"></i> Loading…</span>}
@@ -90,16 +90,16 @@
     <div class="form-group">
         <label>Form URL ID <span class="text-muted">(optional — auto-generated from race name)</span></label>
         <div class="input-group">
-            <span class="input-group-addon" style="font-size:12px; color:#888;">/form/</span>
+            <span class="input-group-text" style="font-size:12px; color:#888;">/form/</span>
             <input type="text" class="form-control" formControlName="uniqueId" #uniqueId (input)="typeId(uniqueId.value)"
                 placeholder="e.g. cherry-blossom-10-mile-run" style="font-family: monospace;">
         </div>
-        <p class="help-block" style="font-size: 11px; margin-top: 4px;">Only lowercase letters, numbers, and hyphens.
+        <p class="form-text" style="font-size: 11px; margin-top: 4px;">Only lowercase letters, numbers, and hyphens.
             Leave blank to auto-generate.</p>
     </div>
 
     <div class="row">
-        <div class="col-sm-6">
+        <div class="col-md-6">
             <div class="checkbox" style="margin-bottom: 4px;">
                 <label>
                     <input type="checkbox" formControlName="splitCompsByGender"> Split comps by gender
@@ -111,14 +111,14 @@
                 <input type="number" class="form-control" formControlName="numComps" min="0" placeholder="0">
             </div>}
             @if (fields.value.splitCompsByGender) {<div class="row">
-                <div class="col-sm-6">
+                <div class="col-md-6">
                     <div class="form-group">
                         <label><i class="fa fa-thumbs-up" style="color:#43ac6a;"></i> Comps (M)</label>
                         <input type="number" class="form-control" formControlName="numCompsMale" min="0"
                             placeholder="0">
                     </div>
                 </div>
-                <div class="col-sm-6">
+                <div class="col-md-6">
                     <div class="form-group">
                         <label><i class="fa fa-thumbs-up" style="color:#43ac6a;"></i> Comps (F)</label>
                         <input type="number" class="form-control" formControlName="numCompsFemale" min="0"
@@ -127,7 +127,7 @@
                 </div>
             </div>}
         </div>
-        <div class="col-sm-6">
+        <div class="col-md-6">
             <div class="checkbox" style="margin-bottom: 4px;">
                 <label>
                     <input type="checkbox" formControlName="splitDiscountsByGender"> Split discounts by gender
@@ -139,14 +139,14 @@
                 <input type="number" class="form-control" formControlName="numDiscounts" min="0" placeholder="0">
             </div>}
             @if (fields.value.splitDiscountsByGender) {<div class="row">
-                <div class="col-sm-6">
+                <div class="col-md-6">
                     <div class="form-group">
                         <label><i class="fa fa-tag" style="color:#008cba;"></i> Discounts (M)</label>
                         <input type="number" class="form-control" formControlName="numDiscountsMale" min="0"
                             placeholder="0">
                     </div>
                 </div>
-                <div class="col-sm-6">
+                <div class="col-md-6">
                     <div class="form-group">
                         <label><i class="fa fa-tag" style="color:#008cba;"></i> Discounts (F)</label>
                         <input type="number" class="form-control" formControlName="numDiscountsFemale" min="0"
@@ -158,7 +158,7 @@
     </div>
 </div>
 <div class="modal-footer">
-    <button class="btn btn-default" (click)="close()">Cancel</button>
+    <button class="btn btn-secondary" (click)="close()">Cancel</button>
     <button class="btn btn-primary" (click)="submit()" [disabled]="saving()">
         @if (saving()) {<i class="fa fa-spinner fa-spin"></i>}
         @if (!saving()) {<i class="fa fa-check"></i>}

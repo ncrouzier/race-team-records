@@ -1,24 +1,24 @@
 <ng-container [formGroup]="form()">
     <div class="row">
-        <div class="col-md-4">
+        <div class="col-lg-4">
             <div class="form-group" [class.has-error]="wrong(form().controls.racename)">
-                <label class="text-left" for="formRaceName">Race name{{ ofResult() ? '' : ' *' }}</label>
-                <input type="text" id="formRaceName" name="racename" class="form-control text-left" formControlName="racename" autoFocus>
+                <label class="text-start" for="formRaceName">Race name{{ ofResult() ? '' : ' *' }}</label>
+                <input type="text" id="formRaceName" name="racename" class="form-control text-start" formControlName="racename" autoFocus>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-lg-3">
             <div class="form-group" [class.has-error]="wrong(form().controls.racedate)">
-                <label class="text-left">Race date{{ ofResult() ? '' : ' *' }}</label>
+                <label class="text-start">Race date{{ ofResult() ? '' : ' *' }}</label>
                 <p appDatePicker formControlName="racedate" label="Race date" [marked]="old()"></p>
             </div>
         </div>
-        <div class="col-md-1">
-            <label class="text-left" for="formRaceOrder">Order</label>
-            <input type="text" id="formRaceOrder" inputmode="numeric" appDigits formControlName="order" class="form-control input-md text-left" placeholder="0">
+        <div class="col-lg-1">
+            <label class="text-start" for="formRaceOrder">Order</label>
+            <input type="text" id="formRaceOrder" inputmode="numeric" appDigits formControlName="order" class="form-control input-md text-start" placeholder="0">
         </div>
-        <div class="col-md-4">
+        <div class="col-lg-4">
             <div class="form-group" [class.has-error]="!ofResult() && !form().controls.racetype.value">
-                <label class="text-left">Race Type{{ ofResult() ? '' : ' *' }}</label>
+                <label class="text-start">Race Type{{ ofResult() ? '' : ' *' }}</label>
                 <br>
                 <app-race-type-select name="racetype" [control]="form().controls.racetype" [types]="types()" [color]="ofResult() ? '-col' : 'surface'" (picked)="typePicked($event)" />
             </div>
@@ -26,48 +26,48 @@
     </div>
     @if (isOdd(form().controls.racetype.value)) {
         <div class="row">
-            <div class="col-md-3">
+            <div class="col-lg-3">
                 <div class="form-group" [class.has-error]="noDistanceName()">
-                    <label class="text-left" for="formDistanceName">Distance Display Name</label>
-                    <input type="text" id="formDistanceName" name="distanceName" formControlName="distanceName" class="form-control input-md text-left">
+                    <label class="text-start" for="formDistanceName">Distance Display Name</label>
+                    <input type="text" id="formDistanceName" name="distanceName" formControlName="distanceName" class="form-control input-md text-start">
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-lg-4">
                 <div class="form-group">
-                    <label class="text-left" for="formMeters">Distance in meters</label>
-                    <input type="text" id="formMeters" name="meters" formControlName="meters" (input)="metersTyped()" class="form-control input-md text-left">
+                    <label class="text-start" for="formMeters">Distance in meters</label>
+                    <input type="text" id="formMeters" name="meters" formControlName="meters" (input)="metersTyped()" class="form-control input-md text-start">
                 </div>
             </div>
-            <div class="col-md-1 text-center">
+            <div class="col-lg-1 text-center">
                 <label for="formConvert"><small>Auto convert</small></label>
                 <input #convert type="checkbox" id="formConvert" [checked]="autoConvert" (change)="autoConvert = convert.checked">
             </div>
-            <div class="col-md-4">
+            <div class="col-lg-4">
                 <div class="form-group">
-                    <label class="text-left" for="formMiles">Distance in miles</label>
-                    <input type="text" id="formMiles" name="miles" formControlName="miles" (input)="milesTyped()" class="form-control input-md text-left">
+                    <label class="text-start" for="formMiles">Distance in miles</label>
+                    <input type="text" id="formMiles" name="miles" formControlName="miles" (input)="milesTyped()" class="form-control input-md text-start">
                 </div>
             </div>
         </div>
     }
     <div class="row">
-        <div class="col-md-4">
+        <div class="col-lg-4">
             <div class="form-group">
-                <label class="control-label text-left">Country</label>
+                <label class="form-label text-start">Country</label>
                 <br>
                 <app-place-select name="country" kind="countries" [control]="form().controls.country" />
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-lg-4">
             <div class="form-group">
-                <label class="control-label text-left">State</label>
+                <label class="form-label text-start">State</label>
                 <br>
                 <app-place-select name="state" kind="states" [control]="form().controls.state" />
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-lg-4">
             <div class="form-group">
-                <label class="control-label text-left">Shortcuts</label>
+                <label class="form-label text-start">Shortcuts</label>
                 <br>
                 @for (state of shortcuts; track state) {<button type="button" class="btn btn-primary" (click)="go(state)">{{ state }}</button>{{ ' ' }}}
             </div>

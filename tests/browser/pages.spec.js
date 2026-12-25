@@ -291,7 +291,7 @@ test('volunteer jobs: dialogs', async ({ page, loginAs }) => {
     await expect(dialog).toBeVisible();
     await snap(page, 'add');
 
-    await dialog.locator('.glyphicon-calendar').click();
+    await dialog.locator('.btn .fa-calendar').click();
     await expect(calendar(page)).toBeVisible();
     await snap(page, 'calendar');
     await calendar(page).locator('.uib-right').click();
@@ -335,7 +335,7 @@ test('volunteer jobs: dialogs', async ({ page, loginAs }) => {
     await dialog.locator('.select2-choice').first().click();
     await snap(page, 'edit-members');
     await openList(page).locator('input').press('Escape');
-    await dialog.locator('.glyphicon-calendar').click();
+    await dialog.locator('.btn .fa-calendar').click();
     await expect(calendar(page)).toBeVisible();
     await snap(page, 'edit-calendar');
     await calendar(page).getByRole('button', { name: 'Clear' }).click();
@@ -991,7 +991,7 @@ test('requirements: states', async ({ page, loginAs, isMobile }) => {
     await shot(page, 'requirements-jobs');
     await cancel(page, 'Close');
     await page.locator('.requirements-page select').selectOption({ label: '2026' });
-    await expect(page.locator('.panel-heading')).toContainText('2026');
+    await expect(page.locator('.card-header')).toContainText('2026');
     await picture(page, 'requirements-2026');
     await page.locator('.requirements-page select').selectOption({ label: '2013' });
     await expect(page.locator('.empty-container')).toBeVisible();
@@ -1578,7 +1578,7 @@ const fingers = async page => {
 const settledOn = async (page, tab) => {
     await expect(page).toHaveURL(new RegExp('/stats/' + tab + '$'));
     await expect(page.locator('.stats-swipe-panel')).toHaveCount(0, { timeout: 10000 });
-    await expect(page.locator('.stats-shell .nav-tabs li.active')).toHaveCount(1);
+    await expect(page.locator('.stats-shell .nav-tabs .nav-link.active')).toHaveCount(1);
     await expect.poll(() => page.locator('.stats-view .jumbotron').first().evaluate(el => Math.round(el.getBoundingClientRect().left))).toBe(0);
 };
 test('stats: swiped at any pace', async ({ page, isMobile }) => {
@@ -2031,7 +2031,7 @@ const settledChart = async page => { await page.mouse.move(0, 0); await page.wai
 test('member stats: a visitor', async ({ page, isMobile }) => {
     await open(page, '/members/robinashdown/stats');
     await settledChart(page);
-    const panel = text => page.locator('.panel').filter({ has: page.locator('h4', { hasText: text }) }).first();
+    const panel = text => page.locator('.card').filter({ has: page.locator('h4', { hasText: text }) }).first();
     await page.locator('.stat-carousel-nav .fa-chevron-right').click();
     await page.waitForTimeout(700);
     await picture(page, 'stats-tiles-2');
@@ -2283,7 +2283,7 @@ test('member form: another photo', async ({ page, loginAs, isMobile }) => {
 });
 
 // The Stats pages
-const statsPanel = (page, title) => page.locator('.panel').filter({ has: page.locator('h4', { hasText: title }) }).first();
+const statsPanel = (page, title) => page.locator('.card').filter({ has: page.locator('h4', { hasText: title }) }).first();
 const panelShot = async (page, what, name) => {
     await page.mouse.move(0, 0);
     await page.waitForTimeout(400);
@@ -2306,7 +2306,7 @@ test('team stats: a year, and what each panel can show', async ({ page, isMobile
     await panelShot(page, statsPanel(page, 'Toughest'), 'team-toughest');
     const best = statsPanel(page, 'Team Best Times');
     await best.getByRole('button', { name: 'Women' }).click();
-    await best.locator('.list-group-item').first().locator('.text-right').first().click();
+    await best.locator('.list-group-item').first().locator('.text-end').first().click();
     await panelShot(page, best, 'team-best-times-open');
     await best.locator('input[type=checkbox]').click();
     await panelShot(page, best, 'team-best-times-no-parkrun');
@@ -2970,7 +2970,7 @@ test('results by result: as an admin', async ({ page, loginAs }) => {
     await picture(page, 'by-result-admin');
     await page.locator('.ir-admin button').nth(1).click();
     await picture(page, 'by-result-admin-menu');
-    await page.locator('.ir-admin.open .ir-admin-delete, .ir-admin .open .ir-admin-delete').first().click();
+    await page.locator('.ir-admin.show .ir-admin-delete').first().click();
     await expect(dialogOf(page)).toBeVisible();
     await picture(page, 'by-result-admin-delete');
 });
@@ -3435,7 +3435,7 @@ test('correction form', async ({ page, loginAs, isMobile, problems }) => {
     await inputs.locator('.crq-time input').nth(1).fill('75');
     await formPicture(page, 'correction-form-invalid');
     await inputs.locator('.crq-time input').nth(1).fill('3');
-    await inputs.locator('input[type=text].input-sm').first().fill('Bay Triathlon');
+    await inputs.locator('input[type=text].form-control-sm').first().fill('Bay Triathlon');
     await inputs.locator('input[type=date]').fill('2027-05-02');
     await inputs.locator('.select2-container').first().locator('.select2-choice').click();
     await inputs.locator('.select2-container').first().locator('.select2-input').fill('germ');
@@ -3843,7 +3843,7 @@ for (const role of ['visitor', 'member', 'captain', 'admin']) {
             await frame(page, role + '-menu-' + i, TOP);
         }
         await page.keyboard.press('Escape');
-        await expect(page.locator('.navbar .open')).toHaveCount(0);
+        await expect(page.locator('.navbar .show')).toHaveCount(0);
         await page.locator('.submit-btn').click();
         await page.mouse.move(0, 0);
         await frame(page, role + '-submit', TOP);

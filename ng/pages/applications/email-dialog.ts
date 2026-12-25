@@ -38,7 +38,9 @@ export class EmailDialog implements DialogContent<Application>, OnInit {
 
     private get path(): string { return 'team-applications/' + this.application()._id; }
 
-    async ngOnInit(): Promise<void> {
+    ngOnInit(): void { void this.load(); }
+
+    private async load(): Promise<void> {
         try {
             const draft = await this.api.get<Draft>(this.path + '/email-template', { type: this.type() });
             this.draft.set(draft);

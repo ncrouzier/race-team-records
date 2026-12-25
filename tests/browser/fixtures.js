@@ -54,8 +54,11 @@ function noChartAnimation() {
     });
 }
 
-// How many requests are under way, for settled() (not the signs of life)
+// How many requests are under way, for settled() (not the signs of life), and
+// which scripts have come (those of the charts and maps come late)
 function countRequests() {
+    window.scriptsFollowed = true;
+    for (const over of ['load', 'error']) document.addEventListener(over, ({ target }) => { if (target.tagName === 'SCRIPT') target.isOver = true; }, true);
     const send = window.fetch;
     window.requestsUnderWay = 0;
     window.fetch = async (...what) => {
@@ -116,7 +119,9 @@ async function settled(page) {
         const frame = document.querySelector('site-frame');
         let quiet = 0;
         for (let i = 0; i < 300 && quiet < 6; i++) {
-            const busy = window.requestsUnderWay || (frame && !frame.querySelector('site-page')) || document.querySelector('#loading-bar, .site-page-loading');
+            const busy = window.requestsUnderWay
+                || (window.scriptsFollowed && [...document.head.querySelectorAll('script[src]')].some(script => !script.isOver))
+                || (frame && !frame.querySelector('site-page')) || document.querySelector('#loading-bar, .site-page-loading');
             quiet = busy ? 0 : quiet + 1;
             await new Promise(resolve => setTimeout(resolve, 50));
         }

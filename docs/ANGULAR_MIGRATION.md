@@ -76,7 +76,18 @@ instead of staying blank (`#not-loaded`).
 | `npm run prod` | Builds everything and runs the site as in production |
 | `npm test` | Unit tests |
 | `npm run test:browser` | Browser tests, with pictures (`tests/browser/README.md`) |
-| `npm run lint` | Mistakes in the server's code |
+| `npm run lint` | Mistakes in the server's code and in the pages (below) |
+
+### What lint checks in the pages
+
+What Angular recommends (`angular-eslint`), promises nobody waits for, and what a keyboard or a
+screen reader needs: a click on something that is not a button or a link, a label without
+its field, a picture without `alt`. The rules are in `eslint.config.mjs`.
+
+What was already there on 2026-12-25 is counted per file in `eslint-suppressions.json`: 167 clickable
+elements and 154 labels. Lint only fails on more of them. After fixing some, lint asks to
+lower the counts: `npm run lint -- --prune-suppressions`, and commit the file. Never raise them:
+use a `<button type="button">` or an `<a href>`, and `<label for="...">` with the field's `id`.
 
 ## Shared parts
 
@@ -111,7 +122,7 @@ In `ng/shared/`. Each file starts with an example.
 | "Show more" under a long text | `show-more.ts` | `showMore` (removed) |
 | Calendar of the days raced | `race-calendar.ts`, `race-calendar-panel.ts` | `StatsService.buildRaceCalendar` (removed), and its table in each view |
 | Pie of the distances raced | `distance-pie.ts` | `d3-pie-chart` (removed). Plain SVG, without d3 |
-| Chart.js chart | `chart.ts` | `chartDirectives.js` (removed) |
+| Chart.js chart: the first one on the site loads Chart.js | `chart.ts` | `chartDirectives.js` (removed) |
 | Links to a list of results | `results-lists.ts` | `$state.go('/results', { search })` |
 | Text editor (TinyMCE) | `rich-text.ts`, `editor-html.ts` | `app-tinymce` (removed) |
 | Libraries loaded when needed | `lazy-load.ts` | `LazyLoadService.js` (removed) |

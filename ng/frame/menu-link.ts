@@ -1,16 +1,15 @@
-import { Directive, HostListener, computed, inject, input } from '@angular/core';
+import { Directive, computed, inject, input } from '@angular/core';
 import { Navigation } from '../site/navigation';
 
 // A link of the menus. To the page one is on it does nothing, so that its
 // filters stay; anew: it opens it without them.
 //   <a menuLink="/results">
-@Directive({ selector: 'a[menuLink]', host: { '[attr.href]': 'menuLink()' } })
+@Directive({ selector: 'a[menuLink]', host: { '[attr.href]': 'menuLink()', '(click)': 'follow($event)' } })
 export class MenuLink {
     readonly menuLink = input.required<string>();
     readonly anew = input(false);
     private readonly navigation = inject(Navigation);
 
-    @HostListener('click', ['$event'])
     protected follow(event: MouseEvent): void {
         // To a new tab or window: the browser's own business
         if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

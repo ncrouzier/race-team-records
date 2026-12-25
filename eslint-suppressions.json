@@ -1,0 +1,507 @@
+{
+  "ng/frame/main-menu.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "ng/pages/about/about-page.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "ng/pages/activity-log/activity-log-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "ng/pages/age-grading-tables/age-grading-tables-page.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 4
+    }
+  },
+  "ng/pages/applications/applications-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "ng/pages/applications/email-dialog.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "ng/pages/applications/templates-dialog.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "ng/pages/banners/banners-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "ng/pages/comp-race-forms/comp-race-form-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 18
+    }
+  },
+  "ng/pages/comp-race-forms/comp-race-forms-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 3
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 3
+    }
+  },
+  "ng/pages/comp-race-forms/new-form-dialog.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 16
+    }
+  },
+  "ng/pages/corrections/suggestion-dialog.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 3
+    }
+  },
+  "ng/pages/email-log/email-log-page.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "ng/pages/hosted-pages/hosted-page-editor.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 5
+    }
+  },
+  "ng/pages/members/bio-dialog.ts": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "ng/pages/members/head-to-head-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 2
+    }
+  },
+  "ng/pages/members/member-dialog.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 5
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 6
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 8
+    }
+  },
+  "ng/pages/members/member-header.ts": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "ng/pages/members/member-list-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 5
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 5
+    }
+  },
+  "ng/pages/members/member-results.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 9
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 9
+    }
+  },
+  "ng/pages/members/member-stats-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 14
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 14
+    }
+  },
+  "ng/pages/members/performance-chart.ts": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "ng/pages/not-a-cult/not-a-cult-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 11
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 11
+    }
+  },
+  "ng/pages/race-series/one-race-series-page.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "ng/pages/race-types/race-type-dialog.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 3
+    }
+  },
+  "ng/pages/records/record-grid-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 6
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 6
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 3
+    }
+  },
+  "ng/pages/records/records-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 10
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 9
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 7
+    }
+  },
+  "ng/pages/report/email-report-page.ts": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "ng/pages/report/report-page.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 5
+    }
+  },
+  "ng/pages/requirements/requirements-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 6
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 6
+    }
+  },
+  "ng/pages/result-extractor/result-extractor-page.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 6
+    }
+  },
+  "ng/pages/result-submissions/result-submissions-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "ng/pages/results/filter-panel.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 8
+    }
+  },
+  "ng/pages/results/forms/preset-menu.ts": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "ng/pages/results/forms/race-dialog.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 3
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 3
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 12
+    }
+  },
+  "ng/pages/results/forms/race-fields.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 5
+    }
+  },
+  "ng/pages/results/forms/race-results.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 4
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 4
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 2
+    }
+  },
+  "ng/pages/results/forms/result-dialog.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 8
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 8
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 16
+    }
+  },
+  "ng/pages/results/forms/series-picker.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "ng/pages/results/race-list-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "ng/pages/results/race-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 5
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 5
+    }
+  },
+  "ng/pages/results/race-photos.ts": {
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "ng/pages/results/race-rows.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 14
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 14
+    }
+  },
+  "ng/pages/results/result-list-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 16
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 16
+    }
+  },
+  "ng/pages/results/results-search.ts": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    },
+    "@angular-eslint/template/no-autofocus": {
+      "count": 1
+    }
+  },
+  "ng/pages/series/series-list-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 7
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 7
+    },
+    "@angular-eslint/template/no-autofocus": {
+      "count": 1
+    }
+  },
+  "ng/pages/stats/ages-page.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 2
+    }
+  },
+  "ng/pages/stats/participation-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 3
+    }
+  },
+  "ng/pages/stats/place-map-page.ts": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "ng/pages/stats/progress-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 4
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 4
+    }
+  },
+  "ng/pages/stats/team-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 4
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 4
+    }
+  },
+  "ng/pages/stats/team-series.ts": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "ng/pages/stats/volunteering-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "ng/pages/tools/age-grade-page.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 3
+    }
+  },
+  "ng/pages/tools/pace-adjustment-page.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "ng/pages/users/add-user-dialog.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "ng/pages/users/edit-user-dialog.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 2
+    }
+  },
+  "ng/pages/users/users-page.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "ng/pages/volunteer/add-jobs-dialog.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 2
+    }
+  },
+  "ng/pages/volunteer/edit-job-dialog.ts": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 2
+    }
+  },
+  "ng/pages/volunteer/event-fields.ts": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 3
+    }
+  },
+  "ng/pages/volunteer/volunteer-jobs-page.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "ng/pages/volunteer/volunteer-submissions-page.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "ng/pages/year-in-review/year-page.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "ng/shared/distance-pie.ts": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "ng/shared/multi-select.ts": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "ng/shared/search-box.ts": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "ng/shared/search-select.ts": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  }
+}

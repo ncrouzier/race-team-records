@@ -1,11 +1,13 @@
-import { Directive, ElementRef, HostListener, inject, signal } from '@angular/core';
+import { Directive, ElementRef, inject, signal } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 // A menu that opens under what one clicks, until the next click anywhere,
 // Escape or another page:
 //   <li appDropdown><a href="" appDropdownToggle>Tools</a><ul class="dropdown-menu">
-@Directive({ selector: '[appDropdown]', host: { 'class': 'dropdown', '[class.show]': 'open()' } })
+@Directive({ selector: '[appDropdown]', host: {
+    'class': 'dropdown', '[class.show]': 'open()', '(document:click)': 'clickedAnywhere($event)', '(document:keydown.escape)': 'escape()'
+} })
 export class Dropdown {
     readonly open = signal(false);
     toggle: HTMLElement | null = null;
@@ -14,11 +16,9 @@ export class Dropdown {
         inject(Router).events.pipe(takeUntilDestroyed()).subscribe(event => { if (event instanceof NavigationEnd) this.open.set(false); });
     }
 
-    @HostListener('document:click', ['$event'])
     protected clickedAnywhere(event: Event): void {
         if (!this.toggle?.contains(event.target as Node)) this.open.set(false);
     }
-    @HostListener('document:keydown.escape')
     protected escape(): void {
         if (!this.open()) return;
         this.open.set(false);

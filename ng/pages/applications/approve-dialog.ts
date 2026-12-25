@@ -39,7 +39,9 @@ export class ApproveDialog implements DialogContent<boolean>, OnInit {
     protected readonly saving = signal(false);
     protected readonly error = signal('');
 
-    async ngOnInit(): Promise<void> {
+    ngOnInit(): void { void this.load(); }
+
+    private async load(): Promise<void> {
         const { matches } = await this.api.get<{ matches?: Match[] }>('team-applications/' + this.application()._id + '/member-matches').catch(() => ({ matches: [] }));
         this.matches.set(matches ?? []);
         if (!matches?.length) this.choice.set('new');

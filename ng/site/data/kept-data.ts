@@ -33,6 +33,7 @@ export interface ListOptions<T> {
 @Injectable({ providedIn: 'root' })
 export class KeptData {
     private readonly stamps = inject(Stamps);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- (each of another kind)
     private readonly lists: StaleCache<any>[] = [];
     private quiet: { timer: number; over: () => void } | null = null;
 

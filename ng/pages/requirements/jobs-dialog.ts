@@ -65,7 +65,9 @@ export class JobsDialog implements DialogContent<void>, OnInit {
     protected readonly failed = signal(false);
     private readonly api = inject(Api);
 
-    async ngOnInit(): Promise<void> {
+    ngOnInit(): void { void this.load(); }
+
+    private async load(): Promise<void> {
         try {
             // Latest first
             const jobs = await this.api.get<Job[]>('members/' + this.member()._id + '/volunteerjobs', { sort: '-jobDate' });

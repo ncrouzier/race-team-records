@@ -6,6 +6,11 @@
 interface LibraryFile { script?: string; style?: string; integrity?: string }
 
 const LIBRARIES = {
+    // Every chart (chart.ts). Version 3
+    chartjs: { loaded: () => !!(window as { Chart?: unknown }).Chart, files: [{
+        script: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js',
+        integrity: 'sha512-ElRFoEQdI5Ht6kZvyzXhYG9NqjtkmlkfYk0wr6wHxU9JEHakS7UJZNeml5ALk+8IKlU6jDgMabC3vkumRokgJA=='
+    }] as LibraryFile[] },
     // The editor of bios
     tinymce: { loaded: () => 'tinymce' in window, files: [{ script: '/dist/libs/tinymce/tinymce.min.js' }] as LibraryFile[] },
     // The sliders of the Advanced Filters
@@ -33,10 +38,12 @@ export type Library = keyof typeof LIBRARIES;
 
 const loading: Partial<Record<Library, Promise<void>>> = {};
 
+export const isLoaded = (name: Library) => LIBRARIES[name].loaded();
+
 // (one that failed is tried again the next time)
 export function library(name: Library): Promise<void> {
-    const { loaded, files } = LIBRARIES[name];
-    if (loaded()) return Promise.resolve();
+    const { files } = LIBRARIES[name];
+    if (isLoaded(name)) return Promise.resolve();
     return loading[name] ??= Promise.all(files.map(load)).then(() => {}, error => {
         delete loading[name];
         throw error;

@@ -35,6 +35,32 @@ const answer = async (page, text) => {
     await expect(dialog(page)).toHaveCount(0);
 };
 
+// Chart.js comes with the first chart, not with every page
+test.describe('charts', () => {
+    const CHART = /Chart\.js/;
+    const drawn = canvas => canvas.evaluate(c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(Boolean));
+
+    test('loaded by the first page that draws one, once', async ({ page }) => {
+        const asked = [];
+        page.on('request', request => { if (CHART.test(request.url())) asked.push(request.url()); });
+        await open(page, '/');
+        expect(asked).toEqual([]);
+        await open(page, '/races/' + RACE);
+        await expect.poll(() => drawn(page.locator('canvas').first())).toBe(true);
+        await page.goto('/results/' + RESULT);
+        await expect.poll(() => drawn(page.locator('canvas').first())).toBe(true);
+        expect(asked).toHaveLength(2); // (one for each time the site was opened)
+    });
+
+    test('a page without it still shows the rest', async ({ page, problems }) => {
+        await page.route(CHART, route => route.abort());
+        await open(page, '/races/' + RACE);
+        await expect(page.locator('.rd-results-table').first()).toBeVisible();
+        expect(problems.join()).toContain('Could not load');
+        problems.length = 0;
+    });
+});
+
 // Every address of the site: where it ends, the title, what the menus show as the
 // page one is on, and the page view counted; and where each link around the pages
 // goes. As kept in addresses.json (UPDATE_ADDRESSES=1 writes it again).

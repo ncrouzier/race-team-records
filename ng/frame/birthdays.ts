@@ -53,7 +53,7 @@ export class Birthdays implements OnDestroy {
         afterNextRender(() => {
             this.ribbon.append(this.probe);
             this.measure();
-            document.fonts?.ready.then(() => this.measureSoon());
+            void document.fonts?.ready.then(() => this.measureSoon());
         });
     }
 

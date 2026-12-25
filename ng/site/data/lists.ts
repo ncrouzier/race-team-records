@@ -6,6 +6,7 @@ import { StaleCache } from './stale-cache';
 import { MEMBER_DATA, RACE_DATA } from './stamps';
 
 // As the server sends them: each page says what it reads of them
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- (each list has its own kind of rows)
 export type Row = Record<string, any>;
 
 const SIXTY_DAYS = 60 * 24 * 60 * 60 * 1000;

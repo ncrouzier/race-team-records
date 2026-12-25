@@ -17,7 +17,8 @@ interface Cell { holding: Holding; value: string; initials: string; color: strin
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [SiteLink, Tooltip],
     host: { 'style': 'display: block' },
-    templateUrl: './record-grid-page.html'
+    templateUrl: './record-grid-page.html',
+    styleUrl: './record-grid-page.scss'
 })
 export class RecordGrid implements OnInit {
     readonly by = input.required<'age' | 'year'>();

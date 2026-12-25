@@ -1,0 +1,165 @@
+@use 'tokens' as *;
+
+.site-admin-actions {
+    .result-checkbox {
+        margin: 0 0 0 6px;
+    }
+}
+
+.results-list {
+    // The chevron is the only part of a race row that expands it (the rest
+    // opens the race page), so it gets a hit area bigger than the glyph and
+    // a hover state of its own.
+    .race-expand-toggle {
+        display: inline-block;
+        margin: -4px 1px -4px -6px;
+        padding: 4px 6px;
+        border-radius: 4px;
+        // Inherits the row's text colour: dark on a collapsed row, white on
+        // an expanded one's teal background. The grey tint reads on both.
+        color: inherit;
+        cursor: pointer;
+
+        &:hover {
+            background-color: rgba($gray-light, 0.3);
+        }
+    }
+
+    .resultlistrow {
+        &.expanded {
+            background-color: #006687;
+            color: white;
+            font-weight: bold;
+            border: 0px solid white;
+            border-bottom: 7px solid white;
+        }
+
+        &.collapsed {
+            font-weight: normal;
+            border-left: 0px solid white;
+            border-right: 0px solid white;
+            border-top: 0px solid white;
+            margin-bottom: 0px;
+            border-bottom: 1px solid #ddd;
+        }
+    }
+}
+
+// Race List Styles
+.race-list {
+    // The race's own row: the list item has no side padding, so the row's
+    // negative right margin would push the admin buttons past the edge
+    &-row {
+        margin-right: 0;
+    }
+
+}
+
+// Results Section Styles
+.results-section {
+    margin-top: 0;
+    background-color: #006687;
+    border-radius: 0;
+    padding: 15px;
+
+}
+
+// Global achievement flag styling (used in both modals and race list)
+.achievement-flag {
+    width: 16px;
+    height: 12px;
+    margin: 0 2px;
+    vertical-align: middle;
+    border: 1px solid #898f95;
+    border-radius: 1px;
+    display: inline-block;
+    object-fit: contain;
+    background-color: white;
+    max-width: 16px;
+    max-height: 12px;
+}
+
+// ---------- Race list (race-rows.html: home, Team Results) ----------
+.rl-phone-only {
+    display: none;
+}
+
+@media #{$phone} {
+    .rl-phone-only {
+        display: inline;
+    }
+
+    .race-list-head {
+        .rl-time,
+        .rl-ach,
+        .rl-admin {
+            display: none;
+        }
+    }
+
+    // A race: name and date over distance, racers and achievements, the
+    // best time on the right
+    .race-list-row {
+        display: grid;
+        grid-template-columns: auto auto 1fr auto;
+        align-items: center;
+        column-gap: 10px;
+        row-gap: 2px;
+        margin: 0;
+        padding: 0 12px 8px 0;
+
+        .rl-name {
+            grid-column: 1 / 4;
+            grid-row: 1;
+            padding-left: 12px !important;
+        }
+
+        .rl-time {
+            grid-column: 4;
+            grid-row: 1;
+            text-align: right !important;
+        }
+
+        .rl-dist,
+        .rl-count,
+        .rl-ach {
+            grid-row: 2;
+            font-size: 12px;
+            color: #5b707a;
+        }
+
+        .rl-dist {
+            grid-column: 1;
+            padding-left: 17px !important;
+        }
+
+        .rl-count {
+            grid-column: 2;
+        }
+
+        .rl-ach {
+            grid-column: 3;
+        }
+
+        .rl-admin {
+            grid-column: 4;
+            grid-row: 2;
+            justify-content: flex-end;
+        }
+    }
+
+    // An opened race's row is dark blue: its small print follows its text
+    .resultlistrow.expanded .race-list-row {
+        .rl-dist,
+        .rl-count,
+        .rl-ach {
+            color: inherit;
+            opacity: 0.85;
+        }
+    }
+
+    // The results inside an opened race
+    .results-section {
+        padding: 8px !important;
+    }
+}

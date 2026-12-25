@@ -1,0 +1,41 @@
+@use 'tokens' as *;
+
+// The result form's new race / existing race line (ng/pages/results/forms)
+.new-race-club-flag {
+    display: flex;
+    align-items: center;
+    margin: 0 0 12px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: $brand-primary-very-light;
+    border: 1px solid rgba($brand-primary, 0.2);
+    font-size: 13px;
+    color: #333;
+
+    .fa {
+        color: $brand-primary;
+        margin-right: 4px;
+    }
+
+    .site-tag {
+        margin-left: 8px;
+    }
+
+    .nrc-new {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .nrc-label {
+        font-weight: 600;
+        color: $brand-primary-dark;
+    }
+
+    .nrc-check {
+        input {
+            margin: 0 5px 0 0;
+            vertical-align: -1px;
+        }
+    }
+}

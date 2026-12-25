@@ -36,7 +36,8 @@ const NO_HOVER = !!window.matchMedia?.('(hover: none)').matches;
     selector: 'app-records-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, DecimalPipe, Highlight, Pages, ReactiveFormsModule, ResultIcons, ResultNames, ResultPace, SearchSelect, Tooltip],
-    templateUrl: './records-page.html'
+    templateUrl: './records-page.html',
+    styleUrl: './records-page.scss'
 })
 export class RecordsPage {
     private readonly site = inject(SITE);

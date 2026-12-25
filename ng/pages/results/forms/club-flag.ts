@@ -29,7 +29,8 @@ const PAUSE_MS = 400;
                 }
             </div>
         }
-    `
+    `,
+    styleUrl: './club-flag.scss'
 })
 export class ClubFlag {
     readonly race = input.required<RaceDraft>();

@@ -25,7 +25,8 @@ const PAGE = 100;
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [CellTips, DatePipe, DecimalPipe, FilterPanel, Pages, ResultsSearch, SiteLink, Track],
     host: { '(document:click)': 'menu.set(null)', '(document:keydown.escape)': 'menu.set(null)' },
-    templateUrl: './result-list-page.html'
+    templateUrl: './result-list-page.html',
+    styleUrl: './result-list-page.scss'
 })
 export class ResultListPage implements OnDestroy {
     private readonly site = inject(SITE);

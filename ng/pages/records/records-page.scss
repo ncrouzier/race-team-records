@@ -1,0 +1,214 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.results-list {
+    .resultlistrow {
+        .timediff {
+            color: $red;
+            letter-spacing: -0.09em;
+            font-family: 'Courier New', monospace;
+        }
+    }
+}
+
+.recordsoptionbutton {
+    &-1 {
+        @media (min-width: $screen-lg-min) {
+            max-width: 225px;
+        }
+    }
+
+    &-2 {
+        @media (min-width: $screen-lg-min) {
+            max-width: 120px;
+        }
+    }
+
+    &-3 {
+        @media (min-width: $screen-lg-min) {
+            min-width: 125px;
+        }
+    }
+
+    &-4 {
+        @media (min-width: $screen-lg-min) {
+            min-width: 195px;
+        }
+    }
+
+}
+
+// Records page rows highlight with CSS rather than ng-mouseenter: with a
+// couple of thousand rows, every mouse move used to re-check the whole page.
+// Same look as .hoverlistbg and the .goldhover family.
+.records-list > li.resultlistrow:hover {
+    background-color: $brand-primary-very-light;
+
+    &.gold {
+        @include goldhover;
+    }
+
+    &.silver {
+        @include silverhover;
+    }
+
+    &.bronze {
+        @include bronzehover;
+    }
+}
+
+// Records, Records by Age and Records by Year: white cards, square
+// Team Best Times-style buttons, rounded blue pickers
+.jumbotron.records-page {
+    // Team Records: filter row
+    // One line whatever the width: the race type picker gives way first,
+    // then (narrower windows) the gaps and the buttons' padding tighten
+    .records-filter-card {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        gap: 16px 28px;
+        margin: 0 0 18px;
+        padding: 16px 24px 18px;
+        text-align: left;
+
+        // laid out by the flex row, not the grid columns
+        &::before,
+        &::after {
+            display: none;
+        }
+
+        @media (max-width: 1199px) {
+            gap: 16px 14px;
+            padding-left: 18px;
+            padding-right: 18px;
+
+            .btn-group > .btn,
+            .btn-group > label {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+        }
+
+        .btn-group {
+            flex-wrap: nowrap;
+        }
+    }
+
+    .records-racetype-select {
+        min-width: 140px;
+        display: block;
+    }
+
+    .records-size-select {
+        min-width: 80px;
+        display: block;
+    }
+
+    .records-list-card {
+        padding: 14px 16px 16px;
+
+        .records-list {
+            @include site-framed-box;
+            overflow: hidden;
+            margin-bottom: 0;
+        }
+
+        .records-pager {
+            margin: 12px 0 0;
+        }
+    }
+}
+
+// ---------- Best Performances (records.html) ----------
+@media #{$phone} {
+    .jumbotron.records-page {
+        .records-filter-card {
+            flex-wrap: wrap;
+            gap: 12px 16px;
+            padding: 14px 12px 16px
+        }
+
+        // Nothing to sort here: the column names go
+        .records-list-head {
+            display: none;
+        }
+
+        // A record: rank and runner, the time on the right; the race and
+        // pace underneath
+        .records-row {
+            display: grid !important;
+            grid-template-columns: 30px 1fr auto;
+            align-items: center;
+            column-gap: 8px;
+            row-gap: 2px;
+            margin: 0;
+
+            .rc-rank {
+                grid-column: 1;
+                grid-row: 1 / 4;
+                font-weight: 700;
+                color: $brand-primary-dark;
+            }
+
+            .rc-name {
+                grid-column: 2;
+                grid-row: 1;
+                font-size: 15px !important;
+            }
+
+            // On the right: the time (and gap to first), the pace and star
+            // under it, then the result link and the places
+            .rc-time {
+                display: contents;
+            }
+
+            .rc-timeline {
+                grid-column: 3;
+                grid-row: 1;
+                justify-self: end;
+                white-space: nowrap;
+
+                .resultTime {
+                    font-size: 16px;
+                }
+
+                .timediff {
+                    margin-left: 3px;
+                    font-size: 11px;
+                }
+            }
+
+            .rc-pace {
+                grid-column: 3;
+                grid-row: 2;
+                justify-self: end;
+                font-size: 12px;
+                white-space: nowrap;
+                text-align: right !important
+            }
+
+            .rc-links {
+                grid-column: 3;
+                grid-row: 3;
+                justify-self: end;
+                display: flex;
+                gap: 12px;
+                font-size: 15px
+            }
+
+            // The race and its day on the left, beside the pace and links
+            .rc-race {
+                grid-column: 2;
+                grid-row: 2 / 4;
+                font-size: 13px;
+            }
+
+            .rc-admin {
+                grid-column: 2 / 4;
+                grid-row: 4;
+                justify-content: flex-end;
+            }
+        }
+    }
+}

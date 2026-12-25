@@ -1,0 +1,53 @@
+@use 'tokens' as *;
+
+.lightbluebg {
+    background-color: $lightblue-bg;
+}
+
+// The result form's checks before saving (app/resultChecks.js)
+.result-checks {
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #fff8e1;
+    border: 1px solid #f0d58a;
+    font-size: 13px;
+    color: #333;
+
+    .result-checks-title {
+        font-weight: 700;
+        color: #8a5a00;
+        margin-bottom: 4px
+    }
+
+    li {
+        &.is-danger {
+            color: $brand-danger;
+            font-weight: 600;
+        }
+    }
+
+    .result-checks-fix {
+        margin-left: 8px;
+        padding: 2px 8px;
+        font-size: 12px;
+    }
+
+    .result-checks-stale {
+        margin-top: 6px;
+        color: #6b7f88;
+        font-style: italic;
+    }
+}
+
+// ---------- Result form (ng/pages/results/forms/result-dialog.html) ----------
+@media #{$phone} {
+    .result-modal {
+        .time-entry {
+            float: left;
+            width: 25%;
+            padding-left: 3px;
+            padding-right: 3px
+        }
+    }
+}

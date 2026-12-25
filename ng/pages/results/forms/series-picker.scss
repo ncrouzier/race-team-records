@@ -1,0 +1,36 @@
+@use 'tokens' as *;
+
+// <race-series-picker> on the add-result forms
+.race-series-picker {
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border: 1px solid #c8dde6;
+    border-radius: 6px;
+    background: $brand-primary-very-light;
+    text-align: left;
+
+    .radio {
+        margin: 4px 0;
+        font-size: 13px;
+    }
+
+    .rsp-locked,
+    .rsp-current {
+        margin: 0;
+        font-size: 13px;
+    }
+
+    .rsp-current .btn {
+        margin-left: 6px;
+    }
+
+    .rsp-new-name,
+    .rsp-other-select {
+        max-width: 320px;
+        margin: 4px 0 0 20px;
+    }
+
+    .rsp-other-select {
+        display: block;
+    }
+}

@@ -36,7 +36,8 @@ const MESSAGE: Record<string, string> = { racetypeId: 'distance', distanceText: 
     selector: 'app-submit-result-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DistancePicker, RacePicker, ReactiveFormsModule, RunnerPicker, SiteLink],
-    templateUrl: './submit-result-page.html'
+    templateUrl: './submit-result-page.html',
+    styleUrl: './submit-result-page.scss'
 })
 export class SubmitResultPage {
     protected readonly QUICK_STATES = ['MD', 'DC', 'VA', 'PA', 'DE'];

@@ -16,7 +16,8 @@ export interface Existing { results: OnSite[]; inRace: OnSite[]; pending: number
     selector: 'app-already-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AutoFocus, SiteLink],
-    templateUrl: './already-dialog.html'
+    templateUrl: './already-dialog.html',
+    styleUrl: './already-dialog.scss'
 })
 export class AlreadyDialog implements DialogContent<'send' | 'correct'> {
     readonly existing = input.required<Existing>();

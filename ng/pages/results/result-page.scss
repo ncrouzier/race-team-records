@@ -1,0 +1,177 @@
+@use 'tokens' as *;
+
+// ---------- Result page: the runner at every edition of the race ----------
+// (resultDetail.html .rd-years) One line per edition: year, a bar (best time
+// over this time: the best is full), time, gap to the best, age grade
+.rd-panel.rd-years {
+    .panel-body {
+        padding: 10px 18px 12px;
+    }
+
+    .rd-years-row {
+        display: grid;
+        grid-template-columns: 48px minmax(60px, 1fr) 78px 96px 52px;
+        align-items: center;
+        gap: 10px;
+        padding: 4px 6px;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    .rd-years-current {
+        background: $brand-primary-very-light;
+        font-weight: 600;
+    }
+
+    .rd-years-year a {
+        color: $brand-primary-dark;
+        font-weight: 600;
+    }
+
+    .rd-years-bar {
+        height: 8px;
+        border-radius: 4px;
+        background: #eef2f5;
+        overflow: hidden
+    }
+
+    .rd-years-time {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+    }
+
+    .rd-years-gap {
+        color: $gray;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .rd-years-tag {
+        display: inline-block;
+        padding: 0 6px;
+        border-radius: 8px;
+        background: #e7f6ec;
+        color: #1e7b3c;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .rd-years-note {
+        color: $gray-light;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .rd-years-ag {
+        text-align: right;
+        color: $gray;
+        font-size: 13px;
+    }
+
+    // By year (a parkrun): the year rows, with a run count, open on a click
+    .rd-years-group .rd-years-row {
+        grid-template-columns: 56px minmax(60px, 1fr) 78px 96px 52px 74px;
+    }
+
+    .rd-years-yearrow {
+        color: inherit;
+        text-decoration: none;
+        cursor: pointer;
+
+        .rd-years-year {
+            color: $brand-primary-dark;
+            font-weight: 700;
+        }
+
+        &:hover,
+        &:focus {
+            background: #f6f9fb;
+            color: inherit;
+            text-decoration: none;
+        }
+    }
+
+    .rd-years-group + .rd-years-group {
+        border-top: 1px solid #eef2f5;
+    }
+
+    .rd-years-group.is-open {
+        padding-bottom: 4px;
+    }
+
+    .rd-years-run {
+        font-size: 13px;
+
+        .rd-years-year {
+            padding-left: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .rd-years-bar {
+            height: 6px;
+        }
+    }
+
+    .rd-years-count {
+        text-align: right;
+        color: $gray;
+        font-size: 12px;
+        white-space: nowrap;
+
+        .fa {
+            margin-left: 3px;
+            font-size: 10px;
+        }
+    }
+
+    @media #{$phone} {
+        .panel-body {
+            padding: 8px 10px 10px;
+        }
+
+        .rd-years-row {
+            grid-template-columns: 38px minmax(30px, 1fr) 66px 82px 42px;
+            gap: 6px;
+            padding: 4px;
+            font-size: 13px;
+        }
+
+        // By year: the age grade gives way to the run count
+        .rd-years-group .rd-years-row {
+            grid-template-columns: 46px minmax(24px, 1fr) 62px 60px 52px;
+
+            .rd-years-ag {
+                display: none;
+            }
+        }
+    }
+}
+
+// ---------- Result page: "This time is equivalent to" ----------
+// (resultDetail.html .rd-equiv) A tile per road distance, like the "In X's
+// racing" counts: the distance, the equivalent time, their best ever there
+// and how it compares. One row on desktop; two per row on phones. The age
+// grade calculator's equivalents (ng/pages/tools, .ag-equiv) use the same tiles.
+.rd-equiv {
+    .panel-heading small {
+        margin-left: 6px;
+        color: $gray;
+        font-weight: 400;
+    }
+}
+
+@media #{$phone} {
+    .rd-equiv {
+        .panel-heading small {
+            display: block;
+            margin: 2px 0 0;
+            font-size: 13px;
+        }
+
+        .panel-body {
+            padding: 10px;
+        }
+    }
+}

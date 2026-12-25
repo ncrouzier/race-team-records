@@ -25,7 +25,8 @@ const text = () => new FormControl('', { nonNullable: true });
     selector: 'app-submit-volunteer-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [RacePicker, ReactiveFormsModule, RunnerPicker, SiteLink],
-    templateUrl: './submit-volunteer-page.html'
+    templateUrl: './submit-volunteer-page.html',
+    styleUrl: './submit-volunteer-page.scss'
 })
 export class SubmitVolunteerPage {
     protected readonly data = signal<FormData | null>(null);

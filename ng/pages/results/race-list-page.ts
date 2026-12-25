@@ -23,7 +23,8 @@ const KEPT = 'resultsPageSize';
     selector: 'app-race-list-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DecimalPipe, FilterPanel, Pages, RaceRows, ResultsSearch, SiteLink, Track],
-    templateUrl: './race-list-page.html'
+    templateUrl: './race-list-page.html',
+    styleUrl: './race-list-page.scss'
 })
 export class RaceListPage implements OnDestroy {
     private readonly site = inject(SITE);

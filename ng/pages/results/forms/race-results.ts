@@ -66,7 +66,8 @@ class Line {
     selector: 'app-race-results',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, Digits, ReactiveFormsModule, Tooltip],
-    templateUrl: './race-results.html'
+    templateUrl: './race-results.html',
+    styleUrl: './race-results.scss'
 })
 export class RaceResults implements OnInit {
     readonly raceId = input.required<string>();

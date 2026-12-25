@@ -17,7 +17,8 @@ const ADDED_MS = 1500;
     selector: 'app-filter-panel',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Highlight, RangeFilter, ReactiveFormsModule, SearchSelect, Tooltip],
-    templateUrl: './filter-panel.html'
+    templateUrl: './filter-panel.html',
+    styleUrl: './filter-panel.scss'
 })
 export class FilterPanel implements OnDestroy {
     readonly filters = input.required<PanelFilters>();

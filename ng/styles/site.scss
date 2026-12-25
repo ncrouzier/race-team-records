@@ -110,10 +110,6 @@
     .site-icon-btn + .site-icon-btn {
         margin-left: 0;
     }
-
-    .result-checkbox {
-        margin: 0 0 0 6px;
-    }
 }
 
 // A destructive .mcrrc-btn (delete): red text, red fill on hover
@@ -761,24 +757,6 @@ footer {
         text-align: left;
     }
 
-    // The chevron is the only part of a race row that expands it (the rest
-    // opens the race page), so it gets a hit area bigger than the glyph and
-    // a hover state of its own.
-    .race-expand-toggle {
-        display: inline-block;
-        margin: -4px 1px -4px -6px;
-        padding: 4px 6px;
-        border-radius: 4px;
-        // Inherits the row's text colour: dark on a collapsed row, white on
-        // an expanded one's teal background. The grey tint reads on both.
-        color: inherit;
-        cursor: pointer;
-
-        &:hover {
-            background-color: rgba($gray-light, 0.3);
-        }
-    }
-
     .resultlistrow.my-result-row {
         border-left: 3px solid #f0ad4e !important;
         background-color: #fff8e1 !important;
@@ -787,12 +765,6 @@ footer {
     .resultlistrow {
         padding-top: 3px;
         padding-bottom: 3px;
-
-        .timediff {
-            color: $red;
-            letter-spacing: -0.09em;
-            font-family: 'Courier New', monospace;
-        }
 
         .resultEvent {
             text-align: left;
@@ -828,54 +800,14 @@ footer {
             font-size: 70%;
         }
 
-        &.expanded {
-            background-color: #006687;
-            color: white;
-            font-weight: bold;
-            border: 0px solid white;
-            border-bottom: 7px solid white;
-        }
-
-        &.collapsed {
-            font-weight: normal;
-            border-left: 0px solid white;
-            border-right: 0px solid white;
-            border-top: 0px solid white;
-            margin-bottom: 0px;
-            border-bottom: 1px solid #ddd;
-        }
-
         // :hover{
         //   background-color: $brand-primary-very-light;
         // }
     }
 }
 
-// Team stats: "Most Races Completed" title with its race type picker
-// Racing Stats: one wrapping row of half-width panels (stats/team.html). A
-// panel shown for All Time only drops out and the next moves up, where floated
-// columns would leave half a row empty or snag on a taller neighbour.
-// Race page: the series link with the editions either side of it
 .rd-series-nav {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-
     .rd-series-step {
-        padding: 0 6px;
-        border: 1px solid $gray-lighter;
-        border-radius: 10px;
-        font-size: 12px;
-        white-space: nowrap;
-        text-decoration: none;
-
-        &:hover,
-        &:focus {
-            border-color: $brand-primary;
-            background: $brand-primary-very-light;
-        }
-
         .fa {
             font-size: 10px;
         }
@@ -1646,36 +1578,8 @@ footer {
 
 .recordsoptionbutton {
     padding-left: 5px;
-    padding-right: 5px;
+    padding-right: 5px
 
-    &-1 {
-        @media (min-width: $screen-lg-min) {
-            max-width: 225px;
-        }
-    }
-
-    &-2 {
-        @media (min-width: $screen-lg-min) {
-            max-width: 120px;
-        }
-    }
-
-    &-3 {
-        @media (min-width: $screen-lg-min) {
-            min-width: 125px;
-        }
-    }
-
-    &-4 {
-        @media (min-width: $screen-lg-min) {
-            min-width: 195px;
-        }
-    }
-
-}
-
-.lightbluebg {
-    background-color: $lightblue-bg;
 }
 
 .hoverlistbg {
@@ -1703,18 +1607,8 @@ footer {
     }
 }
 
-// Team Results "By race": count | pages | page size
 .results-pager {
     .results-page-size {
-        justify-self: end;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        margin: 0;
-        font-size: 13px;
-        font-weight: normal;
-        color: $gray;
-
         select {
             width: auto;
             height: 28px;
@@ -1735,25 +1629,6 @@ footer {
     > a.nav-split-caret {
         padding-left: 3px;
         padding-right: 8px;
-    }
-}
-
-// Records page rows highlight with CSS rather than ng-mouseenter: with a
-// couple of thousand rows, every mouse move used to re-check the whole page.
-// Same look as .hoverlistbg and the .goldhover family.
-.records-list > li.resultlistrow:hover {
-    background-color: $brand-primary-very-light;
-
-    &.gold {
-        @include goldhover;
-    }
-
-    &.silver {
-        @include silverhover;
-    }
-
-    &.bronze {
-        @include bronzehover;
     }
 }
 
@@ -1851,25 +1726,7 @@ footer {
     padding: 0.5em;
     border: 1px;
     border-style: solid;
-    border-color: rgb(221, 221, 221);
-
-    &.customtime {
-        text-align: left;
-        font-size: 12px;
-        color: black;
-        border-right: 0px;
-
-        input[type="number"]::-webkit-outer-spin-button,
-        input[type="number"]::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-
-        }
-
-        input[type="number"] {
-            -moz-appearance: textfield;
-        }
-    }
+    border-color: rgb(221, 221, 221)
 
 }
 
@@ -1914,25 +1771,6 @@ footer {
 
 .bubble-input input:focus {
     box-shadow: none;
-}
-
-// Race List Styles
-.race-list {
-    // The race's own row: the list item has no side padding, so the row's
-    // negative right margin would push the admin buttons past the edge
-    &-row {
-        margin-right: 0;
-    }
-
-}
-
-// Results Section Styles
-.results-section {
-    margin-top: 0;
-    background-color: #006687;
-    border-radius: 0;
-    padding: 15px;
-
 }
 
 // Member Statistics Styles
@@ -2666,21 +2504,6 @@ footer {
     border-radius: 4px;
     font-family: Arial, sans-serif;
     line-height: 1.4;
-}
-
-// Global achievement flag styling (used in both modals and race list)
-.achievement-flag {
-    width: 16px;
-    height: 12px;
-    margin: 0 2px;
-    vertical-align: middle;
-    border: 1px solid #898f95;
-    border-radius: 1px;
-    display: inline-block;
-    object-fit: contain;
-    background-color: white;
-    max-width: 16px;
-    max-height: 12px;
 }
 
 // Comprehensive Bootstrap Modal Override
@@ -4239,9 +4062,6 @@ footer {
         }
 
         .filter-controls {
-            display: flex;
-            gap: 8px;
-
             .btn {
                 // border-radius: 15px;
                 color: #005a73;
@@ -4269,48 +4089,15 @@ footer {
             }
         }
 
-        .form-group {
-            margin-bottom: 0;
-        }
-
         .filter-label {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12px;
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 6px;
-
             i {
                 color: #006687;
                 font-size: 14px;
             }
         }
 
-        // Date range styling
-        // Four to a row (date, distance, age grade, age), so everything in a
-        // range has to shrink to a quarter of the panel. The two dates stack,
-        // From over To, each the column's full width: side by side, a date
-        // no longer fits its box.
         .date-range-wrapper {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-
             .date-input-group {
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                min-width: 0;
-
-                .date-edge {
-                    flex: 0 0 34px;
-                    font-size: 12px;
-                    font-weight: 600;
-                    color: #333;
-                }
-
                 input {
                     flex: 1 1 auto;
                     min-width: 0;
@@ -4469,36 +4256,6 @@ footer {
             font-size: 11px;
             color: #666;
             font-style: italic;
-        }
-
-        // Feedback message styling
-        .feedback-message {
-            font-size: 12px;
-            color: #28a745;
-            font-weight: 500;
-            animation: fadeInOut 1.5s ease-in-out;
-        }
-
-        @keyframes fadeInOut {
-            0% {
-                opacity: 0;
-                transform: translateY(-5px);
-            }
-
-            20% {
-                opacity: 1;
-                transform: translateY(0);
-            }
-
-            80% {
-                opacity: 1;
-                transform: translateY(0);
-            }
-
-            100% {
-                opacity: 0;
-                transform: translateY(-5px);
-            }
         }
 
         // Active filters styling
@@ -5052,32 +4809,7 @@ footer {
     }
 }
 
-// ========================================
-// AGE RECORDS PAGE
-// ========================================
-// ── Toolbar card: wraps header + subnav + filters ─────────────────────────────
-.records-toolbar-card {
-    background: #fff;
-    border-radius: 12px;
-    border: 1px solid #dde4ee;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-    overflow: hidden;
-    margin-bottom: 16px;
-}
-
-.records-toolbar-top {
-    padding: 20px 24px 0;
-}
-
 .age-records-header {
-    margin-bottom: 14px;
-
-    h3 {
-        font-weight: 700;
-        margin-bottom: 4px;
-        color: #1f2937;
-    }
-
     p {
         color: #6b7280;
         margin: 0;
@@ -5085,58 +4817,7 @@ footer {
     }
 }
 
-.records-subnav {
-    display: flex;
-    gap: 0;
-    border-bottom: 1px solid #e8ecf2;
-
-    .records-subnav-link {
-        padding: 9px 18px;
-        font-size: 13px;
-        font-weight: 600;
-        color: #64748b;
-        text-decoration: none;
-        border-bottom: 2px solid transparent;
-        margin-bottom: -1px;
-        transition: color 0.15s, border-color 0.15s;
-
-        &:hover {
-            color: #374151;
-            border-bottom-color: #d1d5db;
-        }
-
-        &.active {
-            color: $brand-primary-dark;
-            border-bottom-color: $brand-primary-dark;
-        }
-    }
-}
-
 .age-records-filters {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    align-items: center;
-    padding: 12px 24px;
-    background: #f8fafc;
-    border-top: 1px solid #e8ecf2;
-    margin-bottom: 0;
-
-    .filter-group {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .filter-label {
-        font-size: 11px;
-        font-weight: 700;
-        color: #64748b;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        white-space: nowrap;
-    }
-
     // Segmented control: gray pill container + white active pill
     .btn-group {
         display: inline-flex !important;
@@ -5175,226 +4856,8 @@ footer {
     }
 }
 
-.custom-distance-selector {
-    padding: 12px 24px 16px;
-    background: #f8fafc;
-    border-top: 1px solid #e8ecf2;
-    margin-bottom: 0;
-
-    .custom-distance-header {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 10px;
-
-        .filter-label {
-            font-size: 11px;
-            font-weight: 700;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-        }
-
-        .custom-distance-summary {
-            font-size: 12px;
-            color: #6b7280;
-        }
-
-        .custom-distance-header-actions {
-            display: flex;
-            gap: 4px;
-        }
-
-        .btn-link {
-            font-size: 12px;
-            padding: 0 4px;
-            color: $brand-primary-dark;
-            font-weight: 600;
-            text-decoration: none;
-
-            &:hover {
-                text-decoration: underline;
-            }
-        }
-
-        .custom-filter-toggle {
-            margin-left: auto;
-            color: #9ca3af;
-
-            &:hover {
-                color: #374151;
-            }
-        }
-    }
-
-    .custom-distance-group {
-        margin-bottom: 10px;
-
-        &:last-child {
-            margin-bottom: 0;
-        }
-    }
-
-    .custom-distance-group-label {
-        font-size: 11px;
-        font-weight: 700;
-        color: #64748b;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        margin-bottom: 6px;
-
-        .btn-link {
-            font-size: 12px;
-            padding: 0 4px;
-            color: $brand-primary-dark;
-            font-weight: 600;
-            text-decoration: none;
-
-            &:hover {
-                text-decoration: underline;
-            }
-        }
-
-    }
-
-    .custom-distance-options {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-
-        .custom-distance-option {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 12px;
-            background: #fff;
-            border: 1px solid #d1d5db;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: 500;
-            color: #374151;
-            cursor: pointer;
-            margin: 0;
-            transition: border-color 0.15s, background 0.15s;
-
-            input[type="checkbox"] {
-                cursor: pointer;
-                accent-color: $brand-primary-dark;
-            }
-
-            &:hover {
-                border-color: #6366f1;
-                background: #eef2ff;
-            }
-        }
-    }
-}
-
-.records-grid-card {
-    background: #fff;
-    border-radius: 12px;
-    border: 1px solid #dde4ee;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.11), 0 1px 4px rgba(0, 0, 0, 0.06);
-    overflow: hidden;
-}
-
-.age-records-scroll {
-    overflow-x: auto;
-    overflow-y: visible;
-    max-width: 100%;
-
-    // Firefox
-    scrollbar-width: thin;
-    scrollbar-color: #c1cfe0 transparent;
-
-    // WebKit / Blink
-    &::-webkit-scrollbar {
-        height: 6px;
-    }
-
-    &::-webkit-scrollbar-track {
-        background: #f0f4fa;
-        border-radius: 0 0 12px 12px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-        background: #c1cfe0;
-        border-radius: 3px;
-
-        &:hover {
-            background: #8faabf;
-        }
-    }
-}
-
-.year-records-table {
-    th.year-col-header,
-    td.age-col {
-        width: 80px;
-        max-width: 80px;
-    }
-}
-
 .age-records-table {
-    width: 100%;
-    font-size: 12px;
-    white-space: nowrap;
-    border-collapse: collapse;
-    margin: 0;
-
-    // Indigo accent stripe + light header
-    thead tr {
-        background: linear-gradient(to bottom, #c7d2fe 0%, #c7d2fe 3px, #f1f5f9 3px);
-    }
-
-    th.age-col-header {
-        position: sticky;
-        left: 0;
-        z-index: 2;
-        background: linear-gradient(to bottom, #a5b4fc 0%, #a5b4fc 3px, #e8edf5 3px);
-        width: 80px;
-        max-width: 80px;
-        text-align: center;
-        padding: 14px 8px 12px;
-        font-size: 10px;
-        font-weight: 800;
-        color: #64748b;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        border-right: 1px solid #d1d9e6;
-        border-bottom: 1px solid #d1d9e6;
-        box-shadow: 3px 0 8px rgba(0, 0, 0, 0.07);
-    }
-
-    th.distance-col-header {
-        text-align: center;
-        min-width: 104px;
-        padding: 14px 10px 12px;
-        font-size: 12px;
-        font-weight: 700;
-        color: #334155;
-        border-bottom: 1px solid #d1d9e6;
-        border-right: 1px solid #e2e8f0;
-
-        .dist-surface-tag {
-            display: block;
-            font-size: 9px;
-            font-weight: 600;
-            color: #94a3b8;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            margin-top: 3px;
-        }
-    }
-
-    // Zebra rows
-    tbody tr:nth-child(even):not(.all-time-row) {
-        background: #f0f4fa;
-    }
-
     tbody tr {
-        transition: background-color 0.12s ease;
-
         &:hover {
             background: #e8eeff !important;
 
@@ -5404,19 +4867,7 @@ footer {
         }
     }
 
-    // All Time row
     tr.all-time-row {
-        background: #eef2fb;
-        border-bottom: 2px solid #b8c8e8;
-
-        &:hover {
-            background: #dde6f7 !important;
-
-            td.age-col {
-                background: #c8d8f0;
-            }
-        }
-
         td.all-time-label {
             background: #dde6f7;
             font-size: 9px;
@@ -5425,10 +4876,6 @@ footer {
             letter-spacing: 0.12em;
             border-right: 1px solid #b8c8e8;
             box-shadow: 3px 0 8px rgba(0, 0, 0, 0.07);
-        }
-
-        td.all-time-cell {
-            border-bottom: none;
         }
     }
 
@@ -5449,76 +4896,6 @@ footer {
         border-bottom: 1px solid #dde5f0;
         box-shadow: 3px 0 10px rgba(0, 0, 0, 0.10);
     }
-
-    td.record-cell {
-        text-align: center;
-        padding: 4px 6px;
-        vertical-align: middle;
-        cursor: default;
-        height: 44px;
-        border-right: 1px solid #dde5f0;
-        border-bottom: 1px solid #dde5f0;
-        transition: background-color 0.1s ease, opacity 0.15s ease;
-
-        &.has-record {
-            cursor: pointer;
-
-            &:hover {
-                background: #dce6ff;
-            }
-        }
-
-        &.cell-current-user {
-            background: #fff8e1;
-            // border-left: 2px solid #f0ad4e;
-        }
-
-        &.cell-highlighted {
-            background: #e8eeff;
-        }
-
-        &.cell-faded {
-            opacity: 0.15;
-        }
-    }
-}
-
-.record-cell-content {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-    padding: 2px 7px 2px 2px;
-    border-radius: 8px;
-    background: #fff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.04);
-    transition: box-shadow 0.15s ease;
-    cursor: pointer;
-
-    &:hover {
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.08);
-    }
-}
-
-.record-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    color: #fff;
-    font-size: 10px;
-    font-weight: 700;
-    flex-shrink: 0;
-}
-
-.record-time {
-    font-size: 11px;
-    color: #1e293b;
-    font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
-    font-weight: 600;
-    line-height: 1;
 }
 
 .age-record-tooltip {
@@ -5558,100 +4935,6 @@ footer {
     .tt-age {
         color: #9ca3af;
         font-size: 11px;
-    }
-}
-
-// Member list — sits inside .records-grid-card, separated by a divider
-.age-records-members {
-    padding: 16px 20px;
-    border-top: 1px solid #e8ecf2;
-
-    h4 {
-        font-size: 13px;
-        font-weight: 700;
-        color: #64748b;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        margin-bottom: 12px;
-    }
-
-    .member-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: 8px;
-    }
-
-    .member-card {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 14px;
-        background: #fff;
-        border: 1px solid #e5e7eb;
-        border-radius: 8px;
-        cursor: pointer;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
-        user-select: none;
-
-        &:hover {
-            border-color: #c7d2fe;
-            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.08);
-        }
-
-        &.selected {
-            border-color: transparent;
-            background: #fafafa;
-        }
-
-        &.member-card-current-user {
-            background: #fff8e1;
-            border-color: #f0ad4e;
-            border-left-width: 3px;
-        }
-    }
-
-    .member-badge {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        color: #fff;
-        font-size: 11px;
-        font-weight: 700;
-        flex-shrink: 0;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-    }
-
-    .member-info {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-    }
-
-    .member-name {
-        font-size: 13px;
-        font-weight: 600;
-        color: #1f2937;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        text-decoration: none;
-
-        &:hover {
-            color: #4f46e5;
-        }
-    }
-
-    a.member-name {
-        cursor: pointer;
-    }
-
-    .member-count {
-        font-size: 11px;
-        color: #6b7280;
-        font-weight: 500;
     }
 }
 
@@ -8802,19 +8085,7 @@ footer {
     // reusing the rules keeps the two pages looking like one feature.
     @extend .result-detail-page;
 
-    // Admin-only column holding each row's edit and delete buttons
-    .rd-admin-cell {
-        width: 1%;
-        white-space: nowrap;
-    }
-
-    // Fastest man / woman / best age grade: the runner's photo by their name
     .rd-figure-who {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin-top: 4px !important;
-
         .member-avatar {
             box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0, 0, 0, 0.15);
         }
@@ -8826,27 +8097,7 @@ footer {
         opacity: 0.85;
     }
 
-    // A one-dimensional strip of dots needs far less height than a real chart
-    .rd-strip-container {
-        position: relative;
-        height: 170px;
-    }
-
-    // What the team took out of the race, as a row of chips
-    .rd-highlights {
-        margin-bottom: 20px;
-    }
-
     .rd-highlight {
-        display: inline-block;
-        margin: 0 8px 8px 0;
-        padding: 4px 12px;
-        border-radius: 12px;
-        border: 1px solid $gray-lighter;
-        background: #fff;
-        color: $gray-dark;
-        font-size: 13px;
-
         i {
             margin-right: 4px;
             color: $brand-primary;
@@ -8858,22 +8109,9 @@ footer {
     }
 
     .rd-highlight-gold {
-        border-color: $gold;
-        background: color.adjust($gold, $lightness: 38%);
-
         i {
             color: color.adjust($gold, $lightness: -22%);
         }
-    }
-
-    .rd-highlight-pb {
-        border-color: $brand-warning;
-        background: $lightyellow-bg;
-    }
-
-    .rd-highlight-record {
-        border-color: $brand-danger;
-        background: color.adjust($brand-danger, $lightness: 38%);
     }
 
     .rd-table-body {
@@ -8911,55 +8149,6 @@ footer {
         border-radius: 2px;
         margin-left: 4px;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-    }
-
-    .location-flag-emoji {
-        font-size: 15px;
-        margin-left: 4px;
-    }
-
-    // Your own result, same highlight the results list uses
-    .rd-my-result > td {
-        background-color: $lightyellow-bg;
-    }
-
-    // The whole row opens the result; the runner's name inside still goes to
-    // the member page.
-    .rd-clickable-row {
-        cursor: pointer;
-    }
-}
-
-// Achievements on the race page run to twenty-odd rows. Two columns on a
-// wide screen halve the height, which is the difference between the results
-// table being on screen and being a scroll away.
-.achievement-feed {
-    @media (min-width: 768px) {
-        .feed-list {
-            display: flex;
-            flex-wrap: wrap;
-        }
-
-        .feed-item {
-            flex: 0 0 50%;
-            max-width: 50%;
-
-            &:nth-child(odd) {
-                border-right: 1px solid #f1f3f5;
-            }
-
-            // With two per row the last pair, not just the last item, is what
-            // should lose its underline.
-            &:nth-last-child(-n + 2) {
-                border-bottom: none;
-            }
-        }
-
-        // An odd count leaves the final item alone on its row; without this it
-        // keeps a divider pointing at nothing.
-        .feed-item:last-child:nth-child(odd) {
-            border-right: none;
-        }
     }
 }
 
@@ -9222,10 +8411,6 @@ footer {
     position: relative;
     text-align: left;
 
-    .ir-age {
-        color: $gray;
-    }
-
     .ir-position {
         color: $gray-light;
         font-size: 12px;
@@ -9235,26 +8420,14 @@ footer {
     // my-result-row. A bar drawn inside, not a border, so columns stay put.
     .resultlistrow.ir-row.ir-mine {
         background-color: #fff8e1;
-        box-shadow: inset 3px 0 0 #f0ad4e;
-
-        &:hover {
-            background-color: color.adjust(#fff8e1, $lightness: -3%);
-        }
+        box-shadow: inset 3px 0 0 #f0ad4e
     }
 
     // The result the reader arrived from (?highlight=), in green so it
     // reads apart from the reader's own amber rows (and wins over them)
     .resultlistrow.ir-row.ir-highlight {
         background-color: color.adjust($brand-success, $lightness: 42%);
-        box-shadow: inset 4px 0 0 $brand-success;
-
-        &:hover {
-            background-color: color.adjust($brand-success, $lightness: 38%);
-        }
-    }
-
-    .ir-clear {
-        font-size: 13px;
+        box-shadow: inset 4px 0 0 $brand-success
     }
 
     .ir-message {
@@ -9323,33 +8496,10 @@ footer {
         color: $gray;
     }
 
-    .ir-race small,
-    .ir-distance small {
-        margin-left: 4px;
-        color: $gray-light;
-    }
-
     .ir-time {
         font-weight: 600;
     }
 
-    .ir-place small {
-        color: $gray-light;
-    }
-
-    .ir-flags {
-        font-size: 12px;
-        letter-spacing: 1px;
-    }
-
-    // Admins get a last column for the edit / delete menu
-    .ir-list-admin .ir-row {
-        grid-template-columns: var(--ir-num-w, 38px) 92px minmax(120px, 1.2fr) 40px minmax(160px, 1.8fr) 100px 74px 48px 56px 92px 62px 28px;
-    }
-
-    // Below 1200px the page is 970px wide (the list ~920px) and the columns
-    // above need ~1010px: tighter columns, gaps and type. Runner and race
-    // give up the most; their full text shows on hover when cut.
     @media (max-width: ($screen-lg-min - 1)) {
         .ir-row {
             grid-template-columns: var(--ir-num-w, 38px) 80px minmax(90px, 1.2fr) 38px minmax(120px, 1.8fr) 84px 66px 50px 50px 78px 58px;
@@ -9362,10 +8512,6 @@ footer {
         // The header keeps its 11px: the # column is sized for it
         .ir-head {
             font-size: 11px;
-        }
-
-        .ir-list-admin .ir-row {
-            grid-template-columns: var(--ir-num-w, 38px) 80px minmax(90px, 1.2fr) 38px minmax(120px, 1.8fr) 84px 66px 50px 50px 78px 58px 26px;
         }
     }
 
@@ -9388,10 +8534,6 @@ footer {
                 background: #fff;
             }
         }
-    }
-
-    .ir-admin-delete {
-        color: $brand-danger !important;
     }
 }
 
@@ -9471,12 +8613,6 @@ footer {
             border-radius: 3px;
             font-size: 11px;
 
-            .ranking-info {
-                color: #4fc3f7;
-                font-weight: 600;
-                margin-left: 4px;
-            }
-
             .fa-times {
                 color: white;
                 opacity: 0.8;
@@ -9521,13 +8657,7 @@ footer {
         margin-bottom: 0;
     }
 
-    // "By result": the result arrived from (?highlight=), in the gold of its row
-    // Matches the highlighted row's green
     .selected-item.selected-item-highlight {
-        background: color.adjust($brand-success, $lightness: 42%);
-        color: $gray-darker;
-        box-shadow: inset 0 0 0 1px $brand-success;
-
         a {
             color: $gray-darker;
             font-weight: 600;
@@ -9689,168 +8819,17 @@ footer {
     }
 }
 
-// =====================================
-// PUBLIC: RACE SERIES (ng/pages/series)
-// =====================================
-.individual-results.series-list {
-    // # | series | distance | years | editions | results; the count of series is
-    // in the pager line, so # only needs room for three digits
-    .sl-row {
-        grid-template-columns: 30px minmax(180px, 1fr) 130px 96px 80px 80px;
-    }
-
-    // Phones: rows become cards (Race Series list, in the Phones section)
-}
-
 .series-page {
     .sd-best-table {
-        margin-bottom: 0;
-        font-size: 13px;
-
         > tbody > tr:first-child > td {
             border-top: none;
         }
-    }
-
-    .sd-team-names {
-        font-size: 12px;
-    }
-
-    .sd-rank {
-        width: 24px;
-        color: $gray-light;
-    }
-
-    .sd-value {
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    .sd-note {
-        font-size: 12px;
-        margin-top: -10px;
-    }
-
-    .sd-sortable {
-        white-space: nowrap;
-        user-select: none;
-
-        .fa {
-            margin-left: 2px;
-        }
-    }
-
-    .sd-sort-idle {
-        opacity: 0.3;
-    }
-
-    .sd-member-search {
-        max-width: 200px;
-        font-weight: 400;
-    }
-
-    // The logged-in runner: their rows in the amber of their own results
-    // elsewhere (race list, individual results), the bar drawn inside so
-    // columns stay put; their name in amber where it sits in someone else's
-    // row or a headline figure
-    .sd-mine > td {
-        background-color: #fff8e1;
-    }
-
-    .sd-mine > td:first-child {
-        box-shadow: inset 3px 0 0 #f0ad4e;
-    }
-
-    .sd-mine.hoverhand:hover > td {
-        background-color: color.adjust(#fff8e1, $lightness: -3%);
-    }
-
-    // Jumps to the logged-in runner's row in the members table
-    .sd-show-me {
-        margin-left: 8px;
-        font-size: 13px;
-        font-weight: 400;
-    }
-
-    .sd-me,
-    .text-muted.sd-me {
-        color: color.adjust(#f0ad4e, $lightness: -30%);
-        font-weight: 600;
     }
 
     // A member's own history, opened under their row
     .sd-history > td {
         background: $brand-primary-very-light;
         padding: 4px 12px 10px 34px;
-    }
-
-    .sd-history-table {
-        margin: 0;
-        font-size: 12px;
-        background: transparent;
-
-        > thead > tr > th {
-            font-size: 10px;
-            color: $gray;
-            border-bottom-width: 1px;
-            padding-top: 6px;
-        }
-
-        > tbody > tr > td {
-            border-top-color: color.adjust($brand-primary-very-light, $lightness: -6%);
-        }
-
-        small {
-            color: $gray-light;
-        }
-    }
-
-    .sd-num {
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-    }
-
-    .sd-time {
-        font-weight: 600;
-    }
-
-    // A value's box: the same padding on every value, so the shaded best one
-    // lines up with the rest
-    .sd-val {
-        display: inline-block;
-        padding: 0 5px;
-        border-radius: 3px;
-        line-height: 1.6;
-    }
-
-    .sd-val-best {
-        background: #fde9b8;
-        box-shadow: inset 0 0 0 1px #f5cf74;
-    }
-
-    .sd-history-key {
-        margin-top: 4px;
-        font-size: 11px;
-        color: $gray;
-
-        .sd-val {
-            margin-right: 4px;
-        }
-    }
-
-    // A quiet note after a race name: what was different about that run
-    // (another distance, a team result); the tooltip says why it matters
-    .sd-aside {
-        margin-left: 6px;
-        font-size: 11px;
-        color: $gray;
-        border-bottom: 1px dotted $gray-light;
-        white-space: nowrap;
-        cursor: help;
-    }
-
-    .sd-nowrap {
-        white-space: nowrap;
     }
 
 }
@@ -9870,43 +8849,10 @@ h2 .club-mark {
     vertical-align: -0.1em;
 }
 
-// <race-series-picker> on the add-result forms
 .race-series-picker {
-    margin-bottom: 12px;
-    padding: 8px 12px;
-    border: 1px solid #c8dde6;
-    border-radius: 6px;
-    background: $brand-primary-very-light;
-    text-align: left;
-
-    .radio {
-        margin: 4px 0;
-        font-size: 13px;
-    }
-
     .label {
         font-weight: 600;
         margin-left: 4px;
-    }
-
-    .rsp-locked,
-    .rsp-current {
-        margin: 0;
-        font-size: 13px;
-    }
-
-    .rsp-current .btn {
-        margin-left: 6px;
-    }
-
-    .rsp-new-name,
-    .rsp-other-select {
-        max-width: 320px;
-        margin: 4px 0 0 20px;
-    }
-
-    .rsp-other-select {
-        display: block;
     }
 }
 
@@ -11228,8 +10174,6 @@ h2 .club-mark {
     }
 }
 
-// Records, Records by Age and Records by Year: white cards, square
-// Team Best Times-style buttons, rounded blue pickers
 .jumbotron.records-page {
     // Gender / Division / Sort / Duplicates / Surface / Best toggles
     .btn-group {
@@ -11262,24 +10206,7 @@ h2 .club-mark {
         }
     }
 
-    // Team Records: filter row
-    // One line whatever the width: the race type picker gives way first,
-    // then (narrower windows) the gaps and the buttons' padding tighten
     .records-filter-card {
-        display: flex;
-        flex-wrap: nowrap;
-        align-items: flex-start;
-        gap: 16px 28px;
-        margin: 0 0 18px;
-        padding: 16px 24px 18px;
-        text-align: left;
-
-        // laid out by the flex row, not the grid columns
-        &::before,
-        &::after {
-            display: none;
-        }
-
         > [class*="col-"] {
             float: none;
             flex: none;
@@ -11300,22 +10227,6 @@ h2 .club-mark {
             white-space: nowrap;
         }
 
-        @media (max-width: 1199px) {
-            gap: 16px 14px;
-            padding-left: 18px;
-            padding-right: 18px;
-
-            .btn-group > .btn,
-            .btn-group > label {
-                padding-left: 10px;
-                padding-right: 10px;
-            }
-        }
-
-        .btn-group {
-            flex-wrap: nowrap;
-        }
-
         > [class*="col-"] > span:first-child {
             display: inline-block;
             margin-bottom: 6px;
@@ -11328,42 +10239,6 @@ h2 .club-mark {
 
         > [class*="col-"] > span:first-child + br + * {
             display: block;
-        }
-    }
-
-    .records-racetype-select {
-        min-width: 140px;
-        display: block;
-    }
-
-    .records-size-select {
-        min-width: 80px;
-        display: block;
-    }
-
-    .records-list-card {
-        padding: 14px 16px 16px;
-
-        .records-list {
-            @include site-framed-box;
-            overflow: hidden;
-            margin-bottom: 0;
-        }
-
-        .records-pager {
-            margin: 12px 0 0;
-        }
-    }
-
-    // Age / Year records: title like the other card titles
-    .records-toolbar-card {
-        .age-records-header h3 {
-            color: $brand-primary-dark;
-            font-weight: 700;
-        }
-
-        .filter-label {
-            color: $brand-primary;
         }
     }
 }
@@ -11742,10 +10617,6 @@ h2 .club-mark {
     .activity-log-filters {
         input[type=date] {
             width: 128px;
-        }
-
-        .site-search {
-            min-width: 110px;
         }
     }
 
@@ -12271,12 +11142,6 @@ h2 .club-mark {
     }
 
     .hp-editor {
-        margin: 16px 0 4px;
-        padding: 16px 20px 18px;
-        background: $brand-primary-very-light;
-        border: 1px solid rgba($brand-primary, 0.18);
-        border-radius: 10px;
-
         .form-control,
         .input-group-addon {
             border-radius: 8px;
@@ -13021,21 +11886,6 @@ app-banner-stage {
         color: $brand-danger;
     }
 
-    .srf-optional {
-        margin-left: 4px;
-        font-size: 11px;
-        font-weight: 500;
-        color: #8a9aa1;
-        text-transform: lowercase;
-        letter-spacing: 0;
-    }
-
-    .srf-hint {
-        margin: -6px 0 12px;
-        color: #6b7f88;
-        font-size: 13px;
-    }
-
     .form-control {
         border-radius: 8px;
         height: 38px;
@@ -13191,29 +12041,6 @@ app-banner-stage {
         }
     }
 
-    // State: nearby states as one-tap buttons, then the full list
-    .srf-state-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        align-items: center;
-    }
-
-    .srf-quick {
-        display: flex;
-        gap: 4px;
-    }
-
-    .srf-quick-btn {
-        min-width: 44px;
-    }
-
-    .srf-state-select {
-        flex: 1 1 180px;
-        width: auto;
-        min-width: 0;
-    }
-
     // Distance: a select-looking button that opens a searchable list
     .srf-dist-toggle {
         display: flex;
@@ -13300,43 +12127,6 @@ app-banner-stage {
 
     .srf-surface-pool { background: $racetype-pool; }
 
-    .srf-time {
-        font-variant-numeric: tabular-nums;
-    }
-
-    // Places: "Overall  [3] of [400]" rows
-    .srf-places {
-        display: grid;
-        gap: 8px;
-    }
-
-    .srf-place {
-        display: grid;
-        grid-template-columns: 100px 1fr auto 1fr;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .srf-place-label {
-        font-weight: 600;
-        font-size: 13px;
-        color: $brand-primary-dark;
-    }
-
-    .srf-place-of {
-        color: #6b7f88;
-        font-size: 13px;
-    }
-
-    .srf-place-error {
-        grid-column: 2 / -1;
-        margin-top: 0;
-    }
-
-    .srf-check {
-        margin: 8px 0 0;
-    }
-
     // Volunteer: race suggestions, the linked race, job chips
     .srf-event-row {
         justify-content: space-between;
@@ -13351,13 +12141,6 @@ app-banner-stage {
         margin-top: 5px;
         font-size: 13px;
         color: $brand-success;
-    }
-
-    .srf-chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 12px;
     }
 
     // Already on the site, already sent
@@ -13389,11 +12172,7 @@ app-banner-stage {
         margin: 2px 0;
     }
 
-    // The result they picked is on the site already
     .srf-note-found {
-        background: #eaf6ee;
-        border: 1px solid #b9dfc4;
-
         > .fa {
             color: $brand-success;
         }
@@ -13457,15 +12236,6 @@ app-banner-stage {
             margin: 4px 16px 0;
         }
 
-        .srf-place {
-            grid-template-columns: 1fr auto 1fr;
-        }
-
-        .srf-place-label,
-        .srf-place-error {
-            grid-column: 1 / -1;
-        }
-
         // 16px keeps iPhones from zooming into the field on focus
         .form-control {
             font-size: 16px;
@@ -13479,65 +12249,16 @@ app-banner-stage {
     }
 }
 
-// The result form's new race / existing race line (ng/pages/results/forms)
 .new-race-club-flag {
-    display: flex;
-    align-items: center;
-    margin: 0 0 12px;
-    padding: 7px 12px;
-    border-radius: 8px;
-    background: $brand-primary-very-light;
-    border: 1px solid rgba($brand-primary, 0.2);
-    font-size: 13px;
-    color: #333;
-
-    .fa {
-        color: $brand-primary;
-        margin-right: 4px;
-    }
-
-    .site-tag {
-        margin-left: 8px;
-    }
-
-    .nrc-new {
-        display: flex;
-        align-items: center;
-        gap: 18px;
-    }
-
-    .nrc-label {
-        font-weight: 600;
-        color: $brand-primary-dark;
-    }
-
     .nrc-check {
         margin: 0;
         font-weight: 600;
-        cursor: pointer;
-
-        input {
-            margin: 0 5px 0 0;
-            vertical-align: -1px;
-        }
+        cursor: pointer
     }
 }
 
-// The result form's checks before saving (app/resultChecks.js)
 .result-checks {
-    margin: 12px 0 0;
-    padding: 10px 14px;
-    border-radius: 8px;
-    background: #fff8e1;
-    border: 1px solid #f0d58a;
-    font-size: 13px;
-    color: #333;
-
     .result-checks-title {
-        font-weight: 700;
-        color: #8a5a00;
-        margin-bottom: 4px;
-
         .fa {
             margin-right: 4px;
         }
@@ -13549,24 +12270,7 @@ app-banner-stage {
     }
 
     li {
-        margin: 3px 0;
-
-        &.is-danger {
-            color: $brand-danger;
-            font-weight: 600;
-        }
-    }
-
-    .result-checks-fix {
-        margin-left: 8px;
-        padding: 2px 8px;
-        font-size: 12px;
-    }
-
-    .result-checks-stale {
-        margin-top: 6px;
-        color: #6b7f88;
-        font-style: italic;
+        margin: 3px 0
     }
 }
 
@@ -13931,16 +12635,7 @@ app-banner-stage {
     }
 }
 
-// ---------- Race list (race-rows.html: home, Team Results) ----------
-.rl-phone-only {
-    display: none;
-}
-
 @media #{$phone} {
-    .rl-phone-only {
-        display: inline;
-    }
-
     // The header: the sort buttons, in a strip
     .race-list-head,
     .result-list-head {
@@ -13961,14 +12656,6 @@ app-banner-stage {
         }
     }
 
-    .race-list-head {
-        .rl-time,
-        .rl-ach,
-        .rl-admin {
-            display: none;
-        }
-    }
-
     .result-list-head {
         .rr-name,
         .rr-place,
@@ -13977,76 +12664,12 @@ app-banner-stage {
         }
     }
 
-    // A race: name and date over distance, racers and achievements, the
-    // best time on the right
     .race-list-row {
-        display: grid;
-        grid-template-columns: auto auto 1fr auto;
-        align-items: center;
-        column-gap: 10px;
-        row-gap: 2px;
-        margin: 0;
-        padding: 0 12px 8px 0;
-
         > div {
             width: auto;
             padding: 0;
             text-align: left !important;
         }
-
-        .rl-name {
-            grid-column: 1 / 4;
-            grid-row: 1;
-            padding-left: 12px !important;
-        }
-
-        .rl-time {
-            grid-column: 4;
-            grid-row: 1;
-            text-align: right !important;
-        }
-
-        .rl-dist,
-        .rl-count,
-        .rl-ach {
-            grid-row: 2;
-            font-size: 12px;
-            color: #5b707a;
-        }
-
-        .rl-dist {
-            grid-column: 1;
-            padding-left: 17px !important;
-        }
-
-        .rl-count {
-            grid-column: 2;
-        }
-
-        .rl-ach {
-            grid-column: 3;
-        }
-
-        .rl-admin {
-            grid-column: 4;
-            grid-row: 2;
-            justify-content: flex-end;
-        }
-    }
-
-    // An opened race's row is dark blue: its small print follows its text
-    .resultlistrow.expanded .race-list-row {
-        .rl-dist,
-        .rl-count,
-        .rl-ach {
-            color: inherit;
-            opacity: 0.85;
-        }
-    }
-
-    // The results inside an opened race
-    .results-section {
-        padding: 8px !important;
     }
 
     .result-list-row {
@@ -14129,11 +12752,6 @@ app-banner-stage {
             justify-content: flex-end;
         }
     }
-}
-
-// Only on phones (a sort link the desktop header gives some other way)
-.pc-phone-only {
-    display: none;
 }
 
 // ---------- Tables as cards on phones (class="pc-table") ----------
@@ -14257,7 +12875,6 @@ app-banner-stage {
     }
 }
 
-// ---------- Individual Results (directives/individualResults.html) ----------
 @media #{$phone} {
     .individual-results {
         // The header: its sort links, as a strip
@@ -14296,28 +12913,10 @@ app-banner-stage {
                 display: none;
             }
 
-            .ir-name {
-                order: 1;
-                flex: 1 1 calc(100% - 100px);
-                font-weight: 600;
-            }
-
             .ir-time {
                 order: 2;
                 margin-left: auto;
                 font-size: 15px;
-                text-align: right;
-            }
-
-            .ir-race {
-                order: 3;
-                flex: 1 1 calc(100% - 80px);
-            }
-
-            .ir-place {
-                order: 4;
-                min-width: 62px;
-                margin-left: auto;
                 text-align: right;
             }
 
@@ -14338,63 +12937,6 @@ app-banner-stage {
             .ir-distance {
                 order: 6;
             }
-
-            .ir-age {
-                order: 7;
-
-                &:not(:empty)::before {
-                    content: "age ";
-                    color: $gray-light;
-                }
-            }
-
-            .ir-pace {
-                order: 8;
-            }
-
-            .ir-ag {
-                order: 9;
-            }
-
-            .ir-flags {
-                order: 10;
-            }
-
-            .ir-admin {
-                order: 11;
-                margin-left: auto;
-            }
-        }
-    }
-}
-
-// ---------- Race Series list (series.html; built on Individual Results) ----------
-@media #{$phone} {
-    .individual-results.series-list .resultlistrow.sl-row {
-        .sl-name {
-            order: 1;
-            flex: 1 1 100%;
-            font-weight: 600;
-        }
-
-        .ir-distance,
-        .ir-date,
-        .sl-editions,
-        .sl-results {
-            order: 2;
-            margin-left: 0;
-            font-size: 12px;
-            font-weight: 400;
-            color: $gray;
-            text-align: left;
-        }
-
-        .sl-editions::after {
-            content: " editions";
-        }
-
-        .sl-results::after {
-            content: " results";
         }
     }
 }
@@ -14432,91 +12974,25 @@ app-banner-stage {
             order: 4;
         }
     }
-
-    // The series list's sort strip: no "#"
-    .individual-results.series-list .ir-head > span:first-child {
-        display: none;
-    }
 }
 
-// ---------- Best Performances (records.html) ----------
 @media #{$phone} {
     .jumbotron.records-page {
         .records-filter-card {
-            flex-wrap: wrap;
-            gap: 12px 16px;
-            padding: 14px 12px 16px;
-
             > [class*="col-"]:first-child {
                 flex: 1 1 100%;
                 max-width: none;
             }
         }
 
-        // Nothing to sort here: the column names go
-        .records-list-head {
-            display: none;
-        }
-
-        // A record: rank and runner, the time on the right; the race and
-        // pace underneath
         .records-row {
-            display: grid !important;
-            grid-template-columns: 30px 1fr auto;
-            align-items: center;
-            column-gap: 8px;
-            row-gap: 2px;
-            margin: 0;
-
             > div {
                 width: auto;
                 padding: 0;
                 text-align: left !important;
             }
 
-            .rc-rank {
-                grid-column: 1;
-                grid-row: 1 / 4;
-                font-weight: 700;
-                color: $brand-primary-dark;
-            }
-
-            .rc-name {
-                grid-column: 2;
-                grid-row: 1;
-                font-size: 15px !important;
-            }
-
-            // On the right: the time (and gap to first), the pace and star
-            // under it, then the result link and the places
-            .rc-time {
-                display: contents;
-            }
-
-            .rc-timeline {
-                grid-column: 3;
-                grid-row: 1;
-                justify-self: end;
-                white-space: nowrap;
-
-                .resultTime {
-                    font-size: 16px;
-                }
-
-                .timediff {
-                    margin-left: 3px;
-                    font-size: 11px;
-                }
-            }
-
             .rc-pace {
-                grid-column: 3;
-                grid-row: 2;
-                justify-self: end;
-                font-size: 12px;
-                white-space: nowrap;
-                text-align: right !important;
-
                 br {
                     display: none;
                 }
@@ -14529,56 +13005,12 @@ app-banner-stage {
             }
 
             .rc-links {
-                grid-column: 3;
-                grid-row: 3;
-                justify-self: end;
-                display: flex;
-                gap: 12px;
-                font-size: 15px;
-
                 // Easier to tap
                 > a,
                 > .fa {
                     padding: 2px 2px;
                 }
             }
-
-            // The race and its day on the left, beside the pace and links
-            .rc-race {
-                grid-column: 2;
-                grid-row: 2 / 4;
-                font-size: 13px;
-            }
-
-            .rc-admin {
-                grid-column: 2 / 4;
-                grid-row: 4;
-                justify-content: flex-end;
-            }
-        }
-    }
-}
-
-// ---------- Records by Age / by Year (ageRecords.html, yearRecords.html) ----------
-// A grid of distances: it scrolls sideways, the age (or year) column pinned
-@media #{$phone} {
-    .age-records-container::before {
-        content: "\2190  Swipe sideways for more distances  \2192";
-        display: block;
-        padding: 6px 0 8px;
-        text-align: center;
-        font-size: 11px;
-        color: #6b7f88;
-    }
-
-    .age-records-table {
-        th.age-col-header,
-        td.age-col {
-            width: 46px;
-            max-width: 46px;
-            min-width: 46px;
-            padding-left: 4px;
-            padding-right: 4px;
         }
     }
 }
@@ -15152,7 +13584,6 @@ app-banner-stage {
     }
 }
 
-// ---------- Result form (ng/pages/results/forms/result-dialog.html) ----------
 @media #{$phone} {
     .result-modal {
         // Hours, minutes, seconds, hundredths: four to a row, inside the
@@ -15168,11 +13599,6 @@ app-banner-stage {
         }
 
         .time-entry {
-            float: left;
-            width: 25%;
-            padding-left: 3px;
-            padding-right: 3px;
-
             label {
                 font-size: 9px;
                 white-space: nowrap;
@@ -15230,8 +13656,6 @@ app-banner-stage {
     }
 }
 
-// ---------- Pagers (results.html, records...) ----------
-// The page numbers on a row of their own; the count and the page size under
 @media #{$phone} {
     .records-pager {
         grid-template-columns: 1fr auto;
@@ -15250,11 +13674,6 @@ app-banner-stage {
                     padding: 6px 7px;
                 }
             }
-        }
-
-        .results-page-size {
-            margin-left: auto;
-            white-space: nowrap;
         }
     }
 }
@@ -15276,29 +13695,16 @@ app-banner-stage {
     }
 }
 
-// ---------- Race and series pages: the header (raceDetail.html, ng/pages/series) ----------
 @media #{$phone} {
     .race-detail-page {
         .rd-racemeta .rd-meta-item {
             margin-right: 12px;
         }
 
-        // Previous edition · the series · next edition: a line of its own
         .rd-racemeta .rd-series-nav {
-            display: flex;
-            flex-wrap: nowrap;
-            align-items: center;
-            width: 100%;
-            margin: 3px 0;
-
             > a:not(.rd-series-step) {
                 flex: 1 1 auto;
                 min-width: 0;
-            }
-
-            > .rd-series-step {
-                flex: 0 0 auto;
-                padding: 2px 8px;
             }
         }
 
@@ -15337,23 +13743,6 @@ app-banner-stage {
 
         .rd-figure-detail {
             overflow-wrap: anywhere;
-        }
-
-        // Podiums and the rest: chips that fill their rows
-        .rd-highlights {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 16px;
-        }
-
-        .rd-highlight {
-            flex: 1 1 auto;
-            margin: 0;
-            padding: 6px 10px;
-            border-radius: 8px;
-            font-size: 12px;
-            text-align: center;
         }
     }
 }
@@ -16305,22 +14694,6 @@ app-banner-stage {
     margin-right: 4px;
 }
 
-.srf-already-list {
-    margin: 0 0 12px;
-    padding: 10px 14px 10px 30px;
-    background: #fff8e1;
-    border: 1px solid #f0d58a;
-    border-radius: 8px;
-
-    li + li {
-        margin-top: 4px;
-    }
-}
-
-.srf-already-fix {
-    margin: 0 0 8px;
-}
-
 // Not on the team that day (the submit forms' confirmations)
 .srf-offteam {
     margin: 0 0 12px;
@@ -16334,40 +14707,8 @@ app-banner-stage {
     margin: 0;
 }
 
-// ---------- Result page: the runner at every edition of the race ----------
-// (resultDetail.html .rd-years) One line per edition: year, a bar (best time
-// over this time: the best is full), time, gap to the best, age grade
 .rd-panel.rd-years {
-    .panel-body {
-        padding: 10px 18px 12px;
-    }
-
-    .rd-years-row {
-        display: grid;
-        grid-template-columns: 48px minmax(60px, 1fr) 78px 96px 52px;
-        align-items: center;
-        gap: 10px;
-        padding: 4px 6px;
-        border-radius: 6px;
-        font-size: 14px;
-    }
-
-    .rd-years-current {
-        background: $brand-primary-very-light;
-        font-weight: 600;
-    }
-
-    .rd-years-year a {
-        color: $brand-primary-dark;
-        font-weight: 600;
-    }
-
     .rd-years-bar {
-        height: 8px;
-        border-radius: 4px;
-        background: #eef2f5;
-        overflow: hidden;
-
         > span {
             display: block;
             height: 100%;
@@ -16378,119 +14719,6 @@ app-banner-stage {
 
     .rd-years-current .rd-years-bar > span {
         background: $brand-primary;
-    }
-
-    .rd-years-time {
-        text-align: right;
-        font-variant-numeric: tabular-nums;
-        font-weight: 600;
-    }
-
-    .rd-years-gap {
-        color: $gray;
-        font-size: 13px;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .rd-years-tag {
-        display: inline-block;
-        padding: 0 6px;
-        border-radius: 8px;
-        background: #e7f6ec;
-        color: #1e7b3c;
-        font-size: 12px;
-        font-weight: 700;
-    }
-
-    .rd-years-note {
-        color: $gray-light;
-        font-size: 12px;
-        white-space: nowrap;
-    }
-
-    .rd-years-ag {
-        text-align: right;
-        color: $gray;
-        font-size: 13px;
-    }
-
-    // By year (a parkrun): the year rows, with a run count, open on a click
-    .rd-years-group .rd-years-row {
-        grid-template-columns: 56px minmax(60px, 1fr) 78px 96px 52px 74px;
-    }
-
-    .rd-years-yearrow {
-        color: inherit;
-        text-decoration: none;
-        cursor: pointer;
-
-        .rd-years-year {
-            color: $brand-primary-dark;
-            font-weight: 700;
-        }
-
-        &:hover,
-        &:focus {
-            background: #f6f9fb;
-            color: inherit;
-            text-decoration: none;
-        }
-    }
-
-    .rd-years-group + .rd-years-group {
-        border-top: 1px solid #eef2f5;
-    }
-
-    .rd-years-group.is-open {
-        padding-bottom: 4px;
-    }
-
-    .rd-years-run {
-        font-size: 13px;
-
-        .rd-years-year {
-            padding-left: 8px;
-            font-size: 12px;
-            white-space: nowrap;
-        }
-
-        .rd-years-bar {
-            height: 6px;
-        }
-    }
-
-    .rd-years-count {
-        text-align: right;
-        color: $gray;
-        font-size: 12px;
-        white-space: nowrap;
-
-        .fa {
-            margin-left: 3px;
-            font-size: 10px;
-        }
-    }
-
-    @media #{$phone} {
-        .panel-body {
-            padding: 8px 10px 10px;
-        }
-
-        .rd-years-row {
-            grid-template-columns: 38px minmax(30px, 1fr) 66px 82px 42px;
-            gap: 6px;
-            padding: 4px;
-            font-size: 13px;
-        }
-
-        // By year: the age grade gives way to the run count
-        .rd-years-group .rd-years-row {
-            grid-template-columns: 46px minmax(24px, 1fr) 62px 60px 52px;
-
-            .rd-years-ag {
-                display: none;
-            }
-        }
     }
 }
 
@@ -17005,18 +15233,7 @@ app-banner-stage {
     }
 }
 
-// ---------- Result page: "This time is equivalent to" ----------
-// (resultDetail.html .rd-equiv) A tile per road distance, like the "In X's
-// racing" counts: the distance, the equivalent time, their best ever there
-// and how it compares. One row on desktop; two per row on phones. The age
-// grade calculator's equivalents (ng/pages/tools, .ag-equiv) use the same tiles.
 .rd-equiv {
-    .panel-heading small {
-        margin-left: 6px;
-        color: $gray;
-        font-weight: 400;
-    }
-
     .rd-equiv-tiles {
         display: grid;
         padding-top: 6px;
@@ -17092,16 +15309,6 @@ app-banner-stage {
 
 @media #{$phone} {
     .rd-equiv {
-        .panel-heading small {
-            display: block;
-            margin: 2px 0 0;
-            font-size: 13px;
-        }
-
-        .panel-body {
-            padding: 10px;
-        }
-
         .rd-equiv-tiles {
             grid-template-columns: 1fr 1fr;
         }

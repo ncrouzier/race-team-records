@@ -3,6 +3,14 @@
 // Hosted Pages (admin): card with underlined title, the upload / edit form
 // in a light framed box, framed list of pages
 .jumbotron.hosted-pages-page {
+    .hp-editor {
+        margin: 16px 0 4px;
+        padding: 16px 20px 18px;
+        background: $brand-primary-very-light;
+        border: 1px solid rgba($brand-primary, 0.18);
+        border-radius: 10px
+    }
+
     .hp-list {
         margin-top: 16px;
     }

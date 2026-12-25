@@ -1,0 +1,145 @@
+@use 'sass:color';
+@use 'tokens' as *;
+
+.series-page {
+    .sd-best-table {
+        margin-bottom: 0;
+        font-size: 13px
+    }
+
+    .sd-team-names {
+        font-size: 12px;
+    }
+
+    .sd-rank {
+        width: 24px;
+        color: $gray-light;
+    }
+
+    .sd-value {
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .sd-note {
+        font-size: 12px;
+        margin-top: -10px;
+    }
+
+    .sd-sortable {
+        white-space: nowrap;
+        user-select: none;
+
+        .fa {
+            margin-left: 2px;
+        }
+    }
+
+    .sd-sort-idle {
+        opacity: 0.3;
+    }
+
+    .sd-member-search {
+        max-width: 200px;
+        font-weight: 400;
+    }
+
+    // The logged-in runner: their rows in the amber of their own results
+    // elsewhere (race list, individual results), the bar drawn inside so
+    // columns stay put; their name in amber where it sits in someone else's
+    // row or a headline figure
+    .sd-mine > td {
+        background-color: #fff8e1;
+    }
+
+    .sd-mine > td:first-child {
+        box-shadow: inset 3px 0 0 #f0ad4e;
+    }
+
+    .sd-mine.hoverhand:hover > td {
+        background-color: color.adjust(#fff8e1, $lightness: -3%);
+    }
+
+    // Jumps to the logged-in runner's row in the members table
+    .sd-show-me {
+        margin-left: 8px;
+        font-size: 13px;
+        font-weight: 400;
+    }
+
+    .sd-me,
+    .text-muted.sd-me {
+        color: color.adjust(#f0ad4e, $lightness: -30%);
+        font-weight: 600;
+    }
+
+    .sd-history-table {
+        margin: 0;
+        font-size: 12px;
+        background: transparent;
+
+        > thead > tr > th {
+            font-size: 10px;
+            color: $gray;
+            border-bottom-width: 1px;
+            padding-top: 6px;
+        }
+
+        > tbody > tr > td {
+            border-top-color: color.adjust($brand-primary-very-light, $lightness: -6%);
+        }
+
+        small {
+            color: $gray-light;
+        }
+    }
+
+    .sd-num {
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .sd-time {
+        font-weight: 600;
+    }
+
+    // A value's box: the same padding on every value, so the shaded best one
+    // lines up with the rest
+    .sd-val {
+        display: inline-block;
+        padding: 0 5px;
+        border-radius: 3px;
+        line-height: 1.6;
+    }
+
+    .sd-val-best {
+        background: #fde9b8;
+        box-shadow: inset 0 0 0 1px #f5cf74;
+    }
+
+    .sd-history-key {
+        margin-top: 4px;
+        font-size: 11px;
+        color: $gray;
+
+        .sd-val {
+            margin-right: 4px;
+        }
+    }
+
+    // A quiet note after a race name: what was different about that run
+    // (another distance, a team result); the tooltip says why it matters
+    .sd-aside {
+        margin-left: 6px;
+        font-size: 11px;
+        color: $gray;
+        border-bottom: 1px dotted $gray-light;
+        white-space: nowrap;
+        cursor: help;
+    }
+
+    .sd-nowrap {
+        white-space: nowrap;
+    }
+
+}

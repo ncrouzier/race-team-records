@@ -1,0 +1,38 @@
+@use 'tokens' as *;
+
+// Team Results "By race": count | pages | page size
+.results-pager {
+    .results-page-size {
+        justify-self: end;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        font-size: 13px;
+        font-weight: normal;
+        color: $gray
+    }
+}
+
+.active-filters-bar {
+    .selected-items {
+        .selected-item {
+            .ranking-info {
+                color: #4fc3f7;
+                font-weight: 600;
+                margin-left: 4px;
+            }
+        }
+    }
+}
+
+// ---------- Pagers (results.html, records...) ----------
+// The page numbers on a row of their own; the count and the page size under
+@media #{$phone} {
+    .records-pager {
+        .results-page-size {
+            margin-left: auto;
+            white-space: nowrap;
+        }
+    }
+}

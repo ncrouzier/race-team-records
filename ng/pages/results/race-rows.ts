@@ -28,7 +28,8 @@ const NAMES_CUT = 25;
     selector: 'app-race-rows',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, HoverLit, Ordinal, RaceIcons, RacePhotos, ResultIcons, ResultNames, ResultPace, Tooltip],
-    templateUrl: './race-rows.html'
+    templateUrl: './race-rows.html',
+    styleUrl: './race-rows.scss'
 })
 export class RaceRows {
     // Newest first

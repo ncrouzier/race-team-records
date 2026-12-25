@@ -31,7 +31,8 @@ const EXPECTED = ['same name', 'same parkrun', 'current suggestion'];
     selector: 'app-series-picker',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, ReactiveFormsModule, SearchSelect, Tooltip],
-    templateUrl: './series-picker.html'
+    templateUrl: './series-picker.html',
+    styleUrl: './series-picker.scss'
 })
 export class SeriesPicker {
     readonly race = input.required<RaceDraft>();

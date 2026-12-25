@@ -20,7 +20,8 @@ const COLUMNS = ['', 'col-md-6', 'col-md-6', 'col-md-4', 'col-md-3'];
     selector: 'app-series-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, DecimalPipe, Pages, SiteLink, Tooltip, Track],
-    templateUrl: './series-page.html'
+    templateUrl: './series-page.html',
+    styleUrl: './series-page.scss'
 })
 export class SeriesPage {
     private readonly site = inject(SITE);

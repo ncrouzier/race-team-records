@@ -14,7 +14,8 @@ const ROWS_PER_PAGE = 50;
     selector: 'app-series-list-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DecimalPipe, Pages, SiteLink, Tooltip, Track],
-    templateUrl: './series-list-page.html'
+    templateUrl: './series-list-page.html',
+    styleUrl: './series-list-page.scss'
 })
 export class SeriesListPage {
     private readonly site = inject(SITE);

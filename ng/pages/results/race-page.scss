@@ -1,0 +1,172 @@
+@use 'sass:color';
+@use 'tokens' as *;
+
+// Team stats: "Most Races Completed" title with its race type picker
+// Racing Stats: one wrapping row of half-width panels (stats/team.html). A
+// panel shown for All Time only drops out and the next moves up, where floated
+// columns would leave half a row empty or snag on a taller neighbour.
+// Race page: the series link with the editions either side of it
+.rd-series-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+
+    .rd-series-step {
+        padding: 0 6px;
+        border: 1px solid $gray-lighter;
+        border-radius: 10px;
+        font-size: 12px;
+        white-space: nowrap;
+        text-decoration: none;
+
+        &:hover,
+        &:focus {
+            border-color: $brand-primary;
+            background: $brand-primary-very-light;
+        }
+    }
+}
+
+.race-detail-page {
+    // Admin-only column holding each row's edit and delete buttons
+    .rd-admin-cell {
+        width: 1%;
+        white-space: nowrap;
+    }
+
+    // Fastest man / woman / best age grade: the runner's photo by their name
+    .rd-figure-who {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 4px !important
+    }
+
+    // A one-dimensional strip of dots needs far less height than a real chart
+    .rd-strip-container {
+        position: relative;
+        height: 170px;
+    }
+
+    // What the team took out of the race, as a row of chips
+    .rd-highlights {
+        margin-bottom: 20px;
+    }
+
+    .rd-highlight {
+        display: inline-block;
+        margin: 0 8px 8px 0;
+        padding: 4px 12px;
+        border-radius: 12px;
+        border: 1px solid $gray-lighter;
+        background: #fff;
+        color: $gray-dark;
+        font-size: 13px
+    }
+
+    .rd-highlight-gold {
+        border-color: $gold;
+        background: color.adjust($gold, $lightness: 38%)
+    }
+
+    .rd-highlight-pb {
+        border-color: $brand-warning;
+        background: $lightyellow-bg;
+    }
+
+    .rd-highlight-record {
+        border-color: $brand-danger;
+        background: color.adjust($brand-danger, $lightness: 38%);
+    }
+
+    .location-flag-emoji {
+        font-size: 15px;
+        margin-left: 4px;
+    }
+
+    // Your own result, same highlight the results list uses
+    .rd-my-result > td {
+        background-color: $lightyellow-bg;
+    }
+
+    // The whole row opens the result; the runner's name inside still goes to
+    // the member page.
+    .rd-clickable-row {
+        cursor: pointer;
+    }
+}
+
+// Achievements on the race page run to twenty-odd rows. Two columns on a
+// wide screen halve the height, which is the difference between the results
+// table being on screen and being a scroll away.
+.achievement-feed {
+    @media (min-width: 768px) {
+        .feed-list {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .feed-item {
+            flex: 0 0 50%;
+            max-width: 50%;
+
+            &:nth-child(odd) {
+                border-right: 1px solid #f1f3f5;
+            }
+
+            // With two per row the last pair, not just the last item, is what
+            // should lose its underline.
+            &:nth-last-child(-n + 2) {
+                border-bottom: none;
+            }
+        }
+
+        // An odd count leaves the final item alone on its row; without this it
+        // keeps a divider pointing at nothing.
+        .feed-item:last-child:nth-child(odd) {
+            border-right: none;
+        }
+    }
+}
+
+// Only on phones (a sort link the desktop header gives some other way)
+.pc-phone-only {
+    display: none;
+}
+
+// ---------- Race and series pages: the header (raceDetail.html, ng/pages/series) ----------
+@media #{$phone} {
+    .race-detail-page {
+        // Previous edition · the series · next edition: a line of its own
+        .rd-racemeta .rd-series-nav {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            width: 100%;
+            margin: 3px 0;
+
+            > .rd-series-step {
+                flex: 0 0 auto;
+                padding: 2px 8px;
+            }
+        }
+
+        // Podiums and the rest: chips that fill their rows
+        .rd-highlights {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .rd-highlight {
+            flex: 1 1 auto;
+            margin: 0;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            text-align: center;
+        }
+    }
+}

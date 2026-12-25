@@ -1,0 +1,118 @@
+@use 'sass:color';
+@use 'tokens' as *;
+
+.individual-results {
+    .ir-age {
+        color: $gray;
+    }
+
+    .resultlistrow.ir-row.ir-mine {
+        &:hover {
+            background-color: color.adjust(#fff8e1, $lightness: -3%);
+        }
+    }
+
+    .resultlistrow.ir-row.ir-highlight {
+        &:hover {
+            background-color: color.adjust($brand-success, $lightness: 38%);
+        }
+    }
+
+    .ir-clear {
+        font-size: 13px;
+    }
+
+    .ir-race small,
+    .ir-distance small {
+        margin-left: 4px;
+        color: $gray-light;
+    }
+
+    .ir-place small {
+        color: $gray-light;
+    }
+
+    .ir-flags {
+        font-size: 12px;
+        letter-spacing: 1px;
+    }
+
+    // Admins get a last column for the edit / delete menu
+    .ir-list-admin .ir-row {
+        grid-template-columns: var(--ir-num-w, 38px) 92px minmax(120px, 1.2fr) 40px minmax(160px, 1.8fr) 100px 74px 48px 56px 92px 62px 28px;
+    }
+
+    // Below 1200px the page is 970px wide (the list ~920px) and the columns
+    // above need ~1010px: tighter columns, gaps and type. Runner and race
+    // give up the most; their full text shows on hover when cut.
+    @media (max-width: ($screen-lg-min - 1)) {
+        .ir-list-admin .ir-row {
+            grid-template-columns: var(--ir-num-w, 38px) 80px minmax(90px, 1.2fr) 38px minmax(120px, 1.8fr) 84px 66px 50px 50px 78px 58px 26px;
+        }
+    }
+
+    .ir-admin-delete {
+        color: $brand-danger !important;
+    }
+}
+
+.active-filters-bar {
+    // "By result": the result arrived from (?highlight=), in the gold of its row
+    // Matches the highlighted row's green
+    .selected-item.selected-item-highlight {
+        background: color.adjust($brand-success, $lightness: 42%);
+        color: $gray-darker;
+        box-shadow: inset 0 0 0 1px $brand-success
+    }
+}
+
+// ---------- Individual Results (directives/individualResults.html) ----------
+@media #{$phone} {
+    .individual-results {
+        .resultlistrow.ir-row {
+            .ir-name {
+                order: 1;
+                flex: 1 1 calc(100% - 100px);
+                font-weight: 600;
+            }
+
+            .ir-race {
+                order: 3;
+                flex: 1 1 calc(100% - 80px);
+            }
+
+            .ir-place {
+                order: 4;
+                min-width: 62px;
+                margin-left: auto;
+                text-align: right;
+            }
+
+            .ir-age {
+                order: 7;
+
+                &:not(:empty)::before {
+                    content: "age ";
+                    color: $gray-light;
+                }
+            }
+
+            .ir-pace {
+                order: 8;
+            }
+
+            .ir-ag {
+                order: 9;
+            }
+
+            .ir-flags {
+                order: 10;
+            }
+
+            .ir-admin {
+                order: 11;
+                margin-left: auto;
+            }
+        }
+    }
+}

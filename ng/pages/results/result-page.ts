@@ -26,7 +26,8 @@ const PHOTOS = 6;
     selector: 'app-result-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Chart, DatePipe, DecimalPipe, MemberAvatar, NgTemplateOutlet, Ordinal, RaceIcons, ResultIcons, SiteLink, Tooltip],
-    templateUrl: './result-page.html'
+    templateUrl: './result-page.html',
+    styleUrl: './result-page.scss'
 })
 export class ResultPage {
     private readonly site = inject(SITE);

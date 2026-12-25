@@ -1,0 +1,15 @@
+.srf-already-list {
+    margin: 0 0 12px;
+    padding: 10px 14px 10px 30px;
+    background: #fff8e1;
+    border: 1px solid #f0d58a;
+    border-radius: 8px;
+
+    li + li {
+        margin-top: 4px;
+    }
+}
+
+.srf-already-fix {
+    margin: 0 0 8px;
+}

@@ -33,7 +33,8 @@ const yearOf = (date: string): number => new Date(date).getUTCFullYear();
     selector: 'app-race-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Chart, DatePipe, DecimalPipe, MemberAvatar, Ordinal, PhotoLinks, RaceIcons, ResultIcons, ResultNames, ResultPace, SiteLink, Tooltip, Track],
-    templateUrl: './race-page.html'
+    templateUrl: './race-page.html',
+    styleUrl: './race-page.scss'
 })
 export class RacePage {
     private readonly site = inject(SITE);

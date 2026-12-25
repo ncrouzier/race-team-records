@@ -70,7 +70,8 @@ const memberField = (member: Member | null) => new FormControl<Member | null>(me
     selector: 'app-result-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AutoFocus, ClubFlag, Digits, MemberSelect, PresetMenu, RaceFields, ReactiveFormsModule, RequestAbove, SearchSelect, SeriesPicker, SubmissionAbove],
-    templateUrl: './result-dialog.html'
+    templateUrl: './result-dialog.html',
+    styleUrl: './result-dialog.scss'
 })
 export class ResultDialog implements DialogContent<SavedResult>, OnInit {
     readonly from = input.required<ResultDraft>();

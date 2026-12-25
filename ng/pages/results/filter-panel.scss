@@ -1,0 +1,79 @@
+.filter-panel {
+    .filter-header {
+        .filter-controls {
+            display: flex;
+            gap: 8px
+        }
+    }
+
+    .filter-content {
+        .form-group {
+            margin-bottom: 0;
+        }
+
+        .filter-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px
+        }
+
+        // Date range styling
+        // Four to a row (date, distance, age grade, age), so everything in a
+        // range has to shrink to a quarter of the panel. The two dates stack,
+        // From over To, each the column's full width: side by side, a date
+        // no longer fits its box.
+        .date-range-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+
+            .date-input-group {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                min-width: 0;
+
+                .date-edge {
+                    flex: 0 0 34px;
+                    font-size: 12px;
+                    font-weight: 600;
+                    color: #333;
+                }
+            }
+        }
+
+        // Feedback message styling
+        .feedback-message {
+            font-size: 12px;
+            color: #28a745;
+            font-weight: 500;
+            animation: fadeInOut 1.5s ease-in-out;
+        }
+
+        @keyframes fadeInOut {
+            0% {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+
+            20% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            80% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+        }
+    }
+}

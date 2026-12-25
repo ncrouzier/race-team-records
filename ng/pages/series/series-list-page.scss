@@ -1,0 +1,52 @@
+@use 'tokens' as *;
+
+// =====================================
+// PUBLIC: RACE SERIES (ng/pages/series)
+// =====================================
+.individual-results.series-list {
+    // # | series | distance | years | editions | results; the count of series is
+    // in the pager line, so # only needs room for three digits
+    .sl-row {
+        grid-template-columns: 30px minmax(180px, 1fr) 130px 96px 80px 80px;
+    }
+
+    // Phones: rows become cards (Race Series list, in the Phones section)
+}
+
+// ---------- Race Series list (series.html; built on Individual Results) ----------
+@media #{$phone} {
+    .individual-results.series-list .resultlistrow.sl-row {
+        .sl-name {
+            order: 1;
+            flex: 1 1 100%;
+            font-weight: 600;
+        }
+
+        .ir-distance,
+        .ir-date,
+        .sl-editions,
+        .sl-results {
+            order: 2;
+            margin-left: 0;
+            font-size: 12px;
+            font-weight: 400;
+            color: $gray;
+            text-align: left;
+        }
+
+        .sl-editions::after {
+            content: " editions";
+        }
+
+        .sl-results::after {
+            content: " results";
+        }
+    }
+}
+
+@media #{$phone} {
+    // The series list's sort strip: no "#"
+    .individual-results.series-list .ir-head > span:first-child {
+        display: none;
+    }
+}

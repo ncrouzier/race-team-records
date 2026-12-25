@@ -1,8 +1,10 @@
 // Leaflet needs a real height on its container or the map renders blank
+@use 'tokens' as *;
+
 .weather-map-container {
     height: 220px;
     width: 100%;
     margin-top: 10px;
-    border: 1px solid #dee2e6;
+    border: 1px solid $line-grey;
     border-radius: 4px;
 }

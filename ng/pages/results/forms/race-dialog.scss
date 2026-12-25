@@ -4,7 +4,7 @@
     // "Edit race  Baltimore Marathon": the name beside the title, lighter
     .site-modal-title-name {
         margin-left: 6px;
-        color: #5b707a;
+        color: $slate-dark;
         font-weight: 400;
     }
 
@@ -16,7 +16,7 @@
     .achievement-item,
     .photo-link-item,
     .custom-option-item {
-        border-color: #d5e1e6;
+        border-color: $line;
         border-radius: 8px;
     }
 

@@ -1,133 +1,12 @@
-// Results, the race and result pages, their forms.
-// Only what several components draw: the rest is beside its component (docs/STYLE_GUIDE.md).
+// The race page, the result page, the series pages.
 @use 'tokens' as *;
 @use 'mixins' as *;
-
-.race-edit-modal-class .section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    // padding-bottom: 10px;
-    // border-bottom: 2px solid rgba(0, 0, 0, 0.1);
-
-    h4 {
-        margin: 0;
-        font-size: 18px;
-        font-weight: 600;
-        color: #2c3e50;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-
-        i {
-            color: #3498db;
-            font-size: 14px;
-        }
-    }
-
-    &.collapsible {
-        cursor: pointer;
-        transition: background-color 0.2s ease;
-
-        &:hover {
-            background-color: rgba(52, 152, 219, 0.05);
-            border-radius: 6px;
-            padding: 10px;
-            margin: -10px -10px 10px -10px;
-        }
-    }
-}
-
-.resultlistrow.expanded .race-photos-inherit a,
-.resultlistrow.expanded .race-photos-inherit a:hover {
-    color: white;
-}
-
-.resultlistrow.expanded .race-photos-inherit .dropdown-menu {
-    background-color: #006687;
-    border-color: rgba(255, 255, 255, 0.2);
-}
-
-.resultlistrow.expanded .race-photos-inherit .dropdown-menu>li>a {
-    color: white;
-}
-
-.resultlistrow.expanded .race-photos-inherit .dropdown-menu>li>a:hover {
-    background-color: rgba(255, 255, 255, 0.15);
-    color: white;
-}
-
-.race-edit-modal-class .custom-options-section {
-    margin-top: 30px;
-    padding: 20px;
-    background: rgba(240, 248, 255, 0.5);
-    border-radius: 8px;
-    border: 1px solid rgba(0, 0, 0, 0.1);
-}
-
-// =====================================
-// MODERN FILTER PANEL STYLES
-// =====================================
-
-.filter-panel {
-    .filter-content {
-        .distance-slider-container {
-            .nouislider-container {
-                .range-slider {
-                    .noUi-connects {
-                        background: #e9ecef;
-                        border-radius: 4px;
-                    }
-
-                    .noUi-connect {
-                        background: #006687;
-                    }
-
-                    .noUi-handle {
-                        width: 24px;
-                        height: 24px;
-                        border-radius: 50%;
-                        background: #006687;
-                        border: 3px solid white;
-                        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-                        cursor: pointer;
-                        transition: all 0.2s ease;
-
-                        &:hover {
-                            transform: scale(1.1);
-                            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-                        }
-
-                        &:active {
-                            transform: scale(1.05);
-                        }
-
-                        &::before,
-                        &::after {
-                            display: none;
-                        }
-                    }
-
-                    .noUi-handle:first-child {
-                        background: #4fc3f7;
-                    }
-
-                    .noUi-handle:last-child {
-                        background: #006687;
-                    }
-                }
-            }
-        }
-    }
-}
 
 // =====================================
 // SINGLE RESULT PAGE ==================
 // =====================================
 // One runner's performance in one race, reachable
 // at /results/:resultId from the runner's name in the results list.
-
 .result-detail-page {
     padding-bottom: 30px;
 
@@ -398,7 +277,6 @@
 // One race and every team result in it, at
 // /races/:raceId. Replaces the old race details modal, and deliberately
 // shares the .rd-* language of the single result page.
-
 .race-detail-page {
     // The header, hero and panel chrome are identical to the result page;
     // reusing the rules keeps the two pages looking like one feature.
@@ -465,86 +343,6 @@
     }
 }
 
-.results-advanced-toggle {
-    border: none;
-    background: linear-gradient(135deg, $brand-primary-dark 0%, #005a73 100%);
-    font-weight: 500;
-
-    .results-advanced-count {
-        margin-left: 4px;
-        padding: 0 6px;
-        border-radius: 8px;
-        background: #fff;
-        color: $brand-primary-dark;
-        font-size: 11px;
-        font-weight: 700;
-    }
-}
-
-// Lifted out of .filter-panel .filter-content, unchanged apart from sitting on
-// the page rather than at the foot of the panel
-.active-filters-bar {
-    margin: -2px 0 10px;
-    text-align: left;
-
-    // Selected items styling
-    .selected-items {
-        margin-top: 3px;
-
-        .selected-item {
-            display: inline-block;
-            background: #006687;
-            color: white;
-            padding: 3px 6px;
-            margin: 1px;
-            border-radius: 3px;
-            font-size: 11px;
-
-            .fa-times {
-                color: white;
-                opacity: 0.8;
-                margin-left: 4px;
-                cursor: pointer;
-
-                &:hover {
-                    opacity: 1;
-                }
-            }
-        }
-    }
-
-    .active-filters {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 4px 8px;
-
-        .active-filters-label {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12px;
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 5px;
-
-            i {
-                color: #006687;
-            }
-        }
-
-        .filter-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-    }
-
-    .active-filters-label {
-        margin-bottom: 0;
-    }
-}
-
 // Race, race series and individual result pages: same card titles, square
 // toggles and framed tables as the member / stats / results pages
 .jumbotron.race-detail-page,
@@ -581,7 +379,14 @@
             border-radius: 4px !important;
             padding: 5px 12px;
             letter-spacing: 0;
-            text-transform: none
+            text-transform: none;
+
+            &.active,
+            &.active:hover {
+                background: $brand-primary;
+                border-color: $brand-primary;
+                color: #fff;
+            }
         }
     }
 
@@ -611,28 +416,9 @@
                 text-transform: uppercase;
             }
         }
-    }
-}
 
-@media #{$phone} {
-    .race-list-row {
-        > div {
-            width: auto;
-            padding: 0;
-            text-align: left !important;
-        }
-    }
-}
-
-// ---------- Race form ----------
-@media #{$phone} {
-    // "Achievements (0)" and its Add button: wrap rather than squeeze
-    .race-edit-modal-class .section-header {
-        flex-wrap: wrap;
-        gap: 6px;
-
-        h4 {
-            font-size: 18px;
+        > tbody > tr > td {
+            border-top: 1px solid $line-light;
         }
     }
 }

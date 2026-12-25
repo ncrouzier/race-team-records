@@ -114,7 +114,7 @@
         table-layout: fixed;
         // Force fixed table layout
         .table-header {
-            border-bottom: 2px solid #dee2e6;
+            border-bottom: 2px solid $line-grey;
 
             th {
                 border-right: none;
@@ -129,7 +129,7 @@
                 &.rank-column {
                     text-align: center;
 
-                    @media (min-width: 768px) {
+                    @media #{$above-phone} {
                         width: 35px !important;
                         max-width: 35px !important;
                         min-width: 35px !important;
@@ -137,7 +137,7 @@
                 }
 
                 &.member-column {
-                    @media (min-width: 768px) {
+                    @media #{$above-phone} {
                         width: 40% !important;
                         max-width: 40% !important;
                     }
@@ -146,7 +146,7 @@
                 &.age-column {
                     text-align: center;
 
-                    @media (min-width: 768px) {
+                    @media #{$above-phone} {
                         width: 15% !important;
                         max-width: 15% !important;
                     }
@@ -155,7 +155,7 @@
                 &.races-column {
                     text-align: center;
 
-                    @media (min-width: 768px) {
+                    @media #{$above-phone} {
                         width: 15% !important;
                         max-width: 15% !important;
                     }
@@ -164,7 +164,7 @@
                 &.agegrade-column {
                     text-align: center;
 
-                    @media (min-width: 768px) {
+                    @media #{$above-phone} {
                         width: 20% !important;
                         max-width: 20% !important;
                     }
@@ -174,7 +174,7 @@
 
         .member-row {
             &:hover {
-                background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%);
+                background: linear-gradient(135deg, $bg-light 0%, #e3f2fd 100%);
                 transform: translateX(2px);
                 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
             }
@@ -230,7 +230,7 @@
                 }
 
                 &.member-cell {
-                    @media (min-width: 768px) {
+                    @media #{$above-phone} {
                         width: 40% !important;
                         max-width: 40% !important;
                     }
@@ -244,7 +244,7 @@
                         text-overflow: ellipsis;
                         display: block;
 
-                        @media (min-width: 768px) {
+                        @media #{$above-phone} {
                             white-space: nowrap;
                             overflow: hidden;
                         }
@@ -263,7 +263,7 @@
                 &.age-cell {
                     text-align: center;
 
-                    @media (min-width: 768px) {
+                    @media #{$above-phone} {
                         width: 15% !important;
                         max-width: 15% !important;
                     }
@@ -278,7 +278,7 @@
                 &.races-cell {
                     text-align: center;
 
-                    @media (min-width: 768px) {
+                    @media #{$above-phone} {
                         width: 15% !important;
                         max-width: 15% !important;
                     }
@@ -293,7 +293,7 @@
                 &.agegrade-cell {
                     text-align: center;
 
-                    @media (min-width: 768px) {
+                    @media #{$above-phone} {
                         width: 20% !important;
                         max-width: 20% !important;
                     }

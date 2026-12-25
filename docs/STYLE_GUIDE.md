@@ -13,14 +13,20 @@ The styles are Sass. What only one component draws is in a file beside it
 |---|---|
 | `bootstrap.scss` | Bootstrap 5: its settings, and the parts of it the site uses |
 | `theme.scss` | The site's look on Bootstrap where it has no setting for it; the site's own tables |
-| `_tokens.scss` | Colours, sizes, `$phone` |
+| `_tokens.scss` | Colours, sizes, `$phone` and `$above-phone` |
 | `_mixins.scss` | Looks several pages share (buttons, cards, tabs, labels...) |
 | `site.scss` | The list of the files below, in the order they are read |
-| `_base.scss`, `_shared.scss` | The page itself; cards, tables, tags, tabs and chips used all over |
-| `_frame.scss`, `_dialogs.scss` | The banner, menus and footer; the window of every dialog |
-| `_members.scss`, `_results.scss`, `_records.scss`, `_stats.scss`, `_tools.scss`, `_submit.scss`, `_admin.scss` | What several components of these pages draw, or what no component's file can reach |
-| `_overrides.scss` | Rules as heavy as some above that must win over them: always last. Add here only for that |
+| `_page.scss`, `_helpers.scss` | The page and the box around its content; one-class helpers (`.nowrap`, `.bold`, `.is-hidden`...) |
+| `_buttons`, `_tags`, `_avatar`, `_cards`, `_tables`, `_tabs`, `_forms`, `_select`, `_tooltips` | One look each, wherever it is used. `_tables` has the phone cards (`pc-table`), `_forms` the filter rows, `_select` the searchable lists |
+| `_result-colors`, `_results-lists`, `_results-filters` | Colours of a surface or an age grade; every list of results; the search bar and filters above them |
+| `_frame`, `_dialogs` | Birthdays and notices; the window of every dialog, and what several forms share in it |
+| `_members`, `_account`, `_race-pages`, `_records`, `_stats`, `_tools`, `_submit`, `_admin` | What several components of these pages draw, or what no component's file can reach |
 | `vendor/` | The searchable lists, as plain CSS: do not add to it |
+
+**Where does a rule go?** Drawn by one component: its own file. A look used in several places
+(a button, a tag, a table): the file of that look. One area's pages: the area's file. The looks
+are read before the areas, so an area can change a look with a selector as heavy as the look's
+own. A rule and its phone version stay in the same file.
 
 `ng build` makes one `public/dist/ng/styles.css` of them, in the order of `styles` in
 `angular.json`; `npm run dev` rebuilds it on a change (reload the page). Nothing built is
@@ -93,11 +99,18 @@ declaration after a nested `@media` would win over it.
 | Titles, active text, dark accents | `$brand-primary-dark` (#006687) |
 | Accents, underlines, icons, selected buttons | `$brand-primary` (#008cba) |
 | Light tint: table headers, tiles, hover rows | `$brand-primary-very-light` (#F7FBFC) |
-| Body text | `#333` |
-| Muted text (subtitles, dates, inactive tabs) | `#5b707a` / `#6b7f88` |
-| Card / table frame | `#d5e1e6` |
-| Row dividers | `#edf1f3` |
-| Page background | the existing grey-blue jumbotron — leave it |
+| Body text | `$gray-dark` (#333) |
+| Muted text (subtitles, dates, inactive tabs) | `$slate-dark` (#5b707a) / `$slate` (#6b7f88) |
+| Labels before a value on phones, icons at rest | `$slate-light` (#8aa0aa) |
+| Card / table frame | `$line` (#d5e1e6) |
+| Row dividers | `$line-light` (#edf1f3) |
+| Button and chip frame | `$line-dark` (#c8dbe4) |
+| Your own row, something to look at | `$highlight-bg` (#fff8e1), `$highlight-edge` (#f0ad4e) |
+| Tinted boxes and tags | `$success-bg` / `-edge` / `-text`, `$warning-edge` / `-text`, `$danger-bg` |
+| Page background | `$page-bg` (#d3dfe4), the grey-blue jumbotron — leave it |
+
+Use the name, not the number: `_tokens.scss` has them all. A colour only one component uses is
+named at the top of its own file (`race-calendar-panel.scss`).
 
 Keep existing data colors as they are (member 1 / member 2 colors on
 head-to-head, podium gold/silver/bronze rows, the pace-adjustment heat grid,
@@ -161,7 +174,7 @@ color: $brand-primary;
 Page-level navigation (member tabs, stats tabs, Race / Individual / Series
 switch, By Age / By Year, Calculate / All standards) is a **menu**, not buttons:
 
-- plain text (with icon), `font-weight: 600`, `color: #5b707a`;
+- plain text (with icon), `font-weight: 600`, `color: $slate-dark`;
 - thin line under the whole row: `border-bottom: 1px solid rgba($brand-primary, 0.25)`;
 - current item: `color: $brand-primary-dark` + `border-bottom: 3px solid $brand-primary`;
 - hover: dark text + `rgba($brand-primary, 0.35)` underline;
@@ -176,7 +189,7 @@ In Sass use the shared mixins: `@include site-menu-tabs-row` on the row,
 All buttons and toggle groups use the existing `.mcrrc-btn` look
 (`@include mcrrc-btn-look` mixin):
 
-- white, 1px `#c8dbe4` border, **4px radius** (not pills), light shadow,
+- white, 1px `$line-dark` border, **4px radius** (not pills), light shadow,
   blue bold text;
 - selected / on: `.is-on` (or `.active`) → filled `$brand-primary`, white text;
 - toggle groups: separate buttons with a 4px gap, not a fused segmented bar;
@@ -206,7 +219,7 @@ Plain `<select>` / inputs: `border-radius: 8px`.
 Tables sit **inside** a card, framed:
 
 ```scss
-border: 1px solid #d5e1e6;
+border: 1px solid $line;
 border-radius: 8px;
 border-collapse: separate; border-spacing: 0;
 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
@@ -214,7 +227,7 @@ box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 
 - header row: `$brand-primary-very-light` band, labels in the small blue/dark
   all-caps style, `border-bottom: 2px solid $brand-primary`;
-- rows: `border-top: 1px solid #edf1f3`, hover tint `$brand-primary-very-light`,
+- rows: `border-top: 1px solid $line-light`, hover tint `$brand-primary-very-light`,
   text `#333`; no zebra stripes;
 - reusable class: `.member-table`.
 - Existing results lists (`.results-list` on the bio page, race results,
@@ -270,9 +283,8 @@ Desktop (768px and up) is the reference design and must not change. Phones
 (under 768px) get their own rules, after the desktop's in the same file,
 under `@media #{$phone}` (767px and less).
 
-- `$screen-sm-min` is **2px** in `_tokens.scss`, so
-  `@media (min-width: $screen-sm-min)` (and `$screen-xs-max`, 1px) do
-  nothing — use `$phone` for phone rules.
+- Phone rules: `@media #{$phone}`. What only a computer gets: `@media #{$above-phone}`. Do not
+  type 767px or 768px.
 - On desktop `.container` keeps `min-width: 992px`. On phones the global
   rules lift it, and `col-sm-*` columns stack one per row (a column that also
   has `col-xs-N` keeps that width). `.table-responsive` scrolls sideways.

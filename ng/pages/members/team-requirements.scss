@@ -1,4 +1,6 @@
 // Team Requirement Bar Styles
+@use 'tokens' as *;
+
 .team-requirement-bar {
     display: block;
     min-width: 120px;
@@ -13,7 +15,7 @@
         .progress-track {
             flex: 1;
             height: 8px;
-            background: #e9ecef;
+            background: $bg-grey;
             border-radius: 4px;
             overflow: hidden;
             box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);

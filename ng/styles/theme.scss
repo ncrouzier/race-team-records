@@ -29,7 +29,7 @@ h6 {
     small {
         font-weight: normal;
         line-height: 1;
-        color: #999;
+        color: $gray-light;
     }
 }
 
@@ -78,7 +78,7 @@ pre {
     padding: 10px;
     margin-bottom: 10.5px;
     font-size: 14px;
-    color: #333;
+    color: $gray-dark;
     word-break: break-all;
     background-color: #f5f5f5;
     border: 1px solid #ccc;
@@ -520,11 +520,11 @@ input[type='checkbox'] {
 }
 
 .btn-secondary {
-    @include btn-colors(#333, #ccc, #cecece, #adadad, #8c8c8c, #bcbcbc);
+    @include btn-colors($gray-dark, #ccc, #cecece, #adadad, #8c8c8c, #bcbcbc);
 }
 
 .btn-primary {
-    @include btn-colors(#fff, #0079a1, #006687, #004b63, #001921);
+    @include btn-colors(#fff, #0079a1, $brand-primary-dark, #004b63, #001921);
 }
 
 .btn-success {
@@ -748,7 +748,7 @@ a.dropdown-toggle {
     margin: 21px 0;
     font-size: 12px;
     font-weight: 300;
-    color: #999;
+    color: $gray-light;
 }
 
 .page-item {
@@ -817,7 +817,7 @@ a.dropdown-toggle {
 .tooltip-inner {
     padding: 3px 8px;
     color: #fff;
-    background-color: #333;
+    background-color: $gray-dark;
 }
 
 .tooltip-arrow {
@@ -831,7 +831,7 @@ a.dropdown-toggle {
         left: 50%;
         margin-left: -5px;
         border-bottom: 0;
-        border-top-color: #333;
+        border-top-color: $gray-dark;
     }
 
     .right > & {
@@ -839,7 +839,7 @@ a.dropdown-toggle {
         left: 0;
         margin-top: -5px;
         border-left: 0;
-        border-right-color: #333;
+        border-right-color: $gray-dark;
     }
 
     .bottom > & {
@@ -847,7 +847,7 @@ a.dropdown-toggle {
         left: 50%;
         margin-left: -5px;
         border-top: 0;
-        border-bottom-color: #333;
+        border-bottom-color: $gray-dark;
     }
 
     .left > & {
@@ -855,7 +855,7 @@ a.dropdown-toggle {
         right: 0;
         margin-top: -5px;
         border-right: 0;
-        border-left-color: #333;
+        border-left-color: $gray-dark;
     }
 }
 
@@ -867,7 +867,7 @@ a.dropdown-toggle {
 }
 
 .text-bg-secondary {
-    color: #333 !important;
+    color: $gray-dark !important;
 }
 
 .list-group {

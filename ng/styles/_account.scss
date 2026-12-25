@@ -1,0 +1,97 @@
+// Log in, sign up, passwords, profile.
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// Tinted alerts for the account pages: the theme's solid red / green
+// boxes make a link inside them unreadable
+.jumbotron.auth-page,
+.jumbotron.account-page {
+    .alert {
+        border-radius: 8px;
+        font-size: 14px;
+        text-shadow: none;
+
+        a {
+            font-weight: 600;
+            text-decoration: underline;
+            color: inherit;
+        }
+    }
+
+    .alert-danger {
+        background: $danger-bg;
+        border: 1px solid #f2c2bb;
+        color: #a33a2c;
+    }
+
+    .alert-success {
+        background: $success-bg;
+        border: 1px solid $success-edge;
+        color: $success-text;
+    }
+}
+
+// Log in, sign up, forgot / reset password, email login link: one centred
+// card on the grey page background
+.jumbotron.auth-page {
+    // (on a phone, as every page)
+    @media #{$above-phone} {
+        padding: 40px 16px 48px;
+    }
+
+    .auth-card {
+        max-width: 440px;
+        margin: 0 auto;
+        padding: 28px 32px 24px;
+        text-align: left;
+    }
+
+    .auth-title {
+        display: inline-block;
+        margin: 0 0 8px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid $brand-primary;
+        font-size: 26px;
+        font-weight: 700;
+        color: $brand-primary-dark;
+    }
+
+    // The jumbotron enlarges every <p>
+    p {
+        font-size: 14px;
+    }
+
+    .auth-subtitle {
+        margin-bottom: 18px;
+        color: $slate;
+    }
+
+    label {
+        @include site-label;
+    }
+
+    .form-control {
+        height: 40px;
+        border-radius: 8px;
+        font-size: 15px;
+    }
+
+    .form-text {
+        font-size: 12px;
+    }
+
+    .auth-submit {
+        width: 100%;
+        height: 42px;
+        margin-top: 6px;
+        font-size: 15px;
+    }
+
+    .auth-footer {
+        margin: 20px 0 0;
+        padding-top: 14px;
+        border-top: 1px solid $line-light;
+        text-align: center;
+        color: $slate-dark;
+    }
+}

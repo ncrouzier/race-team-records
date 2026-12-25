@@ -168,7 +168,7 @@
     }
 }
 
-@media (max-width: 767px) {
+@media #{$phone} {
     .ms-panel .ms-row {
         display: block;
     }

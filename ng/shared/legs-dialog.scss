@@ -141,7 +141,7 @@
     background-color: rgba(0, 0, 0, 0.02) !important;
 
     .transition-badge {
-        background: #6c757d;
+        background: $text-muted;
         color: white;
         font-size: 11px;
         padding: 4px 8px;
@@ -158,8 +158,8 @@
     margin-top: 20px;
 
     .comments-panel {
-        background: #f8f9fa;
-        border: 1px solid #e9ecef;
+        background: $bg-light;
+        border: 1px solid $bg-grey;
         border-radius: 8px;
         padding: 15px;
 
@@ -171,13 +171,13 @@
 
             i {
                 margin-right: 6px;
-                color: #6c757d;
+                color: $text-muted;
             }
         }
 
         .comment-text {
             font-style: italic;
-            color: #6c757d;
+            color: $text-muted;
             line-height: 1.4;
         }
     }
@@ -188,8 +188,8 @@
         width: 100%;
 
         .modern-results-header {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            border-bottom: 2px solid #dee2e6;
+            background: linear-gradient(135deg, $bg-light 0%, $bg-grey 100%);
+            border-bottom: 2px solid $line-grey;
             width: 100%;
 
             .header-row {
@@ -249,12 +249,12 @@
         .results-list {
             .modern-result-row {
                 background: white;
-                border-bottom: 1px solid #e9ecef;
+                border-bottom: 1px solid $bg-grey;
                 transition: all 0.2s ease;
                 cursor: pointer;
 
                 &:hover {
-                    background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%);
+                    background: linear-gradient(135deg, $bg-light 0%, #e3f2fd 100%);
                     transform: translateX(2px);
                     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
                 }
@@ -316,7 +316,7 @@
 // Modern Modal Footer
 .modern-modal-footer {
     background: white;
-    border-top: 1px solid #e9ecef;
+    border-top: 1px solid $bg-grey;
     padding: 20px 30px;
 
     .footer-actions {
@@ -335,7 +335,7 @@
             border: none;
 
             &.btn-secondary {
-                background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+                background: linear-gradient(135deg, $text-muted 0%, #5a6268 100%);
                 color: white;
 
                 &:hover {

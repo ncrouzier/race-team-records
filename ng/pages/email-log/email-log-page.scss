@@ -2,7 +2,7 @@
 
 .site-filters-tail {
     .site-search {
-        @media (min-width: 768px) {
+        @media #{$above-phone} {
             min-width: 140px;
         }
     }
@@ -50,7 +50,7 @@ label.site-filters-check {
 // pager, a row per email; the email itself opens in .email-log-modal
 .jumbotron.email-log-page {
     .email-log-intro {
-        color: #5b707a;
+        color: $slate-dark;
         font-size: 14px;
         margin: -4px 0 12px;
     }
@@ -71,16 +71,16 @@ label.site-filters-check {
         .email-log-date {
             width: 150px;
             white-space: nowrap;
-            color: #5b707a;
+            color: $slate-dark;
         }
 
         .email-log-subject {
-            color: #333;
+            color: $gray-dark;
             font-weight: 600;
         }
 
         .email-log-type-label {
-            color: #6b7f88;
+            color: $slate;
             font-size: 12px;
         }
 

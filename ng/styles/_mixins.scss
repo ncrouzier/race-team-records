@@ -16,7 +16,7 @@
     font-weight: 600;
     color: $brand-primary;
     background: #fff;
-    border: 1px solid #c8dbe4;
+    border: 1px solid $line-dark;
     border-radius: 4px;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -66,18 +66,10 @@
     color: $brand-primary;
 }
 
-@mixin site-label-important {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: $brand-primary !important;
-}
-
 // A <table> framed like the rest of the site: thin border, rounded
 // corners, soft shadow, proper spacing for the rounded corners to show.
 @mixin site-table-frame {
-    border: 1px solid #d5e1e6;
+    border: 1px solid $line;
     border-radius: 8px;
     border-collapse: separate;
     border-spacing: 0;
@@ -88,7 +80,7 @@
 // wrapper...) — no border-collapse/spacing, since those only apply to
 // tables.
 @mixin site-framed-box {
-    border: 1px solid #d5e1e6;
+    border: 1px solid $line;
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
@@ -106,7 +98,7 @@
 
         &.crf-chip-ghost {
             background: #fff;
-            border-color: #c8dbe4;
+            border-color: $line-dark;
             color: $brand-primary;
 
             &:hover {
@@ -142,7 +134,7 @@
     border-bottom: 3px solid transparent;
     border-radius: 0;
     background: transparent;
-    color: #5b707a;
+    color: $slate-dark;
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
@@ -191,7 +183,7 @@
 
     .modal-footer {
         padding: 14px 24px;
-        border-top: 1px solid #edf1f3;
+        border-top: 1px solid $line-light;
         background: #fff;
     }
 }
@@ -287,36 +279,6 @@
             }
         }
     }
-}
-
-@mixin goldhover {
-    background: $gold;
-    background: -moz-linear-gradient(left, $gold 0%, $brand-primary-very-light 95%);
-    background: -webkit-gradient(linear, left top, right top, color-stop(0%, $gold), color-stop(95%, $brand-primary-very-light));
-    background: -webkit-linear-gradient(left, $gold 0%, $brand-primary-very-light 95);
-    background: -o-linear-gradient(left, $gold 0%, $brand-primary-very-light 95);
-    background: -ms-linear-gradient(left, $gold 0%, $brand-primary-very-light 95);
-    background: linear-gradient(to right, $gold 0%, $brand-primary-very-light 95);
-}
-
-@mixin silverhover {
-    background: $silver;
-    background: -moz-linear-gradient(left, $silver 0%, $brand-primary-very-light 75%);
-    background: -webkit-gradient(linear, left top, right top, color-stop(0%, $silver), color-stop(75%, $brand-primary-very-light));
-    background: -webkit-linear-gradient(left, $silver 0%, $brand-primary-very-light 75);
-    background: -o-linear-gradient(left, $silver 0%, $brand-primary-very-light 75);
-    background: -ms-linear-gradient(left, $silver 0%, $brand-primary-very-light 75);
-    background: linear-gradient(to right, $silver 0%, $brand-primary-very-light 75);
-}
-
-@mixin bronzehover {
-    background: $bronze;
-    background: -moz-linear-gradient(left, $bronze 0%, $brand-primary-very-light 55%);
-    background: -webkit-gradient(linear, left top, right top, color-stop(0%, $bronze), color-stop(55%, $brand-primary-very-light));
-    background: -webkit-linear-gradient(left, $bronze 0%, $brand-primary-very-light 55);
-    background: -o-linear-gradient(left, $bronze 0%, $brand-primary-very-light 55);
-    background: -ms-linear-gradient(left, $bronze 0%, $brand-primary-very-light 55);
-    background: linear-gradient(to right, $bronze 0%, $brand-primary-very-light 55);
 }
 
 // Race Types (admin): title card with tiles, framed table, surfaces card

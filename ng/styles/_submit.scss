@@ -1,11 +1,27 @@
 // Submit result, Submit volunteer.
-// Only what several components draw: the rest is beside its component (docs/STYLE_GUIDE.md).
 @use 'tokens' as *;
 @use 'mixins' as *;
 
+// ============================================================
+// Submission pages: members report a result or a volunteer job
+// (ng/pages/submit,
+// ng/pages/submit/runner-picker.ts). Filled in on a phone after a race,
+// so unlike the rest of the site they work at phone width.
+// ============================================================
+
+// On a phone the page fits the screen like every other page (the Phones
+// section at the end); above that, the form keeps its own width
+.container:has(.submit-page) {
+    min-width: 0;
+}
+
 .jumbotron.submit-page {
-    padding-bottom: 30px;
-    color: #333;
+    color: $gray-dark;
+
+    // (on a phone, as every page)
+    @media #{$above-phone} {
+        padding-bottom: 30px;
+    }
 
     .srf-wrap {
         max-width: 700px;
@@ -20,7 +36,7 @@
 
     .srf-subtitle {
         margin: 10px 0 0;
-        color: #6b7f88;
+        color: $slate;
         font-size: 14px;
     }
 
@@ -40,7 +56,7 @@
 
     .srf-section {
         padding: 20px 24px;
-        border-top: 1px solid #edf1f3;
+        border-top: 1px solid $line-light;
 
         &:first-child {
             border-top: 0;
@@ -81,7 +97,7 @@
     .form-text {
         margin: 5px 0 0;
         font-size: 12px;
-        color: #6b7f88;
+        color: $slate;
     }
 
     .srf-field-error {
@@ -126,7 +142,7 @@
         padding: 4px;
         list-style: none;
         background: #fff;
-        border: 1px solid #d5e1e6;
+        border: 1px solid $line;
         border-radius: 10px;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
         max-height: 290px;
@@ -139,7 +155,7 @@
             padding: 8px 12px;
             border-radius: 6px;
             cursor: pointer;
-            color: #333;
+            color: $gray-dark;
 
             &.is-active {
                 background: $brand-primary-very-light;
@@ -158,7 +174,7 @@
     .srf-picker-empty {
         margin-top: 5px;
         font-size: 13px;
-        color: #6b7f88;
+        color: $slate;
     }
 
     // Date: the picker, and Today beside it
@@ -194,8 +210,8 @@
     }
 
     .srf-note-warn {
-        background: #fff8e1;
-        border: 1px solid #f0d58a;
+        background: $highlight-bg;
+        border: 1px solid $warning-edge;
 
         > .fa {
             color: #b06a12;
@@ -244,10 +260,7 @@
         margin-top: 18px;
     }
 
-    @media (max-width: 767px) {
-        padding-left: 10px;
-        padding-right: 10px;
-
+    @media #{$phone} {
         .srf-section {
             padding: 18px 16px;
         }
@@ -266,22 +279,4 @@
             font-size: 16px;
         }
     }
-}
-
-.srf-already-icon {
-    color: #b06a12;
-    margin-right: 4px;
-}
-
-// Not on the team that day (the submit forms' confirmations)
-.srf-offteam {
-    margin: 0 0 12px;
-    padding: 10px 14px;
-    background: #fff8e1;
-    border: 1px solid #f0d58a;
-    border-radius: 8px;
-}
-
-.srf-already-question {
-    margin: 0;
 }

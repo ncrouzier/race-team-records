@@ -21,8 +21,8 @@
 
 .banner-missing-name {
     &.is-disabled-only {
-        background: #fff8e1;
-        color: #8a6100;
+        background: $highlight-bg;
+        color: $warning-text;
     }
 }
 
@@ -39,7 +39,7 @@
         width: 28px;
         height: 24px;
         padding: 1px;
-        border: 1px solid #c8dbe4;
+        border: 1px solid $line-dark;
         border-radius: 4px;
         cursor: pointer;
     }
@@ -78,7 +78,7 @@
         align-items: center;
         gap: 10px;
         margin: 12px 0 16px;
-        color: #6b7f88;
+        color: $slate;
         font-size: 14px;
     }
 
@@ -120,7 +120,7 @@
             left: 11px;
             top: 50%;
             transform: translateY(-50%);
-            color: #999;
+            color: $gray-light;
         }
     }
 
@@ -148,7 +148,7 @@
 
     .banner-search-count {
         font-size: 12px;
-        color: #5b707a;
+        color: $slate-dark;
         white-space: nowrap;
     }
 
@@ -308,8 +308,8 @@
         margin-top: 6px;
         padding: 5px 8px;
         border-radius: 6px;
-        background: #fff8e1;
-        color: #8a6100;
+        background: $highlight-bg;
+        color: $warning-text;
         font-size: 12px;
     }
 
@@ -331,7 +331,7 @@
         // a row that doesn't fit wraps (delete and save stay right-aligned)
         gap: 6px;
         padding: 8px 12px;
-        border-top: 1px solid #edf1f3;
+        border-top: 1px solid $line-light;
         background: $brand-primary-very-light;
 
         .crf-chip {
@@ -363,7 +363,7 @@
     }
 
     .banner-rename-ext {
-        color: #6b7f88;
+        color: $slate;
         font-size: 12px;
     }
 

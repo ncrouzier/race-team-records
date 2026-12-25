@@ -2,6 +2,11 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
+$mr-team: $brand-primary;
+$mr-masters: #d0701f;
+$mr-age: #7b5ea7;
+$mr-relay: #5f7686;
+
 .member-records-loading {
     padding: 40px 0;
 }
@@ -534,7 +539,7 @@ tr.member-records-group > td {
     }
 }
 
-@media (min-width: 768px) {
+@media #{$above-phone} {
     .member-records-allheld {
         display: none;
     }

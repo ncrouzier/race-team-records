@@ -1,6 +1,17 @@
 @use 'sass:color';
 @use 'tokens' as *;
 
+$gray-darkish: color.adjust(#000, $lightness: 35%);
+$cal-blank: #e9edf0;
+$cal-l1: color.adjust($brand-primary, $lightness: 52%);
+$cal-l2: color.adjust($brand-primary, $lightness: 45%);
+$cal-l3: color.adjust($brand-primary, $lightness: 38%);
+$cal-l4: color.adjust($brand-primary, $lightness: 30%);
+$cal-l5: color.adjust($brand-primary, $lightness: 22%);
+$cal-l6: color.adjust($brand-primary, $lightness: 14%);
+$cal-l7: color.adjust($brand-primary, $lightness: 6%);
+$cal-l8: color.adjust($brand-primary, $lightness: -8%);
+
 .cal-cell {
     width: 20px;
     height: 20px;

@@ -1,31 +1,6 @@
-// Member pages, home, account, year in review.
-// Only what several components draw: the rest is beside its component (docs/STYLE_GUIDE.md).
+// Member pages, home, year in review.
 @use 'tokens' as *;
 @use 'mixins' as *;
-
-.detailscontainer {
-    padding-left: 5px;
-    padding-bottom: 5px;
-    padding-right: 5px;
-    background-color: #EBF0F3;
-    height: 100%;
-    -webkit-border-radius: 4px;
-    -moz-border-radius: 4px;
-    border-radius: 0 0 4px 4px;
-}
-
-.show-more-toggle {
-    display: block;
-    margin: 8px auto 0;
-    padding: 4px 14px;
-    font-weight: 600;
-    color: $brand-primary;
-
-    .fa {
-        margin-left: 4px;
-        font-size: 0.85em;
-    }
-}
 
 // Member pages: name, category chips and membership dates
 .member-page-header {
@@ -33,16 +8,12 @@
     margin: 6px 0 16px
 }
 
-// Edit Bio / Edit Photo: outlined pills matching the page switcher
-.member-edit-btn {
-    @include mcrrc-btn-look;
-}
-
 .member-results-card {
     .pagination {
         margin: 6px 0 0;
     }
 }
+
 .member-navigation-buttons .btn-group {
     > .btn {
         float: none;
@@ -51,13 +22,14 @@
         border-bottom: 3px solid transparent;
         border-radius: 0 !important;
         background: transparent;
-        color: #5b707a;
+        color: $slate-dark;
         font-weight: 600;
         padding: 10px 16px 9px;
         box-shadow: none;
         transition: color 0.15s, border-color 0.15s
     }
 }
+
 .member-bio {
     .bold {
         display: block;
@@ -81,37 +53,11 @@
     }
 }
 
-.ranking-tooltip {
-    &-cat {
-        font-size: 1.3em;
-        font-weight: bold;
-    }
-
-    &-rank {
-        font-size: 1.3em;
-        color: #FF8300;
-
-        >.ordinal_suffix {
-            font-style: italic;
-            vertical-align: super;
-            font-size: 0.6em;
-        }
-    }
-}
-
-.daterangecol {
-    > .input-group > .input-group:first-child > .btn.btn-secondary,
-    > .input-group > .input-group:last-child > input.form-control {
-        border-radius: 2px;
-    }
-}
-
 .activePbTab .nav>li>.nav-link {
     padding: 5px 5px;
 }
 
 // Head-to-Head Comparison Styles
-
 .head-to-head-page {
     .win-count {
         h2 {
@@ -202,12 +148,11 @@
             transform: scale(1);
         }
     }
-}
 
-// Bio edit modal
-.bio-edit-form {
-    .tox-tinymce {
-        font-size: 12px;
+    // dropdown rows: the member name and "N races together" on two lines
+    .h2h-member-select .select2-result-label small {
+        color: rgba(255, 255, 255, 0.75);
+        font-weight: 400;
     }
 }
 
@@ -217,171 +162,19 @@
             border-radius: 8px;
         }
     }
-}
 
-.head-to-head-page {
-    // dropdown rows: the member name and "N races together" on two lines
-    .h2h-member-select .select2-result-label small {
-        color: rgba(255, 255, 255, 0.75);
-        font-weight: 400;
-    }
-}
-
-// Edit Bio / Edit Photo modals: the site's card title style (underlined,
-// dark blue) and square buttons, instead of the default Bootstrap chrome
-.bio-edit-modal,
-.photo-edit-modal {
-    @include site-modal-chrome;
-
-    .bio-edit-subtitle {
-        margin: 6px 0 0;
-        color: #6b7f88;
-        font-size: 13px;
-    }
-
-    .modal-footer .mcrrc-btn {
-        margin-left: 6px;
-    }
-    .bio-field {
-        &.has-error .form-control {
-            border-color: $brand-danger;
+    .member-volunteer-search {
+        .form-control {
+            padding-right: 26px;
         }
-    }
 
-    .form-control {
-        border-radius: 8px;
-    }
-
-    // Frame TinyMCE's own chrome instead of restyling its iframe content
-    .tox-tinymce {
-        border: 1px solid #d5e1e6 !important;
-        border-radius: 8px !important;
-        overflow: hidden;
-    }
-
-    .tox .tox-toolbar,
-    .tox .tox-toolbar__primary {
-        background: $brand-primary-very-light !important;
-    }
-
-    // (TinyMCE paints its buttons white)
-    .tox .tox-tbtn:not(.tox-tbtn--enabled) {
-        background: transparent;
-    }
-}
-
-// Tinted alerts for the account pages: the theme's solid red / green
-// boxes make a link inside them unreadable
-.jumbotron.auth-page,
-.jumbotron.account-page {
-    .alert {
-        border-radius: 8px;
-        font-size: 14px;
-        text-shadow: none;
-
-        a {
-            font-weight: 600;
-            text-decoration: underline;
-            color: inherit;
+        .fa {
+            position: absolute;
+            right: 9px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: $gray-light;
         }
-    }
-
-    .alert-danger {
-        background: #fdf0ee;
-        border: 1px solid #f2c2bb;
-        color: #a33a2c;
-    }
-
-    .alert-success {
-        background: #edf7f1;
-        border: 1px solid #a3d6b8;
-        color: #2a7a4b;
-    }
-}
-
-// Log in, sign up, forgot / reset password, email login link: one centred
-// card on the grey page background
-.jumbotron.auth-page {
-    padding: 40px 16px 48px;
-
-    .auth-card {
-        max-width: 440px;
-        margin: 0 auto;
-        padding: 28px 32px 24px;
-        text-align: left;
-    }
-
-    .auth-title {
-        display: inline-block;
-        margin: 0 0 8px;
-        padding-bottom: 8px;
-        border-bottom: 2px solid $brand-primary;
-        font-size: 26px;
-        font-weight: 700;
-        color: $brand-primary-dark;
-    }
-
-    // The jumbotron enlarges every <p>
-    p {
-        font-size: 14px;
-    }
-
-    .auth-subtitle {
-        margin-bottom: 18px;
-        color: #6b7f88;
-    }
-
-    label {
-        @include site-label;
-    }
-
-    .form-control {
-        height: 40px;
-        border-radius: 8px;
-        font-size: 15px;
-    }
-
-    .form-text {
-        font-size: 12px;
-    }
-
-    .auth-submit {
-        width: 100%;
-        height: 42px;
-        margin-top: 6px;
-        font-size: 15px;
-    }
-
-    .auth-footer {
-        margin: 20px 0 0;
-        padding-top: 14px;
-        border-top: 1px solid #edf1f3;
-        text-align: center;
-        color: #5b707a;
-    }
-}
-
-// Home page achievements: the runner's photo, the achievement's icon as a
-// small badge on its corner (the emoji, or the race count as a little tag)
-.feed-card .feed-row .feed-photo {
-    position: relative;
-    flex: none;
-    margin-top: 1px;
-    line-height: 0;
-
-    > .feed-icon {
-        position: absolute;
-        right: -7px;
-        bottom: -5px;
-        flex: none;
-        width: 22px;
-        height: 22px;
-        margin: 0;
-        border-radius: 50%;
-        background: #fff;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-        font-size: 13px;
-        line-height: 1;
     }
 }
 
@@ -391,51 +184,6 @@
     .member-navigation-buttons {
         margin-left: 0;
         margin-right: 0
-    }
-}
-
-@media #{$phone} {
-    // Stat tiles two to a row, the same height, the numbers smaller
-    .row:has(> [class*="col-md-"] > .stat-box),
-    .row:has(> [class*="col-md-"] > .parkrun-stat-box) {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        align-items: stretch;
-        margin: 0 0 8px;
-
-        > [class*="col-md-"] {
-            float: none;
-            width: auto;
-            padding: 0;
-        }
-
-        .stat-box,
-        .parkrun-stat-box {
-            height: 100%;
-            margin: 0;
-        }
-
-        .parkrun-stat-box {
-            padding: 14px 8px;
-
-            h2 {
-                font-size: 26px;
-            }
-
-            p {
-                font-size: 11px;
-            }
-        }
-    }
-}
-
-@media #{$phone} {
-    .member-modal .daterangecol > .input-group {
-        .form-control {
-            flex: 1 1 0;
-            min-width: 0;
-        }
     }
 }
 
@@ -458,69 +206,11 @@
     }
 }
 
-// ---------- A member's Records tab ----------
-
-.member-records-page {
-    // A comparison: the record (time, holder), a bar of how close, the gap
-    .member-records-cmp {
-        display: block;
-        min-width: 170px;
-    }
-
-    .member-records-cmp-top {
-        display: flex;
-        align-items: baseline;
-        gap: 6px;
-        flex-wrap: wrap;
-    }
-
-    // The record holder, a link to their page
-    .member-records-who {
-        color: $brand-primary-dark;
-        font-size: 12px;
-        font-weight: 600;
-
-        &:hover,
-        &:focus {
-            text-decoration: underline;
-        }
-    }
-
-    .member-records-bar {
-        display: block;
-        height: 6px;
-        margin: 4px 0 2px;
-        border-radius: 3px;
-        background: #eef2f5;
-        overflow: hidden
-    }
-
-    .member-records-notyet {
-        .member-records-who {
-            margin-left: 6px;
-        }
-    }
-}
-
 @media #{$phone} {
-    .member-records-page {
-        .member-records-cmp {
-            min-width: 0;
-        }
-    }
-}
-.member-volunteer-card {
-    .member-volunteer-search {
-        .form-control {
-            padding-right: 26px;
-        }
-
-        .fa {
-            position: absolute;
-            right: 9px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #999;
+    .jumbotron.yir-page {
+        .yir-hero-main .member-avatar {
+            width: 64px !important;
+            height: 64px !important;
         }
     }
 }

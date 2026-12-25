@@ -1,9 +1,11 @@
 // Volunteer: race suggestions, the linked race, job chips
+@use 'tokens' as *;
+
 .srf-event-row {
     justify-content: space-between;
     flex-wrap: wrap;
 }
 
 .srf-event-meta {
-    color: #6b7f88;
+    color: $slate;
 }

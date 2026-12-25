@@ -1,0 +1,93 @@
+// The searchable lists, over vendor/select2.css.
+@use 'tokens' as *;
+
+.select2-drop {
+    background: linear-gradient(90deg, #00526e 10%, $brand-primary 97%);
+}
+
+.select2-results .select2-highlighted {
+    background: $brand-primary;
+}
+
+.ui-select-container[theme=select2].direction-up .ui-select-dropdown .select2-search {
+    margin-top: 0px;
+}
+
+.ui-select-container[theme=select2].direction-up .ui-select-dropdown {
+    margin-top: 0px;
+}
+
+.ui-select-choices-row:hover {
+    background: $brand-primary;
+}
+
+// Racing Stats year picker: same blue gradient, but rounded and lifted like
+// the cards, with a white chevron
+// Used on the stats pages and the member Performances Over Time chart
+.ui-select-container.stats-year-select {
+    min-width: 130px;
+    margin-bottom: 12px;
+
+    .select2-search input {
+        border-radius: 6px;
+    }
+
+    .select2-choice {
+        text-align: left;
+        border: 0;
+        border-radius: 8px;
+        box-shadow: 0 3px 10px rgba(0, 100, 135, 0.25);
+        padding-left: 14px;
+        font-weight: 600;
+    }
+
+    .select2-choice .select2-arrow {
+        background: transparent;
+        border-left: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 0 8px 8px 0;
+
+        b {
+            filter: brightness(0) invert(1);
+        }
+    }
+
+    &.select2-dropdown-open .select2-choice {
+        border-radius: 8px 8px 0 0;
+    }
+
+    .select2-drop {
+        border: 0;
+        border-radius: 0 0 8px 8px;
+        box-shadow: 0 6px 14px rgba(0, 100, 135, 0.25);
+        overflow: hidden;
+        padding-bottom: 6px;
+    }
+
+    .select2-search {
+        padding: 6px 6px 2px;
+    }
+
+    // The years: rounded rows with a soft white highlight instead of a flat band
+    .select2-results {
+        margin: 4px 0 0;
+        padding: 0 6px;
+
+        .ui-select-choices-row {
+            border-radius: 6px;
+            margin: 1px 0;
+            transition: background-color 0.12s;
+            &:hover,
+            &.select2-highlighted,
+            &.active {
+                background: rgba(255, 255, 255, 0.2);
+            }
+        }
+
+        .select2-result-label {
+            padding: 5px 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+        }
+    }
+}

@@ -65,7 +65,7 @@
         padding: 14px 16px 16px;
 
         .row {
-            @media (min-width: 768px) {
+            @media #{$above-phone} {
                 margin-bottom: 12px;
             }
 
@@ -80,7 +80,7 @@
 
         .filter-label {
             i {
-                color: #006687;
+                color: $brand-primary-dark;
                 font-size: 14px;
             }
 
@@ -89,7 +89,7 @@
             gap: 6px;
             font-size: 12px;
             font-weight: 600;
-            color: #333;
+            color: $gray-dark;
             margin-bottom: 6px;
         }
 
@@ -109,13 +109,13 @@
                     min-width: 0;
                     height: 32px;
                     border-radius: 6px;
-                    border: 2px solid #e9ecef;
+                    border: 2px solid $bg-grey;
                     padding: 4px 8px;
                     font-size: 13px;
                     transition: all 0.2s ease;
 
                     &:focus {
-                        border-color: #006687;
+                        border-color: $brand-primary-dark;
                         box-shadow: 0 0 0 3px rgba(0, 102, 135, 0.1);
                     }
                 }
@@ -129,7 +129,7 @@
                     flex: 0 0 34px;
                     font-size: 12px;
                     font-weight: 600;
-                    color: #333;
+                    color: $gray-dark;
                 }
             }
         }

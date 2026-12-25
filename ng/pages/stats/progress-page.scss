@@ -38,7 +38,8 @@
         }
 
         p {
-            @include site-label-important;
+            @include site-label;
+            color: $brand-primary !important;
         }
     }
 

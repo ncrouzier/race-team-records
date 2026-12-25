@@ -28,7 +28,7 @@
 
     .rx-subtitle {
         margin: 10px 0 16px;
-        color: #6b7f88;
+        color: $slate;
         font-size: 14px;
     }
 
@@ -42,7 +42,7 @@
     .rx-parkrun {
         margin: 0 0 18px;
         padding: 12px 14px;
-        border: 1px solid #d5e1e6;
+        border: 1px solid $line;
         border-radius: 8px;
         background: $brand-primary-very-light;
     }
@@ -50,7 +50,7 @@
     .rx-section-title {
         margin: 24px 0 14px;
         padding-bottom: 8px;
-        border-bottom: 1px solid #edf1f3;
+        border-bottom: 1px solid $line-light;
         color: $brand-primary-dark;
         font-size: 16px;
         font-weight: 600;
@@ -85,7 +85,7 @@
 
     .rx-suggest-label {
         @include site-label;
-        color: #6b7f88;
+        color: $slate;
     }
 
     .mcrrc-btn.rx-suggest-btn {
@@ -105,7 +105,7 @@
     .rx-static {
         margin: 0;
         padding-top: 7px;
-        color: #333;
+        color: $gray-dark;
         font-size: 15px;
         font-weight: 600;
     }
@@ -225,7 +225,7 @@
                 border-radius: 6px;
                 text-align: center;
                 text-align-last: center;
-                color: #6b7f88;
+                color: $slate;
 
                 &.is-mapped {
                     border-color: $brand-primary;
@@ -247,10 +247,10 @@
         width: 48px;
         height: 26px;
         padding: 2px 4px;
-        border: 1px solid #c8dbe4;
+        border: 1px solid $line-dark;
         border-radius: 5px;
         text-align: center;
-        color: #333;
+        color: $gray-dark;
         // no spinner arrows: they swallow the whole box at this width
         -moz-appearance: textfield;
 
@@ -276,7 +276,7 @@
         display: inline-flex;
         align-items: center;
         gap: 3px;
-        color: #6b7f88;
+        color: $slate;
     }
 
     .rx-btn-sm {
@@ -379,7 +379,7 @@ tbody > tr.rx-unselected > td {
         margin: 0;
         font-size: 12px;
         font-weight: normal;
-        color: #6b7f88;
+        color: $slate;
     }
 }
 
@@ -389,7 +389,7 @@ tbody > tr.rx-unselected > td {
         text-align: center;
         vertical-align: middle;
         border-top: 0;
-        border-left: 1px solid #edf1f3;
+        border-left: 1px solid $line-light;
 
         &:first-child {
             border-left: 0;
@@ -403,9 +403,9 @@ tbody > tr.rx-unselected > td {
     }
 
     > tbody > tr > td {
-        border-top: 1px solid #edf1f3;
+        border-top: 1px solid $line-light;
         padding: 7px 10px;
-        color: #333;
+        color: $gray-dark;
         font-size: 13px;
     }
 

@@ -1,34 +1,36 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
+$red: #FF0000;
+
 .gold {
     background: $gold;
-    background: -moz-linear-gradient(left, $gold 0%, #ffffff 95%);
-    background: -webkit-gradient(linear, left top, right top, color-stop(0%, $gold), color-stop(95%, #ffffff));
-    background: -webkit-linear-gradient(left, $gold 0%, #ffffff 95);
-    background: -o-linear-gradient(left, $gold 0%, #ffffff 95);
-    background: -ms-linear-gradient(left, $gold 0%, #ffffff 95);
-    background: linear-gradient(to right, $gold 0%, #ffffff 95);
+    background: -moz-linear-gradient(left, $gold 0%, #fff 95%);
+    background: -webkit-gradient(linear, left top, right top, color-stop(0%, $gold), color-stop(95%, #fff));
+    background: -webkit-linear-gradient(left, $gold 0%, #fff 95);
+    background: -o-linear-gradient(left, $gold 0%, #fff 95);
+    background: -ms-linear-gradient(left, $gold 0%, #fff 95);
+    background: linear-gradient(to right, $gold 0%, #fff 95);
 }
 
 .silver {
     background: $silver;
-    background: -moz-linear-gradient(left, $silver 0%, #ffffff 75%);
-    background: -webkit-gradient(linear, left top, right top, color-stop(0%, $silver), color-stop(75%, #ffffff));
-    background: -webkit-linear-gradient(left, $silver 0%, #ffffff 75);
-    background: -o-linear-gradient(left, $silver 0%, #ffffff 75);
-    background: -ms-linear-gradient(left, $silver 0%, #ffffff 75);
-    background: linear-gradient(to right, $silver 0%, #ffffff 75);
+    background: -moz-linear-gradient(left, $silver 0%, #fff 75%);
+    background: -webkit-gradient(linear, left top, right top, color-stop(0%, $silver), color-stop(75%, #fff));
+    background: -webkit-linear-gradient(left, $silver 0%, #fff 75);
+    background: -o-linear-gradient(left, $silver 0%, #fff 75);
+    background: -ms-linear-gradient(left, $silver 0%, #fff 75);
+    background: linear-gradient(to right, $silver 0%, #fff 75);
 }
 
 .bronze {
     background: $bronze;
-    background: -moz-linear-gradient(left, $bronze 0%, #ffffff 55%);
-    background: -webkit-gradient(linear, left top, right top, color-stop(0%, $bronze), color-stop(55%, #ffffff));
-    background: -webkit-linear-gradient(left, $bronze 0%, #ffffff 55);
-    background: -o-linear-gradient(left, $bronze 0%, #ffffff 55);
-    background: -ms-linear-gradient(left, $bronze 0%, #ffffff 55);
-    background: linear-gradient(to right, $bronze 0%, #ffffff 55);
+    background: -moz-linear-gradient(left, $bronze 0%, #fff 55%);
+    background: -webkit-gradient(linear, left top, right top, color-stop(0%, $bronze), color-stop(55%, #fff));
+    background: -webkit-linear-gradient(left, $bronze 0%, #fff 55);
+    background: -o-linear-gradient(left, $bronze 0%, #fff 55);
+    background: -ms-linear-gradient(left, $bronze 0%, #fff 55);
+    background: linear-gradient(to right, $bronze 0%, #fff 55);
 }
 
 .results-list {
@@ -48,15 +50,15 @@
     background-color: $brand-primary-very-light;
 
     &.gold {
-        @include goldhover;
+        background: linear-gradient(to right, $gold 0%, $brand-primary-very-light 95%);
     }
 
     &.silver {
-        @include silverhover;
+        background: linear-gradient(to right, $silver 0%, $brand-primary-very-light 75%);
     }
 
     &.bronze {
-        @include bronzehover;
+        background: linear-gradient(to right, $bronze 0%, $brand-primary-very-light 55%);
     }
 }
 

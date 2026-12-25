@@ -1,0 +1,195 @@
+// Form fields, filter rows, date ranges.
+@use 'tokens' as *;
+
+.form-group {
+    margin-bottom: 15px;
+
+    label {
+        font-weight: 500;
+        color: $gray-dark;
+        margin-bottom: 5px;
+    }
+
+    .form-control {
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+        padding: 8px 12px;
+        font-size: 14px;
+        transition: border-color 0.2s ease;
+
+        &:focus {
+            border-color: $brand-primary;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+        }
+    }
+
+    .checkbox {
+        margin-top: 8px;
+
+        label {
+            font-weight: normal;
+            cursor: pointer;
+
+            input[type="checkbox"] {
+                margin-right: 8px;
+            }
+        }
+    }
+}
+
+.searchclear {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-weight: bold;
+    color: $gray-light;
+    user-select: none;
+}
+
+.searchclear:hover {
+    color: $gray-dark;
+}
+
+// ---------- Form fields on phones ----------
+// iOS zooms the page into any field under 16px when it's focused
+@media #{$phone} {
+    input.form-control,
+    select.form-control,
+    textarea.form-control,
+    .ui-select-search {
+        font-size: 16px;
+    }
+}
+
+.date-range-panel {
+    .card {
+        .card-body {
+            .input-group {
+                .form-control {
+                    border-radius: 6px 0 0 6px;
+                    border: 1px solid #ced4da;
+                    transition: border-color 0.2s ease;
+
+                    &:focus {
+                        border-color: $brand-primary;
+                        box-shadow: 0 0 0 2px rgba(0, 140, 186, 0.25);
+                    }
+                }
+
+                .btn {
+                    border-radius: 0 6px 6px 0;
+                    border: 1px solid #ced4da;
+                    border-left: none;
+                    background: $bg-light;
+                    color: $gray-dark;
+
+                    &:hover {
+                        background: $bg-grey;
+                        color: $brand-primary;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// A card's filter row: labelled selects, a search box with a clear (x)
+// button, and a count pill (Activity Log, Users, Volunteer Jobs)
+.site-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin: 16px 0 12px;
+
+    > label,
+    > .site-filters-tail > label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        font-weight: 600;
+        color: $brand-primary-dark;
+    }
+
+    .form-control {
+        border-radius: 8px;
+    }
+
+    // A Clear button at the end of the row (.site-filters-clear): the
+    // search shrinks for it, it never squeezes
+    .site-filters-clear {
+        align-self: center;
+        flex-shrink: 0;
+    }
+
+    .site-search {
+        flex: 1;
+        min-width: 220px;
+
+        > span {
+            position: relative;
+            flex: 1;
+
+            .form-control {
+                padding-right: 26px;
+            }
+
+            .fa {
+                position: absolute;
+                right: 9px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: $gray-light;
+            }
+        }
+    }
+}
+
+@media #{$phone} {
+    // A filter row with .site-filters-stack (style guide: "Filter rows on
+    // phones"): two filters to a row, each label over its field, every field
+    // the full width of its half; the search, and anything marked
+    // .site-filters-wide (a Clear button, a count), on a row of their own.
+    // 16px fields, or iOS zooms in on them.
+    .site-filters.site-filters-stack {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 12px;
+
+        > label,
+        > .site-filters-tail > label {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 3px;
+            min-width: 0;
+            font-size: 12px;
+        }
+
+        .form-control,
+        select,
+        input[type=date] {
+            width: 100% !important;
+            min-width: 0;
+            height: 38px;
+            font-size: 16px;
+        }
+
+        .site-search,
+        .site-filters-wide {
+            grid-column: 1 / -1;
+            min-width: 0;
+        }
+
+        // Clear takes the half-row beside the last filter, never a row of
+        // its own: at the foot of the label column, so it lines up with the
+        // field beside it
+        .site-filters-clear {
+            justify-self: start;
+            align-self: end;
+            height: 38px;
+        }
+    }
+}

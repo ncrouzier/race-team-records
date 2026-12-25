@@ -60,7 +60,7 @@
         max-width: 640px;
         margin-bottom: 0;
         font-size: 14px;
-        color: #6b7f88;
+        color: $slate;
 
         code {
             white-space: nowrap;
@@ -82,7 +82,7 @@
         gap: 16px 22px;
         margin-top: 20px;
         padding-top: 16px;
-        border-top: 1px solid #edf1f3;
+        border-top: 1px solid $line-light;
     }
 
     .agt-field {
@@ -139,7 +139,7 @@
     .agt-note {
         margin-top: 14px;
         font-size: 13px;
-        color: #5b707a;
+        color: $slate-dark;
 
         i {
             color: $brand-primary;
@@ -153,7 +153,7 @@
         padding: 26px;
         text-align: center;
         font-size: 15px;
-        color: #6b7f88;
+        color: $slate;
 
         i {
             margin-right: 6px;
@@ -175,7 +175,7 @@
 
         .agt-table-what {
             margin-left: 8px;
-            color: #6b7f88;
+            color: $slate;
             font-size: 14px;
             font-weight: 400;
             text-transform: capitalize;
@@ -204,8 +204,8 @@
             text-align: right;
             font-variant-numeric: tabular-nums;
             font-feature-settings: "tnum";
-            color: #333;
-            box-shadow: inset 0 1px 0 #edf1f3;
+            color: $gray-dark;
+            box-shadow: inset 0 1px 0 $line-light;
         }
 
         // Every tenth year: a stronger rule above it and a tinted age — at
@@ -216,7 +216,7 @@
 
         tbody tr.agt-decade .agt-age-col {
             color: $brand-primary;
-            box-shadow: inset -1px 0 0 #d5e1e6, inset 0 1px 0 rgba($brand-primary, 0.35);
+            box-shadow: inset -1px 0 0 $line, inset 0 1px 0 rgba($brand-primary, 0.35);
         }
 
         .agt-age-col {
@@ -227,13 +227,13 @@
             text-align: left;
             font-weight: 700;
             color: $brand-primary-dark;
-            box-shadow: inset -1px 0 0 #d5e1e6, inset 0 1px 0 #edf1f3;
+            box-shadow: inset -1px 0 0 $line, inset 0 1px 0 $line-light;
         }
 
         thead .agt-age-col {
             z-index: 3;
             background: $brand-primary-very-light;
-            box-shadow: inset -1px 0 0 #d5e1e6, inset 0 -2px 0 $brand-primary;
+            box-shadow: inset -1px 0 0 $line, inset 0 -2px 0 $brand-primary;
         }
 
         tbody tr:hover td,

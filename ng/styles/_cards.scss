@@ -1,0 +1,319 @@
+// Cards: the white boxes that hold a page's content.
+@use 'sass:color';
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// A white card, and its underlined title
+.member-card {
+    @include site-card-surface;
+    padding: 20px 24px 22px;
+    margin-bottom: 20px;
+}
+
+.member-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 2px solid $brand-primary;
+    padding-bottom: 10px;
+    margin-bottom: 4px;
+
+    h3 {
+        margin: 0;
+        font-weight: 600;
+        color: $brand-primary-dark;
+    }
+}
+
+// A figure over its label, in a tile
+.stat-box {
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, $bg-light 0%, $bg-grey 100%);
+    border: 1px solid $line-grey;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+}
+
+// Bootstrap's card, with a blue heading
+.card {
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border: none;
+    margin-bottom: 20px;
+
+    .card-header {
+        background: linear-gradient(135deg, $brand-primary 0%, color.adjust($brand-primary, $lightness: -10%) 100%);
+        color: white;
+        border-radius: 8px 8px 0 0;
+        border: none;
+        padding: 15px 20px;
+
+        h4 {
+            margin: 0;
+            font-weight: 600;
+
+            i {
+                margin-right: 8px;
+            }
+        }
+    }
+
+    .card-body {
+        padding: 20px;
+        background-color: white;
+        border-radius: 0 0 8px 8px;
+    }
+}
+
+// =====================================
+// Dashboard feed cards (home page)
+// =====================================
+.feed-card {
+    background: #fff;
+    border: 1px solid #e6e9ec;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    margin-bottom: 20px;
+    overflow: hidden;
+
+    .feed-card-header {
+        padding: 14px 18px;
+        border-bottom: 1px solid #eef1f4;
+        background: linear-gradient(180deg, #fafbfc 0%, #fff 100%);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        h4,
+        .feed-card-header-row {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: $gray-darker;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            width: 100%;
+
+            i {
+                color: $brand-primary;
+                margin-right: 8px;
+            }
+
+            small {
+                color: $gray-light;
+                font-weight: 400;
+                margin-left: 6px;
+            }
+        }
+    }
+
+    .feed-card-body {
+        padding: 16px 18px;
+    }
+
+    .feed-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .feed-item {
+        padding: 12px 18px;
+        border-bottom: 1px solid #f1f3f5;
+        transition: background-color 0.15s ease;
+
+        &:last-child {
+            border-bottom: none;
+        }
+
+        &:hover {
+            background-color: #fafbfc;
+        }
+    }
+
+    .feed-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .feed-icon {
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: #fff;
+        margin-top: 2px;
+
+        // pb / agegrade / teamrecord / multi render an emoji, which already
+        // has its own colour and stays visible regardless of this container's
+        // `color`. A background here would be a look, not a fix, so those are
+        // left alone.
+
+        &.feed-icon-racecount {
+            border-radius: 0px;
+            font-size: inherit !important;
+        }
+    }
+
+    .feed-body {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .feed-text {
+        font-size: 14px;
+        line-height: 1.45;
+        color: $gray-darker;
+
+        a {
+            color: $brand-primary-dark;
+            font-weight: 600;
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+
+        .time {
+            font-weight: 600;
+        }
+    }
+
+    .feed-meta {
+        margin-top: 4px;
+        font-size: 12px;
+        color: $gray-light;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    &.feed-card-compact {
+        .feed-item {
+            padding: 8px 14px;
+        }
+
+        .feed-row {
+            gap: 10px;
+        }
+
+        .feed-icon {
+            flex: 0 0 28px;
+            width: 28px;
+            height: 28px;
+            font-size: 20px;
+            margin-top: 1px;
+        }
+
+        .feed-text {
+            font-size: 13px;
+            line-height: 1.4;
+        }
+    }
+}
+
+// A three-digit race count fills the fixed-width badge edge to edge. Smaller
+// type restores a margin either side without changing the badge itself.
+// The selector has to out-specify .feed-card's own
+// `.feed-icon-racecount { font-size: inherit !important }`.
+.feed-card .feed-icon.feed-icon-racecount.feed-icon-racecount-long {
+    font-size: 10px !important;
+    letter-spacing: -0.03em;
+}
+
+@media #{$phone} {
+    // Cards: less padding, more room for what is in them
+    .member-card {
+        padding: 14px 12px 16px;
+        margin-bottom: 14px;
+    }
+
+    .stat-box {
+        padding: 10px 6px;
+        margin-bottom: 8px
+    }
+}
+
+.detailscontainer {
+    padding-left: 5px;
+    padding-bottom: 5px;
+    padding-right: 5px;
+    background-color: #EBF0F3;
+    height: 100%;
+    -webkit-border-radius: 4px;
+    -moz-border-radius: 4px;
+    border-radius: 0 0 4px 4px;
+}
+
+// Home page achievements: the runner's photo, the achievement's icon as a
+// small badge on its corner (the emoji, or the race count as a little tag)
+.feed-card .feed-row .feed-photo {
+    position: relative;
+    flex: none;
+    margin-top: 1px;
+    line-height: 0;
+
+    > .feed-icon {
+        position: absolute;
+        right: -7px;
+        bottom: -5px;
+        flex: none;
+        width: 22px;
+        height: 22px;
+        margin: 0;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        font-size: 13px;
+        line-height: 1;
+    }
+}
+
+@media #{$phone} {
+    // Stat tiles two to a row, the same height, the numbers smaller
+    .row:has(> [class*="col-md-"] > .stat-box),
+    .row:has(> [class*="col-md-"] > .parkrun-stat-box) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        align-items: stretch;
+        margin: 0 0 8px;
+
+        > [class*="col-md-"] {
+            float: none;
+            width: auto;
+            padding: 0;
+        }
+
+        .stat-box,
+        .parkrun-stat-box {
+            height: 100%;
+            margin: 0;
+        }
+
+        .parkrun-stat-box {
+            padding: 14px 8px;
+
+            h2 {
+                font-size: 26px;
+            }
+
+            p {
+                font-size: 11px;
+            }
+        }
+    }
+}

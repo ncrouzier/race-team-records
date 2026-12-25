@@ -1,0 +1,92 @@
+// Small helpers any page may use: one class, one thing.
+@use 'tokens' as *;
+
+.time {
+    letter-spacing: -0.09em;
+    font-family: 'Courier New', monospace;
+}
+
+.bold {
+    font-weight: bold;
+}
+
+.red {
+    color: #FF0010;
+}
+
+.hoverhand {
+    cursor: pointer;
+}
+
+.hoverhandandunderline:hover {
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.hoverlistbg {
+    background-color: $brand-primary-very-light;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+// Fades and comes back (animation: pulse ...)
+@keyframes pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.8;
+    }
+}
+
+.text-danger {
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+// Out of sight, whatever else its styles say of `display`. (Bootstrap's own
+// `hidden` is for good: this one comes and goes, [class.is-hidden]="...")
+.is-hidden {
+    display: none !important;
+}
+
+// The club logo beside an MCRRC club race; sized by the text around it, its
+// tooltip says what it is
+.club-mark {
+    width: 1.4em;
+    height: 1.4em;
+    margin-left: 4px;
+    vertical-align: -0.35em;
+}
+
+@media #{$phone} {
+    canvas {
+        max-width: 100%;
+    }
+}
+
+.transparent {
+    color: transparent;
+}
+
+.loading-container {
+    padding: 60px 20px;
+    background: $bg-light;
+    border-radius: 8px;
+    margin: 20px 0;
+
+    .loading-text {
+        margin-top: 15px;
+        color: $gray-dark;
+        font-size: 16px;
+        font-weight: 500;
+    }
+}
+
+.center {
+    text-align: center;
+}

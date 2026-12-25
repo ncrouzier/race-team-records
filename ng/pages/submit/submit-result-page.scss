@@ -22,7 +22,7 @@
 
     .srf-hint {
         margin: -6px 0 12px;
-        color: #6b7f88;
+        color: $slate;
         font-size: 13px;
     }
 
@@ -73,7 +73,7 @@
     }
 
     .srf-place-of {
-        color: #6b7f88;
+        color: $slate;
         font-size: 13px;
     }
 
@@ -92,7 +92,7 @@
         border: 1px solid #b9dfc4;
     }
 
-    @media (max-width: 767px) {
+    @media #{$phone} {
         .srf-place {
             grid-template-columns: 1fr auto 1fr;
         }

@@ -4,7 +4,6 @@
 $gray-base: #000;
 $gray-darker: color.adjust($gray-base, $lightness: 13.5%); // #222
 $gray-dark: color.adjust($gray-base, $lightness: 20%); // #333
-$gray-darkish: color.adjust($gray-base, $lightness: 35%);
 $gray: #6f6f6f; // #555
 $gray-light: color.adjust($gray-base, $lightness: 60%); // #999
 $gray-lighter: color.adjust($gray-base, $lightness: 93.5%); // #eee
@@ -22,7 +21,6 @@ $team-orange: #F47920;
 $team-orange-cta: color.adjust($team-orange, $lightness: -5%);
 $team-navy: #1F2C6E;
 $blue-dark: color.adjust($brand-primary, $lightness: -10%);
-$red: #FF0000;
 $racetype-track: #AD757F;
 $racetype-crosscountry: #84CC97;
 $racetype-road: #8AB5DB;
@@ -31,13 +29,9 @@ $racetype-other: #9B59B6;
 $racetype-multiple: #FFA500;
 $racetype-open-water: #3498DB;
 $racetype-pool: #E74C3C;
-$red-bg: #ff4d4d;
-$lightblue-bg: #D5DCE8;
-$lightyellow-bg: #FFF4E8;
 $text-color: $gray-darker;
 $font-family-sans-serif: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
 $line-height-base: 1.4;
-$border-radius-base: 0;
 $table-border-color: #ddd;
 // Bootstrap's md, lg, xl and xxl start at 768px ($phone is all below it), and these
 $screen-md: 992px;
@@ -49,26 +43,36 @@ $grid-gutter-width: 30px;
 $screen-xxl-min: 1400px;
 $container-xxl-inner: 1320px;
 
-// Used by one page or a few
-$blue-light: rgba(0, 123, 255, 0.5);
-$highlight-blue: rgba(0, 140, 186, 1);
-$bg-light: #f8f9fa;
-$border-accent: #0275d8;
+// Phones, and everything wider: @media #{$phone} { ... }
+$phone: '(max-width: 767px)';
+$above-phone: '(min-width: 768px)';
+
+// The site's blue-greys: text, lines, the page's ground
+$slate-dark: #5b707a; // quiet text, field labels
+$slate: #6b7f88; // details under a name
+$slate-light: #8aa0aa; // data-labels, icons at rest
+$line: #d5e1e6; // frames of tables, tags, boxes
+$line-light: #edf1f3; // between the rows of a list
+$line-dark: #c8dbe4; // frames of buttons and chips
+$page-bg: #d3dfe4; // the box behind a page's cards
+
+// Tinted boxes and tags: ground, edge, text
+$highlight-bg: #fff8e1; // your own row, something to look at
+$highlight-edge: #f0ad4e;
+$success-bg: #edf7f1;
+$success-edge: #a3d6b8;
+$success-text: #2a7a4b;
+$warning-edge: #f0d58a;
+$warning-text: #8a6100;
+$danger-bg: #fdf0ee;
+
+// Plain greys, on the older pages
 $text-muted: #6c757d;
+$bg-light: #f8f9fa;
+$bg-grey: #e9ecef;
+$line-grey: #dee2e6;
+
+// Used by one page or a few
 $h2h-member1-color: #f27030;
 $h2h-member2-color: #003566;
 $h2h-tie-color: grey;
-$cal-blank: #e9edf0;
-$cal-l1: color.adjust($brand-primary, $lightness: 52%);
-$cal-l2: color.adjust($brand-primary, $lightness: 45%);
-$cal-l3: color.adjust($brand-primary, $lightness: 38%);
-$cal-l4: color.adjust($brand-primary, $lightness: 30%);
-$cal-l5: color.adjust($brand-primary, $lightness: 22%);
-$cal-l6: color.adjust($brand-primary, $lightness: 14%);
-$cal-l7: color.adjust($brand-primary, $lightness: 6%);
-$cal-l8: color.adjust($brand-primary, $lightness: -8%);
-$phone: '(max-width: 767px)';
-$mr-team: $brand-primary;
-$mr-masters: #d0701f;
-$mr-age: #7b5ea7;
-$mr-relay: #5f7686;

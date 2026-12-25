@@ -24,7 +24,7 @@
     }
 
     .rs-help {
-        color: #5b707a;
+        color: $slate-dark;
     }
 
     // To review / All series / Ungrouped / Possible merges as a menu
@@ -41,7 +41,7 @@
     .rs-toolbar {
         .checkbox-inline {
             padding-top: 0;
-            color: #333;
+            color: $gray-dark;
         }
     }
 

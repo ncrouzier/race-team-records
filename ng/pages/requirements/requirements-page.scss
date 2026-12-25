@@ -82,8 +82,8 @@
     font-weight: bold;
 
     &.status-complete {
-        background-color: #43ac6a;
-        color: #43ac6a;
+        background-color: $brand-success;
+        color: $brand-success;
     }
 
     &.status-partial {
@@ -93,7 +93,7 @@
 
     &.status-incomplete {
         background-color: #dc3545;
-        color: #f04124;
+        color: $brand-danger;
     }
 }
 
@@ -169,7 +169,7 @@
         border-bottom: 4px solid #ffc107;
         text-align: center;
 
-        &.req-group-ready { border-bottom-color: #43ac6a; }
+        &.req-group-ready { border-bottom-color: $brand-success; }
 
         &.req-group-both { border-bottom-color: #dc3545; }
 
@@ -204,7 +204,7 @@
 
     .req-goal {
         margin: 0 0 12px;
-        color: #5b707a;
+        color: $slate-dark;
         font-size: 14px;
     }
 
@@ -230,7 +230,7 @@
         }
 
         p.requirements-text {
-            color: #333;
+            color: $gray-dark;
         }
 
         // "Joined before 2027:" in a transition year, when two standards apply

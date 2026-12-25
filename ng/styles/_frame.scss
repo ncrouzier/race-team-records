@@ -1,32 +1,8 @@
-// The banner, the menus, the footer, the row of Stats tabs.
-// Only what several components draw: the rest is beside its component (docs/STYLE_GUIDE.md).
+// Between the banner and the menus: today's birthdays. The notices at the top right.
 @use 'tokens' as *;
 
-// <member-avatar>: a round profile thumbnail over the member's initials
-.member-avatar {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    overflow: hidden;
-    border-radius: 50%;
-    background: $brand-primary-dark;
-    color: #fff;
-    font-weight: 700;
-    line-height: 1;
-    vertical-align: middle;
-
-    img {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-}
-
 // Today's birthdays, between the banner and the menu (ng/frame/frame.html): a
+
 // thin strip, never over the photo. A row, so it spans the banner's width.
 // Plain text, the cake one of its words, so a long line wraps evenly.
 .birthday-ribbon {
@@ -36,7 +12,7 @@
     padding: 6px 16px;
     background: #fff7ef;
     border-bottom: 1px solid #f6dcc4;
-    color: #333;
+    color: $gray-dark;
     font-size: 15px;
     line-height: 1.4;
     text-align: center;
@@ -87,10 +63,6 @@
     }
 }
 
-.transparent {
-    color: transparent;
-}
-
 .notify-message {
     position: fixed;
     top: 0px;
@@ -124,53 +96,6 @@
     }
 }
 
-// Racing Stats page: white cards, underlined titles and menu tabs, matching
-// the member pages
-// The Stats pages' tab row: in the shared frame
-.racing-stats-page > .nav-tabs,
-.stats-shell > .nav-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    border-bottom: 1px solid rgba($brand-primary, 0.25);
-    margin-bottom: 18px;
-
-    // (an empty first one: the tabs start one gap in)
-    &::before {
-        content: '';
-    }
-
-    > li {
-        float: none;
-        margin-bottom: -1px;
-
-        > .nav-link {
-            margin: 0;
-            border: 0;
-            border-bottom: 3px solid transparent;
-            border-radius: 0;
-            background: transparent;
-            color: #5b707a;
-            font-weight: 600;
-            padding: 10px 14px 9px;
-            transition: color 0.15s, border-color 0.15s
-        }
-    }
-}
-
-// ============================================================
-// Submission pages: members report a result or a volunteer job
-// (ng/pages/submit,
-// ng/pages/submit/runner-picker.ts). Filled in on a phone after a race,
-// so unlike the rest of the site they work at phone width.
-// ============================================================
-
-// On a phone the page fits the screen like every other page (the Phones
-// section at the end); above that, the form keeps its own width
-.container:has(.submit-page) {
-    min-width: 0;
-}
-
 @media #{$phone} {
     // Birthday ribbon: a size smaller, so three names and "+N" fit a line
     .birthday-ribbon {
@@ -184,83 +109,5 @@
         .birthday-ribbon-hello {
             font-size: 15px;
         }
-    }
-}
-
-// ---------- Tab rows (.nav-tabs: the Stats pages, Race Series...) ----------
-// On a phone: one row that swipes sideways, each tab its icon over its label
-// and the current one underlined, like a member's page tabs. A ‹ / › over a
-// fade marks each end with more past it (ng/shared/tab-row.ts adds
-// them and the nav-tabs-more-* classes). Icons and arrows are phone-only.
-.nav-tab-icon,
-.nav-tabs > li.nav-tabs-arrow {
-    display: none;
-}
-
-@media #{$phone} {
-    .nav-tabs-indicator {
-        position: absolute;
-        bottom: 0;
-        height: 3px;
-        background: $brand-primary;
-        pointer-events: none;
-    }
-
-    // Beside the page during a swipe: the next tab's page as last seen, or a
-    // placeholder; it stays over the new page until that has loaded
-    .stats-swipe-panel {
-        position: absolute;
-        left: 0;
-        right: 0;
-        z-index: 2;
-        background: #d3dfe4;
-        pointer-events: none;
-        transition: opacity 0.15s ease-out;
-
-        &.stats-swipe-panel-out {
-            opacity: 0;
-        }
-    }
-
-    // Not opened yet: its icon and name over empty cards
-    .stats-swipe-placeholder {
-        position: sticky;
-        top: 0;
-        padding: 18px 15px;
-    }
-
-    .stats-swipe-placeholder-name {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 16px;
-        color: $brand-primary-dark;
-        font-size: 20px;
-        font-weight: 700;
-
-        .nav-tab-icon {
-            display: block;
-            font-size: 20px;
-            color: $brand-primary;
-        }
-
-        .nav-tab-icon-usa {
-            width: 28px;
-            height: 20px;
-            background-color: currentColor;
-            -webkit-mask: url("/images/usa-shape.svg") center / contain no-repeat;
-            mask: url("/images/usa-shape.svg") center / contain no-repeat;
-        }
-    }
-
-    .stats-swipe-placeholder-card {
-        height: 150px;
-        margin-bottom: 14px;
-        border-radius: 12px;
-        background: linear-gradient(#eef3f5 0 0) 18px 22px / 45% 14px no-repeat,
-            linear-gradient(#eef3f5 0 0) 18px 56px / 75% 10px no-repeat,
-            linear-gradient(#eef3f5 0 0) 18px 78px / 60% 10px no-repeat,
-            #fff;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
     }
 }

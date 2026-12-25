@@ -1,0 +1,55 @@
+// What a colour says of a result: its surface, its age grade.
+@use 'tokens' as *;
+
+.track-col {
+    color: $racetype-track;
+}
+
+.crosscountry-col {
+    color: $racetype-crosscountry;
+}
+
+.trail-col {
+    color: $racetype-crosscountry;
+}
+
+.road-col {
+    color: $racetype-road;
+}
+
+.ultra-col {
+    color: $racetype-ultra;
+}
+
+.other-col {
+    color: $racetype-other;
+}
+
+.multiple-col {
+    color: $racetype-multiple;
+}
+
+.ageworld {
+    color: $gold;
+}
+
+.agenational {
+    color: $silver;
+}
+
+.ageregional {
+    color: $bronze;
+}
+
+.agesort {
+    color: black;
+}
+
+.resultIcons {
+    margin-right: 5px;
+}
+
+.past-member {
+    color: #D4AF37;
+    /* Golden yellow that provides excellent contrast with blue backgrounds */
+}

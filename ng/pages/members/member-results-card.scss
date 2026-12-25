@@ -34,7 +34,7 @@ input {
 
     // Frame the (unchanged) results table so it stands apart from the card
     .results-list {
-        border: 1px solid #d5e1e6;
+        border: 1px solid $line;
         border-radius: 8px;
         overflow: hidden;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);

@@ -1,0 +1,129 @@
+// Tooltips.
+
+.tooltip-inner {
+    text-align: left;
+    max-width: 500px;
+    white-space: nowrap;
+}
+
+// For tooltips that explain rather than label: wrapped to a readable width
+// (tooltip-class="tooltip-wrap")
+.tooltip-wrap .tooltip-inner {
+    white-space: normal;
+    max-width: 300px;
+}
+
+// Comp race form comments can run long — let them wrap instead of being
+// clipped by the nowrap tooltip default above.
+.crf-comment-tooltip .tooltip-inner {
+    // Without an explicit width, this block sitting inside an auto-width
+    // position:absolute ancestor can resolve down to the width of its
+    // longest unbreakable word instead of growing to fill max-width.
+    // width: max-content computes the natural (unwrapped) width first, so
+    // max-width has something to actually clamp.
+    width: max-content;
+    max-width: min(320px, 90vw);
+    white-space: normal;
+    word-wrap: break-word;
+    // Appending to <body> drops the table's 12px ambient font-size, so it
+    // must be restated here or the tooltip falls back to the page base size.
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.tooltip.show {
+    opacity: 1;
+}
+
+// =====================================================================
+// TEAM RACING CALENDAR — a 12 x 31 heatmap of the club's racing year.
+// The blank cells are the feature, not the background: they are the
+// calendar days the team has never raced.
+// =====================================================================
+
+// Calendar cell tooltips carry two lines — the day's totals, then the races
+// on it — so they have to opt out of the nowrap default set on .tooltip-inner
+// above, and be given a width to wrap a long list of race names against.
+.cal-tooltip .tooltip-inner {
+    width: max-content;
+    max-width: min(320px, 90vw);
+    // pre-line keeps the newline between the two lines while still wrapping
+    // the race list; nowrap would run both off the edge as one line.
+    white-space: pre-line;
+    // Appending to <body> drops the grid's ambient font-size, so restate it.
+    font-size: 12px;
+    line-height: 1.45;
+    text-align: left;
+}
+
+// =====================================================================
+// MILESTONE COUNTERS — round-number time barriers per distance.
+// =====================================================================
+// Opts out of the nowrap default on .tooltip-inner; restates font-size because
+// appending to <body> drops the panel's ambient size.
+.ms-tooltip .tooltip-inner {
+    width: max-content;
+    max-width: min(300px, 90vw);
+    white-space: normal;
+    font-size: 12px;
+    line-height: 1.45;
+    text-align: left;
+}
+
+.ranking-tooltip {
+    &-cat {
+        font-size: 1.3em;
+        font-weight: bold;
+    }
+
+    &-rank {
+        font-size: 1.3em;
+        color: #FF8300;
+
+        >.ordinal_suffix {
+            font-style: italic;
+            vertical-align: super;
+            font-size: 0.6em;
+        }
+    }
+}
+
+.age-record-tooltip {
+    text-align: left;
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 2px;
+
+    .tt-name {
+        font-weight: 700;
+        font-size: 13px;
+        margin-bottom: 2px;
+    }
+
+    .tt-race {
+        color: #d1d5db;
+        font-size: 11px;
+    }
+
+    .tt-date {
+        color: #9ca3af;
+        font-size: 11px;
+        margin-bottom: 4px;
+    }
+
+    .tt-time {
+        font-weight: 700;
+        font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+        font-size: 14px;
+    }
+
+    .tt-ag {
+        color: #a5f3fc;
+        font-size: 11px;
+    }
+
+    .tt-age {
+        color: #9ca3af;
+        font-size: 11px;
+    }
+}

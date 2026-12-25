@@ -385,7 +385,7 @@ td.age-col {
         }
 
         &.cell-current-user {
-            background: #fff8e1;
+            background: $highlight-bg;
         }
 
         &.cell-highlighted {
@@ -479,8 +479,8 @@ td.age-col {
         }
 
         &.member-card-current-user {
-            background: #fff8e1;
-            border-color: #f0ad4e;
+            background: $highlight-bg;
+            border-color: $highlight-edge;
             border-left-width: 3px;
         }
     }
@@ -553,7 +553,7 @@ td.age-col {
         padding: 6px 0 8px;
         text-align: center;
         font-size: 11px;
-        color: #6b7f88;
+        color: $slate;
     }
 
     .age-records-table {

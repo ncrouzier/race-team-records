@@ -1,0 +1,238 @@
+// Above the lists of results: search bar, filter panel, active filters.
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// Race Results page: filter bar and race list in white cards, square buttons
+// and menu-style view switch, like the member and stats pages
+.jumbotron.race-results-page {
+    .results-filter-bar {
+        @include site-card-surface;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        gap: 10px;
+    }
+
+    .results-search input {
+        border-radius: 8px;
+        height: 34px;
+    }
+
+    .results-advanced-toggle {
+        @include mcrrc-btn-look;
+        height: 34px;
+
+        .results-advanced-count {
+            background: $brand-primary;
+            color: #fff;
+        }
+    }
+
+    // Race Results / Individual Results / Race Series as menu items
+    .results-view-toggle {
+        gap: 4px;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+
+        > a {
+            border-radius: 0;
+            border-bottom: 3px solid transparent;
+            padding: 7px 12px 6px;
+            color: $slate-dark;
+            opacity: 1;
+
+            &:hover,
+            &:focus {
+                background: transparent;
+                color: $brand-primary-dark;
+                border-bottom-color: rgba($brand-primary, 0.35);
+            }
+
+            &.active {
+                background: transparent;
+                box-shadow: none;
+                color: $brand-primary-dark;
+                border-bottom-color: $brand-primary;
+            }
+        }
+    }
+
+    .race-results-card {
+        padding: 14px 16px 18px;
+
+        .results-list {
+            @include site-framed-box;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .records-pager {
+            margin: 0;
+        }
+
+        // the card's padding narrows the columns; keep "# RACERS" on one line
+        .listheader {
+            white-space: nowrap;
+        }
+    }
+
+    .active-filters-bar .selected-item {
+        border-radius: 4px;
+    }
+
+    .filter-panel {
+        // Race type / Countries / States / Members pickers: rounded like the
+        // stats pickers, same blue gradient
+        .ui-select-container .select2-choices,
+        .ui-select-container .select2-choice {
+            border: 0;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 100, 135, 0.2);
+        }
+
+        .ui-select-container .select2-choice .select2-arrow {
+            background: transparent;
+            border-left: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 0 8px 8px 0;
+
+            b {
+                filter: brightness(0) invert(1);
+            }
+        }
+    }
+}
+
+// =====================================
+// MODERN FILTER PANEL STYLES
+// =====================================
+.filter-panel {
+    .filter-content {
+        .distance-slider-container {
+            .nouislider-container {
+                .range-slider {
+                    .noUi-connects {
+                        background: $bg-grey;
+                        border-radius: 4px;
+                    }
+
+                    .noUi-connect {
+                        background: $brand-primary-dark;
+                    }
+
+                    .noUi-handle {
+                        width: 24px;
+                        height: 24px;
+                        border-radius: 50%;
+                        background: $brand-primary-dark;
+                        border: 3px solid white;
+                        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+
+                        &:hover {
+                            transform: scale(1.1);
+                            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+                        }
+
+                        &:active {
+                            transform: scale(1.05);
+                        }
+
+                        &::before,
+                        &::after {
+                            display: none;
+                        }
+                    }
+
+                    .noUi-handle:first-child {
+                        background: #4fc3f7;
+                    }
+
+                    .noUi-handle:last-child {
+                        background: $brand-primary-dark;
+                    }
+                }
+            }
+        }
+    }
+}
+
+.results-advanced-toggle {
+    border: none;
+    background: linear-gradient(135deg, $brand-primary-dark 0%, #005a73 100%);
+    font-weight: 500;
+
+    .results-advanced-count {
+        margin-left: 4px;
+        padding: 0 6px;
+        border-radius: 8px;
+        background: #fff;
+        color: $brand-primary-dark;
+        font-size: 11px;
+        font-weight: 700;
+    }
+}
+
+// Lifted out of .filter-panel .filter-content, unchanged apart from sitting on
+// the page rather than at the foot of the panel
+.active-filters-bar {
+    margin: -2px 0 10px;
+    text-align: left;
+
+    // Selected items styling
+    .selected-items {
+        margin-top: 3px;
+
+        .selected-item {
+            display: inline-block;
+            background: $brand-primary-dark;
+            color: white;
+            padding: 3px 6px;
+            margin: 1px;
+            border-radius: 3px;
+            font-size: 11px;
+
+            .fa-times {
+                color: white;
+                opacity: 0.8;
+                margin-left: 4px;
+                cursor: pointer;
+
+                &:hover {
+                    opacity: 1;
+                }
+            }
+        }
+    }
+
+    .active-filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 8px;
+
+        .active-filters-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: $gray-dark;
+            margin-bottom: 5px;
+
+            i {
+                color: $brand-primary-dark;
+            }
+        }
+
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+    }
+
+    .active-filters-label {
+        margin-bottom: 0;
+    }
+}

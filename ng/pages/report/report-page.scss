@@ -21,7 +21,7 @@
 
     .report-subtitle {
         margin: 10px 0 16px;
-        color: #6b7f88;
+        color: $slate;
         font-size: 14px;
     }
 
@@ -83,7 +83,7 @@
     .report-rendered {
         overflow: auto;
         padding: 10px;
-        border: 1px solid #c8dbe4;
+        border: 1px solid $line-dark;
         border-radius: 8px;
         background: #fff;
     }
@@ -91,7 +91,7 @@
     .report-empty {
         padding: 24px;
         text-align: center;
-        color: #6b7f88;
+        color: $slate;
         @include site-card-surface;
     }
 }

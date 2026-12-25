@@ -1,4 +1,6 @@
 // noUiSlider styling
+@use 'tokens' as *;
+
 .distance-range-display {
     display: flex;
     justify-content: space-between;
@@ -20,7 +22,7 @@
             gap: 4px;
             font-size: 12px;
             font-weight: 600;
-            color: #333;
+            color: $gray-dark;
             white-space: nowrap;
 
             i {
@@ -33,14 +35,14 @@
             min-width: 34px;
             flex: 0 1 auto;
             // padding: 4px 8px;
-            border: 2px solid #e9ecef;
+            border: 2px solid $bg-grey;
             border-radius: 4px;
             font-size: 12px;
             text-align: center;
             transition: all 0.2s ease;
 
             &:focus {
-                border-color: #006687;
+                border-color: $brand-primary-dark;
                 box-shadow: 0 0 0 2px rgba(0, 102, 135, 0.1);
                 outline: none;
             }

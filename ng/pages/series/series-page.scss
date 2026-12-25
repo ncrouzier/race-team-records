@@ -62,15 +62,15 @@
     // columns stay put; their name in amber where it sits in someone else's
     // row or a headline figure
     .sd-mine > td {
-        background-color: #fff8e1;
+        background-color: $highlight-bg;
     }
 
     .sd-mine > td:first-child {
-        box-shadow: inset 3px 0 0 #f0ad4e;
+        box-shadow: inset 3px 0 0 $highlight-edge;
     }
 
     .sd-mine.hoverhand:hover > td {
-        background-color: color.adjust(#fff8e1, $lightness: -3%);
+        background-color: color.adjust($highlight-bg, $lightness: -3%);
     }
 
     // Jumps to the logged-in runner's row in the members table
@@ -82,7 +82,7 @@
 
     .sd-me,
     .text-muted.sd-me {
-        color: color.adjust(#f0ad4e, $lightness: -30%);
+        color: color.adjust($highlight-edge, $lightness: -30%);
         font-weight: 600;
     }
 

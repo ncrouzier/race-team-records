@@ -20,7 +20,7 @@ app-banner-stage {
         width: 100%;
         max-width: 1100px;
         margin-top: 6px;
-        border: 1px solid #d5e1e6;
+        border: 1px solid $line;
         background: #fff;
     }
 }
@@ -30,7 +30,7 @@ app-banner-stage {
 
     .bio-edit-subtitle {
         margin: 6px 0 0;
-        color: #6b7f88;
+        color: $slate;
         font-size: 13px;
     }
 
@@ -93,7 +93,7 @@ app-banner-stage {
         padding: 12px 16px;
         border-radius: 10px;
         background: $brand-primary-very-light;
-        color: #333;
+        color: $gray-dark;
         font-size: 13px;
 
         > strong .fa {
@@ -134,7 +134,7 @@ app-banner-stage {
     }
 
     .bed-name-status {
-        color: #6b7f88;
+        color: $slate;
         font-size: 13px;
 
         &.is-ok {
@@ -150,14 +150,14 @@ app-banner-stage {
         margin-bottom: 10px;
         padding: 8px 12px;
         border-radius: 8px;
-        background: #fff8e1;
-        color: #8a6100;
+        background: $highlight-bg;
+        color: $warning-text;
         font-size: 13px;
     }
 
     .bed-hint {
         margin: 0 0 10px;
-        color: #6b7f88;
+        color: $slate;
         font-size: 12.5px;
     }
 

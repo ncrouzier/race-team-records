@@ -1,8 +1,10 @@
+@use 'tokens' as *;
+
 .srf-already-list {
     margin: 0 0 12px;
     padding: 10px 14px 10px 30px;
-    background: #fff8e1;
-    border: 1px solid #f0d58a;
+    background: $highlight-bg;
+    border: 1px solid $warning-edge;
     border-radius: 8px;
 
     li + li {

@@ -19,7 +19,7 @@
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: #6b7f88;
+        color: $slate;
     }
 
     .member-awards-list {
@@ -79,7 +79,7 @@
 }
 
 .member-bio {
-    color: #333;
+    color: $gray-dark;
     font-size: 15px;
     line-height: 1.6;
 }

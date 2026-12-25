@@ -1,7 +1,8 @@
-// The page itself.
+// The page itself, and the big grey-blue box around its content.
 @use 'tokens' as *;
 
 // Opt out of mobile browsers' font-inflation/text-autosizer heuristic, which
+
 // boosts font sizes unevenly per-element and was making some text balloon on
 // Android Firefox.
 html {
@@ -31,7 +32,6 @@ h2 .club-mark {
 // Desktop is untouched: everything here is inside $phone, except the tab bar
 // and its sheet being hidden by default.
 // ============================================================
-
 @media #{$phone} {
     body {
         padding-top: 0;
@@ -41,5 +41,50 @@ h2 .club-mark {
 
     body.mobile-more-open {
         overflow: hidden;
+    }
+}
+
+.container {
+    min-width: 992px; // as on a computer: phones lift it below
+    min-height: 800px;
+
+    @media (min-width: $screen-xxl-min) {
+        width: ($container-xxl-inner + $grid-gutter-width);
+    }
+
+    .jumbotron {
+        min-height: 730px;
+        color: $brand-primary;
+        background-color: $page-bg;
+        margin-bottom: 10px;
+        border-radius: 0px;
+        padding-top: 15px;
+        padding-left: 20px;
+        padding-right: 20px;
+
+        p {
+            margin-bottom: 10px;
+        }
+    }
+}
+
+@media #{$phone} {
+    .container {
+        min-width: 0;
+        width: auto;
+        min-height: 0;
+        padding-left: 0;
+        padding-right: 0;
+
+        > .row {
+            margin-left: 0;
+            margin-right: 0;
+        }
+
+        .jumbotron {
+            min-height: 0;
+            margin-bottom: 0;
+            padding: 12px 15px 18px;
+        }
     }
 }

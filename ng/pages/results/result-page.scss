@@ -85,7 +85,7 @@
     }
 
     // Phones: the photos sit above the byline instead of beside it
-    @media (max-width: 767px) {
+    @media #{$phone} {
         .rd-hero-with-photos {
             flex-direction: column;
             align-items: flex-start;
@@ -661,13 +661,13 @@ a.rd-meta-item.crq-suggest {
 .rd-meta-item.crq-pill {
     padding: 1px 9px;
     border-radius: 10px;
-    background: #fff8e1;
-    border: 1px solid color.adjust(#f0ad4e, $lightness: 22%);
-    color: color.adjust(#f0ad4e, $lightness: -30%);
+    background: $highlight-bg;
+    border: 1px solid color.adjust($highlight-edge, $lightness: 22%);
+    color: color.adjust($highlight-edge, $lightness: -30%);
     font-size: 12px;
 
     i {
-        color: color.adjust(#f0ad4e, $lightness: -10%);
+        color: color.adjust($highlight-edge, $lightness: -10%);
     }
 
     a {

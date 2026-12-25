@@ -9,7 +9,7 @@
 .input-group {
     .input-group-text {
         border-radius: 8px 0 0 8px;
-        color: #5b707a;
+        color: $slate-dark;
         background: #fff;
     }
 
@@ -38,7 +38,7 @@
 }
 
 .hp-optional {
-    color: #6b7f88;
+    color: $slate;
     font-weight: 400;
     letter-spacing: 0;
     text-transform: none;
@@ -61,7 +61,7 @@
     margin: 0 0 6px;
     font-weight: 400;
     font-size: 13px;
-    color: #333;
+    color: $gray-dark;
     cursor: pointer;
 
     strong {

@@ -11,7 +11,7 @@
         align-items: center;
         gap: 10px;
         padding: 8px 0;
-        border-bottom: 1px solid #e9ecef;
+        border-bottom: 1px solid $bg-grey;
 
         &:last-child {
             border-bottom: none;
@@ -134,7 +134,7 @@
         justify-content: space-between;
         align-items: center;
         padding: 8px 0;
-        border-bottom: 1px solid #e9ecef;
+        border-bottom: 1px solid $bg-grey;
 
         &:last-child {
             border-bottom: none;
@@ -165,7 +165,7 @@
         align-items: center;
         gap: 10px;
         padding: 8px 0;
-        border-bottom: 1px solid #e9ecef;
+        border-bottom: 1px solid $bg-grey;
 
         &:last-child {
             border-bottom: none;
@@ -236,7 +236,7 @@
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: #6b7f88;
+        color: $slate;
     }
 
     .card {

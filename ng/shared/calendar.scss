@@ -1,4 +1,6 @@
 // The calendar of a date field (ng/shared/calendar.ts)
+@use 'tokens' as *;
+
 .uib-datepicker .uib-title,
 .uib-left,
 .uib-right {
@@ -36,7 +38,7 @@
     padding: 10px !important;
 }
 
-@media (max-width: 767px) {
+@media #{$phone} {
     .uib-daypicker .btn {
         padding-left: 8px;
         padding-right: 8px;

@@ -1,6 +1,8 @@
 @use 'sass:color';
 @use 'tokens' as *;
 
+$lightyellow-bg: #FFF4E8;
+
 .rd-series-step {
     .fa {
         font-size: 10px;
@@ -109,7 +111,7 @@
 // wide screen halve the height, which is the difference between the results
 // table being on screen and being a scroll away.
 .achievement-feed {
-    @media (min-width: 768px) {
+    @media #{$above-phone} {
         .feed-list {
             display: flex;
             flex-wrap: wrap;

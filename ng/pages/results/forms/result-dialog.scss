@@ -1,5 +1,7 @@
 @use 'tokens' as *;
 
+$lightblue-bg: #D5DCE8;
+
 .site-modal {
     .site-modal-header-btn {
         flex: none;
@@ -12,7 +14,7 @@
     .modal-result-footer {
         margin: 18px -24px -20px;
         padding: 14px 24px;
-        border-top: 1px solid #edf1f3;
+        border-top: 1px solid $line-light;
     }
 }
 
@@ -44,10 +46,10 @@ li {
     margin: 12px 0 0;
     padding: 10px 14px;
     border-radius: 8px;
-    background: #fff8e1;
-    border: 1px solid #f0d58a;
+    background: $highlight-bg;
+    border: 1px solid $warning-edge;
     font-size: 13px;
-    color: #333;
+    color: $gray-dark;
 
     .result-checks-title {
         font-weight: 700;
@@ -74,7 +76,7 @@ li {
 
     .result-checks-stale {
         margin-top: 6px;
-        color: #6b7f88;
+        color: $slate;
         font-style: italic;
     }
 }

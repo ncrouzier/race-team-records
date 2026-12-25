@@ -1,7 +1,54 @@
 // Stats.
-// Only what several components draw: the rest is beside its component (docs/STYLE_GUIDE.md).
 @use 'tokens' as *;
 @use 'mixins' as *;
+
+.racing-stats-page {
+    .card {
+        @include site-card-surface;
+        // visible, so open dropdowns can hang outside the card
+        overflow: visible;
+
+        > .card-header {
+            background: transparent;
+            color: $brand-primary-dark;
+            border-radius: 0;
+            // lines up with the list rows below (15px list-group padding)
+            margin: 0 15px;
+            padding: 16px 0 10px;
+            border-bottom: 2px solid $brand-primary;
+
+            .series-stats-info {
+                color: rgba($brand-primary, 0.6);
+            }
+
+            .checkbox-inline,
+            label {
+                color: $brand-primary-dark;
+            }
+
+            select {
+                border-radius: 8px;
+            }
+
+            h4 {
+                font-size: 20px;
+                font-weight: 600;
+                color: $brand-primary-dark;
+            }
+        }
+
+        > .card-body {
+            border-radius: 0 0 12px 12px;
+        }
+    }
+}
+
+// ---------- Racing Stats: the distances pie ----------
+@media #{$phone} {
+    .racing-stats-page .d3-pie-svg svg {
+        max-height: 190px;
+    }
+}
 
 // Racing Stats: the race series panels' view toggles and intro lines
 .series-stats-toggle {
@@ -45,54 +92,8 @@
 }
 
 .my-member-row {
-    background-color: #fff8e1 !important;
-    border-left: 3px solid #f0ad4e !important;
-}
-
-.date-range-panel {
-    .card {
-        .card-body {
-            .input-group {
-                .form-control {
-                    border-radius: 6px 0 0 6px;
-                    border: 1px solid #ced4da;
-                    transition: border-color 0.2s ease;
-
-                    &:focus {
-                        border-color: $brand-primary;
-                        box-shadow: 0 0 0 2px rgba(0, 140, 186, 0.25);
-                    }
-                }
-
-                .btn {
-                    border-radius: 0 6px 6px 0;
-                    border: 1px solid #ced4da;
-                    border-left: none;
-                    background: #f8f9fa;
-                    color: $gray-dark;
-
-                    &:hover {
-                        background: #e9ecef;
-                        color: $brand-primary;
-                    }
-                }
-            }
-        }
-    }
-}
-
-.loading-container {
-    padding: 60px 20px;
-    background: #f8f9fa;
-    border-radius: 8px;
-    margin: 20px 0;
-
-    .loading-text {
-        margin-top: 15px;
-        color: $gray-dark;
-        font-size: 16px;
-        font-weight: 500;
-    }
+    background-color: $highlight-bg !important;
+    border-left: 3px solid $highlight-edge !important;
 }
 
 .participation-table-container {
@@ -211,7 +212,7 @@
         }
 
         p {
-            color: #6b7f88;
+            color: $slate;
             text-shadow: none;
         }
 
@@ -235,6 +236,7 @@
                 color: $brand-primary;
             }
         }
+
         .member-status-toggle {
             .status-toggle-option {
                 @include mcrrc-btn-look;
@@ -269,7 +271,7 @@
     .members-table {
         @include site-table-frame;
         // needs !important to beat .table-striped/.table-hover's own border
-        border: 1px solid #d5e1e6 !important;
+        border: 1px solid $line !important;
         overflow: hidden;
 
         .table-header {
@@ -284,7 +286,7 @@
         }
 
         > tbody > tr > td {
-            border-top: 1px solid #edf1f3;
+            border-top: 1px solid $line-light;
         }
 
         > tbody > tr:hover {
@@ -312,6 +314,10 @@
             width: auto !important;
             max-width: none !important;
 
+            // The name fills its line beside the rank; the details go under it
+            // (participation: beside the rank and the race count)
+            flex-basis: calc(100% - 40px);
+
             .member-link {
                 white-space: normal;
                 overflow: visible;
@@ -320,12 +326,6 @@
 
         .member-row > td.rank-cell {
             order: 0;
-        }
-
-        // The name fills its line beside the rank; the details go under it
-        // (participation: beside the rank and the race count)
-        .member-row > td.member-cell {
-            flex-basis: calc(100% - 40px);
         }
 
         .table-header > th,
@@ -340,12 +340,10 @@
             font-size: 11px;
         }
     }
-}
 
-// ---------- Ranked lists: one line per entry ----------
-// Name (and its small detail) on the left, the figure on the right, rather
-// than the figure alone on a second line: the top-10 lists half as tall
-@media #{$phone} {
+    // ---------- Ranked lists: one line per entry ----------
+    // Name (and its small detail) on the left, the figure on the right, rather
+    // than the figure alone on a second line: the top-10 lists half as tall
     .list-group-item > .row:has(> [class*="col-md-"]:first-child + .text-end:last-child),
     .parkrun-list-item > .row:has(> [class*="col-md-"]:first-child + .text-end:last-child) {
         display: flex;

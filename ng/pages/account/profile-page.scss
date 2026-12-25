@@ -28,7 +28,7 @@
 
     .acc-subtitle {
         margin: 0;
-        color: #6b7f88;
+        color: $slate;
         font-size: 14px;
     }
 
@@ -40,7 +40,7 @@
             align-items: baseline;
             gap: 12px;
             padding: 9px 0;
-            border-top: 1px solid #edf1f3;
+            border-top: 1px solid $line-light;
 
             &:first-child {
                 border-top: 0;
@@ -55,7 +55,7 @@
 
         dd {
             margin: 0;
-            color: #333;
+            color: $gray-dark;
             font-size: 15px;
             word-break: break-word;
         }

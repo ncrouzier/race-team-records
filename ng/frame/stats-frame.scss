@@ -31,7 +31,7 @@ li {
 // around the tab row; the page's own box continues under it with no top
 // padding, so the two read as one, as when each page had its own tabs
 .stats-shell {
-    background-color: #D3DFE4;
+    background-color: $page-bg;
     padding-top: 15px;
 }
 

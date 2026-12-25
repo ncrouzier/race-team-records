@@ -1,5 +1,4 @@
-// The window every dialog is drawn in.
-// Only what several components draw: the rest is beside its component (docs/STYLE_GUIDE.md).
+// The window every dialog is drawn in, and what several forms share in it.
 @use 'tokens' as *;
 @use 'mixins' as *;
 
@@ -17,6 +16,24 @@
         &.modal-lg {
             max-width: 1200px !important;
         }
+
+        // Comprehensive Bootstrap Modal Override
+        // Ensure modal can be larger than Bootstrap's default constraints
+        // Override Bootstrap's default width constraints
+        @media #{$above-phone} {
+            width: auto !important;
+            max-width: none !important;
+        }
+
+        @media (min-width: 992px) {
+            width: auto !important;
+            max-width: none !important;
+        }
+
+        @media (min-width: 1200px) {
+            width: auto !important;
+            max-width: none !important;
+        }
     }
 
     .modal-content {
@@ -27,12 +44,22 @@
         // Ensure content can be larger than viewport
         max-height: none !important;
         // Only show scrollbars when content actually overflows
+        // Override Bootstrap's default height constraints
+        max-height: none !important;
+        height: auto !important;
     }
 
     // Modern Modal Body
     .modern-modal-body {
         padding: 0;
-        background-color: #f8f9fa
+        background-color: $bg-light
+    }
+
+    .modal-body {
+        // Ensure body can scroll when needed, but hide unnecessary scrollbars
+        overflow-y: auto;
+        overflow-x: hidden;
+        max-height: none !important;
     }
 }
 
@@ -109,41 +136,6 @@
     }
 }
 
-// Comprehensive Bootstrap Modal Override
-// Ensure modal can be larger than Bootstrap's default constraints
-.modal {
-    .modal-dialog {
-        // Override Bootstrap's default width constraints
-        @media (min-width: 768px) {
-            width: auto !important;
-            max-width: none !important;
-        }
-
-        @media (min-width: 992px) {
-            width: auto !important;
-            max-width: none !important;
-        }
-
-        @media (min-width: 1200px) {
-            width: auto !important;
-            max-width: none !important;
-        }
-    }
-
-    .modal-content {
-        // Override Bootstrap's default height constraints
-        max-height: none !important;
-        height: auto !important;
-    }
-
-    .modal-body {
-        // Ensure body can scroll when needed, but hide unnecessary scrollbars
-        overflow-y: auto;
-        overflow-x: hidden;
-        max-height: none !important;
-    }
-}
-
 // Race Edit Modal Styles
 .race-edit-modal-class .modal-dialog {
     max-width: 1000px !important;
@@ -152,7 +144,7 @@
 // The photo pop-up's width: room for the photo beside its controls, and
 // for the thumbnail cropper, without spreading across a wide screen
 // !important to win over the "Comprehensive Bootstrap Modal Override"
-// below, which makes every modal full width
+// above, which makes every modal full width
 .modal.photo-edit-window .modal-dialog {
     width: 820px !important;
     max-width: calc(100vw - 24px) !important;
@@ -190,7 +182,7 @@
 
     .site-modal-subtitle {
         margin: 8px 0 0;
-        color: #6b7f88;
+        color: $slate;
         font-size: 14px;
     }
 
@@ -203,7 +195,7 @@
         font-weight: 600;
         letter-spacing: 0;
         text-transform: none;
-        color: #333;
+        color: $gray-dark;
     }
 
     .form-control {
@@ -307,6 +299,23 @@
             flex: 1;
         }
     }
+
+    // Field labels: small, blue, all caps
+    label,
+    .form-label {
+        @include site-label;
+        margin-bottom: 5px;
+    }
+
+    .section-header h4,
+    h4 {
+        color: $brand-primary-dark;
+        font-weight: 600;
+
+        i {
+            color: $brand-primary;
+        }
+    }
 }
 
 // The editor pop-up: wide enough for the stage
@@ -326,9 +335,7 @@
         width: auto;
         margin: 10px;
     }
-}
 
-@media #{$phone} {
     // Every form's buttons: the main one last, all wrapping to fit
     .site-modal-footer {
         flex-wrap: wrap;
@@ -358,8 +365,183 @@
     margin: 10px auto !important;
 }
 
-@media (min-width: 768px) {
+@media #{$above-phone} {
     .modal.srf-already-modal .modal-dialog {
         margin: 60px auto !important;
+    }
+}
+
+.daterangecol {
+    > .input-group > .input-group:first-child > .btn.btn-secondary,
+    > .input-group > .input-group:last-child > input.form-control {
+        border-radius: 2px;
+    }
+}
+
+// Bio edit modal
+.bio-edit-form {
+    .tox-tinymce {
+        font-size: 12px;
+    }
+}
+
+// Edit Bio / Edit Photo modals: the site's card title style (underlined,
+// dark blue) and square buttons, instead of the default Bootstrap chrome
+.bio-edit-modal,
+.photo-edit-modal {
+    @include site-modal-chrome;
+
+    .bio-edit-subtitle {
+        margin: 6px 0 0;
+        color: $slate;
+        font-size: 13px;
+    }
+
+    .modal-footer .mcrrc-btn {
+        margin-left: 6px;
+    }
+
+    .bio-field {
+        &.has-error .form-control {
+            border-color: $brand-danger;
+        }
+    }
+
+    .form-control {
+        border-radius: 8px;
+    }
+
+    // Frame TinyMCE's own chrome instead of restyling its iframe content
+    .tox-tinymce {
+        border: 1px solid $line !important;
+        border-radius: 8px !important;
+        overflow: hidden;
+    }
+
+    .tox .tox-toolbar,
+    .tox .tox-toolbar__primary {
+        background: $brand-primary-very-light !important;
+    }
+
+    // (TinyMCE paints its buttons white)
+    .tox .tox-tbtn:not(.tox-tbtn--enabled) {
+        background: transparent;
+    }
+}
+
+@media #{$phone} {
+    .member-modal .daterangecol > .input-group {
+        .form-control {
+            flex: 1 1 0;
+            min-width: 0;
+        }
+    }
+}
+
+.race-edit-modal-class .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+
+    h4 {
+        margin: 0;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        i {
+            font-size: 14px;
+        }
+    }
+
+    &.collapsible {
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+
+        &:hover {
+            background-color: rgba(52, 152, 219, 0.05);
+            border-radius: 6px;
+            padding: 10px;
+            margin: -10px -10px 10px -10px;
+        }
+    }
+}
+
+.race-edit-modal-class .custom-options-section {
+    margin-top: 30px;
+    padding: 20px;
+    background: rgba(240, 248, 255, 0.5);
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+// ---------- Race form ----------
+@media #{$phone} {
+    // "Achievements (0)" and its Add button: wrap rather than squeeze
+    .race-edit-modal-class .section-header {
+        flex-wrap: wrap;
+        gap: 6px;
+
+        h4 {
+            font-size: 18px;
+        }
+    }
+}
+
+.srf-already-icon {
+    color: #b06a12;
+    margin-right: 4px;
+}
+
+// Not on the team that day (the submit forms' confirmations)
+.srf-offteam {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    background: $highlight-bg;
+    border: 1px solid $warning-edge;
+    border-radius: 8px;
+}
+
+.srf-already-question {
+    margin: 0;
+}
+
+// The request above an admin's edit form
+.crq-reference {
+    background: $highlight-bg;
+    border: 1px solid $highlight-edge;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 14px;
+    font-size: 13px;
+
+    .crq-reference-title {
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .crq-reference-note {
+        color: $gray;
+        margin-bottom: 4px;
+    }
+
+    .crq-keep-open {
+        font-weight: 400;
+        margin: 4px 0 0;
+    }
+}
+
+// A runner's submission above the "Add result" form it fills in
+// (ng/pages/results/forms/shown-above.ts), in the correction request's box
+.rsb-reference {
+    .rsb-reference-line {
+        margin-bottom: 4px
+    }
+
+    .rsb-not-roster {
+        color: $brand-danger;
+        font-weight: 600;
     }
 }

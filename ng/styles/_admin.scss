@@ -1,64 +1,6 @@
 // Admin and captain pages.
-// Only what several components draw: the rest is beside its component (docs/STYLE_GUIDE.md).
 @use 'tokens' as *;
 @use 'mixins' as *;
-
-// A card's filter row: labelled selects, a search box with a clear (x)
-// button, and a count pill (Activity Log, Users, Volunteer Jobs)
-.site-filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 14px;
-    margin: 16px 0 12px;
-
-    > label,
-    > .site-filters-tail > label {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin: 0;
-        font-weight: 600;
-        color: $brand-primary-dark;
-    }
-
-    .form-control {
-        border-radius: 8px;
-    }
-
-    // A Clear button at the end of the row (.site-filters-clear): the
-    // search shrinks for it, it never squeezes
-    .site-filters-clear {
-        align-self: center;
-        flex-shrink: 0;
-    }
-
-    .site-search {
-        flex: 1;
-        min-width: 220px;
-
-        > span {
-            position: relative;
-            flex: 1;
-
-            .form-control {
-                padding-right: 26px;
-            }
-
-            .fa {
-                position: absolute;
-                right: 9px;
-                top: 50%;
-                transform: translateY(-50%);
-                color: #999;
-            }
-        }
-    }
-}
-
-.center {
-    text-align: center;
-}
 
 // Inline word-diff highlighting, used in the Activity Log detail modal
 .diff-add {
@@ -71,100 +13,6 @@
     background: #fdecea;
     color: #b3261e;
     text-decoration: line-through;
-}
-
-// Comp Race Forms — chip buttons
-.crf-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 11px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.4;
-    border: 1.5px solid transparent;
-    cursor: pointer;
-    text-decoration: none;
-    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-    white-space: nowrap;
-    vertical-align: middle;
-
-    &:focus {
-        outline: none;
-    }
-
-    // Solid teal — New Form, Responses
-    &.crf-chip-primary {
-        background: $brand-primary;
-        border-color: $brand-primary;
-        color: #fff;
-
-        &:hover {
-            background: $brand-primary-dark;
-            border-color: $brand-primary-dark;
-            color: #fff;
-            text-decoration: none;
-        }
-    }
-
-    // Outlined ghost — count, Copy Link, preview
-    &.crf-chip-ghost {
-        background: transparent;
-        border-color: #c8dde6;
-        color: $brand-primary-dark;
-
-        &:hover {
-            background: #eef6fa;
-            border-color: $brand-primary;
-            color: $brand-primary-dark;
-            text-decoration: none;
-        }
-    }
-
-    // Status: open (green tint)
-    &.crf-chip-open {
-        background: #edf7f1;
-        border-color: #a3d6b8;
-        color: #2a7a4b;
-
-        &:hover {
-            background: #d4efe1;
-            border-color: #7bbfa0;
-        }
-    }
-
-    // Editing indicator (amber)
-    &.crf-chip-editing {
-        background: #fff8e1;
-        border-color: #ffe082;
-        color: #b8860b;
-        font-style: italic;
-    }
-
-    // Status: closed (grey)
-    &.crf-chip-closed {
-        background: #f1f3f5;
-        border-color: #ced4da;
-        color: #6c757d;
-
-        &:hover {
-            background: #e2e6ea;
-            border-color: #adb5bd;
-        }
-    }
-
-    // Danger — delete
-    &.crf-chip-danger {
-        background: transparent;
-        border-color: #f5c6c0;
-        color: $brand-danger;
-
-        &:hover {
-            background: #fdf0ee;
-            border-color: $brand-danger;
-        }
-    }
 }
 
 // Team Applications
@@ -190,7 +38,7 @@
     align-items: flex-start;
     gap: 8px;
     font-size: 12.5px;
-    color: #6c757d;
+    color: $text-muted;
     margin-bottom: 14px;
 }
 
@@ -202,7 +50,7 @@
 
 .ta-match-meta {
     font-size: 12px;
-    color: #6c757d;
+    color: $text-muted;
     line-height: 1.5;
 }
 
@@ -217,7 +65,7 @@
     margin-left: 6px;
     background: #f1f3f5;
     border: 1px solid #ced4da;
-    color: #6c757d;
+    color: $text-muted;
 }
 
 // Email dialog
@@ -234,7 +82,7 @@
 }
 
 .ta-email-preview {
-    border: 1px solid #dee2e6;
+    border: 1px solid $line-grey;
     border-radius: 6px;
     padding: 16px 18px;
     background: #fff;
@@ -303,7 +151,7 @@
     }
 
     > .feed-card-header h4 small {
-        color: #6b7f88;
+        color: $slate;
         font-size: 14px;
     }
 
@@ -379,7 +227,7 @@
 
     .rs-date {
         white-space: nowrap;
-        color: #5b707a;
+        color: $slate-dark;
     }
 
     .rs-actions {
@@ -395,7 +243,7 @@
     .pagination > li > a,
     .pagination > li > span {
         margin: 0 2px;
-        border: 1px solid #c8dbe4;
+        border: 1px solid $line-dark;
         border-radius: 4px !important;
         color: $brand-primary;
         font-weight: 600;
@@ -419,15 +267,15 @@
     .crq-changed,
     .crq-changed.form-control,
     .crq-changed input.form-control {
-        background-color: #fff8e1;
-        border-color: #f0ad4e;
+        background-color: $highlight-bg;
+        border-color: $highlight-edge;
     }
 
     // A changed picker: amber like the other fields, and dark text on it
     // (the site's pickers are white text on blue)
     .crq-changed-select .select2-choice {
-        background: #fff8e1 !important;
-        border-color: #f0ad4e !important;
+        background: $highlight-bg !important;
+        border-color: $highlight-edge !important;
         color: $text-color !important;
 
         .select2-chosen,
@@ -450,7 +298,7 @@
 
     .crq-subtitle {
         margin: 10px 0 12px;
-        color: #6b7f88;
+        color: $slate;
         font-size: 14px;
     }
 
@@ -472,7 +320,7 @@
         min-width: 20px;
         padding: 0 6px;
         border-radius: 999px;
-        background: #f0ad4e;
+        background: $highlight-edge;
         color: #fff;
         font-size: 11px;
         line-height: 17px;
@@ -513,13 +361,13 @@
 
     .crq-card-date {
         margin-left: 8px;
-        color: #6b7f88;
+        color: $slate;
         font-size: 13px;
     }
 
     .crq-card-meta {
         margin-top: 3px;
-        color: #5b707a;
+        color: $slate-dark;
         font-size: 12px;
 
         span + span {
@@ -544,7 +392,7 @@
         padding: 7px 6px;
         border: 0;
         background: none;
-        color: #5b707a;
+        color: $slate-dark;
         font-size: 13px;
         font-weight: 600;
 
@@ -571,7 +419,7 @@
 
         td {
             padding: 8px 12px;
-            border-top: 1px solid #edf1f3;
+            border-top: 1px solid $line-light;
             vertical-align: middle;
         }
 
@@ -593,7 +441,7 @@
         padding: 8px 12px;
         border-radius: 8px;
         background: $brand-primary-very-light;
-        color: #333;
+        color: $gray-dark;
         font-size: 13px;
 
         i {
@@ -603,7 +451,7 @@
     }
 
     .crq-card-reason {
-        background: #fdf0ee;
+        background: $danger-bg;
 
         i {
             color: $brand-danger;
@@ -629,18 +477,35 @@
             width: auto;
         }
     }
-}
 
-// A runner's submission above the "Add result" form it fills in
-// (ng/pages/results/forms/shown-above.ts), in the correction request's box
-.rsb-reference {
-    .rsb-reference-line {
-        margin-bottom: 4px
+    // ---------- Result and volunteer submissions: done ones collapse ----------
+    // Each shows only its
+    // heading until clicked; the chevron says which way it goes.
+    .crq-card-collapsible > .crq-card-head {
+        cursor: pointer;
     }
 
-    .rsb-not-roster {
-        color: $brand-danger;
-        font-weight: 600;
+    .crq-card-chevron {
+        align-self: center;
+        margin-left: 4px;
+        color: $gray-light;
+        font-size: 13px;
+    }
+
+    .crq-card-collapsible:hover .crq-card-chevron {
+        color: $brand-primary;
+    }
+
+    // Collapsed: a compact row, no rule under its heading
+    .crq-card-collapsed {
+        padding-top: 12px;
+        padding-bottom: 12px;
+        margin-bottom: 10px;
+
+        > .crq-card-head {
+            padding-bottom: 0;
+            border-bottom: 0;
+        }
     }
 }
 
@@ -664,8 +529,8 @@
         margin-top: 10px;
         padding: 8px 12px;
         border-radius: 8px;
-        background: #fff8e1;
-        border: 1px solid #f0d58a;
+        background: $highlight-bg;
+        border: 1px solid $warning-edge;
         font-size: 13px;
 
         > .fa {
@@ -709,7 +574,7 @@
             overflow: hidden;
 
             > .feed-item {
-                border-top: 1px solid #edf1f3;
+                border-top: 1px solid $line-light;
                 transition: background-color 0.15s;
 
                 &:first-child {
@@ -734,7 +599,7 @@
         justify-content: space-between;
         align-items: center;
         margin-top: 14px;
-        color: #5b707a;
+        color: $slate-dark;
 
         .mcrrc-btn + .mcrrc-btn {
             margin-left: 4px;
@@ -748,7 +613,7 @@
         justify-content: space-between;
         align-items: center;
         margin-top: 14px;
-        color: #5b707a;
+        color: $slate-dark;
 
         .mcrrc-btn + .mcrrc-btn {
             margin-left: 4px;
@@ -775,7 +640,7 @@
         > .btn {
             height: auto;
             border-radius: 0;
-            border-color: #c8dbe4;
+            border-color: $line-dark;
             color: $brand-primary;
             background: #fff;
 
@@ -801,7 +666,7 @@
     .rx-hint {
         display: inline-block;
         margin-top: 6px;
-        color: #6b7f88;
+        color: $slate;
         font-size: 12px;
     }
 
@@ -859,7 +724,7 @@
         > .btn {
             height: auto;
             border-radius: 0 8px 8px 0;
-            border-color: #c8dbe4;
+            border-color: $line-dark;
             color: $brand-primary;
             background: #fff;
 
@@ -889,86 +754,6 @@
             flex-wrap: wrap;
             justify-content: flex-start;
             margin: 8px 0 0;
-        }
-    }
-}
-
-@media #{$phone} {
-    // Email Log: filters one per line, full width; each email a card (subject
-    // and kind, the date beside them, then to, status, by and about)
-    // A filter row with .site-filters-stack (style guide: "Filter rows on
-    // phones"): two filters to a row, each label over its field, every field
-    // the full width of its half; the search, and anything marked
-    // .site-filters-wide (a Clear button, a count), on a row of their own.
-    // 16px fields, or iOS zooms in on them.
-    .site-filters.site-filters-stack {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px 12px;
-
-        > label,
-        > .site-filters-tail > label {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 3px;
-            min-width: 0;
-            font-size: 12px;
-        }
-
-        .form-control,
-        select,
-        input[type=date] {
-            width: 100% !important;
-            min-width: 0;
-            height: 38px;
-            font-size: 16px;
-        }
-
-        .site-search,
-        .site-filters-wide {
-            grid-column: 1 / -1;
-            min-width: 0;
-        }
-
-        // Clear takes the half-row beside the last filter, never a row of
-        // its own: at the foot of the label column, so it lines up with the
-        // field beside it
-        .site-filters-clear {
-            justify-self: start;
-            align-self: end;
-            height: 38px;
-        }
-    }
-}
-
-// ---------- Result and volunteer submissions: done ones collapse ----------
-// Each shows only its
-// heading until clicked; the chevron says which way it goes.
-.jumbotron.corrections-page {
-    .crq-card-collapsible > .crq-card-head {
-        cursor: pointer;
-    }
-
-    .crq-card-chevron {
-        align-self: center;
-        margin-left: 4px;
-        color: $gray-light;
-        font-size: 13px;
-    }
-
-    .crq-card-collapsible:hover .crq-card-chevron {
-        color: $brand-primary;
-    }
-
-    // Collapsed: a compact row, no rule under its heading
-    .crq-card-collapsed {
-        padding-top: 12px;
-        padding-bottom: 12px;
-        margin-bottom: 10px;
-
-        > .crq-card-head {
-            padding-bottom: 0;
-            border-bottom: 0;
         }
     }
 }

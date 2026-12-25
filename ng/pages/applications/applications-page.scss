@@ -4,7 +4,7 @@
 // Status chips specific to applications
 .crf-chip {
     &.ta-chip-pending {
-        background: #fff8e1;
+        background: $highlight-bg;
         border-color: #ffe082;
         color: #b8860b;
         text-transform: capitalize;
@@ -13,7 +13,7 @@
 
 .ta-detail {
     padding: 14px 18px 4px 26px;
-    border-top: 1px dashed #e9ecef;
+    border-top: 1px dashed $bg-grey;
     margin-top: 10px;
     font-size: 13px;
 }
@@ -87,9 +87,9 @@
 }
 
 .ta-check-ok {
-    background: #edf7f1;
-    border-color: #a3d6b8;
-    color: #2a7a4b;
+    background: $success-bg;
+    border-color: $success-edge;
+    color: $success-text;
 }
 
 .ta-check-no {
@@ -149,8 +149,8 @@
     }
 
     .ta-ag-good {
-        background: #edf7f1;
-        color: #2a7a4b;
+        background: $success-bg;
+        color: $success-text;
     }
 
     .ta-ag-low {
@@ -177,7 +177,7 @@
 }
 
 .ta-review-notes {
-    background: #fff8e1;
+    background: $highlight-bg;
     border: 1px solid #f5d98a;
     border-radius: 8px;
     padding: 10px 14px;
@@ -198,9 +198,9 @@
     margin-top: 14px;
     padding: 8px 12px;
     border-radius: 8px;
-    background: #edf7f1;
-    border: 1px solid #a3d6b8;
-    color: #2a7a4b;
+    background: $success-bg;
+    border: 1px solid $success-edge;
+    color: $success-text;
     font-size: 12px;
 }
 
@@ -251,7 +251,7 @@
     white-space: normal
 }
 
-@media (max-width: 767px) {
+@media #{$phone} {
     .ta-detail {
         padding-left: 14px;
     }
@@ -326,7 +326,7 @@
     }
 
     .ta-who {
-        color: #6b7f88;
+        color: $slate;
         font-weight: 400;
     }
 
@@ -341,18 +341,18 @@
 
     // The expanded application
     .ta-detail {
-        border-top: 1px solid #edf1f3;
+        border-top: 1px solid $line-light;
     }
 
     .ta-card {
-        border-color: #d5e1e6;
+        border-color: $line;
         border-radius: 10px;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     }
 
     .ta-card-head {
         padding-bottom: 8px;
-        border-bottom: 1px solid #edf1f3;
+        border-bottom: 1px solid $line-light;
         color: $brand-primary-dark;
         font-size: 14px;
         font-weight: 600;
@@ -385,7 +385,7 @@
         }
 
         td {
-            border-top: 1px solid #edf1f3 !important;
+            border-top: 1px solid $line-light !important;
         }
 
         > tbody > tr:hover {

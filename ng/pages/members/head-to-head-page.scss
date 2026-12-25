@@ -2,6 +2,8 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
+$border-radius-base: 0;
+
 // Gender Filter Styles
 .gender-filter-container {
     align-items: center;
@@ -154,7 +156,7 @@
 
                 th {
                     border: none;
-                    color: #6f6f6f;
+                    color: $gray;
                     font-weight: 600;
                     text-transform: uppercase;
                     letter-spacing: 0.5px;
@@ -273,12 +275,12 @@
                         &:first-child {
                             text-align: center;
                             font-weight: 600;
-                            color: #6f6f6f;
+                            color: $gray;
                             font-size: 16px;
                         }
 
                         &:nth-child(2) {
-                            color: #6f6f6f;
+                            color: $gray;
                         }
 
                         &:nth-child(3) {
@@ -297,34 +299,34 @@
                         }
 
                         &:nth-child(4) {
-                            color: #6f6f6f;
+                            color: $gray;
                         }
 
                         &:nth-child(5),
                         &:nth-child(6) {
                             text-align: center;
-                            color: #6f6f6f;
+                            color: $gray;
 
                             .time {
                                 font-size: 16px;
                                 font-weight: 600;
-                                color: #6f6f6f;
+                                color: $gray;
                             }
 
                             small {
-                                color: #6f6f6f;
+                                color: $gray;
                                 font-size: 12px;
                             }
                         }
 
                         &:nth-child(7) {
                             text-align: center;
-                            color: #6f6f6f;
+                            color: $gray;
 
                             .time {
                                 font-size: 14px;
                                 font-weight: 600;
-                                color: #6f6f6f;
+                                color: $gray;
                             }
                         }
 
@@ -343,17 +345,17 @@
 
                         &:nth-last-child(3) {
                             text-align: center;
-                            color: #6f6f6f;
+                            color: $gray;
                         }
 
                         &:nth-last-child(2) {
                             text-align: center;
-                            color: #6f6f6f;
+                            color: $gray;
                         }
 
                         &:nth-last-child(1) {
                             text-align: center;
-                            color: #6f6f6f;
+                            color: $gray;
 
                             .member-1-color,
                             .member-2-color {
@@ -422,8 +424,8 @@
     }
 
     &.deactivated {
-        color: #6c757d;
-        border-color: #6c757d;
+        color: $text-muted;
+        border-color: $text-muted;
         opacity: 0.6;
     }
 }
@@ -524,7 +526,7 @@
             transition: background-color 0.15s;
 
             td {
-                border-top: 1px solid #edf1f3;
+                border-top: 1px solid $line-light;
                 padding: 7px 12px;
             }
 

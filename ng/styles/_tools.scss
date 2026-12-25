@@ -1,5 +1,4 @@
 // The calculators and their podium.
-// Only what several components draw: the rest is beside its component (docs/STYLE_GUIDE.md).
 @use 'sass:color';
 @use 'tokens' as *;
 
@@ -22,7 +21,7 @@ div.leaflet-container {
     color: #444;
 
     &.active {
-      background: $highlight-blue;
+      background: $brand-primary;
       color: #fff;
     }
   }
@@ -59,7 +58,7 @@ div.leaflet-container {
   }
 
   .weather-marker-you {
-    color: $highlight-blue;
+    color: $brand-primary;
   }
 
   .weather-marker-source {
@@ -77,7 +76,6 @@ div.leaflet-container {
 // still reads at a glance. Skin and hair are set per-instance via
 // attributes (they're randomised), so deliberately no fill/stroke colour
 // here — a CSS declaration would override the presentation attribute.
-
 .ag-runner-limb {
     fill: none;
     stroke-width: 5.4;

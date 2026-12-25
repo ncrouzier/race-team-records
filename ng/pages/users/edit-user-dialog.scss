@@ -1,3 +1,5 @@
+@use 'tokens' as *;
+
 .site-modal.user-modal {
     .user-status-toggle {
         display: flex;
@@ -11,7 +13,7 @@
         .mcrrc-btn.is-on.is-off-state {
             background: #eef2f4;
             border-color: #b7c4ca;
-            color: #5b707a;
+            color: $slate-dark;
         }
     }
 
@@ -37,7 +39,7 @@
             display: block;
             margin-top: 2px;
             padding-left: 20px;
-            color: #6b7f88;
+            color: $slate;
         }
     }
 }

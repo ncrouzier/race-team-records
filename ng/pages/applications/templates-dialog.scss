@@ -39,10 +39,10 @@
 }
 
 .et-preview-subject {
-    border: 1px solid #dee2e6;
+    border: 1px solid $line-grey;
     border-bottom: none;
     border-radius: 6px 6px 0 0;
-    background: #f8f9fa;
+    background: $bg-light;
     padding: 8px 12px;
     font-size: 13px;
 
@@ -54,8 +54,8 @@
 .et-placeholders {
     margin: 12px 0;
     padding: 10px 12px;
-    background: #f8f9fa;
-    border: 1px solid #e9ecef;
+    background: $bg-light;
+    border: 1px solid $bg-grey;
     border-radius: 6px;
 
     .et-placeholders-title {

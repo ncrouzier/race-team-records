@@ -17,23 +17,23 @@
 
     dd {
         margin: 0;
-        color: #333;
+        color: $gray-dark;
         overflow-wrap: anywhere;
     }
 
     .email-log-msgid {
-        color: #6b7f88;
+        color: $slate;
         font-size: 12px;
     }
 }
 
 .email-log-redacted {
-    color: #5b707a;
+    color: $slate-dark;
     font-size: 13px;
 }
 
 .email-log-loading {
-    color: #5b707a;
+    color: $slate-dark;
     padding: 16px 0;
 }
 
@@ -41,7 +41,7 @@
     display: block;
     width: 100%;
     min-height: 120px;
-    border: 1px solid #d5e1e6;
+    border: 1px solid $line;
     border-radius: 8px;
     background: #fff;
 }
@@ -52,7 +52,7 @@
     word-wrap: break-word;
     font-family: inherit;
     font-size: 14px;
-    color: #333;
+    color: $gray-dark;
 }
 
 @media #{$phone} {

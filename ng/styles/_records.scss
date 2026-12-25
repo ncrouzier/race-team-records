@@ -1,7 +1,57 @@
 // Records.
-// Only what several components draw: the rest is beside its component (docs/STYLE_GUIDE.md).
 @use 'tokens' as *;
 @use 'mixins' as *;
+
+// ---------- A member's Records tab ----------
+.member-records-page {
+    // A comparison: the record (time, holder), a bar of how close, the gap
+    .member-records-cmp {
+        display: block;
+        min-width: 170px;
+    }
+
+    .member-records-cmp-top {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    // The record holder, a link to their page
+    .member-records-who {
+        color: $brand-primary-dark;
+        font-size: 12px;
+        font-weight: 600;
+
+        &:hover,
+        &:focus {
+            text-decoration: underline;
+        }
+    }
+
+    .member-records-bar {
+        display: block;
+        height: 6px;
+        margin: 4px 0 2px;
+        border-radius: 3px;
+        background: #eef2f5;
+        overflow: hidden
+    }
+
+    .member-records-notyet {
+        .member-records-who {
+            margin-left: 6px;
+        }
+    }
+}
+
+@media #{$phone} {
+    .member-records-page {
+        .member-records-cmp {
+            min-width: 0;
+        }
+    }
+}
 
 .btn-record {
     padding: 6px 8px;
@@ -50,46 +100,6 @@
     }
 }
 
-.age-record-tooltip {
-    text-align: left;
-    font-size: 12px;
-    line-height: 1.6;
-    padding: 2px;
-
-    .tt-name {
-        font-weight: 700;
-        font-size: 13px;
-        margin-bottom: 2px;
-    }
-
-    .tt-race {
-        color: #d1d5db;
-        font-size: 11px;
-    }
-
-    .tt-date {
-        color: #9ca3af;
-        font-size: 11px;
-        margin-bottom: 4px;
-    }
-
-    .tt-time {
-        font-weight: 700;
-        font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
-        font-size: 14px;
-    }
-
-    .tt-ag {
-        color: #a5f3fc;
-        font-size: 11px;
-    }
-
-    .tt-age {
-        color: #9ca3af;
-        font-size: 11px;
-    }
-}
-
 .jumbotron.records-page {
     // Gender / Division / Sort / Duplicates / Surface / Best toggles
     .btn-group {
@@ -105,7 +115,15 @@
             float: none;
             margin: 0;
             border-radius: 4px !important;
-            padding: 6px 12px
+            padding: 6px 12px;
+
+            &.active,
+            &.active:hover {
+                background: $brand-primary;
+                border-color: $brand-primary;
+                color: #fff;
+                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+            }
         }
     }
 }
@@ -121,7 +139,7 @@
                 .resultPaceTxt {
                     margin-left: 2px;
                     font-size: 10px;
-                    color: #8aa0aa;
+                    color: $slate-light;
                 }
             }
         }

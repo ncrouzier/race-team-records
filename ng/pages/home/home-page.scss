@@ -34,7 +34,7 @@
         flex: 0 0 auto;
     }
 
-    @media (max-width: 767px) {
+    @media #{$phone} {
         .intro-body {
             gap: 18px;
         }
@@ -135,7 +135,7 @@
 
         &.feed-tag-exit {
             background: #f1f3f5;
-            color: #6c757d;
+            color: $text-muted;
         }
     }
 
@@ -183,7 +183,7 @@
     .dashboard-col {
         padding: 4px 18px;
 
-        @media (min-width: 768px) {
+        @media #{$above-phone} {
             &+.dashboard-col {
                 border-left: 1px solid #eef1f4;
             }
@@ -297,7 +297,7 @@
 
     // Races and age grade blocks the same height, whichever has more lines
     // (the 2027 standard's "one 5k or longer"). Phones have their own grid.
-    @media (min-width: 768px) {
+    @media #{$above-phone} {
         .row.dashboard-section-body:has(> .requirement-block) {
             align-items: stretch;
         }

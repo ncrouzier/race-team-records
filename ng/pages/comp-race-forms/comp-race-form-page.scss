@@ -196,7 +196,7 @@
     width: 180px;
     font-weight: 400;
 
-    @media (min-width: 768px) {
+    @media #{$above-phone} {
         font-size: 13px;
     }
 }
@@ -207,7 +207,7 @@
     min-width: 200px;
     cursor: pointer;
 
-    @media (min-width: 768px) {
+    @media #{$above-phone} {
         font-size: 12px;
     }
 }
@@ -273,7 +273,7 @@
     width: 60px;
     padding: 3px 7px;
     font-size: 13px;
-    border: 1.5px solid #dee2e6;
+    border: 1.5px solid $line-grey;
     border-radius: 6px;
     text-align: center;
     color: $gray-darker;
@@ -337,8 +337,8 @@
         position: absolute;
         top: calc(100% + 4px);
         right: 0;
-        background: #edf7f1;
-        border: 1px solid #a3d6b8;
+        background: $success-bg;
+        border: 1px solid $success-edge;
         border-radius: 6px;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         min-width: 160px;
@@ -357,7 +357,7 @@
         padding: 7px 12px;
         text-align: left;
         font-size: 12px;
-        color: #2a7a4b;
+        color: $success-text;
         cursor: pointer;
         white-space: nowrap;
 
@@ -462,7 +462,7 @@
         }
 
         > tbody > tr > td {
-            border-top: 1px solid #edf1f3;
+            border-top: 1px solid $line-light;
         }
     }
 
@@ -494,7 +494,7 @@
         gap: 6px;
         flex: none;
 
-        @media (max-width: 767px) {
+        @media #{$phone} {
             flex: 0 1 auto;
             flex-wrap: wrap;
         }

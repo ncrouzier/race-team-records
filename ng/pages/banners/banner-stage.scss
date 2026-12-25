@@ -1,3 +1,4 @@
+@use 'tokens' as *;
 @use 'mixins' as *;
 
 .bstage-window {
@@ -91,7 +92,7 @@
 }
 
 .bstage-zoom-value {
-    color: #333;
+    color: $gray-dark;
     font-size: 13px;
     font-variant-numeric: tabular-nums;
 }

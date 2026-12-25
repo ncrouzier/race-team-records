@@ -1,0 +1,299 @@
+// Rows of tabs, and swiping between them.
+@use 'tokens' as *;
+
+.nav-tabs {
+    >li>.nav-link {
+        margin-bottom: 0px;
+        margin-right: 1px;
+
+        &:hover {
+            margin-bottom: 0px;
+            border: 1px solid $brand-primary-dark;
+            color: $brand-primary;
+            background-color: $brand-primary-very-light;
+        }
+    }
+
+    >li > .nav-link.active:focus {
+        background-color: $brand-primary-dark;
+        color: white;
+        margin-bottom: 0px;
+    }
+
+    >li > .nav-link.active {
+        color: white;
+        background-color: $brand-primary-dark;
+
+        &:hover {
+            background-color: $brand-primary-dark;
+            color: white;
+        }
+    }
+}
+
+.stats-shell {
+    > .stats-view > site-page .jumbotron {
+        padding-top: 0;
+        min-height: 654px; // the box's 730px, less the 76px of the frame above it
+    }
+}
+
+// The Stats pages' tab row: in the shared frame
+.racing-stats-page > .nav-tabs,
+.stats-shell > .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    border-bottom: 1px solid rgba($brand-primary, 0.25);
+    margin-bottom: 18px;
+
+    // (an empty first one: the tabs start one gap in)
+    &::before {
+        content: '';
+    }
+
+    > li {
+        float: none;
+        margin-bottom: -1px;
+
+        > .nav-link {
+            margin: 0;
+            border: 0;
+            border-bottom: 3px solid transparent;
+            border-radius: 0;
+            background: transparent;
+            color: $slate-dark;
+            font-weight: 600;
+            padding: 10px 14px 9px;
+            transition: color 0.15s, border-color 0.15s
+        }
+    }
+}
+
+// ---------- Tab rows (.nav-tabs: the Stats pages, Race Series...) ----------
+// On a phone: one row that swipes sideways, each tab its icon over its label
+// and the current one underlined, like a member's page tabs. A ‹ / › over a
+// fade marks each end with more past it (ng/shared/tab-row.ts adds
+// them and the nav-tabs-more-* classes). Icons and arrows are phone-only.
+.nav-tab-icon,
+.nav-tabs > li.nav-tabs-arrow {
+    display: none;
+}
+
+@media #{$phone} {
+    .nav-tabs,
+    .racing-stats-page > .nav-tabs,
+    .stats-shell > .nav-tabs {
+        --tabs-bg: #fff;
+        position: relative; // tabs' offsets (scrolling, the swipe underline) are from the row
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        border-bottom: 1px solid rgba($brand-primary, 0.25);
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        // (the empty first one of the row on a computer)
+        &::before {
+            display: none;
+        }
+
+        .nav-tab-icon {
+            display: block;
+            font-size: 16px;
+            color: $slate-light;
+        }
+
+        > li > .nav-link.active .nav-tab-icon {
+            color: $brand-primary;
+        }
+
+        // The lower 48 (images/usa-shape.svg), in the icon's colour
+        .nav-tab-icon-usa {
+            width: 22px;
+            height: 16px;
+            background-color: currentColor;
+            -webkit-mask: url("/images/usa-shape.svg") center / contain no-repeat;
+            mask: url("/images/usa-shape.svg") center / contain no-repeat;
+        }
+
+        > li.nav-tabs-arrow {
+            // The arrows stay pinned to the row's ends while it scrolls. They
+            // take no room (negative margins as wide as they are) and only show
+            // where there is more: the tabs never shift under them.
+            position: sticky;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            width: 44px;
+            padding: 0;
+            visibility: hidden;
+
+            button {
+                width: 26px;
+                height: 26px;
+                padding: 0;
+                border: 1px solid rgba($brand-primary, 0.3);
+                border-radius: 50%;
+                background: #fff;
+                color: $brand-primary;
+                font-size: 11px;
+                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+            }
+        }
+
+        > li {
+            float: none;
+            flex: 0 0 auto;
+            margin: 0;
+
+            > .nav-link,
+            > .nav-link:hover,
+            > .nav-link:focus {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 3px;
+                margin: 0;
+                padding: 8px 12px 7px;
+                border: 0;
+                border-bottom: 3px solid transparent;
+                border-radius: 0;
+                background: transparent;
+                color: $slate-dark;
+                font-size: 11.5px;
+                font-weight: 600;
+                line-height: 1.15;
+                white-space: nowrap;
+            }
+
+            > .nav-link.active,
+            > .nav-link.active:hover,
+            > .nav-link.active:focus {
+                border: 0;
+                border-bottom: 3px solid $brand-primary;
+                background: transparent;
+                color: $brand-primary-dark;
+            }
+        }
+
+        > li.nav-tabs-arrow-left {
+            left: 0;
+            justify-content: flex-start;
+            margin-right: -44px;
+            background: linear-gradient(to right, var(--tabs-bg) 50%, transparent);
+        }
+
+        > li.nav-tabs-arrow-right {
+            right: 0;
+            justify-content: flex-end;
+            margin-left: -44px;
+            background: linear-gradient(to left, var(--tabs-bg) 50%, transparent);
+        }
+
+        &.nav-tabs-more-left > li.nav-tabs-arrow-left,
+        &.nav-tabs-more-right > li.nav-tabs-arrow-right {
+            visibility: visible;
+        }
+    }
+
+    .stats-shell {
+        > .stats-view > site-page .jumbotron {
+            min-height: 0;
+        }
+    }
+
+    .nav-tabs-indicator {
+        position: absolute;
+        bottom: 0;
+        height: 3px;
+        background: $brand-primary;
+        pointer-events: none;
+    }
+
+    // Beside the page during a swipe: the next tab's page as last seen, or a
+    // placeholder; it stays over the new page until that has loaded
+    .stats-swipe-panel {
+        position: absolute;
+        left: 0;
+        right: 0;
+        z-index: 2;
+        background: $page-bg;
+        pointer-events: none;
+        transition: opacity 0.15s ease-out;
+
+        &.stats-swipe-panel-out {
+            opacity: 0;
+        }
+
+        // As it sits in the frame: no top padding of its own
+        > .jumbotron {
+            margin: 0;
+            padding-top: 0;
+            min-height: 0;
+        }
+    }
+
+    // Not opened yet: its icon and name over empty cards
+    .stats-swipe-placeholder {
+        position: sticky;
+        top: 0;
+        padding: 18px 15px;
+    }
+
+    .stats-swipe-placeholder-name {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+        color: $brand-primary-dark;
+        font-size: 20px;
+        font-weight: 700;
+
+        .nav-tab-icon {
+            display: block;
+            font-size: 20px;
+            color: $brand-primary;
+        }
+
+        .nav-tab-icon-usa {
+            width: 28px;
+            height: 20px;
+            background-color: currentColor;
+            -webkit-mask: url("/images/usa-shape.svg") center / contain no-repeat;
+            mask: url("/images/usa-shape.svg") center / contain no-repeat;
+        }
+    }
+
+    .stats-swipe-placeholder-card {
+        height: 150px;
+        margin-bottom: 14px;
+        border-radius: 12px;
+        background: linear-gradient(#eef3f5 0 0) 18px 22px / 45% 14px no-repeat,
+            linear-gradient(#eef3f5 0 0) 18px 56px / 75% 10px no-repeat,
+            linear-gradient(#eef3f5 0 0) 18px 78px / 60% 10px no-repeat,
+            #fff;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    // On the page's blue-grey ground (the Stats pages) rather than in a card
+    .jumbotron > .nav-tabs,
+    .stats-shell > .nav-tabs {
+        --tabs-bg: #{$page-bg};
+    }
+
+    // One underline for the row, gliding to the tab being opened
+    .nav-tabs.nav-tabs-glide {
+        > li > .nav-link.active,
+        > li > .nav-link.active:hover,
+        > li > .nav-link.active:focus {
+            border-bottom-color: transparent;
+        }
+    }
+}

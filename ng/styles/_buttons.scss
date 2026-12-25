@@ -1,0 +1,194 @@
+// The site's own buttons.
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// Selected state for toggle groups built from these buttons.
+.mcrrc-btn {
+    @include mcrrc-btn-look;
+
+    &.is-on {
+        background: $brand-primary;
+        border-color: $brand-primary;
+        color: #fff;
+    }
+}
+
+// Square icon-only button (edit, delete, copy link...) in a table row
+.mcrrc-btn.site-icon-btn {
+    min-width: 30px;
+    padding: 5px 8px;
+
+    & + .site-icon-btn {
+        margin-left: 2px;
+    }
+}
+
+// Compact: in a list row's narrow admin column (edit / delete / add)
+.mcrrc-btn.site-icon-btn.is-compact {
+    min-width: 24px;
+    padding: 3px 6px;
+    font-size: 11px;
+
+    i {
+        font-size: 12px;
+    }
+}
+
+// A list row's admin column: its buttons side by side, never wrapping
+.site-admin-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    white-space: nowrap;
+
+    // A narrow Bootstrap column (col-md-1): its gutters are most of its
+    // width, so three buttons need them back
+    &[class*="col-"] {
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+
+    .site-icon-btn + .site-icon-btn {
+        margin-left: 0;
+    }
+}
+
+// A destructive .mcrrc-btn (delete): red text, red fill on hover
+.mcrrc-btn.is-danger {
+    color: $brand-danger;
+
+    &:hover:not(:disabled),
+    &:focus:not(:disabled) {
+        background: $brand-danger;
+        border-color: $brand-danger;
+        color: #fff;
+    }
+}
+
+// Filled pill for a page's main action (e.g. Submit Volunteer Job)
+.member-primary-btn {
+    @include mcrrc-btn-look;
+    background: $brand-primary;
+    border-color: $brand-primary;
+    color: #fff;
+
+    &:hover:not(:disabled),
+    &:focus:not(:disabled) {
+        background: $brand-primary-dark;
+        border-color: $brand-primary-dark;
+    }
+}
+
+.show-more-toggle {
+    display: block;
+    margin: 8px auto 0;
+    padding: 4px 14px;
+    font-weight: 600;
+    color: $brand-primary;
+
+    .fa {
+        margin-left: 4px;
+        font-size: 0.85em;
+    }
+}
+
+// Edit Bio / Edit Photo: outlined pills matching the page switcher
+.member-edit-btn {
+    @include mcrrc-btn-look;
+}
+
+// Comp Race Forms — chip buttons
+.crf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    white-space: nowrap;
+    vertical-align: middle;
+
+    &:focus {
+        outline: none;
+    }
+
+    // Solid teal — New Form, Responses
+    &.crf-chip-primary {
+        background: $brand-primary;
+        border-color: $brand-primary;
+        color: #fff;
+
+        &:hover {
+            background: $brand-primary-dark;
+            border-color: $brand-primary-dark;
+            color: #fff;
+            text-decoration: none;
+        }
+    }
+
+    // Outlined ghost — count, Copy Link, preview
+    &.crf-chip-ghost {
+        background: transparent;
+        border-color: #c8dde6;
+        color: $brand-primary-dark;
+
+        &:hover {
+            background: #eef6fa;
+            border-color: $brand-primary;
+            color: $brand-primary-dark;
+            text-decoration: none;
+        }
+    }
+
+    // Status: open (green tint)
+    &.crf-chip-open {
+        background: $success-bg;
+        border-color: $success-edge;
+        color: $success-text;
+
+        &:hover {
+            background: #d4efe1;
+            border-color: #7bbfa0;
+        }
+    }
+
+    // Editing indicator (amber)
+    &.crf-chip-editing {
+        background: $highlight-bg;
+        border-color: #ffe082;
+        color: #b8860b;
+        font-style: italic;
+    }
+
+    // Status: closed (grey)
+    &.crf-chip-closed {
+        background: #f1f3f5;
+        border-color: #ced4da;
+        color: $text-muted;
+
+        &:hover {
+            background: #e2e6ea;
+            border-color: #adb5bd;
+        }
+    }
+
+    // Danger — delete
+    &.crf-chip-danger {
+        background: transparent;
+        border-color: #f5c6c0;
+        color: $brand-danger;
+
+        &:hover {
+            background: $danger-bg;
+            border-color: $brand-danger;
+        }
+    }
+}

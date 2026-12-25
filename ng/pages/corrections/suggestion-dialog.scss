@@ -87,7 +87,7 @@
 
     .crq-was {
         font-size: 11px;
-        color: color.adjust(#f0ad4e, $lightness: -30%);
+        color: color.adjust($highlight-edge, $lightness: -30%);
         margin-top: 2px;
     }
 

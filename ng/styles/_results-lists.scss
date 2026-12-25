@@ -1,0 +1,491 @@
+// Lists of results: by race, by result, a member's, the records.
+@use 'tokens' as *;
+
+.results-list {
+    font-size: 14px;
+    color: $gray;
+
+    .resultlistheader {
+        font-size: 12px;
+        border: 0px solid white;
+        border-bottom: thick solid;
+        font-weight: bold;
+        color: $blue-dark;
+        text-align: left;
+    }
+
+    .resultlistrow.my-result-row {
+        border-left: 3px solid $highlight-edge !important;
+        background-color: $highlight-bg !important;
+    }
+
+    .resultlistrow {
+        padding-top: 3px;
+        padding-bottom: 3px;
+
+        .resultEvent {
+            text-align: left;
+            font-size: 16px;
+            word-wrap: break-word;
+        }
+
+        .resultPace {
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .resultTime {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: -0.09em;
+            font-family: 'Courier New', monospace;
+        }
+
+        .resultPaceTxt {
+            color: #808080;
+            font-size: 70%;
+        }
+
+        // :hover{
+    }
+}
+
+// =====================================
+// TEAM RESULTS: BY RACE / BY RESULT ===
+// =====================================
+
+// The toggle at the top of Team Results: a small segmented pill, the current
+// view on a white thumb, the other as quiet text
+.results-view-toggle {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(0, 102, 135, 0.1);
+    float: none;
+
+    > a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.3;
+        color: $brand-primary-dark;
+        opacity: 0.7;
+        text-decoration: none;
+        transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+
+        .fa {
+            font-size: 12px;
+        }
+
+        &:hover,
+        &:focus {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+        }
+
+        &.active {
+            opacity: 1;
+            background: #fff;
+            color: $brand-primary-dark;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+            cursor: default;
+        }
+    }
+
+    // Three tabs do not fit a phone's width with their icons: a full row of
+    // equal tabs, labels only
+    @media #{$phone} {
+        display: flex;
+        width: 100%;
+        margin-left: 0;
+
+        > a {
+            flex: 1 1 0;
+            justify-content: center;
+            padding: 5px 6px;
+            font-size: 12px;
+            text-align: center;
+
+            .fa {
+                display: none;
+            }
+        }
+    }
+}
+
+// One compact line per result.
+// Same list language as "By race" (header in dark blue over a thick rule,
+// white rows), tighter: smaller type, less padding, one line per row.
+.individual-results {
+    position: relative;
+    text-align: left;
+
+    .ir-position {
+        color: $gray-light;
+        font-size: 12px;
+    }
+
+    .ir-message {
+        padding: 40px 0;
+        color: $gray;
+    }
+
+    .ir-list {
+        margin-bottom: 10px;
+
+        > li.ir-message-row {
+            padding: 20px;
+            text-align: center;
+            color: $gray;
+        }
+    }
+
+    // # (and the count, in the header; as wide as that needs, set by the
+    // list) | date | runner | age | race | distance | time | pace | AG |
+    // place | icons
+    .ir-row {
+        display: grid;
+        grid-template-columns: var(--ir-num-w, 38px) 92px minmax(120px, 1.2fr) 40px minmax(160px, 1.8fr) 100px 74px 48px 56px 92px 62px;
+        align-items: center;
+        column-gap: 10px;
+        padding: 5px 12px;
+        font-size: 13px;
+
+        > span {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    .ir-head {
+        padding-top: 8px;
+        padding-bottom: 6px;
+        font-size: 11px;
+
+        .fa {
+            margin-left: 2px;
+        }
+
+        .ir-sort-idle {
+            opacity: 0.3;
+        }
+    }
+
+    .resultlistrow.ir-row {
+        cursor: pointer;
+        color: $gray-dark;
+
+        &:hover {
+            background-color: $brand-primary-very-light;
+        }
+    }
+
+    .ir-num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ir-date {
+        color: $gray;
+    }
+
+    .ir-time {
+        font-weight: 600;
+    }
+
+    @media (max-width: ($screen-lg-min - 1)) {
+        .ir-row {
+            grid-template-columns: var(--ir-num-w, 38px) 80px minmax(90px, 1.2fr) 38px minmax(120px, 1.8fr) 84px 66px 50px 50px 78px 58px;
+            column-gap: 6px;
+            padding-left: 8px;
+            padding-right: 8px;
+            font-size: 12px;
+        }
+
+        // The header keeps its 11px: the # column is sized for it
+        .ir-head {
+            font-size: 11px;
+        }
+    }
+}
+
+// =====================================
+// TEAM RESULTS: SEARCH BAR AND ACTIVE FILTERS
+// =====================================
+// Shared by "By race" and "By result":
+// the search line, then the Advanced Filters panel, then the active filters
+// as tags, outside the panel so they stay visible when it is folded.
+.results-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    text-align: left;
+
+    .results-filter-bar-end {
+        margin-left: auto;
+        font-size: 13px;
+        color: $gray;
+    }
+}
+
+.results-search {
+    position: relative;
+    flex: 1 1 240px;
+    max-width: 340px;
+
+    > .fa-search {
+        position: absolute;
+        left: 9px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: $gray-light;
+    }
+
+    input {
+        width: 100%;
+        padding-left: 28px;
+    }
+}
+
+@media #{$phone} {
+    // The header: the sort buttons, in a strip
+    .race-list-head,
+    .result-list-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 14px;
+        margin: 0;
+
+        // (an empty first one: the strip starts one gap in)
+        &::before {
+            content: '';
+        }
+
+        > div {
+            width: auto;
+            padding: 0;
+            text-align: left !important;
+        }
+
+        .listheader {
+            font-size: 11px;
+        }
+    }
+
+    .result-list-head {
+        .rr-name,
+        .rr-place,
+        .rr-admin {
+            display: none;
+        }
+    }
+
+    .result-list-row {
+        display: grid !important;
+        grid-template-columns: auto auto auto minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 10px;
+        row-gap: 3px;
+        margin: 0;
+        padding-bottom: 3px;
+
+        > div {
+            width: auto;
+            padding: 0;
+            text-align: left !important;
+        }
+
+        .rr-name {
+            grid-column: 1 / 5;
+            grid-row: 1;
+        }
+
+        .rr-time {
+            grid-column: 5;
+            grid-row: 1;
+            text-align: right !important;
+            white-space: nowrap;
+        }
+
+        .rr-place {
+            grid-row: 2;
+            font-size: 12px;
+            white-space: nowrap;
+
+            &::before {
+                content: attr(data-label) " ";
+                color: $slate-light;
+                font-size: 11px;
+            }
+
+            &.rr-empty {
+                display: none;
+            }
+        }
+
+        // The pace under the time, its unit on the same line ("7:46 min/mi")
+        .rr-pace {
+            grid-column: 5;
+            grid-row: 2;
+            font-size: 12px;
+            white-space: nowrap;
+            text-align: right !important;
+
+            br {
+                display: none;
+            }
+
+            .resultPace {
+                font-size: 13px;
+            }
+
+            .resultPaceTxt {
+                margin-left: 2px;
+                font-size: 10px;
+                color: $slate-light;
+            }
+        }
+
+        .resultTime {
+            font-size: 17px;
+        }
+
+        .rr-admin {
+            grid-column: 1 / -1;
+            grid-row: 3;
+            justify-content: flex-end;
+        }
+    }
+
+    .individual-results {
+        // The header: its sort links, as a strip
+        .ir-head {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 12px;
+            padding: 8px 10px;
+
+            > span {
+                overflow: visible;
+            }
+        }
+
+        // A result: runner and time, race and place, then the details
+        .resultlistrow.ir-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            column-gap: 8px;
+            row-gap: 2px;
+            padding: 9px 10px;
+            font-size: 13px;
+
+            > span {
+                text-align: left;
+            }
+
+            .ir-position {
+                display: none;
+            }
+
+            .ir-time {
+                order: 2;
+                margin-left: auto;
+                font-size: 15px;
+                text-align: right;
+            }
+
+            .ir-date,
+            .ir-distance,
+            .ir-age,
+            .ir-pace,
+            .ir-ag,
+            .ir-flags {
+                font-size: 12px;
+                color: $gray;
+            }
+
+            .ir-date {
+                order: 5;
+            }
+
+            .ir-distance {
+                order: 6;
+            }
+        }
+    }
+
+    // ---------- Results lists on a phone ----------
+    // Inside a card, the framed list reaches nearly to the card's edges and its
+    // rows keep less padding: the names start closer to the screen's edge
+    .member-card .results-list.list-group {
+        margin-left: -10px;
+        margin-right: -10px;
+    }
+
+    .results-list.list-group > .list-group-item {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    // A pace on one line (records, a member's results): "4:45 min/mi ★", the
+    // age-grade star after the unit rather than between (ng/shared/result-pace.ts puts
+    // it before a line break the phone layouts hide)
+    .records-row .rc-pace .resultPace > span,
+    .result-list-row .rr-pace .resultPace > span {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 3px;
+
+        > .resultPaceTxt {
+            order: 1;
+            margin-left: 0;
+        }
+
+        > .fa-star {
+            order: 2;
+        }
+    }
+}
+
+.resultlistrow.expanded .race-photos-inherit a,
+.resultlistrow.expanded .race-photos-inherit a:hover {
+    color: white;
+}
+
+.resultlistrow.expanded .race-photos-inherit .dropdown-menu {
+    background-color: $brand-primary-dark;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.resultlistrow.expanded .race-photos-inherit .dropdown-menu>li>a {
+    color: white;
+}
+
+.resultlistrow.expanded .race-photos-inherit .dropdown-menu>li>a:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: white;
+}
+
+@media #{$phone} {
+    .race-list-row {
+        > div {
+            width: auto;
+            padding: 0;
+            text-align: left !important;
+        }
+    }
+}

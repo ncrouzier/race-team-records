@@ -12,8 +12,8 @@
 }
 
 .my-member-cell {
-    background-color: #fff8e1 !important;
-    border-left: 3px solid #f0ad4e !important;
+    background-color: $highlight-bg !important;
+    border-left: 3px solid $highlight-edge !important;
 
     &:hover {
         background-color: $brand-primary-dark;
@@ -97,7 +97,7 @@
             right: 10px;
             top: 50%;
             transform: translateY(-50%);
-            color: #999;
+            color: $gray-light;
             cursor: pointer;
         }
     }
@@ -151,7 +151,7 @@
             gap: 6px;
             padding: 6px 12px 8px;
             border-bottom: 3px solid transparent;
-            color: #5b707a;
+            color: $slate-dark;
             font-weight: 600;
             text-decoration: none;
             cursor: pointer;
@@ -171,7 +171,7 @@
     .members-empty {
         padding: 30px;
         text-align: center;
-        color: #6b7f88;
+        color: $slate;
     }
 
     .member-list-icon {
@@ -181,7 +181,7 @@
     }
 
     .my-member-cell {
-        background-color: #fff8e1;
+        background-color: $highlight-bg;
     }
 
     // A — sections
@@ -194,7 +194,7 @@
             gap: 8px;
             margin: 0 0 6px;
             padding-bottom: 6px;
-            border-bottom: 1px solid #edf1f3;
+            border-bottom: 1px solid $line-light;
             font-size: 14px;
             font-weight: 700;
             letter-spacing: 0.06em;
@@ -206,7 +206,7 @@
     .members-section-count {
         font-size: 12px;
         font-weight: 600;
-        color: #6b7f88;
+        color: $slate;
     }
 
     .members-section-req {
@@ -215,7 +215,7 @@
         font-weight: 600;
         text-transform: none;
         letter-spacing: 0;
-        color: #5b707a;
+        color: $slate-dark;
     }
 
     .members-names {
@@ -260,7 +260,7 @@
         }
 
         &.my-member-cell {
-            background: #fff8e1;
+            background: $highlight-bg;
         }
     }
 
@@ -290,7 +290,7 @@
         }
 
         small {
-            color: #6b7f88;
+            color: $slate;
             font-size: 12px;
         }
     }
@@ -329,7 +329,7 @@
         h4 {
             margin: 0 0 4px;
             padding-bottom: 3px;
-            border-bottom: 1px solid #edf1f3;
+            border-bottom: 1px solid $line-light;
             font-size: 13px;
             font-weight: 700;
             color: $brand-primary-dark;
@@ -355,12 +355,12 @@
     .members-tag {
         flex: none;
         padding: 1px 5px;
-        border: 1px solid #d5e1e6;
+        border: 1px solid $line;
         border-radius: 4px;
         font-size: 10px;
         font-weight: 700;
         letter-spacing: 0.06em;
-        color: #6b7f88;
+        color: $slate;
     }
 }
 

@@ -4,8 +4,8 @@
 // The logged-in member's own results: the same amber as the race list's
 // my-result-row. A bar drawn inside, not a border, so columns stay put.
 .resultlistrow.ir-row.ir-mine {
-    background-color: #fff8e1;
-    box-shadow: inset 3px 0 0 #f0ad4e;
+    background-color: $highlight-bg;
+    box-shadow: inset 3px 0 0 $highlight-edge;
 }
 
 // The result the reader arrived from (?highlight=), in green so it
@@ -20,7 +20,7 @@
     overflow: visible;
     line-height: 1;
 
-    @media (min-width: 768px) {
+    @media #{$above-phone} {
         text-align: right;
     }
 
@@ -58,7 +58,7 @@
 
     .resultlistrow.ir-row.ir-mine {
         &:hover {
-            background-color: color.adjust(#fff8e1, $lightness: -3%);
+            background-color: color.adjust($highlight-bg, $lightness: -3%);
         }
     }
 

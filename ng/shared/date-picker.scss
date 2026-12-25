@@ -1,5 +1,7 @@
 @use 'tokens' as *;
 
+$red-bg: #ff4d4d;
+
 .redbg {
     background-color: $red-bg;
 }

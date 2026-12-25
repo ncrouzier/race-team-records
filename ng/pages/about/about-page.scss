@@ -16,7 +16,7 @@
         p {
             font-size: 15px;
             line-height: 1.6;
-            color: #333;
+            color: $gray-dark;
         }
 
         .member-card-header {
@@ -58,7 +58,7 @@
         }
 
         > tbody > tr > td:last-child {
-            color: #5b707a;
+            color: $slate-dark;
         }
 
         // A surface spans several version rows, so no row hover
@@ -71,13 +71,13 @@
         }
 
         > tbody > tr.about-ag-surface-start > td {
-            border-top: 2px solid #d5e1e6;
+            border-top: 2px solid $line;
         }
     }
 
     .about-ag-current {
         margin-left: 4px;
-        color: #2a7a4b;
+        color: $success-text;
         font-size: 12px;
         font-weight: 600;
     }
@@ -178,7 +178,7 @@
             display: flex;
             justify-content: space-between;
             padding: 5px 0;
-            border-top: 1px solid #edf1f3;
+            border-top: 1px solid $line-light;
             font-size: 14px;
 
             &:first-child {
@@ -186,7 +186,7 @@
             }
 
             span {
-                color: #5b707a;
+                color: $slate-dark;
             }
 
             strong {
@@ -207,7 +207,7 @@
     .about-ag-steps li,
     .about-ag-edges li,
     .about-ag-site li {
-        color: #333;
+        color: $gray-dark;
     }
 
     .about-ag-edges,
@@ -224,7 +224,7 @@
     .about-ag-sources {
         margin-top: 22px;
         padding-top: 14px;
-        border-top: 1px solid #edf1f3;
+        border-top: 1px solid $line-light;
 
         ul {
             margin: 6px 0 0;
@@ -234,7 +234,7 @@
 
         li {
             padding: 3px 0;
-            color: #5b707a;
+            color: $slate-dark;
             font-size: 13px;
 
             .fa:first-child {
@@ -273,7 +273,7 @@
     }
 
     .agx-grid {
-        stroke: #edf1f3;
+        stroke: $line-light;
         stroke-width: 1;
     }
 
@@ -283,12 +283,12 @@
     }
 
     .agx-tick {
-        fill: #6b7f88;
+        fill: $slate;
         font-size: 11px;
     }
 
     .agx-axis {
-        fill: #5b707a;
+        fill: $slate-dark;
         font-size: 12px;
         font-weight: 600;
     }
@@ -313,7 +313,7 @@
     }
 
     .agx-zone-edge {
-        fill: rgba(#5b707a, 0.09);
+        fill: rgba($slate-dark, 0.09);
     }
 
     .agx-zone-label {
@@ -323,7 +323,7 @@
     }
 
     .agx-zone-label-edge {
-        fill: #5b707a;
+        fill: $slate-dark;
     }
 
     .agx-example {
@@ -360,7 +360,7 @@
             font-weight: 700;
         }
 
-        fill: #333;
+        fill: $gray-dark;
         font-size: 12px;
         font-weight: 600;
     }
@@ -380,13 +380,13 @@
         font-size: 14px;
 
         &.is-off {
-            background: #fff8e1;
-            color: #8a6100;
+            background: $highlight-bg;
+            color: $warning-text;
         }
     }
 
     .agx-ruler-u {
-        fill: #6b7f88;
+        fill: $slate;
         font-size: 11px;
         font-variant-numeric: tabular-nums;
     }
@@ -472,10 +472,10 @@
         padding: 8px 10px;
         min-width: 150px;
         background: #fff;
-        border: 1px solid #d5e1e6;
+        border: 1px solid $line;
         border-radius: 8px;
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-        color: #333;
+        color: $gray-dark;
         font-size: 12px;
         line-height: 1.6;
         pointer-events: none;
@@ -493,7 +493,7 @@
 
         span {
             margin-left: 4px;
-            color: #6b7f88;
+            color: $slate;
             font-variant-numeric: tabular-nums;
         }
 
@@ -510,7 +510,7 @@
     }
 
     .agx-readout-note {
-        color: #6b7f88;
+        color: $slate;
         font-size: 11px;
     }
 
@@ -649,7 +649,7 @@
         gap: 6px 18px;
         margin-top: 8px;
         font-size: 12px;
-        color: #5b707a;
+        color: $slate-dark;
 
         span {
             display: inline-flex;
@@ -685,7 +685,7 @@
     }
 
     .agx-key-edge {
-        background: rgba(#5b707a, 0.18);
+        background: rgba($slate-dark, 0.18);
     }
 
     .agx-key-dot,

@@ -122,7 +122,7 @@
                         <tbody>
                             @for (one of readyRows(); track one.member._id) {
                                 <tr [class]="tints[one.group]">
-                                    <td style="text-align: center; color: #888; font-weight: 600;">{{ $index + 1 }}</td>
+                                    <td style="text-align: center; color: #737373; font-weight: 600;">{{ $index + 1 }}</td>
                                     <td class="pc-main"><a siteLink [href]="'/members/' + one.member.username">{{ one.member.firstname }} {{ one.member.lastname }}</a></td>
                                     <td class="pc-detail" data-label="Races">
                                         <span (click)="showResults(one)" class="hoverhand" [class]="one.meetsRaces ? 'text-success' : 'text-danger'">
@@ -162,7 +162,7 @@
                         <tbody>
                             @for (req of rows(); track req.member._id) {
                                 <tr [class]="statuses[req.statusValue].name">
-                                    <td style="text-align: center; color: #888; font-weight: 600;">{{ $index + 1 }}</td>
+                                    <td style="text-align: center; color: #737373; font-weight: 600;">{{ $index + 1 }}</td>
                                     <td class="pc-main">
                                         <a siteLink [href]="'/members/' + req.member.username">{{ req.member.firstname }}
                                             {{ req.member.lastname }}</a>

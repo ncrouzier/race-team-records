@@ -30,7 +30,7 @@ $font-family-sans-serif: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif
 $font-size-base: 15px;
 $line-height-base: 1.4;
 $body-color: #222;
-$body-secondary-color: #999;
+$body-secondary-color: #737373; // ($gray-light)
 $link-decoration: none;
 $link-hover-color: #00526e;
 $link-hover-decoration: underline;
@@ -132,7 +132,7 @@ $pagination-padding-y-sm: 0;
 $pagination-padding-x-sm: 5px;
 $pagination-font-size-sm: 12px;
 $pagination-margin-start: 4px;
-$pagination-color: #999;
+$pagination-color: #737373;
 $pagination-border-color: transparent;
 $pagination-hover-bg: #eee;
 $pagination-hover-border-color: transparent;

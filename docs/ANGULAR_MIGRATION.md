@@ -454,7 +454,7 @@ standings and their links, chart, bars, years and equivalent times. All the same
 
 | Page | Date | Differences |
 |---|---|---|
-| Both, their filters | Dec 23, 2026 | Picking a race type, place or member empties its list again (it kept showing the last one, even once removed). A range being typed is left alone until one leaves the field. A place without races stays as a filter, with no results, instead of being dropped. The members' tooltip says what the list does with them. Fetched only when opened: the sliders (noUiSlider) |
+| Both, their filters | Dec 23, 2026 | Picking a race type, place or member empties its list again (it kept showing the last one, even once removed). A range being typed is left alone until one leaves the field. A place without races stays as a filter, with no results, instead of being dropped. The members' tooltip says what the list does with them. Fetched only when opened: the sliders (noUiSlider). Dec 25: the handle and the list follow the mouse again (the slider was told its own position at each step, which starts an animation it doesn't move during), and the address is written at most every 0.4 seconds while it moves (`address-keeper.ts`): Safari refuses more than 100 changes in 30 seconds |
 | By race | Dec 23, 2026 | The order picked stays when the filters change. The question before removing a race says "race", not "result". After an admin's change, that race at once and then the whole list are asked again |
 | By result | Dec 23, 2026 | "Age grade up to 70%" leaves out results without an age grade, as by race. The menu of a row closes when it asks to confirm |
 

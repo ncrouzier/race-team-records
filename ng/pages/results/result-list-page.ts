@@ -1,5 +1,5 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, Injector, OnDestroy, afterNextRender, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, OnDestroy, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { Dialogs } from '../../shared/dialogs';
 import { Member, membersToPick, ownMemberId } from '../../shared/members';
 import { Pages, Paging } from '../../shared/paging';
@@ -7,12 +7,13 @@ import { Track } from '../../shared/track';
 import { Api } from '../../site/api';
 import { SITE, USER } from '../../site/site';
 import { SiteLink } from '../../site/site-link';
+import { AddressKeeper } from './address-keeper';
 import { CellTips } from './cell-tips';
 import { EveryRace } from './every-race';
 import { FilterCounts } from './filter-counts';
 import { FilterPanel } from './filter-panel';
 import { ResultForms } from './forms/result-forms';
-import { NO_OPTIONS, Params, Tag, countOf, optionsOf, sameParams, wholeOf } from './filters';
+import { NO_OPTIONS, Params, Tag, countOf, optionsOf, wholeOf } from './filters';
 import { NEWEST, Row, RowColumn, RowFilters, RowSort, isNewest, matchingRows, noRowFilters, readRows, rowParams, rowTags, rowsOf, sortedOn, sortedRows } from './result-list';
 import { ResultsSearch } from './results-search';
 
@@ -80,18 +81,18 @@ export class ResultListPage implements OnDestroy {
 
     private readonly list = viewChild<ElementRef<HTMLElement>>('list');
     // A link to this list, followed from this list
-    private readonly unwatch = this.site.watchParams(() => { if (this.ready() && !this.inAddress()) this.read(); });
+    private readonly address = new AddressKeeper(this.site, () => this.params(), this.ready);
+    private readonly unwatch = this.site.watchParams(() => { if (this.ready() && !this.address.current()) this.read(); });
 
     constructor() {
-        effect(() => {
-            const params = this.params();
-            if (this.ready() && !untracked(() => this.inAddress())) this.site.setParams(params, true);
-        });
         membersToPick(this.site, 'firstname').then(members => this.members.set(members), error => this.site.reportError(error));
         void this.data.load().then(() => { if (this.data.races()) this.read(); });
     }
 
-    ngOnDestroy(): void { this.unwatch(); }
+    ngOnDestroy(): void {
+        this.unwatch();
+        this.address.stop();
+    }
 
     protected find(text: string): void {
         this.search.set(text);
@@ -172,7 +173,6 @@ export class ResultListPage implements OnDestroy {
     // ---- The address ----
 
     private params(): Params { return rowParams({ filters: this.filters(), search: this.search(), sort: this.sort(), highlight: this.highlight() }, this.paging.page()); }
-    private inAddress(): boolean { return sameParams(this.params(), name => this.site.param(name)); }
 
     private read(): void {
         const param = (name: string) => this.site.param(name);

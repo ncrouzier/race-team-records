@@ -56,7 +56,7 @@
                     @if (formData.closesAt) {<div style="font-size:0.85em; color:#666; margin-bottom: 6px;">
                         <i class="fa fa-clock-o"></i> Closes {{ easternDate(formData.closesAt) }}
                     </div>}
-                    <div style="font-size:0.82em; color:#aaa; margin-bottom: 12px; font-family: monospace;">
+                    <div style="font-size:0.82em; color:#737373; margin-bottom: 12px; font-family: monospace;">
                         /form/{{ formData.uniqueId }} <a class="crf-chip crf-chip-ghost"
                             href="/form/{{ formData.uniqueId }}" target="_blank" appTooltip="Preview form">
                             <i class="fa fa-external-link"></i>
@@ -155,7 +155,7 @@
                     <div class="form-group">
                         <label class="crf-edit-label">Form URL ID</label>
                         <div class="input-group input-group-sm">
-                            <span class="input-group-text" style="font-size:12px; color:#888;">/form/</span>
+                            <span class="input-group-text" style="font-size:12px; color:#666;">/form/</span>
                             <input type="text" class="form-control" formControlName="uniqueId"
                                 #uniqueId (input)="typeId(uniqueId.value)" style="font-family: monospace;">
                         </div>
@@ -332,7 +332,7 @@
 
             <!-- Empty state -->
             @if (!responses().length) {<div class="feed-card-body"
-                style="text-align:center; padding: 40px; color:#999;">
+                style="text-align:center; padding: 40px; color:#737373;">
                 <i class="fa fa-inbox fa-3x" style="margin-bottom:12px; display:block;"></i>
                 <p>No responses yet. Share the signup link with team members.</p>
             </div>}
@@ -357,7 +357,7 @@
                                     class="fa" [class]="iconOf('projAg')"></i></th>
                             @if (formData.race?.linkedRace) {<th class="text-center">Actual Time</th>}
                             @if (formData.race?.linkedRace) {<th class="text-center">Actual AG%</th>}
-                            <th class="text-center"><i class="fa fa-comment" style="color:#aaa;"></i></th>
+                            <th class="text-center"><i class="fa fa-comment" style="color:#737373;"></i></th>
                             <th class="pc-sortable crf-th-sortable text-end" (click)="sortByColumn('submitted')">Submitted <i
                                     class="fa" [class]="iconOf('submitted')"></i></th>
                             <th></th>

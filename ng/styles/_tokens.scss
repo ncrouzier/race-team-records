@@ -5,7 +5,8 @@ $gray-base: #000;
 $gray-darker: color.adjust($gray-base, $lightness: 13.5%); // #222
 $gray-dark: color.adjust($gray-base, $lightness: 20%); // #333
 $gray: #6f6f6f; // #555
-$gray-light: color.adjust($gray-base, $lightness: 60%); // #999
+$gray-light: #737373; // quiet text: as light as text gets on white (4.5 to 1)
+$gray-soft: #999; // lines, dots, fills: never text
 $gray-lighter: color.adjust($gray-base, $lightness: 93.5%); // #eee
 $brand-primary: #008cba;
 $brand-primary-dark: #006687;
@@ -49,8 +50,8 @@ $above-phone: '(min-width: 768px)';
 
 // The site's blue-greys: text, lines, the page's ground
 $slate-dark: #5b707a; // quiet text, field labels
-$slate: #6b7f88; // details under a name
-$slate-light: #8aa0aa; // data-labels, icons at rest
+$slate: #62767f; // details under a name
+$slate-light: #657a84; // data-labels, icons at rest: as light as text gets on white
 $line: #d5e1e6; // frames of tables, tags, boxes
 $line-light: #edf1f3; // between the rows of a list
 $line-dark: #c8dbe4; // frames of buttons and chips

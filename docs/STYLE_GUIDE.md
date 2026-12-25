@@ -100,8 +100,10 @@ declaration after a nested `@media` would win over it.
 | Accents, underlines, icons, selected buttons | `$brand-primary` (#008cba) |
 | Light tint: table headers, tiles, hover rows | `$brand-primary-very-light` (#F7FBFC) |
 | Body text | `$gray-dark` (#333) |
-| Muted text (subtitles, dates, inactive tabs) | `$slate-dark` (#5b707a) / `$slate` (#6b7f88) |
-| Labels before a value on phones, icons at rest | `$slate-light` (#8aa0aa) |
+| Muted text (subtitles, dates, inactive tabs) | `$slate-dark` (#5b707a) / `$slate` (#62767f) |
+| Labels before a value on phones, icons at rest | `$slate-light` (#657a84) |
+| Quiet grey text (notes, "No results") | `$gray-light` (#737373). **No text lighter than this or `$slate-light` on white**: below a contrast of 4.5 to 1 it is hard to read |
+| Lines, dots and fills, never text | `$gray-soft` (#999) |
 | Card / table frame | `$line` (#d5e1e6) |
 | Row dividers | `$line-light` (#edf1f3) |
 | Button and chip frame | `$line-dark` (#c8dbe4) |

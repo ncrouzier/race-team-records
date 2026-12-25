@@ -2336,6 +2336,31 @@ test.describe('the results, by race and by result', () => {
         await expect(handles.nth(2)).toHaveAttribute('aria-valuenow', '0.0');
     });
 
+    // Each step used to start an animation during which the handle stood still
+    test('the list follows a slider while it is dragged, and the address where it stops', async ({ page }) => {
+        for (const path of ['/results', '/individualresults']) {
+            await open(page, path);
+            await page.locator('.results-advanced-toggle').first().click();
+            const slider = page.locator('.filter-panel .range-slider').first(), handle = slider.locator('.noUi-handle').first();
+            await expect(handle).toBeVisible();
+            await handle.scrollIntoViewIfNeeded();
+            const { x, y, width, height } = await handle.boundingBox(), along = (await slider.boundingBox()).width * 0.4 / 30;
+            const field = page.locator('.filter-panel .distance-slider-container').first().locator('input').first(), seen = new Set();
+            await page.mouse.move(x + width / 2, y + height / 2);
+            await page.mouse.down();
+            for (let step = 1; step <= 30; step++) {
+                await page.mouse.move(x + width / 2 + along * step, y + height / 2);
+                await page.evaluate(() => new Promise(drawn => requestAnimationFrame(() => requestAnimationFrame(drawn))));
+                seen.add(await field.inputValue());
+            }
+            expect(seen.size).toBeGreaterThan(20);
+            await page.mouse.up();
+            const last = await field.inputValue();
+            await expect(tags(page)).toHaveText([new RegExp('Distance: ' + last.replace('.', '\\.'))]);
+            await expect.poll(() => asked(page)).toEqual({ minmi: last });
+        }
+    });
+
     test('by race: opened, sorted, and as many as last time', async ({ page }) => {
         await open(page, '/results');
         const rows = page.locator('.race-list-row');

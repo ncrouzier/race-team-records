@@ -49,7 +49,7 @@
                                                                     <div class="stat-box text-center hoverhand" (click)="openYear('activity_busiest_year', stats.busiestYear?.year)">
                                                                         <div class="stat-number">{{ stats.busiestYear?.year }}</div>
                                                                         <div class="stat-label">Busiest Year</div>
-                                                                        <div class="stat-sublabel" style="font-size: 11px; color: #777;">{{ stats.busiestYear?.races ?? 0 }} races</div>
+                                                                        <div class="stat-sublabel" style="font-size: 11px; color: #737373;">{{ stats.busiestYear?.races ?? 0 }} races</div>
                                                                     </div>
                                                                 </div>
                                                                 @if (requirement(); as need) {
@@ -58,7 +58,7 @@
                                                                             <div class="stat-number">{{ need.raceCount || 0 }} / {{ need.minRaceCount }}@if (need.meetsRaces) { <i class="fa fa-check text-success" style="font-size: 16px;"></i>}</div>
                                                                             <div class="stat-label">{{ need.year }} Races Requirement</div>
                                                                             @if (need.volunteerJobCount) {
-                                                                                <div class="stat-sublabel" style="font-size: 11px; color: #777;">{{ need.volunteerJobCount }} volunteer {{ need.volunteerJobCount === 1 ? 'job' : 'jobs' }}</div>
+                                                                                <div class="stat-sublabel" style="font-size: 11px; color: #737373;">{{ need.volunteerJobCount }} volunteer {{ need.volunteerJobCount === 1 ? 'job' : 'jobs' }}</div>
                                                                             }
                                                                         </div>
                                                                     </div>
@@ -68,7 +68,7 @@
                                                                             <div class="stat-number">{{ need.qualifyingCount }} / {{ need.standardRules.minQualifying }}@if (need.meetsAgeGrade) { <i class="fa fa-check text-success" style="font-size: 16px;"></i>}</div>
                                                                             <div class="stat-label">{{ need.year }} Age Grade ({{ need.standardRules.minAgeGrade }}%+)</div>
                                                                             @if (need.standardRules.minLong > 0) {
-                                                                                <div class="stat-sublabel" style="font-size: 11px; color: #777;"><i class="fa {{ need.meetsLong ? 'fa-check text-success' : 'fa-times' }}"></i> one 5k or longer</div>
+                                                                                <div class="stat-sublabel" style="font-size: 11px; color: #737373;"><i class="fa {{ need.meetsLong ? 'fa-check text-success' : 'fa-times' }}"></i> one 5k or longer</div>
                                                                             }
                                                                             <!-- In the transition year: next year's standard -->
                                                                             @if (need.inTransition) {
@@ -144,7 +144,7 @@
                                             <div class="stat-number">{{ stats.beaten | number }}</div>
                                             <div class="stat-label">Runners Beaten</div>
                                             @if (stats.sameSexBeaten) {
-                                                <div class="stat-sublabel" style="font-size: 11px; color: #777;">of which {{ stats.sameSexBeaten | number }} {{ woman() ? 'are women' : 'are men' }}</div>
+                                                <div class="stat-sublabel" style="font-size: 11px; color: #737373;">of which {{ stats.sameSexBeaten | number }} {{ woman() ? 'are women' : 'are men' }}</div>
                                             }
                                         </div>
                                     </ng-template>
@@ -153,9 +153,9 @@
                                             <div class="stat-number">{{ stats.beatenBy | number }}</div>
                                             <div class="stat-label">Beaten By</div>
                                             @if (woman() && stats.sameSexAhead) {
-                                                <div class="stat-sublabel" style="font-size: 11px; color: #777;">of which {{ stats.sameSexAhead | number }} are women</div>
+                                                <div class="stat-sublabel" style="font-size: 11px; color: #737373;">of which {{ stats.sameSexAhead | number }} are women</div>
                                             } @else if (!woman() && stats.otherSexAhead) {
-                                                <div class="stat-sublabel" style="font-size: 11px; color: #777;">(Chicked by {{ stats.otherSexAhead | number }})</div>
+                                                <div class="stat-sublabel" style="font-size: 11px; color: #737373;">(Chicked by {{ stats.otherSexAhead | number }})</div>
                                             }
                                         </div>
                                     </ng-template>
@@ -164,7 +164,7 @@
                                             <div class="stat-number">{{ stats.streak?.weeks ?? 0 }}</div>
                                             <div class="stat-label">Longest Streak (weeks)</div>
                                             @if (stats.streak; as streak) {
-                                                <div class="stat-sublabel" style="font-size: 11px; color: #777;">{{ streak.races }} {{ streak.races === 1 ? 'race' : 'races' }}</div>
+                                                <div class="stat-sublabel" style="font-size: 11px; color: #737373;">{{ streak.races }} {{ streak.races === 1 ? 'race' : 'races' }}</div>
                                             }
                                         </div>
                                     </ng-template>

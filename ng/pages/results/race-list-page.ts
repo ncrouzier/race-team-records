@@ -1,14 +1,15 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnDestroy, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal, viewChild } from '@angular/core';
 import { keep, recall } from '../../shared/kept';
 import { Member, membersToPick } from '../../shared/members';
 import { Pages } from '../../shared/paging';
 import { Track } from '../../shared/track';
 import { SITE, USER } from '../../site/site';
 import { SiteLink } from '../../site/site-link';
+import { AddressKeeper } from './address-keeper';
 import { FilterCounts } from './filter-counts';
 import { FilterPanel } from './filter-panel';
-import { NO_OPTIONS, Tag, optionsOf, sameParams } from './filters';
+import { NO_OPTIONS, Tag, optionsOf } from './filters';
 import { EveryRace } from './every-race';
 import { ResultForms } from './forms/result-forms';
 import { RaceFilters, matching, noRaceFilters, raceFilterCount, raceParams, raceTags, readRaceFilters } from './race-list';
@@ -53,17 +54,17 @@ export class RaceListPage implements OnDestroy {
     protected readonly list = viewChild(RaceRows);
 
     // A link to this list, followed from this list
-    private readonly unwatch = this.site.watchParams(() => { if (this.ready() && !this.inAddress()) this.read(); });
+    private readonly address = new AddressKeeper(this.site, () => raceParams(this.filters(), this.search()), this.ready);
+    private readonly unwatch = this.site.watchParams(() => { if (this.ready() && !this.address.current()) this.read(); });
 
     constructor() {
-        effect(() => {
-            const params = raceParams(this.filters(), this.search());
-            if (this.ready() && !untracked(() => this.inAddress())) this.site.setParams(params, true);
-        });
         void this.load();
     }
 
-    ngOnDestroy(): void { this.unwatch(); }
+    ngOnDestroy(): void {
+        this.unwatch();
+        this.address.stop();
+    }
 
     protected find(text: string): void {
         this.search.set(text);
@@ -101,7 +102,6 @@ export class RaceListPage implements OnDestroy {
         if (this.data.races() && !this.ready()) this.read();
     }
 
-    private inAddress(): boolean { return sameParams(raceParams(this.filters(), this.search()), name => this.site.param(name)); }
     private read(): void {
         const again = this.ready();
         this.filters.set(readRaceFilters(name => this.site.param(name), this.options(), this.members()));

@@ -4,6 +4,7 @@ import { SITE } from '../../site/site';
 import { Range, Span, limited } from './filters';
 
 interface Slider {
+    get(): number[];
     set(values: number[]): void;
     updateOptions(options: object): void;
     on(event: string, callback: (values: number[]) => void): void;
@@ -57,6 +58,7 @@ export class RangeFilter implements OnDestroy {
     private readonly to = viewChild.required<ElementRef<HTMLInputElement>>('max');
     private readonly track = viewChild.required<ElementRef<HTMLElement>>('slider');
     private slider: Slider | null = null;
+    private drawn: Range | null = null;
     private gone = false;
     // Being typed in: left as it is meanwhile
     private typing: HTMLInputElement | null = null;
@@ -90,13 +92,18 @@ export class RangeFilter implements OnDestroy {
         [this.from(), this.to()].forEach(({ nativeElement: field }, i) => {
             if (field !== this.typing && field.value !== String(values[i])) field.value = String(values[i]);
         });
-        this.slider?.updateOptions({ range });
-        this.slider?.set(values);
+        if (!this.slider) return;
+        if (range.min !== this.drawn?.min || range.max !== this.drawn.max) this.slider.updateOptions({ range });
+        this.drawn = range;
+        // Not told where it already is: each set() starts an animation, and the
+        // handle doesn't follow the mouse until that ends, 0.3 seconds later
+        const now = this.slider.get();
+        if (values.some((value, i) => tenths(value) !== now[i])) this.slider.set(values);
     }
 
     private draw(): void {
         if (this.gone) return;
-        const range = this.range();
+        const range = this.drawn = this.range();
         this.slider = slidersOf().create(this.track().nativeElement, {
             start: this.values(range, this.span()), connect: true, range, step: this.step(), format: { to: tenths, from: tenths },
             handleAttributes: [{ 'aria-label': this.name() + ', from' }, { 'aria-label': this.name() + ', to' }]

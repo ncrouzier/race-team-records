@@ -36,6 +36,37 @@
           "defaultConfiguration": "production"
         }
       }
+    },
+    "forms": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "ng/forms",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "ng/forms/main.ts",
+            "index": false,
+            "tsConfig": "ng/forms/tsconfig.json",
+            "styles": [
+              "ng/forms/bootstrap.scss",
+              "node_modules/font-awesome/css/font-awesome.css",
+              "ng/forms/page.scss"
+            ],
+            "stylePreprocessorOptions": {
+              "includePaths": ["node_modules"],
+              "sass": { "silenceDeprecations": ["import", "global-builtin", "color-functions", "if-function"] }
+            },
+            "outputPath": { "base": "public/dist/forms", "browser": "" },
+            "outputHashing": "none"
+          },
+          "configurations": {
+            "production": {},
+            "development": { "optimization": false, "sourceMap": true, "extractLicenses": false }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
     }
   }
 }

@@ -1,0 +1,30 @@
+// Bootstrap 5 as it comes, without the site's settings (ng/styles/bootstrap.scss):
+// the forms keep a look of their own. Only the parts they use; to use another,
+// add its line below.
+
+@import 'bootstrap/scss/functions';
+
+$enable-dark-mode: false;
+
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/grid';
+@import 'bootstrap/scss/forms/labels';
+@import 'bootstrap/scss/forms/form-text';
+@import 'bootstrap/scss/forms/form-control';
+@import 'bootstrap/scss/forms/form-select';
+@import 'bootstrap/scss/forms/validation';
+@import 'bootstrap/scss/buttons';
+@import 'bootstrap/scss/transitions';
+@import 'bootstrap/scss/nav';
+@import 'bootstrap/scss/alert';
+
+// (.d-*, .m*-*, .p*-*, .text-*, .fw-*...)
+$utilities: map-get-multiple($utilities, ('display', 'border', 'width', 'flex', 'flex-grow', 'flex-wrap', 'justify-content', 'margin-top', 'margin-bottom', 'padding', 'padding-y', 'gap', 'font-weight', 'text-align', 'color', 'background-color', 'rounded'));
+@import 'bootstrap/scss/utilities/api';

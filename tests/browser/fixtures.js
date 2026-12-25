@@ -114,7 +114,7 @@ async function settled(page) {
         for (let i = 0; i < 300 && quiet < 6; i++) {
             const busy = window.requestsUnderWay
                 || (window.scriptsFollowed && [...document.head.querySelectorAll('script[src]')].some(script => !script.isOver))
-                || (frame && !frame.querySelector('site-page')) || document.querySelector('#loading-bar, .site-page-loading');
+                || (frame && !frame.querySelector('site-page')) || document.querySelector('#loading-bar, .site-page-loading, .crf-wait');
             quiet = busy ? 0 : quiet + 1;
             await new Promise(resolve => setTimeout(resolve, 50));
         }

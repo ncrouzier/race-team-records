@@ -1,0 +1,70 @@
+:host {
+    display: block;
+}
+
+// Result info panel
+.crf-result-info {
+    background: #f0f7fa;
+    border: 1px solid #c8e0eb;
+    border-radius: 8px;
+    padding: 0.9rem 1.1rem;
+    margin-top: 0.6rem;
+}
+
+.crf-stat-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--crf-muted);
+    margin-bottom: 0.15rem;
+}
+
+.crf-stat-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--crf-primary);
+}
+
+// Submitted summary
+.crf-submitted-summary {
+    text-align: left;
+    background: #f0f7fa;
+    border: 1px solid #c8e0eb;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    line-height: 2;
+    color: var(--crf-text);
+}
+
+.crf-submitted-summary .crf-stat-label {
+    display: inline;
+    font-size: inherit;
+}
+
+// Recent results dropdown
+.crf-result-select {
+    font-size: 0.92rem;
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.crf-result-select option {
+    padding: 6px 4px;
+    line-height: 1.5;
+}
+
+.crf-result-select option[value=""] {
+    color: var(--crf-muted);
+    font-style: italic;
+}
+
+.crf-result-select option[value="__manual__"] {
+    color: var(--crf-primary);
+    font-weight: 600;
+    border-top: 1px solid var(--crf-border);
+}

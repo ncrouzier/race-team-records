@@ -16,7 +16,7 @@ const pages = [
     {
         files: ['ng/**/*.ts'],
         processor: angular.processInlineTemplates,
-        languageOptions: { parserOptions: { project: './ng/tsconfig.json', tsconfigRootDir: import.meta.dirname } },
+        languageOptions: { parserOptions: { project: ['./ng/tsconfig.json', './ng/forms/tsconfig.json'], tsconfigRootDir: import.meta.dirname } },
         rules: {
             '@typescript-eslint/no-floating-promises': 'error',
             '@typescript-eslint/no-misused-promises': 'error',

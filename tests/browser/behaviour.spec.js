@@ -2394,8 +2394,11 @@ test.describe('the results, by race and by result', () => {
         await open(page, '/results');
         await expect(rows).toHaveCount(25);
         await page.getByTitle('Number of team members racing').click();
-        const counts = (await page.locator('.race-list-row .rl-count').allInnerTexts()).map(text => parseInt(text));
-        expect(counts).toEqual([...counts].sort((a, b) => b - a));
+        // (once the list is drawn again)
+        await expect(async () => {
+            const counts = (await page.locator('.race-list-row .rl-count').allInnerTexts()).map(text => parseInt(text));
+            expect(counts).toEqual([...counts].sort((a, b) => b - a));
+        }).toPass({ timeout: 5000 });
         const opened = page.locator('.resultlistrow.expanded').first();
         await page.locator('.race-expand-toggle').first().click();
         const times = opened.locator('.rr-time .resultTime');
@@ -2584,3 +2587,187 @@ test.describe('the server', () => {
         expect((await page.request.get('/api/results?limit=1&sort=-time')).status()).toBe(200);
     });
 });
+
+// Outside the site's frame: /apply and /form/... (ng/forms/)
+test.describe('the forms with pages of their own', () => {
+    const FORM = '/form/browsertest1';
+    const race = async (page, i, name, date, distance, time) => {
+        await page.locator('#racename-' + i).fill(name);
+        await page.locator('#racedate-' + i).fill(date);
+        await page.locator('#racetype-' + i).selectOption({ label: distance });
+        await page.locator('#time-' + i).fill('');
+        await page.locator('#time-' + i).pressSequentially(time);
+    };
+    const wrong = page => page.locator('.taf-field-error:visible');
+
+    test('an application: what is missing, the age grades, and what is sent', async ({ page, loginAs, problems }) => {
+        await open(page, '/apply');
+        const send = page.getByRole('button', { name: 'Submit Application' });
+        await send.click();
+        // (names, email, gender, birth date; four for each race; club, commitment, motivation)
+        await expect(wrong(page)).toHaveCount(5 + 8 + 3);
+        await page.getByText('Yes, I\'m a current MCRRC member').click();
+        await page.locator('#firstname').fill(' Wren ');
+        await page.locator('#lastname').fill('Applicant');
+        await page.locator('#email').fill('wren.example.com');
+        await page.locator('#sex').selectOption('female');
+        await page.locator('#dob').fill('1988-06-15');
+        await page.getByText('No, I can\'t commit').click();
+        await page.locator('#motivation').fill('To run with others.');
+
+        // The two races cannot be at one distance, whatever the surface
+        await race(page, 0, 'Wren Mile', '2027-05-02', '1 mile (track)', '540');
+        await expect(page.locator('#time-0')).toHaveValue('5:40');
+        await expect(page.locator('#racetype-1 option', { hasText: '1 mile' })).toHaveCount(0);
+        await race(page, 1, 'Wren 3000', '2026-05-02', '3000m (track)', '1175');
+        await expect(page.locator('#time-1')).toHaveValue('11:75');
+        await expect(page.getByText('must be 5k or longer').first()).toBeVisible();
+        await send.click();
+        // The email, the old date, both distances (too short), the time
+        await expect(wrong(page)).toHaveText(['Please enter a valid email address.', 'At least one of your two races must be 5k or longer.',
+            'Must be within the last 365 days.', 'At least one of your two races must be 5k or longer.', /Enter a valid finish time/]);
+
+        await page.locator('#email').fill('wren@example.com');
+        await race(page, 1, 'Wren 10K', '2027-05-09', '10k (road)', '10000');
+        await expect(page.locator('#time-1')).toHaveValue('1:00:00');
+        await expect(page.locator('.taf-ag-low:visible')).toHaveCount(1);
+        await expect(page.getByText('One of your races is under 72%')).toBeVisible();
+        const before = await page.locator('.taf-ag-low:visible').innerText();
+        await page.locator('#dob').fill('1960-06-15');
+        await expect(page.locator('.taf-ag-badge:visible').last()).not.toHaveText(before);
+        await page.locator('#link-0').fill('javascript:alert(1)');
+        problems.length = 0;
+        await send.click();
+        await expect(page.locator('.alert-danger')).toContainText('doesn\'t look like a valid web address');
+        problems.length = 0;
+        await page.locator('#link-0').fill('results.example.com/mile');
+        const sending = page.waitForRequest(request => request.method() === 'POST' && request.url().endsWith('/api/team-applications'));
+        await send.click();
+        const sent = (await sending).postDataJSON();
+        expect(sent).toMatchObject({
+            firstname: 'Wren', lastname: 'Applicant', email: 'wren@example.com', sex: 'female', dateofbirth: '1960-06-15',
+            motivation: 'To run with others.', isClubMember: true, committedToRaces: false,
+            races: [{ racename: 'Wren Mile', racedate: '2027-05-02', timeCentiseconds: 34000, resultlink: 'results.example.com/mile' },
+                { racename: 'Wren 10K', racedate: '2027-05-09', timeCentiseconds: 360000, resultlink: '' }]
+        });
+        await expect(page.getByText('Application received')).toBeVisible();
+        await expect(page.locator('.crf-success:visible')).toContainText('wren@example.com');
+
+        await loginAs('admin');
+        const { applications } = await (await page.request.get('/api/team-applications')).json();
+        const mine = applications.filter(application => application.email === 'wren@example.com');
+        expect(mine).toHaveLength(1);
+        expect(mine[0]).toMatchObject({ standard: { key: '2027', minAgeGrade: 72, minLong: 1 }, races: [{ resultlink: 'https://results.example.com/mile' }, {}] });
+        expect((await page.request.delete('/api/team-applications/' + mine[0]._id)).ok()).toBe(true);
+    });
+
+    test('a comp race form: log in there, sign up, edit and withdraw', async ({ page }) => {
+        await open(page, FORM);
+        await page.locator('#login-email').fill('captain@example.com');
+        await page.locator('#login-password').fill(PASSWORD);
+        const again = page.waitForEvent('load');
+        await page.getByRole('button', { name: 'Log In & Continue' }).click();
+        await again;
+        await expect(page.locator('.crf-user-bar')).toContainText('captainuser');
+        const signUp = page.getByRole('button', { name: 'Submit Sign-Up' }), wrong = page.locator('.alert-danger:visible');
+        const results = page.locator('.crf-result-select');
+        await expect(results).toBeVisible();
+
+        await signUp.click();
+        await expect(wrong).toContainText('Please select or enter a recent race result');
+        await results.selectOption('__manual__');
+        await signUp.click();
+        await expect(wrong).toContainText('enter the race name');
+        await page.getByPlaceholder('e.g. Cherry Blossom 10M').fill('Fern 10K');
+        await signUp.click();
+        await expect(wrong).toContainText('enter the race date');
+        await page.locator('input[type=date]').fill('2027-04-04');
+        await page.getByPlaceholder('42:30', { exact: true }).fill('about 40');
+        await signUp.click();
+        await expect(wrong).toContainText('enter a valid time');
+        await page.getByPlaceholder('42:30', { exact: true }).fill('40:10');
+        await page.locator('#projected-time-input').fill('fast');
+        await signUp.click();
+        await expect(wrong).toContainText('Projected time format is invalid');
+        await page.locator('#projected-time-input').fill('1:28:30');
+        await expect(page.locator('.crf-result-info:visible')).toContainText('Projected Age Grade');
+        await page.locator('#comments-input').fill('Ready <b>now</b>');
+        await signUp.click();
+        const summary = page.locator('.crf-submitted-summary');
+        await expect(summary).toContainText('Fern 10K — (40:10)');
+        await expect(summary).toContainText('1:28:30');
+        await expect(summary).toContainText('Ready <b>now</b>');
+
+        // As it is after a reload too
+        await open(page, FORM);
+        await expect(summary).toContainText('Fern 10K — (40:10)');
+        await page.getByRole('button', { name: 'Edit my response' }).click();
+        await expect(results).toHaveValue('__manual__');
+        await expect(page.getByPlaceholder('e.g. Cherry Blossom 10M')).toHaveValue('Fern 10K');
+        await expect(page.locator('input[type=date]')).toHaveValue('2027-04-04');
+        await expect(page.locator('#projected-time-input')).toHaveValue('1:28:30');
+        await page.locator('#comments-input').fill('Changed my mind');
+        await page.getByRole('button', { name: 'Cancel' }).click();
+        await expect(summary).toContainText('Ready <b>now</b>');
+        await page.getByRole('button', { name: 'Edit my response' }).click();
+        await expect(page.locator('#comments-input')).toHaveValue('Ready <b>now</b>');
+        // A result the site knows, this time
+        const known = await results.locator('option').nth(1).getAttribute('value');
+        await results.selectOption(known);
+        const saving = page.waitForRequest(request => request.method() === 'PUT');
+        await page.getByRole('button', { name: 'Save Changes' }).click();
+        expect((await saving).postDataJSON()).toEqual({ projectedTimeCentiseconds: 531000, comments: 'Ready <b>now</b>', recentResultId: known });
+        await expect(summary).toContainText('Recent result:');
+        await expect(summary).not.toContainText('Fern 10K');
+        await page.getByRole('button', { name: 'Edit my response' }).click();
+        await expect(results).toHaveValue(known);
+        await page.getByRole('button', { name: 'Cancel' }).click();
+
+        const asked = [];
+        let agree = false;
+        page.on('dialog', box => { asked.push(box.message()); return agree ? box.accept() : box.dismiss(); });
+        await page.getByRole('button', { name: 'Withdraw' }).click();
+        await expect(summary).toBeVisible();
+        agree = true;
+        await page.getByRole('button', { name: 'Withdraw' }).click();
+        await expect(signUp).toBeVisible();
+        expect(asked).toEqual(Array(2).fill('Withdraw your sign-up? This cannot be undone.'));
+        await expect(page.locator('#comments-input')).toHaveValue('');
+        await expect(results).toHaveValue('');
+
+        await page.getByRole('link', { name: 'Log out' }).click();
+        await expect(page).toHaveURL(new RegExp(FORM + '$'));
+        await expect(page.locator('#login-email')).toBeVisible();
+    });
+
+    test('a comp race form that cannot load says so', async ({ page }) => {
+        await page.route('**/dist/forms/**', route => route.abort());
+        await page.goto(FORM);
+        await expect(page.getByText('The form could not be loaded. Try again.')).toBeVisible();
+        await expect(page.locator('.crf-wait')).toBeHidden();
+    });
+
+    test('a comp race form: a login link comes back to it, and an account asked for there', async ({ page, request, problems }) => {
+        await open(page, FORM);
+        await page.locator('#login-email').fill('captain@example.com');
+        await page.getByRole('button', { name: 'Email me a login link instead' }).click();
+        await expect(page.locator('#magic-email')).toHaveValue('captain@example.com');
+        const asking = page.waitForRequest('**/api/login/magic');
+        await page.getByRole('button', { name: 'Send Login Link' }).click();
+        expect((await asking).postDataJSON()).toEqual({ email: 'captain@example.com', returnTo: FORM });
+        await expect(page.locator('.alert-success:visible')).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Send Login Link' })).toBeDisabled();
+        expect((await emailTo(request, 'captain@example.com')).textContent).toContain('/magic-login/');
+
+        await page.getByRole('button', { name: 'Create a MCRRC' }).click();
+        await expect(page.locator('.alert-success:visible')).toHaveCount(0);
+        await page.locator('#reg-username').fill('Fern Member');
+        await page.locator('#reg-email').fill('captain@example.com');
+        await page.locator('#reg-password').fill('long enough');
+        problems.length = 0;
+        await page.getByRole('button', { name: 'Create Account' }).click();
+        await expect(page.locator('.alert-danger:visible, .alert-success:visible')).toBeVisible();
+        problems.length = 0;
+    });
+});
+

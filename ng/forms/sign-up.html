@@ -1,0 +1,128 @@
+@switch (view()) {
+    @case ('loading') {
+        <div class="crf-card text-center py-5"><i class="fa fa-spinner fa-spin fa-2x crf-wait"></i></div>
+    }
+
+    @case ('sent') {
+        <div class="crf-card crf-success">
+            <i class="fa fa-check-circle fa-2x"></i>
+            <h2>You’re all set!</h2>
+            <p>Your response has been recorded. The captains will be in touch.</p>
+            @if (response(); as sent) {
+                <div class="crf-submitted-summary mt-3">
+                    @if (sent.recentResult; as result) {
+                        <div><span class="crf-stat-label">Recent result:</span> <span>{{ sentLabel(result) }}</span></div>
+                    }
+                    @if (sent.projectedTimeCentiseconds) {
+                        <div><span class="crf-stat-label">Projected time:</span> <span>{{ clockText(sent.projectedTimeCentiseconds) }}</span></div>
+                    }
+                    @if (sent.projectedAgeGrade) {
+                        <div><span class="crf-stat-label">Projected age grade:</span> <span>{{ gradeText(sent.projectedAgeGrade) }}</span></div>
+                    }
+                    @if (sent.comments) {
+                        <div><span class="crf-stat-label">Comments:</span> <span>{{ sent.comments }}</span></div>
+                    }
+                </div>
+            }
+            <div class="mt-3 d-flex gap-2 justify-content-center flex-wrap">
+                <button type="button" class="btn crf-btn-primary" (click)="edit()"><i class="fa fa-pencil"></i> Edit my response</button>
+                <button type="button" class="btn btn-outline-danger" (click)="withdraw()"><i class="fa fa-trash"></i> Withdraw</button>
+            </div>
+            <div class="mt-4 text-center">
+                <a href="/" class="btn btn-outline-secondary">Back to MCRRC Racing Team Website</a>
+            </div>
+        </div>
+    }
+
+    @case ('form') {
+        <div class="crf-card">
+            <h2 class="crf-section-title">
+                <i class="fa fa-pencil-square-o"></i>
+                {{ editing() ? 'Edit Your Response' : 'Sign Up' }}
+            </h2>
+            @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
+
+            <div class="mb-4">
+                <label class="form-label fw-semibold" for="recent-result">Recent race result</label>
+                <select #choice class="form-select crf-result-select" id="recent-result" (change)="set({ picked: choice.value })">
+                    <option value="" [selected]="!answers().picked">— Select a recent result —</option>
+                    @for (result of results(); track result._id) {
+                        <option [value]="result._id" [selected]="answers().picked === result._id">{{ resultLabel(result) }}</option>
+                    }
+                    <option [value]="MANUAL" [selected]="answers().picked === MANUAL">✎ Enter a result manually</option>
+                    @if (noneOffered()) {
+                        <option [value]="NONE" [selected]="answers().picked === NONE">🚑 I have no recent result</option>
+                    }
+                </select>
+
+                @if (answers().picked === MANUAL) {
+                    <div class="mt-3 p-3 border rounded bg-light">
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <label class="form-label form-label-sm fw-semibold" for="manual-racename">Race name <span class="text-danger">*</span></label>
+                                <input #racename type="text" class="form-control form-control-sm" id="manual-racename" placeholder="e.g. Cherry Blossom 10M"
+                                    [value]="answers().racename" (input)="set({ racename: racename.value })">
+                            </div>
+                            <div class="col-7 col-sm-8">
+                                <label class="form-label form-label-sm fw-semibold" for="manual-racedate">Race date <span class="text-danger">*</span></label>
+                                <input #racedate type="date" class="form-control form-control-sm" id="manual-racedate"
+                                    [value]="answers().racedate" (input)="set({ racedate: racedate.value })">
+                            </div>
+                            <div class="col-5 col-sm-4">
+                                <label class="form-label form-label-sm fw-semibold" for="manual-time">Your time <span class="text-danger">*</span></label>
+                                <input #time type="text" class="form-control form-control-sm" id="manual-time" placeholder="42:30" autocomplete="off"
+                                    [value]="answers().time" (input)="set({ time: time.value })">
+                                <div class="form-text">M:SS or H:MM:SS</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if (picked(); as result) {
+                    <div class="crf-result-info mt-2">
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="crf-stat-label">Time</div>
+                                <div class="crf-stat-value">{{ clockText(result.time) }}</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="crf-stat-label">Age Grade</div>
+                                <div class="crf-stat-value">{{ gradeText(result.agegrade) }}</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-semibold" for="projected-time-input">
+                    Projected time for <strong>{{ start.racename }}</strong>
+                    <span class="text-muted fw-normal">(optional)</span>
+                </label>
+                <input #projected type="text" class="form-control" id="projected-time-input" placeholder="e.g. 42:30 or 1:25:00" autocomplete="off"
+                    [value]="answers().projected" (input)="project(projected.value)">
+                <div class="form-text">Enter as M:SS, MM:SS, or H:MM:SS</div>
+                @if (projectedGrade() !== null) {
+                    <div class="crf-result-info mt-2">
+                        <div class="crf-stat-label">Projected Age Grade</div>
+                        <div class="crf-stat-value">{{ gradeText(projectedGrade()) }}</div>
+                    </div>
+                }
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-semibold" for="comments-input">Comments <span class="text-muted fw-normal">(optional)</span></label>
+                <textarea #comments class="form-control" id="comments-input" rows="3" placeholder="Training context, injury notes, etc."
+                    [value]="answers().comments" (input)="set({ comments: comments.value })"></textarea>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="button" class="btn crf-btn-primary flex-grow-1" (click)="send()" [disabled]="sending()">
+                    <i class="fa" [class]="sending() ? 'fa-spinner fa-spin' : 'fa-check'"></i>
+                    {{ editing() ? 'Save Changes' : 'Submit Sign-Up' }}
+                </button>
+                @if (editing()) { <button type="button" class="btn btn-outline-secondary" (click)="close()">Cancel</button> }
+            </div>
+        </div>
+    }
+}

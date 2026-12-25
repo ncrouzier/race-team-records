@@ -3928,3 +3928,132 @@ test('frame: the notices', async ({ page, loginAs, problems }) => {
     problems.splice(0);
 });
 
+// The two forms with pages of their own, outside the site's frame. What they
+// send is answered here: nothing is saved.
+async function fillRace(page, i, { name, date, distance, time }) {
+    await page.locator('#racename-' + i).fill(name);
+    await page.locator('#racedate-' + i).fill(date);
+    await page.locator('#racetype-' + i).selectOption({ label: distance });
+    await page.locator('#time-' + i).pressSequentially(time);
+}
+
+async function fillApplication(page) {
+    await page.getByText('Yes, I\'m a current MCRRC member').click();
+    await page.locator('#firstname').fill('Wren');
+    await page.locator('#lastname').fill('Applicant');
+    await page.locator('#email').fill('wren@example.com');
+    await page.locator('#sex').selectOption('female');
+    await page.locator('#dob').fill('1988-06-15');
+    await page.getByText('Yes, I can commit').click();
+    await page.locator('#motivation').fill('To run with others.');
+}
+
+test('apply: states', async ({ page, problems }) => {
+    const shot = async name => {
+        await page.mouse.move(0, 0);
+        await still(page);
+        await page.waitForTimeout(700);
+        await expect(page).toHaveScreenshot('state-apply-' + name + '.png', { fullPage: true });
+    };
+    await open(page, '/apply');
+    const send = page.getByRole('button', { name: 'Submit Application' });
+    await send.click();
+    await expect(page.getByText('Please enter your first name.')).toBeVisible();
+    await shot('errors');
+    await page.getByText('No, not yet').click();
+    await page.getByText('No, I can\'t commit').click();
+    await page.locator('#sex').selectOption('other');
+    await shot('noes');
+
+    await fillApplication(page);
+    await fillRace(page, 0, { name: 'Browser Mile', date: '2027-05-02', distance: '1 mile (track)', time: '540' });
+    await fillRace(page, 1, { name: 'Browser 3000', date: '2027-05-09', distance: '3000m (track)', time: '1500' });
+    await expect(page.locator('.taf-ag-badge.taf-ag-low:visible, .taf-ag-badge.taf-ag-good:visible')).toHaveCount(2);
+    await shot('short-races');
+    await fillRace(page, 1, { name: 'Browser 10K', date: '2027-05-09', distance: '10k (road)', time: '4000' });
+    await page.locator('#link-1').fill('results.example.com/10k');
+    await expect(page.getByText('One of your races is under')).toBeHidden();
+    await page.waitForTimeout(1000);
+    await shot('filled');
+
+    problems.length = 0;
+    await answer(page, '**/api/team-applications', 409, { error: 'You already have an application under review. The captains will be in touch.' });
+    await send.click();
+    await expect(page.locator('.alert-danger')).toBeVisible();
+    await shot('refused');
+    problems.length = 0;
+    await answer(page, '**/api/team-applications', 201, { success: true });
+    await send.click();
+    await expect(page.getByText('Application received')).toBeVisible();
+    await shot('sent');
+});
+
+test('comp form: states for a visitor', async ({ page, problems }) => {
+    const shot = async name => {
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(500);
+        await expect(page).toHaveScreenshot('state-comp-form-' + name + '.png', { fullPage: true });
+    };
+    await open(page, '/form/browsertest1');
+    await answer(page, '**/api/login', 401, ['Oops! Wrong password.']);
+    await page.locator('#login-email').fill('member@example.com');
+    await page.locator('#login-password').fill('wrong');
+    await page.getByRole('button', { name: 'Log In & Continue' }).click();
+    await expect(page.locator('.alert-danger')).toContainText('Wrong password');
+    await shot('login-refused');
+    await page.getByRole('button', { name: 'Email me a login link instead' }).click();
+    await shot('link');
+    await answer(page, '**/api/login/magic', 200, { message: 'If an account with that email exists, a login link has been sent.' });
+    await page.getByRole('button', { name: 'Send Login Link' }).click();
+    await expect(page.locator('.alert-success')).toBeVisible();
+    await shot('link-sent');
+    await page.getByRole('button', { name: 'Create a MCRRC' }).click();
+    await page.locator('#reg-username').fill('Wren Applicant');
+    await page.locator('#reg-email').fill('wren@example.com');
+    await page.locator('#reg-password').fill('long enough');
+    await shot('register');
+    await answer(page, '**/api/signup', 200, { message: 'Account created.' });
+    await page.getByRole('button', { name: 'Create Account' }).click();
+    await expect(page.locator('.alert-success')).toBeVisible();
+    await expect(page.locator('#reg-username')).toHaveValue('');
+    await shot('registered');
+    problems.length = 0;
+});
+
+test('comp form: states for a member', async ({ page, loginAs, problems }) => {
+    const shot = async (name, options) => {
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(500);
+        await expect(page).toHaveScreenshot('state-comp-form-' + name + '.png', { fullPage: true, ...options });
+    };
+    await loginAs('member');
+    await open(page, '/form/browsertest1');
+    await page.getByRole('button', { name: 'Edit my response' }).click();
+    await expect(page.getByRole('button', { name: 'Save Changes' })).toBeVisible();
+    await shot('edit');
+    const pick = page.locator('.crf-result-select');
+    await pick.selectOption({ index: 1 });
+    await expect(page.locator('.crf-result-info:visible')).toHaveCount(2);
+    await shot('result');
+    await pick.selectOption({ label: '\u270e Enter a result manually' });
+    await shot('manual');
+    await page.getByRole('button', { name: 'Save Changes' }).click();
+    await expect(page.locator('.alert-danger')).toContainText('race name');
+    await page.locator('#projected-time-input').fill('1:29:00');
+    await page.waitForTimeout(1200);
+    await shot('manual-error');
+    await page.evaluate(() => {
+        document.body.classList.add('crf-has-banner');
+        document.body.style.backgroundImage = 'url(/sample-photo.jpg)';
+    });
+    await page.waitForTimeout(500);
+    await shot('banner');
+
+    // Someone with nothing lately, and no answer yet
+    await answer(page, '**/my-response', 200, { submitted: false, response: null });
+    await answer(page, '**/api/members/me/results?*', 200, { results: [], recentCount: 0 });
+    await open(page, '/form/browsertest1');
+    await expect(pick).toBeVisible();
+    await shot('no-results');
+    problems.length = 0;
+});

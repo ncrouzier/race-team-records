@@ -1,0 +1,79 @@
+<div class="crf-card">
+    <ul class="nav nav-tabs mb-4">
+        <li class="nav-item">
+            <button type="button" class="nav-link" [class.active]="tab() !== 'register'" (click)="show('login')">
+                <i class="fa fa-sign-in"></i> Log In
+            </button>
+        </li>
+        <li class="nav-item">
+            <button type="button" class="nav-link" [class.active]="tab() === 'register'" (click)="show('register')">
+                <i class="fa fa-user-plus"></i> Create a MCRRC Racing Team Account
+            </button>
+        </li>
+    </ul>
+
+    @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
+    @if (success()) { <div class="alert alert-success" role="status">{{ success() }}</div> }
+
+    @switch (tab()) {
+        @case ('login') {
+            <form (submit)="$event.preventDefault(); logIn()">
+                <p class="text-muted mb-3">Log in to your MCRRC Racing Team account to complete this form.</p>
+                <div class="mb-3">
+                    <label class="form-label" for="login-email">Email</label>
+                    <input #address type="email" class="form-control" id="login-email" autocomplete="username" placeholder="your@email.com" required
+                        [value]="email()" (input)="email.set(address.value)">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="login-password">Password</label>
+                    <input #secret type="password" class="form-control" id="login-password" autocomplete="current-password" placeholder="Password" required
+                        [value]="password()" (input)="password.set(secret.value)">
+                </div>
+                <button type="submit" class="btn crf-btn-primary w-100" [disabled]="busy()">
+                    <i class="fa" [class]="busy() ? 'fa-spinner fa-spin' : 'fa-sign-in'"></i>
+                    Log In &amp; Continue
+                </button>
+                <button type="button" class="btn btn-link w-100 mt-1" (click)="show('link')">Email me a login link instead</button>
+            </form>
+        }
+        @case ('link') {
+            <form (submit)="$event.preventDefault(); sendLink()">
+                <p class="text-muted mb-3">We'll email you a link that logs you in — no password needed.</p>
+                <div class="mb-3">
+                    <label class="form-label" for="magic-email">Email</label>
+                    <input #address type="email" class="form-control" id="magic-email" autocomplete="email" placeholder="your@email.com" required
+                        [value]="email()" (input)="email.set(address.value)">
+                </div>
+                <button type="submit" class="btn crf-btn-primary w-100" [disabled]="busy() || linkSent()">
+                    <i class="fa" [class]="busy() ? 'fa-spinner fa-spin' : 'fa-envelope'"></i>
+                    Send Login Link
+                </button>
+                <button type="button" class="btn btn-link w-100 mt-1" (click)="show('login')">Use my password instead</button>
+            </form>
+        }
+        @case ('register') {
+            <form (submit)="$event.preventDefault(); register()">
+                <p class="text-muted mb-3">Create an account to complete this form. An admin will activate it and you'll get an email when it's ready.</p>
+                <div class="mb-3">
+                    <label class="form-label" for="reg-username">Name <span class="text-danger">*</span></label>
+                    <input #name type="text" class="form-control" id="reg-username" autocomplete="name" placeholder="Your name" required
+                        [value]="newName()" (input)="newName.set(name.value)">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="reg-email">Email <span class="text-danger">*</span></label>
+                    <input #address type="email" class="form-control" id="reg-email" autocomplete="username" placeholder="your@email.com" required
+                        [value]="newEmail()" (input)="newEmail.set(address.value)">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="reg-password">Password <span class="text-danger">*</span></label>
+                    <input #secret type="password" class="form-control" id="reg-password" autocomplete="new-password" placeholder="At least 8 characters" required
+                        [value]="newPassword()" (input)="newPassword.set(secret.value)">
+                </div>
+                <button type="submit" class="btn crf-btn-primary w-100" [disabled]="busy()">
+                    <i class="fa" [class]="busy() ? 'fa-spinner fa-spin' : 'fa-user-plus'"></i>
+                    Create Account
+                </button>
+            </form>
+        }
+    }
+</div>

@@ -30,9 +30,10 @@ own. A rule and its phone version stay in the same file.
 
 `ng build` makes one `public/dist/ng/styles.css` of them, in the order of `styles` in
 `angular.json`; `npm run dev` rebuilds it on a change (reload the page). Nothing built is
-in git. The two public forms (`/apply`, `/form/...`) are apart: the
-same Bootstrap from a CDN (change its version in both `views/*.ejs` with the one in
-`package.json`), with plain CSS in `public/css/`.
+in git. The two public forms are apart. A race's sign-up form (`/form/...`): `ng/forms/`, which
+makes `public/dist/forms/styles.css`, with Bootstrap as it comes instead of the site's settings.
+The application (`/apply`): the same Bootstrap from a CDN (change its version in
+`views/applyForm.ejs` with the one in `package.json`), with plain CSS in `public/css/`.
 
 ### Bootstrap
 

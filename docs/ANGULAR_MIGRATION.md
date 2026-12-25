@@ -66,12 +66,30 @@ instead of staying blank (`#not-loaded`).
   parts of d3 the maps use). noUiSlider and TinyMCE are fetched as they are: `scripts/copy-libs.mjs`
   copies what the browser asks for to `public/dist/`; add a TinyMCE plugin there too.
 
+### The forms with a page of their own
+
+The forms people open from a link, without the menus, are a second small build:
+`ng/forms/` makes `public/dist/forms/` (the `forms` project in `angular.json`). It has
+none of the site's router, menus or lists, so that the page loads quickly.
+
+- The server sends the page: the head, the header, a form that is closed, the footer
+  (`views/compRaceForm.ejs`). Where the form goes, `views/partials/form-start.ejs`
+  puts the component's element, with a spinner until it is drawn, and the start data.
+- `ng/forms/main.ts` starts the one component that is in the page. They read the start
+  data with `inject(START)` (`start.ts`: its types).
+- What is asked, checked and sent is plain TypeScript with unit tests
+  (`sign-up-answers.ts`); fields are plain signals, without Angular's forms library.
+- From the site they may import what brings little with it: `Api`, `event()`, the
+  helpers for times. `SITE` has only `request` there.
+- Look: Bootstrap as it comes (`bootstrap.scss`, only the parts used), not the site's
+  version of it; `page.scss` for the page around; the rest beside the component.
+
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | The site, rebuilt on every change |
-| `npm run build:ng` | Builds the pages, and checks their types |
+| `npm run build:ng` | Builds the pages, then the forms with a page of their own, and checks their types |
 | `npm run build` | Everything. The Docker image and CI run this one |
 | `npm run prod` | Builds everything and runs the site as in production |
 | `npm test` | Unit tests |
@@ -568,6 +586,17 @@ same day with the same start date, which was the database's.
   `/updatePBsandAchivements` does its work.
 - `npm run lint` now reads the server, the scripts and the tests. The four mistakes it
   found are fixed.
+
+### The forms with a page of their own
+
+| Page | Date | Differences |
+|---|---|---|
+| A race's sign-up form (`/form/...`), with its log in | Dec 25, 2026 | Changing a response shows the result chosen before (the list looked as if nothing was), and works when no projected time was given (the empty field held a dash that could not be sent). "1:75" is refused as a time. If the form cannot load, the page says so |
+
+- Compared in pictures with the version before, on a computer and a phone: logged out,
+  refused, the login link, an account, each kind of result, an error, a banner. The same.
+- Before: the pages wrote their own requests, log in and times in Alpine.js, loaded with
+  Bootstrap and the icons from other sites.
 
 ## What is left
 

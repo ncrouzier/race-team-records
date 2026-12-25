@@ -1,0 +1,7 @@
+<%# Where ng/forms/main.ts draws a form.
+      name    the component's element
+      start   what it needs from the server (ng/forms/start.ts)
+%>
+<<%= name %>><div class="crf-card text-center py-5 crf-loading"><i class="fa fa-spinner fa-spin fa-2x crf-wait"></i></div></<%= name %>>
+<div id="not-loaded" class="alert alert-warning" hidden>The form could not be loaded. <a href="" onclick="location.reload(); return false">Try again</a>.</div>
+<script type="application/json" id="start"><%- JSON.stringify(start).replace(/</g, '\\u003c') %></script>

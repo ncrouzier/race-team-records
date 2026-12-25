@@ -11,7 +11,7 @@
 }
 
 // Banner Management (admin): the page tools in one card, then a card per
-// banner. Was an inline <style> in banners.html.
+// banner.
 .jumbotron.banners-page {
     @include crf-chip-square;
 
@@ -326,7 +326,7 @@
     }
 }
 
-// ---------- Banners (banners.html) ----------
+// ---------- Banners ----------
 @media #{$phone} {
     // The title, then New / Reset / Save all on a row of their own
     .banner-header-card .member-card-header {

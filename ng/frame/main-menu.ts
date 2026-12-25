@@ -14,7 +14,8 @@ import { UserAvatar } from './user-avatar';
     selector: 'nav[appMainMenu]',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Dropdown, DropdownToggle, MenuLink, SiteLink, Tooltip, UserAvatar],
-    templateUrl: './main-menu.html'
+    templateUrl: './main-menu.html',
+    styleUrl: './main-menu.scss'
 })
 export class MainMenu {
     protected readonly user = START.user;

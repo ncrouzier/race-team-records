@@ -1,0 +1,271 @@
+// Records.
+// Only what several components draw: the rest is beside its component (docs/STYLE_GUIDE.md).
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.btn-record {
+    padding: 6px 8px;
+
+    @media (max-width: $screen-lg-min) {
+        padding: 6px 8px;
+    }
+}
+
+.gold {
+    background: $gold;
+    background: -moz-linear-gradient(left, $gold 0%, #ffffff 95%);
+    background: -webkit-gradient(linear, left top, right top, color-stop(0%, $gold), color-stop(95%, #ffffff));
+    background: -webkit-linear-gradient(left, $gold 0%, #ffffff 95);
+    background: -o-linear-gradient(left, $gold 0%, #ffffff 95);
+    background: -ms-linear-gradient(left, $gold 0%, #ffffff 95);
+    background: linear-gradient(to right, $gold 0%, #ffffff 95);
+}
+
+.silver {
+    background: $silver;
+    background: -moz-linear-gradient(left, $silver 0%, #ffffff 75%);
+    background: -webkit-gradient(linear, left top, right top, color-stop(0%, $silver), color-stop(75%, #ffffff));
+    background: -webkit-linear-gradient(left, $silver 0%, #ffffff 75);
+    background: -o-linear-gradient(left, $silver 0%, #ffffff 75);
+    background: -ms-linear-gradient(left, $silver 0%, #ffffff 75);
+    background: linear-gradient(to right, $silver 0%, #ffffff 75);
+}
+
+.bronze {
+    background: $bronze;
+    background: -moz-linear-gradient(left, $bronze 0%, #ffffff 55%);
+    background: -webkit-gradient(linear, left top, right top, color-stop(0%, $bronze), color-stop(55%, #ffffff));
+    background: -webkit-linear-gradient(left, $bronze 0%, #ffffff 55);
+    background: -o-linear-gradient(left, $bronze 0%, #ffffff 55);
+    background: -ms-linear-gradient(left, $bronze 0%, #ffffff 55);
+    background: linear-gradient(to right, $bronze 0%, #ffffff 55);
+}
+
+.age-records-header {
+    p {
+        color: #6b7280;
+        margin: 0;
+        font-size: 14px;
+    }
+}
+
+.age-records-filters {
+    // Segmented control: gray pill container + white active pill
+    .btn-group {
+        display: inline-flex !important;
+        background: #e8edf5;
+        border-radius: 8px;
+        padding: 3px;
+        gap: 2px;
+        border: none;
+        vertical-align: middle;
+
+        .btn-record {
+            all: unset;
+            display: inline-block;
+            padding: 5px 13px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #64748b;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+            line-height: 1.4;
+            white-space: nowrap;
+
+            &.active {
+                background: #fff;
+                color: #1e293b;
+                font-weight: 600;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.04);
+            }
+
+            &:hover:not(.active) {
+                background: rgba(255, 255, 255, 0.55);
+                color: #374151;
+            }
+        }
+    }
+}
+
+.age-records-table {
+    tbody tr {
+        &:hover {
+            background: #e8eeff !important;
+
+            td.age-col {
+                background: #d4dfff;
+            }
+        }
+    }
+
+    tr.all-time-row {
+        td.all-time-label {
+            background: #dde6f7;
+            font-size: 9px;
+            font-weight: 900;
+            color: #2a4a8a;
+            letter-spacing: 0.12em;
+            border-right: 1px solid #b8c8e8;
+            box-shadow: 3px 0 8px rgba(0, 0, 0, 0.07);
+        }
+    }
+
+    td.age-col {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: #eef2f8;
+        text-align: center;
+        width: 80px;
+        max-width: 80px;
+        height: 44px;
+        padding: 0 10px;
+        font-weight: 700;
+        font-size: 13px;
+        color: #3d5068;
+        border-right: 1px solid #c8d4e0;
+        border-bottom: 1px solid #dde5f0;
+        box-shadow: 3px 0 10px rgba(0, 0, 0, 0.10);
+    }
+}
+
+.age-record-tooltip {
+    text-align: left;
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 2px;
+
+    .tt-name {
+        font-weight: 700;
+        font-size: 13px;
+        margin-bottom: 2px;
+    }
+
+    .tt-race {
+        color: #d1d5db;
+        font-size: 11px;
+    }
+
+    .tt-date {
+        color: #9ca3af;
+        font-size: 11px;
+        margin-bottom: 4px;
+    }
+
+    .tt-time {
+        font-weight: 700;
+        font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+        font-size: 14px;
+    }
+
+    .tt-ag {
+        color: #a5f3fc;
+        font-size: 11px;
+    }
+
+    .tt-age {
+        color: #9ca3af;
+        font-size: 11px;
+    }
+}
+
+.jumbotron.records-page {
+    // Gender / Division / Sort / Duplicates / Surface / Best toggles
+    .btn-group {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 0;
+        background: transparent;
+        border-radius: 0;
+
+        > .btn-record {
+            @include mcrrc-btn-look;
+            float: none;
+            margin: 0;
+            border-radius: 4px !important;
+            padding: 6px 12px;
+
+            &[disabled] {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+        }
+    }
+
+    .records-filter-card {
+        > [class*="col-"] {
+            float: none;
+            flex: none;
+            width: auto;
+            min-width: 0;
+            max-width: none;
+            padding: 0;
+        }
+
+        // the race type column is the one that shrinks
+        > [class*="col-"]:first-child {
+            flex: 1 1 200px;
+            max-width: 280px;
+        }
+
+        .mcrrc-btn,
+        .btn {
+            white-space: nowrap;
+        }
+
+        > [class*="col-"] > span:first-child {
+            display: inline-block;
+            margin-bottom: 6px;
+            @include site-label;
+        }
+
+        br {
+            display: none;
+        }
+
+        > [class*="col-"] > span:first-child + br + * {
+            display: block;
+        }
+    }
+}
+
+@media #{$phone} {
+    .jumbotron.records-page {
+        .records-filter-card {
+            > [class*="col-"]:first-child {
+                flex: 1 1 100%;
+                max-width: none;
+            }
+        }
+
+        .records-row {
+            > div {
+                width: auto;
+                padding: 0;
+                text-align: left !important;
+            }
+
+            .rc-pace {
+                br {
+                    display: none;
+                }
+
+                .resultPaceTxt {
+                    margin-left: 2px;
+                    font-size: 10px;
+                    color: #8aa0aa;
+                }
+            }
+
+            .rc-links {
+                // Easier to tap
+                > a,
+                > .fa {
+                    padding: 2px 2px;
+                }
+            }
+        }
+    }
+}

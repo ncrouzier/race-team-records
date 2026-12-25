@@ -1,0 +1,147 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// The tab bar and its sheet: on phones only
+.mobile-tabbar,
+.mobile-more {
+    display: none;
+}
+
+@media #{$phone} {
+    // ---------- The tab bar ----------
+    .mobile-tabbar {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1030;
+        background: #fff;
+        border-top: 1px solid #d5e1e6;
+        box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
+        padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    .mobile-tab-dot {
+        position: absolute;
+        top: 9px;
+        left: calc(50% + 7px);
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: $brand-danger;
+    }
+
+    // ---------- The "More" sheet ----------
+    .mobile-more {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+        z-index: 1029;
+    }
+
+    .mobile-more-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(10, 30, 40, 0.4);
+    }
+
+    .mobile-more-sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        max-height: calc(100% - 24px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 14px 16px 18px;
+        background: #fff;
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.15);
+        animation: mobile-more-up 0.18s ease-out;
+    }
+
+    .mobile-more-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid $brand-primary;
+        margin-bottom: 4px;
+    }
+
+    .mobile-more-user {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: $brand-primary-dark;
+    }
+
+    .mobile-more-title {
+        font-weight: 700;
+        font-size: 17px;
+        color: $brand-primary-dark;
+    }
+
+    .mobile-more-close {
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: 50%;
+        background: $brand-primary-very-light;
+        color: $brand-primary-dark;
+        font-size: 16px;
+    }
+
+    .mobile-more-group {
+        padding: 10px 0 4px;
+        border-bottom: 1px solid #edf1f3;
+
+        &:last-child {
+            border-bottom: 0;
+        }
+    }
+
+    .mobile-more-heading {
+        @include site-label;
+        margin: 4px 0 6px
+    }
+
+    // Two per row, big enough to tap
+    .mobile-more-links {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-bottom: 6px
+    }
+
+    .mobile-more-account {
+        grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+        padding: 10px 0 0
+    }
+}
+
+@keyframes mobile-more-up {
+    from {
+        transform: translateY(30px);
+        opacity: 0.4;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+// The Account sheet's link to new activity log entries (admins)
+@media #{$phone} {
+    .mobile-more-links.mobile-more-activity {
+        grid-template-columns: 1fr;
+        margin-top: 8px;
+    }
+}

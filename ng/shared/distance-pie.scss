@@ -1,0 +1,63 @@
+@use 'tokens' as *;
+
+// D3 Pie Chart Styles
+.d3-pie-chart-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    // margin: 20px 0;
+    // padding: 20px;
+    gap: 8px;
+
+    .d3-pie-svg {
+        flex-shrink: 0;
+    }
+
+    .d3-pie-legend {
+        flex: 1;
+        min-width: 200px;
+        max-width: 400px;
+    }
+
+    svg {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .slice {
+        transition: all 0.3s ease;
+
+        &:hover {
+            transform: scale(1.05);
+        }
+    }
+}
+
+// Responsive adjustments for D3 pie chart
+@media (max-width: $screen-sm-max) {
+    .d3-pie-chart-container {
+        padding: 15px;
+        gap: 6px;
+
+        .d3-pie-legend {
+            min-width: 100%;
+            max-width: none;
+        }
+    }
+}
+
+.d3-tooltip {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
+    font-family: Arial, sans-serif;
+    line-height: 1.4;
+}
+
+@media #{$phone} {
+    // The pie chart shrinks to the card (its SVG has a viewBox)
+    .d3-pie-svg svg {
+        max-width: 100%;
+        height: auto;
+    }
+}

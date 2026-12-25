@@ -229,7 +229,7 @@
     }
 }
 
-// ---------- A member's Statistics and Head-to-Head (memberStats.html, memberHeadToHead.html) ----------
+// ---------- A member's Statistics and Head-to-Head ----------
 @media #{$phone} {
     // In the activity carousel, a page's tiles flow through one grid,
     // whatever rows they sit in on a desktop (rows of three would leave gaps)
@@ -257,7 +257,7 @@
     }
 }
 
-// ---------- A member's Statistics: long figures (memberStats.html) ----------
+// ---------- A member's Statistics: long figures ----------
 // "9d 1h 23m 29s" on one line in its half-width tile
 @media #{$phone} {
     // (the same line height as its neighbours' 1.7em numbers: tiles line up)

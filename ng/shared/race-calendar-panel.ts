@@ -66,7 +66,8 @@ import { Tooltip } from './tooltip';
             }
             <span class="cal-legend-note">click any day to see those races</span>
         </div>
-    `
+    `,
+    styleUrl: './race-calendar-panel.scss'
 })
 export class RaceCalendarPanel {
     readonly calendar = input.required<RaceCalendar>({ alias: 'appRaceCalendar' });

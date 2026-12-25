@@ -1,0 +1,460 @@
+// The calculators and their podium.
+// Only what several components draw: the rest is beside its component (docs/STYLE_GUIDE.md).
+@use 'sass:color';
+@use 'tokens' as *;
+
+.temp-adjustment-tool {
+  table {
+    td {
+      border: none !important
+    }
+  }
+
+  th {
+    border: none !important;
+    background-color: $bg-light;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    vertical-align: middle;
+    padding: 10px;
+    white-space: nowrap;
+  }
+
+  .active-col {
+    background-color: #fff8e0;
+  }
+
+  // Map control that arms click-to-read-here
+  .weather-pick-control a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: #444;
+
+    &.active {
+      background: $highlight-blue;
+      color: #fff;
+    }
+  }
+
+  .weather-map-picking {
+    cursor: crosshair;
+
+    .leaflet-grab,
+    .leaflet-interactive {
+      cursor: crosshair;
+    }
+  }
+
+  // Leaflet needs a real height on its container or the map renders blank
+  .weather-map-container {
+    height: 220px;
+    width: 100%;
+    margin-top: 10px;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+  }
+
+  // The tool's table rules set a thick border on every table; Leaflet builds
+  // its tile grid out of tables too, so exclude the map from that styling.
+  .weather-map-container table {
+    border: none;
+    border-collapse: collapse;
+  }
+
+  // Solid backing so the markers stay legible over busy map tiles — a bare
+  // icon disappears against roads and labels.
+  .weather-marker-pin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid currentColor;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    font-size: 13px;
+  }
+
+  .weather-marker-you {
+    color: $highlight-blue;
+  }
+
+  .weather-marker-source {
+    color: #d9534f;
+  }
+}
+
+.ag-tool {
+    .ag-subtitle {
+        max-width: 640px;
+        margin-bottom: 22px;
+        font-size: 14px;
+        color: $gray-light;
+    }
+
+    // Every control in the header row is the same height, so the gender
+    // toggle, the surface toggle and "Use my info" line up.
+    .ag-who .mcrrc-btn {
+        height: 36px;
+    }
+
+    .ag-empty {
+        i {
+            margin-right: 6px;
+        }
+    }
+
+    .ag-tabs {
+        i {
+            margin-right: 5px;
+        }
+    }
+
+    .ag-result-prompt {
+        .ag-result-level {
+            .fa {
+                color: $brand-primary;
+                margin-right: 4px;
+            }
+        }
+    }
+
+    // ---- Podium graphic ---------------------------------------------
+    .ag-podium {
+        position: relative;
+        flex: 0 0 auto;
+        margin-left: auto;
+        width: 330px;
+        max-width: 100%;
+    }
+
+    // Sits in the podium's empty top-left corner — the tall step is centre
+    // right and the ground-level "Local" spot is well below it. Uses the
+    // page's shared button look so it reads as an action rather than the
+    // faint icon-only affordance it started as.
+    .ag-podium-shuffle {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 1;
+        height: 28px;
+        padding: 0 10px;
+        font-size: 12px;
+        // Filled rather than the outline resting state the other buttons use:
+        // it sits alone over artwork, where an outline button disappears.
+        background: $brand-primary;
+        border-color: $brand-primary;
+        color: #fff;
+
+        &:hover:not(:disabled),
+        &:focus:not(:disabled) {
+            background: color.adjust($brand-primary, $lightness: -10%);
+            border-color: color.adjust($brand-primary, $lightness: -10%);
+            color: #fff;
+        }
+    }
+
+    .ag-podium-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+    }
+
+    .ag-podium-ground {
+        stroke: #d4dde3;
+        stroke-width: 2;
+    }
+
+    .ag-podium-face {
+        // Unearned steps sit back; the one reached comes forward.
+        opacity: 0.32;
+        transition: opacity 0.35s ease;
+    }
+
+    .ag-podium-block.is-active .ag-podium-face {
+        opacity: 1;
+    }
+
+    .ag-podium-gold { fill: $gold; }
+
+    .ag-podium-silver { fill: $silver; }
+
+    .ag-podium-bronze { fill: $bronze; }
+
+    .ag-podium-pct {
+        text-anchor: middle;
+        font-size: 13px;
+        font-weight: 700;
+        fill: #6b5a1f;
+        opacity: 0.45;
+        transition: opacity 0.35s ease;
+    }
+
+    .ag-podium-block.is-active .ag-podium-pct {
+        opacity: 1;
+    }
+
+    .ag-podium-label {
+        text-anchor: middle;
+        font-size: 11px;
+        font-weight: 600;
+        fill: $gray-light;
+        transition: fill 0.35s ease;
+
+        &.is-active {
+            fill: $brand-primary;
+            font-weight: 700;
+        }
+    }
+
+    // Slides between steps as the entered time changes.
+    .ag-podium-runner {
+        transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.64, 1);
+    }
+
+    .ag-targets {
+        tr.ag-target-mine {
+            td:first-child {
+                .fa {
+                    margin-right: 4px;
+                }
+            }
+        }
+    }
+
+    // ---- Standards table --------------------------------------------
+    .ag-table-caption {
+        margin-bottom: 12px;
+        font-size: 14px;
+        color: $gray;
+    }
+
+    .ag-standards-table {
+        thead th {
+            text-align: center;
+            vertical-align: middle;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: $blue-dark;
+            border-bottom: 2px solid $blue-dark;
+        }
+    }
+}
+
+// =====================================================================
+// RUNNER FIGURE (age grade podium + style picker)
+// Deliberately global, not nested under .ag-tool: ui-bootstrap appends the
+// style-picker modal to <body>, so scoped rules would not reach its preview
+// and the unstyled SVG would fall back to solid black.
+// =====================================================================
+// Runner kit. The singlet carries the medal colour so the achievement
+// still reads at a glance. Skin and hair are set per-instance via
+// attributes (they're randomised), so deliberately no fill/stroke colour
+// here — a CSS declaration would override the presentation attribute.
+
+.ag-runner-limb {
+    fill: none;
+    stroke-width: 5.4;
+    stroke-linecap: round;
+    // The arm is one path bending at the elbow — without this the joint
+    // renders as a hard mitred corner.
+    stroke-linejoin: round;
+}
+
+.ag-runner-leg {
+    fill: none;
+    stroke-width: 7;
+    stroke-linecap: round;
+}
+
+.ag-runner-sole {
+    fill: #f2f4f6;
+}
+
+.ag-runner-bib {
+    fill: #fdfdfd;
+    stroke: rgba(0, 0, 0, 0.18);
+    stroke-width: 0.6;
+}
+
+.ag-runner-bib-line {
+    fill: none;
+    stroke: #9aa4ad;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+}
+
+// Face. Only a few marks survive at render size, so they are drawn a
+// little heavier than true proportion would suggest.
+.ag-runner-eye {
+    fill: #2b2b2b;
+}
+
+.ag-runner-smile {
+    fill: none;
+    stroke: #9c6248;
+    stroke-width: 0.9;
+    stroke-linecap: round;
+}
+
+.ag-runner-navel {
+    fill: none;
+    stroke: rgba(0, 0, 0, 0.28);
+    stroke-width: 0.75;
+    stroke-linecap: round;
+}
+
+// Singlet takes the colour of whatever was earned.
+.ag-runner-singlet {
+    fill: $gray-light;
+    transition: fill 0.35s ease;
+}
+
+.ag-podium-runner.ag-runner-world .ag-runner-singlet { fill: color.adjust($gold, $lightness: -8%); }
+
+.ag-podium-runner.ag-runner-national .ag-runner-singlet { fill: color.adjust($silver, $lightness: -6%); }
+
+.ag-podium-runner.ag-runner-regional .ag-runner-singlet { fill: color.adjust($bronze, $lightness: -10%); }
+
+// Club kit, earned at 72%+. Not anchored to .ag-podium-runner so the style
+// picker's preview gets it too. Same specificity as the medal-tier rules
+// above, so it must stay below them to win.
+.ag-kit-team .ag-runner-figure .ag-runner-singlet {
+    fill: $orange;
+}
+
+// The figure is a stack of separately filled shapes, so a stroke on each
+// one would draw every internal seam. A tight dark halo on the group traces
+// the silhouette only, which is what actually separates the runner from a
+// busy background — the flames above all. Two passes: a hairline for the
+// edge, a slightly wider one for weight.
+.ag-runner-figure {
+    filter:
+        drop-shadow(0 0 0.5px rgba(24, 14, 6, 0.85))
+        drop-shadow(0 0 1.1px rgba(24, 14, 6, 0.45));
+}
+
+// Against the flames the halo has to carry more, and warm dark reads as
+// shadow cast by the fire rather than a sticker outline.
+.ag-runner-world .ag-runner-figure {
+    filter:
+        drop-shadow(0 0 0.6px rgba(46, 16, 0, 0.95))
+        drop-shadow(0 0 1.8px rgba(46, 16, 0, 0.6));
+}
+
+// Shouting face, used on the top step only
+.ag-runner-brow {
+    fill: none;
+    stroke: #2b2b2b;
+    stroke-width: 1.1;
+    stroke-linecap: round;
+}
+
+.ag-runner-shout {
+    fill: #7a2f22;
+}
+
+.jumbotron.about-ag-page {
+    // ---- How age grading works, simply ----------------------------------
+
+    .member-card {
+        p:last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    .agx-ruler-tick {
+        &.is-fitted {
+            stroke-width: 3;
+        }
+    }
+
+    .agx-ruler-label {
+        &.is-fitted {
+            fill: $brand-primary-dark;
+            font-size: 13px;
+            font-weight: 700;
+        }
+    }
+
+    .agx-dot-between {
+        fill: #fff;
+        stroke-width: 2;
+    }
+
+    .agx-dot-key,
+    .agx-dot-between {
+        &.is-hover {
+            stroke: $brand-primary-dark;
+            stroke-width: 2.5;
+        }
+
+        &.is-selected {
+            fill: #ffd54a;
+            stroke: $brand-primary-dark;
+            stroke-width: 2.5;
+        }
+    }
+
+    .about-ag-check {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 12px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 14px;
+
+        &.is-off {
+            background: #fff8e1;
+            color: #8a6100;
+        }
+    }
+}
+
+.jumbotron.ag-tool {
+    .ag-tabs {
+        > li {
+            float: none;
+            margin-bottom: -1px;
+
+            > a {
+                margin: 0;
+                border: 0;
+                border-bottom: 3px solid transparent;
+                border-radius: 0;
+                background: transparent;
+                color: #5b707a;
+                font-weight: 600;
+                padding: 10px 14px 9px
+            }
+        }
+    }
+
+    .ag-equiv-toggle {
+        .fa {
+            margin-left: 6px;
+        }
+    }
+}
+
+@media #{$phone} {
+    .temp-adjustment-tool.jumbotron {
+        .table > thead > tr > th:first-child,
+        .table > tbody > tr > th:first-child,
+        .table > tr > th:first-child {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            width: auto !important;
+            background: #f4f7f9;
+            font-size: 12px;
+        }
+    }
+}

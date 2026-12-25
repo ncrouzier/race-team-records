@@ -1,7 +1,7 @@
 @use 'tokens' as *;
 
 // =====================================
-// PUBLIC: RACE SERIES (ng/pages/series)
+// PUBLIC: RACE SERIES
 // =====================================
 .individual-results.series-list {
     // # | series | distance | years | editions | results; the count of series is
@@ -13,7 +13,7 @@
     // Phones: rows become cards (Race Series list, in the Phones section)
 }
 
-// ---------- Race Series list (series.html; built on Individual Results) ----------
+// ---------- Race Series list ----------
 @media #{$phone} {
     .individual-results.series-list .resultlistrow.sl-row {
         .sl-name {

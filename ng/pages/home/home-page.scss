@@ -294,7 +294,7 @@
     }
 }
 
-// ---------- Home: the welcome card's requirements (home-page.html) ----------
+// ---------- Home: the welcome card's requirements ----------
 // Races and best age grade side by side, not one under the other
 @media #{$phone} {
     .row.dashboard-section-body:has(> .requirement-block) {

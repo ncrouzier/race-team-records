@@ -11,33 +11,6 @@
     }
 }
 
-.recordsoptionbutton {
-    &-1 {
-        @media (min-width: $screen-lg-min) {
-            max-width: 225px;
-        }
-    }
-
-    &-2 {
-        @media (min-width: $screen-lg-min) {
-            max-width: 120px;
-        }
-    }
-
-    &-3 {
-        @media (min-width: $screen-lg-min) {
-            min-width: 125px;
-        }
-    }
-
-    &-4 {
-        @media (min-width: $screen-lg-min) {
-            min-width: 195px;
-        }
-    }
-
-}
-
 // Records page rows highlight with CSS rather than ng-mouseenter: with a
 // couple of thousand rows, every mouse move used to re-check the whole page.
 // Same look as .hoverlistbg and the .goldhover family.
@@ -120,7 +93,7 @@
     }
 }
 
-// ---------- Best Performances (records.html) ----------
+// ---------- Best Performances ----------
 @media #{$phone} {
     .jumbotron.records-page {
         .records-filter-card {

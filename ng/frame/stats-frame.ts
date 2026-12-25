@@ -28,7 +28,8 @@ import { StatsSwipe } from './stats-swipe';
             <!-- A box that stays, for the swipe: the page inside is another each time -->
             <div class="stats-view" #slot><router-outlet /></div>
         </div>
-    `
+    `,
+    styleUrl: './stats-frame.scss'
 })
 export class StatsFrame implements OnDestroy {
     protected readonly user = inject(USER);

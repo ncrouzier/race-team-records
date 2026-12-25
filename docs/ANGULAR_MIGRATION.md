@@ -29,7 +29,7 @@ instead of staying blank (`#not-loaded`).
 | `ng/site/api.ts`, `requests.ts` | Requests to the server. Every answer's headers say what changed last, and how much waits for an admin |
 | `ng/site/data/` | The lists this browser keeps (races, members...) and when to ask for them again |
 | `app/`, `config/` | A few rules are shared with the server and imported by the pages: requirements, series, standings, corrections, submissions, places |
-| `ng/styles/` | The styles shared by several components, in Sass (`docs/STYLE_GUIDE.md`): `_tokens`, `_mixins`, `site`, and in `vendor/` what came from libraries |
+| `ng/styles/` | The styles shared by several components, in Sass (`docs/STYLE_GUIDE.md`): `_tokens`, `_mixins`, a file per area, and in `vendor/` what came from libraries |
 | `angular.json`, `ng/tsconfig.json` | The build. Its `styles` list, in that order, makes `styles.css`. Output: `public/dist/ng/` (not in git) |
 
 ### Decisions, and why
@@ -264,7 +264,7 @@ For reading the old code in git (the last with AngularJS is `106582b`).
 - Chart.js's own functions need the chart they belong to:
   `chart.getDatasetMeta(0)`, never `const { getDatasetMeta } = chart`.
 - Two date fields in one group (`.input-group`), as for a membership: see
-  `.daterangecol` in `site.scss`.
+  `.daterangecol` in `_members.scss`.
 - `{` and `}` in the text of an attribute end the template's blocks: put such a
   text in the component.
 - `POST /api/members` answers a refusal with status 200: look for `success`.

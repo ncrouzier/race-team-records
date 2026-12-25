@@ -1,0 +1,1789 @@
+// Member pages, home, account, year in review.
+// Only what several components draw: the rest is beside its component (docs/STYLE_GUIDE.md).
+@use 'sass:color';
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.detailscontainer {
+    padding-left: 5px;
+    padding-bottom: 5px;
+    padding-right: 5px;
+    background-color: #EBF0F3;
+    height: 100%;
+    -webkit-border-radius: 4px;
+    -moz-border-radius: 4px;
+    border-radius: 0 0 4px 4px;
+}
+
+.pb-stats {
+    .pb-item {
+        .pb-name {
+            a {
+                color: $gray-dark;
+
+                &:hover,
+                &:focus {
+                    color: $brand-primary;
+                }
+            }
+        }
+    }
+}
+
+.show-more-toggle {
+    display: block;
+    margin: 8px auto 0;
+    padding: 4px 14px;
+    font-weight: 600;
+    color: $brand-primary;
+
+    .fa {
+        margin-left: 4px;
+        font-size: 0.85em;
+    }
+}
+
+// Member pages: name, category chips and membership dates
+.member-page-header {
+    position: relative;
+    margin: 6px 0 16px;
+
+    .member-name {
+        margin: 4px 0 10px;
+        font-size: 34px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: $brand-primary-dark;
+    }
+
+    .member-meta {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+    }
+
+    // Attributes in one quiet, lightly tinted box: Master · Female · Age 47
+    .member-attrs {
+        display: inline-flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.55);
+        border-radius: 6px;
+        padding: 4px 14px;
+    }
+
+    .member-attr {
+        font-size: 14px;
+        color: #4f6873;
+
+        & + .member-attr::before {
+            content: '\00B7';
+            margin: 0 7px;
+            color: #9bb0b9;
+        }
+    }
+
+    .member-since {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #6b7f88;
+    }
+
+    // Admin edit/delete sit in the top-left corner (achievements take the
+    // top-right), so they never push the centred name or attributes over
+    .member-admin-actions {
+        position: absolute;
+        top: 4px;
+        left: 15px;
+        display: flex;
+        gap: 4px;
+        font-size: 18px;
+
+        .fa {
+            padding: 6px 8px;
+            border-radius: 6px;
+            color: $brand-primary;
+            background: rgba(255, 255, 255, 0.55);
+            transition: background-color 0.15s, color 0.15s;
+
+            &:hover {
+                background: #fff;
+                color: $brand-primary-dark;
+            }
+        }
+    }
+
+}
+
+// Member page awards, top-right of the header (admin actions take the left)
+.member-awards {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    z-index: 1;
+    max-width: 280px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    padding: 6px 10px 8px;
+    text-align: center;
+
+    .member-awards-title {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #6b7f88;
+    }
+
+    .member-awards-list {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .member-award {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        text-decoration: none;
+
+        &:hover .member-award-icon {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(0, 100, 135, 0.35);
+        }
+    }
+
+    .member-award-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: $brand-primary-dark;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        transition: transform 0.15s, box-shadow 0.15s;
+
+        img {
+            height: 30px;
+        }
+
+        .fa {
+            font-size: 24px;
+        }
+    }
+
+    .member-award-caption {
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.1;
+        color: $brand-primary-dark;
+        white-space: nowrap;
+    }
+}
+
+// Edit Bio / Edit Photo: outlined pills matching the page switcher
+.member-edit-btn {
+    @include mcrrc-btn-look;
+}
+
+.member-edit-photo-btn {
+    display: block;
+    margin: 12px auto 20px;
+}
+
+.member-results-card {
+    .member-results-filters {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 16px 0 12px;
+
+        .ui-select-container {
+            min-width: 280px;
+        }
+    }
+
+    .pagination {
+        margin: 6px 0 0;
+    }
+}
+
+// Bio / Statistics / Head-to-Head / Volunteer Jobs: a menu bar with an
+// underline on the current page (all member pages)
+.member-navigation-buttons .btn-group {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    border-bottom: 1px solid rgba($brand-primary, 0.25);
+    margin: 0 15px;
+
+    > .btn {
+        float: none;
+        margin: 0 0 -1px;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        border-radius: 0 !important;
+        background: transparent;
+        color: #5b707a;
+        font-weight: 600;
+        padding: 10px 16px 9px;
+        box-shadow: none;
+        transition: color 0.15s, border-color 0.15s;
+
+        .fa {
+            margin-right: 3px;
+        }
+
+        &:hover,
+        &:focus {
+            background: transparent;
+            color: $brand-primary-dark;
+            border-bottom-color: rgba($brand-primary, 0.35);
+        }
+
+        &.active,
+        &.active:hover {
+            background: transparent;
+            color: $brand-primary-dark;
+            border-bottom-color: $brand-primary;
+        }
+    }
+}
+
+// The bio is stored as HTML: <span class="bold">Label: </span>answer<br>.
+// Each label becomes a small heading above its answer.
+.member-bio {
+    color: #333;
+    font-size: 15px;
+    line-height: 1.6;
+
+    .bold {
+        display: block;
+        margin-top: 14px;
+        @include site-label;
+    }
+
+    // Labels are block-level now, so the <br>s around them only add blank gaps
+    .bold + br,
+    br:has(+ .bold) {
+        display: none;
+    }
+
+    a {
+        font-weight: 600;
+    }
+
+    img {
+        vertical-align: -2px;
+        margin-right: 2px;
+    }
+}
+
+.member-picture {
+    display: block;
+    height: auto;
+    border-radius: 12px;
+    border: 4px solid #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+
+    @media (min-width: $screen-sm-min) {
+        max-width: 347px;
+        // max-width: 227.5px;
+    }
+
+    @media (min-width: $screen-md-min) {
+        // max-width: 310px;
+        max-width: 347px;
+    }
+
+    @media (min-width: $screen-lg-min) {
+        // max-width: 385px;
+        max-width: 421px;
+    }
+
+    // max-height:500px;
+}
+
+.intro-card {
+    // Body copy, not a footnote: this used to be wrapped in <small><i>, which
+    // rendered the whole paragraph italic and cramped it against a 1.1
+    // line-height.
+    .introtext {
+        margin: 0;
+        max-width: 80ch;
+        font-size: 15px;
+        line-height: 1.6;
+        color: $gray;
+    }
+
+    // Built on the shared button look used by the age grade and pace tools, so
+    // the site has one button vocabulary rather than a bootstrap default here
+    // and a custom one there.
+    .intro-btn {
+        @include mcrrc-btn-look;
+        justify-content: center;
+        min-width: 210px;
+        padding: 11px 20px;
+        font-size: 14px;
+        white-space: nowrap;
+
+        i {
+            font-size: 0.95em;
+        }
+    }
+
+    // Team orange, matching the banner wordmark: this is the one call to action
+    // on the page for a visitor who is not on the team, so it should not read as
+    // just another blue link among the blue cards below it.
+    .intro-btn-primary {
+        background: $team-orange-cta;
+        border-color: $team-orange-cta;
+        color: #fff;
+        box-shadow: 0 2px 6px rgba($team-orange-cta, 0.35)
+    }
+}
+
+.ranking-tooltip {
+    &-cat {
+        font-size: 1.3em;
+        font-weight: bold;
+    }
+
+    &-rank {
+        font-size: 1.3em;
+        color: #FF8300;
+
+        >.ordinal_suffix {
+            font-style: italic;
+            vertical-align: super;
+            font-size: 0.6em;
+        }
+    }
+}
+
+.daterangecol {
+    // Its two date fields, as one group (ng/shared/date-picker.ts)
+    .input-group .input-group {
+        display: contents;
+    }
+
+    > .input-group > .input-group:first-child > .input-group-btn > .btn.btn-default,
+    > .input-group > .input-group:last-child > input.form-control {
+        border-radius: 2px;
+    }
+}
+
+.activePbTab .nav>li>a {
+    padding: 5px 5px;
+    // color: white;
+    // background-color: $brand-primary-dark;
+}
+
+.bubble-input input {
+    padding: 5px;
+    flex-grow: 1;
+    min-width: 120px;
+}
+
+.bubble-input input:focus {
+    box-shadow: none;
+}
+
+.stat-carousel-nav {
+    .fa {
+        color: $gray-light;
+        padding: 0 8px;
+        transition: color 0.2s ease;
+
+        &:hover {
+            color: $brand-primary;
+        }
+    }
+}
+
+.stat-carousel {
+    overflow: hidden;
+    // the last row of stat boxes already carries its own bottom margin
+    padding-bottom: 0
+
+    // kept in sync with the translateX offset set by the controller
+}
+
+.input-wrapper input {
+    padding-right: 24px;
+    /* space for the X button */
+}
+
+// Head-to-Head Comparison Styles
+
+.head-to-head-page {
+    .win-count {
+        h2 {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 0;
+        }
+    }
+
+    .vs-section {
+        h2 {
+            font-size: 36px;
+            font-weight: bold;
+            color: $gray-light;
+            margin: 0;
+            line-height: 1;
+        }
+
+        .ties-count {
+            margin-top: 10px;
+            font-size: 20px;
+            font-size: 20px;
+
+            .number {
+                font-weight: bold;
+                margin: 0;
+                color: $brand-warning;
+            }
+
+            .text {
+                color: $gray;
+                margin: 5px 0;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+
+            @media (max-width: 992px) {
+                font-size: 14px;
+                margin-top: 0px;
+            }
+        }
+    }
+
+    .h2h-photo {
+        .member-avatar {
+            box-shadow: 0 0 0 3px #fff, 0 0 0 6px currentColor, 0 4px 14px rgba(0, 0, 0, 0.15);
+        }
+    }
+
+    .h2h-photo-1 .member-avatar {
+        color: $h2h-member1-color;
+
+        .member-avatar-initials {
+            color: #fff;
+        }
+    }
+
+    .h2h-photo-2 .member-avatar {
+        color: $h2h-member2-color;
+
+        .member-avatar-initials {
+            color: #fff;
+        }
+    }
+
+    // Member-specific colors used throughout the page
+    .member-1-color {
+        color: $h2h-member1-color !important;
+    }
+
+    .member-2-color {
+        color: $h2h-member2-color !important;
+    }
+
+    .member-tie-color {
+        color: $h2h-tie-color !important;
+    }
+
+    .member-tie-bg {
+        background-color: rgba($h2h-tie-color, 0.1) !important;
+        border-left: 4px solid $h2h-tie-color !important;
+    }
+
+    .head-to-head-tables {
+        .table {
+            thead {
+                th {
+                    border: none;
+                    color: #6f6f6f;
+                    font-weight: 600;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    padding: 15px 12px;
+                    font-size: 13px;
+                    text-align: center;
+                    vertical-align: middle
+                }
+            }
+
+            tbody {
+                tr {
+                    td {
+                        &:nth-child(3) {
+                            a {
+                                color: $brand-primary;
+                                text-decoration: none;
+                                font-weight: 500;
+
+                                &:hover {
+                                    color: color.adjust($brand-primary, $lightness: -15%);
+                                    text-decoration: underline;
+                                }
+                            }
+                        }
+
+                        &:nth-child(8) {
+                            .member-1-color,
+                            .member-2-color {
+                                i {
+                                    margin-right: 5px;
+                                }
+                            }
+                        }
+
+                        &:nth-last-child(1) {
+                            .member-1-color,
+                            .member-2-color {
+                                i {
+                                    margin-right: 5px;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    .no-races-message {
+        i {
+            margin-bottom: 20px;
+            opacity: 0.6;
+        }
+    }
+
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.05);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+}
+
+.member-navigation-buttons {
+    .btn {
+        margin-right: 5px !important;
+    }
+}
+
+.age-grade-mode-toggle {
+    .btn {
+        &.activated {
+            color: #fff;
+            background-color: #005a73;
+            border-color: #005a73;
+        }
+
+        &.deactivated {
+            color: #6c757d;
+            border-color: #6c757d;
+            opacity: 0.6;
+        }
+    }
+}
+
+// Bio edit modal
+.bio-edit-form {
+    .tox-tinymce {
+        font-size: 12px;
+    }
+}
+
+// Member Statistics tab: same white cards and headings as the bio page
+.member-stats-page {
+    background: transparent;
+
+    .member-stats-title {
+        margin: 4px 0 18px;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #6b7f88;
+    }
+
+    .panel {
+        border: 0;
+        @include site-card-surface;
+        margin-bottom: 20px;
+        // visible, so open dropdowns can hang outside the card
+        overflow: visible;
+    }
+
+    .panel-heading {
+        background: transparent;
+        border: 0;
+        padding: 18px 24px 0;
+
+        h4 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid $brand-primary;
+            font-size: 20px;
+            font-weight: 600;
+            color: $brand-primary-dark;
+
+            .fa {
+                color: $brand-primary;
+                font-size: 0.9em;
+            }
+        }
+    }
+
+    .panel-body {
+        padding: 16px 24px 20px;
+    }
+
+    .stat-box {
+        &.requirement-met {
+            background: #eef8ef;
+            border-color: #cfe8d0;
+        }
+    }
+}
+
+.head-to-head-page {
+    .age-grade-mode-toggle .btn {
+        @include mcrrc-btn-look;
+        margin-right: 4px !important
+    }
+
+    .panel-heading {
+        h4 {
+            .fa {
+                color: $brand-primary;
+                font-size: 0.9em;
+            }
+        }
+    }
+}
+
+.member-volunteer-card {
+    .member-card-header h3 .fa {
+        color: $brand-primary;
+        font-size: 0.85em;
+        margin-right: 4px;
+    }
+
+    .member-volunteer-filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        margin: 16px 0 12px;
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            font-weight: 600;
+            color: $brand-primary-dark
+        }
+
+        .form-control {
+            border-radius: 8px;
+        }
+    }
+
+    .member-volunteer-search {
+        position: relative;
+        flex: 1;
+        min-width: 200px;
+
+        .form-control {
+            padding-right: 26px;
+        }
+    }
+}
+
+.jumbotron.racing-stats-page.awards-stats-page {
+    .award-tile-badge {
+        img {
+            width: 17px;
+            height: 17px;
+        }
+    }
+}
+
+.best-time-chart-check {
+    input {
+        margin: 0;
+    }
+}
+
+.head-to-head-page {
+    // dropdown rows: the member name and "N races together" on two lines
+    .h2h-member-select .select2-result-label small {
+        color: rgba(255, 255, 255, 0.75);
+        font-weight: 400;
+    }
+}
+
+.jumbotron.members-list-page {
+    // radio labels from uib-btn-radio keep the button look
+    label.mcrrc-btn {
+        margin: 0;
+        cursor: pointer
+    }
+
+    .members-avatar {
+        img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+}
+
+// Edit Bio / Edit Photo modals: the site's card title style (underlined,
+// dark blue) and square buttons, instead of the default Bootstrap chrome
+.bio-edit-modal,
+.photo-edit-modal {
+    @include site-modal-chrome;
+
+    .bio-edit-subtitle {
+        margin: 6px 0 0;
+        color: #6b7f88;
+        font-size: 13px;
+    }
+
+    .modal-footer .mcrrc-btn {
+        margin-left: 6px;
+    }
+
+    // One question + its editor
+    .bio-field {
+        margin-bottom: 18px;
+
+        > label {
+            display: block;
+            margin-bottom: 6px;
+            @include site-label;
+        }
+
+        &.has-error .form-control {
+            border-color: $brand-danger;
+        }
+    }
+
+    .form-control {
+        border-radius: 8px;
+    }
+
+    // Frame TinyMCE's own chrome instead of restyling its iframe content
+    .tox-tinymce {
+        border: 1px solid #d5e1e6 !important;
+        border-radius: 8px !important;
+        overflow: hidden;
+    }
+
+    .tox .tox-toolbar,
+    .tox .tox-toolbar__primary {
+        background: $brand-primary-very-light !important;
+    }
+
+    // (TinyMCE paints its buttons white)
+    .tox .tox-tbtn:not(.tox-tbtn--enabled) {
+        background: transparent;
+    }
+}
+
+.photo-edit-modal {
+    .photo-preview-box {
+        img {
+            max-width: 100%;
+            max-height: 320px;
+            border-radius: 6px;
+        }
+    }
+
+    .photo-preview-empty {
+        .fa {
+            font-size: 56px;
+        }
+    }
+
+    .photo-pick-btn {
+        input[type=file] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+    }
+
+    .photo-file-name {
+        .fa {
+            color: $brand-primary;
+        }
+    }
+
+    .photo-tip-card {
+        > strong .fa {
+            color: #e0a800;
+            margin-right: 2px;
+        }
+    }
+}
+
+// Tinted alerts for the account pages: the theme's solid red / green
+// boxes make a link inside them unreadable
+.jumbotron.auth-page,
+.jumbotron.account-page {
+    .alert {
+        border-radius: 8px;
+        font-size: 14px;
+        text-shadow: none;
+
+        a {
+            font-weight: 600;
+            text-decoration: underline;
+            color: inherit;
+        }
+    }
+
+    .alert-danger {
+        background: #fdf0ee;
+        border: 1px solid #f2c2bb;
+        color: #a33a2c;
+    }
+
+    .alert-success {
+        background: #edf7f1;
+        border: 1px solid #a3d6b8;
+        color: #2a7a4b;
+    }
+}
+
+// Log in, sign up, forgot / reset password, email login link: one centred
+// card on the grey page background
+.jumbotron.auth-page {
+    padding: 40px 16px 48px;
+
+    .auth-card {
+        max-width: 440px;
+        margin: 0 auto;
+        padding: 28px 32px 24px;
+        text-align: left;
+    }
+
+    .auth-title {
+        display: inline-block;
+        margin: 0 0 8px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid $brand-primary;
+        font-size: 26px;
+        font-weight: 700;
+        color: $brand-primary-dark;
+    }
+
+    // The jumbotron enlarges every <p>
+    p {
+        font-size: 14px;
+    }
+
+    .auth-subtitle {
+        margin-bottom: 18px;
+        color: #6b7f88;
+    }
+
+    label {
+        @include site-label;
+    }
+
+    .form-control {
+        height: 40px;
+        border-radius: 8px;
+        font-size: 15px;
+    }
+
+    .help-block {
+        font-size: 12px;
+    }
+
+    .auth-submit {
+        width: 100%;
+        height: 42px;
+        margin-top: 6px;
+        font-size: 15px;
+    }
+
+    .auth-footer {
+        margin: 20px 0 0;
+        padding-top: 14px;
+        border-top: 1px solid #edf1f3;
+        text-align: center;
+        color: #5b707a;
+    }
+}
+
+// Bio page: Edit Photo and (admin) Adjust thumbnail, side by side under it
+.member-photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 12px 0 20px;
+
+    .member-edit-photo-btn {
+        margin: 0;
+    }
+}
+
+// Home page achievements: the runner's photo, the achievement's icon as a
+// small badge on its corner (the emoji, or the race count as a little tag)
+.feed-card .feed-row .feed-photo {
+    position: relative;
+    flex: none;
+    margin-top: 1px;
+    line-height: 0;
+
+    > .feed-icon {
+        position: absolute;
+        right: -7px;
+        bottom: -5px;
+        flex: none;
+        width: 22px;
+        height: 22px;
+        margin: 0;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        font-size: 13px;
+        line-height: 1;
+    }
+}
+
+@media #{$phone} {
+    // A page without the padded .jumbotron wrapper: its rows' negative
+    // margins would stick out past the screen
+    .head-to-head-page > .row {
+        margin-left: 0;
+        margin-right: 0;
+    }
+}
+
+@media #{$phone} {
+    // The photo: a fair share of the screen, not all of it
+    img.member-picture {
+        max-height: 340px;
+        width: 100%;
+        object-fit: cover;
+        object-position: center 25%;
+    }
+
+    // The results' search and race type: one under the other
+    .member-results-filters {
+        flex-wrap: wrap
+    }
+
+    // Bio, Statistics, Head-to-Head (and Volunteer Jobs): one row of equal
+    // tabs, the icon over the label
+    .member-navigation-buttons {
+        margin-left: 0;
+        margin-right: 0;
+
+        .btn-group {
+            margin: 0;
+            gap: 0;
+
+            > .btn {
+                flex: 1 1 0;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 3px;
+                min-width: 0;
+                padding: 8px 2px 7px;
+                margin: 0 0 -1px !important;
+                font-size: 11.5px;
+                line-height: 1.15;
+                white-space: normal;
+
+                .fa {
+                    margin: 0;
+                    font-size: 15px;
+                }
+            }
+        }
+    }
+}
+
+@media #{$phone} {
+    // Stat tiles two to a row, the same height, the numbers smaller
+    .row:has(> [class*="col-sm-"] > .stat-box),
+    .row:has(> [class*="col-sm-"] > .parkrun-stat-box) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin: 0 0 8px;
+
+        // Bootstrap's clearfix would take a grid cell
+        &::before,
+        &::after {
+            display: none;
+        }
+
+        > [class*="col-sm-"] {
+            float: none;
+            width: auto;
+            padding: 0;
+        }
+
+        .stat-box,
+        .parkrun-stat-box {
+            height: 100%;
+            margin: 0;
+        }
+
+        .parkrun-stat-box {
+            padding: 14px 8px;
+
+            h2 {
+                font-size: 26px;
+            }
+
+            p {
+                font-size: 11px;
+            }
+        }
+    }
+
+    .stat-carousel .stat-carousel-page {
+        .row,
+        > div:not(.row) {
+            display: contents !important;
+        }
+
+        [class*="col-sm-"] {
+            float: none;
+            width: auto;
+            padding: 0;
+        }
+    }
+}
+
+@media #{$phone} {
+    .h2h-record-row {
+        > [class*="col-"] {
+            flex: 1 1 0;
+            min-width: 0;
+            padding: 0 2px;
+        }
+
+        > [class*="col-"]:nth-child(2) {
+            flex: 0 0 52px;
+            align-self: center;
+        }
+
+        .win-count h2 {
+            font-size: 34px;
+            margin: 2px 0 0;
+        }
+
+        .vs-section h2 {
+            font-size: 20px;
+            margin: 0;
+        }
+    }
+}
+
+@media #{$phone} {
+    .member-modal .daterangecol > .input-group {
+        display: flex;
+
+        .form-control {
+            flex: 1 1 0;
+            min-width: 0;
+        }
+
+        .input-group-btn {
+            width: auto;
+        }
+    }
+}
+
+// ---------- A member's page: the awards ----------
+// On a desktop they float at the top right; on a phone that covers the name.
+// Here they join the page under the name and dates, as a row of badges.
+@media #{$phone} {
+    .detailscontainer:has(> .member-awards) {
+        display: flex;
+        flex-direction: column;
+
+        > * {
+            order: 2;
+        }
+
+        > .member-page-header {
+            order: 0;
+        }
+
+        > .member-awards {
+            order: 1;
+        }
+    }
+
+    .member-awards {
+        position: static;
+        max-width: none;
+        margin: 0 0 14px;
+        padding: 0;
+        background: none;
+        box-shadow: none;
+
+        .member-awards-title {
+            display: none;
+        }
+
+        .member-awards-list {
+            gap: 6px;
+        }
+
+        // A badge: the small icon, then its caption
+        .member-award {
+            flex-direction: row;
+            gap: 6px;
+            padding: 3px 10px 3px 3px;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .member-award-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+
+            img {
+                height: 20px;
+            }
+
+            .fa {
+                font-size: 14px;
+            }
+        }
+
+        .member-award-caption {
+            font-size: 12px;
+        }
+    }
+}
+
+.auth-code-form {
+    .auth-code-input {
+        height: 52px;
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: 0.3em;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .auth-code-resend {
+        margin: 10px 0 0;
+        text-align: center;
+        font-size: 13px;
+    }
+}
+
+.auth-code-hint {
+    margin: 14px 0 0;
+    font-size: 12px;
+    color: #6b7f88;
+    text-align: center;
+}
+
+.jumbotron.yir-page {
+    .yir-hero-main {
+        .member-avatar {
+            flex: 0 0 auto;
+            box-shadow: 0 0 0 4px $orange;
+        }
+    }
+
+    .yir-facts > li {
+        > span {
+            color: $gray;
+        }
+    }
+
+    .yir-share {
+        img {
+            display: block;
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto 14px;
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+    }
+}
+
+.yir-promo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #00384d, $brand-primary-dark);
+    color: #fff;
+    font-size: 15px;
+
+    .fa-star {
+        margin-right: 6px;
+        color: $orange;
+    }
+
+    .yir-promo-links {
+        .mcrrc-btn {
+            background: transparent;
+            color: #fff;
+            border-color: rgba(#fff, 0.5);
+        }
+    }
+}
+
+// ---------- A member's Records tab ----------
+
+.member-records-loading {
+    padding: 40px 0;
+}
+
+.member-records-page {
+    .member-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .member-records-intro {
+        margin: 12px 0;
+        font-size: 14px;
+        line-height: 1.5;
+        color: $gray;
+    }
+
+    .member-records-more {
+        font-size: 12px;
+        letter-spacing: 0;
+        text-transform: none;
+        color: $brand-primary-dark;
+    }
+
+    // Team records since beaten: the header opens and closes the list
+    a.member-records-collapse {
+        color: inherit;
+        text-decoration: none;
+        cursor: pointer;
+
+        &:hover,
+        &:focus {
+            text-decoration: none;
+        }
+
+        .fa {
+            margin-left: 3px;
+            font-size: 11px;
+        }
+    }
+
+    .member-records-h3icon {
+        font-size: .85em;
+    }
+
+    .member-records-formertable {
+        td {
+            font-size: 13px;
+        }
+
+        // The kind of record, in words (no tag)
+        .member-records-kindtext {
+            margin-left: 4px;
+            color: $gray;
+            font-size: 12px;
+        }
+
+        .member-records-when {
+            color: $gray;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .member-records-beatenby a {
+            color: $brand-primary-dark;
+            font-weight: 600;
+        }
+    }
+
+    // Road, track or trail at a glance, in the Race Types colours
+    .member-records-surface {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: $racetype-other;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .5px;
+        line-height: 1.5;
+        text-transform: uppercase;
+        text-shadow: 0 1px 1px rgba(0, 0, 0, .3);
+        vertical-align: 1px;
+        @include rt-surface-colors
+    }
+
+    .member-records-toggle {
+        display: flex;
+        gap: 4px;
+    }
+
+    .member-records-surfaces {
+        margin: 0 0 12px;
+
+        .member-records-toggle {
+            flex-wrap: wrap;
+        }
+
+        .mcrrc-btn {
+            text-transform: capitalize;
+        }
+
+        small {
+            margin-left: 3px;
+            opacity: .7;
+        }
+    }
+
+    // "Can't score without goals": a surface's heading over its distances
+    .member-records-table > tbody > tr.member-records-group > td {
+        padding: 14px 8px 6px;
+        background: #f6f9fb;
+        border-top: 2px solid #dde4ea;
+
+        .member-records-surface {
+            margin-left: 0;
+            font-size: 11px;
+        }
+    }
+
+    .member-records-table > tbody:first-of-type > tr.member-records-group > td {
+        border-top: 0;
+    }
+
+    // A main distance not raced yet: the records as goals, its name lighter
+    .member-records-notraced {
+        color: $gray;
+        font-size: 12px;
+        font-style: italic;
+        white-space: nowrap;
+    }
+
+    .member-records-group-count {
+        margin-left: 8px;
+        font-size: 12px;
+        color: $gray;
+    }
+
+    // Age records: the summary, then the grid (distances by ages)
+    .member-records-agesum {
+        margin: 0 0 8px;
+        font-size: 14px;
+        color: $gray;
+
+        b {
+            color: $gray-dark;
+        }
+    }
+
+    .member-records-grid-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    // Full width: the ages share what the distance names leave (each at least
+    // 22px; past that the grid scrolls sideways)
+    .member-records-grid {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+
+        th,
+        td {
+            padding: 0;
+            text-align: center;
+        }
+
+        thead th {
+            width: 22px;
+            min-width: 22px;
+            padding-bottom: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            color: $gray-light;
+            font-variant-numeric: tabular-nums;
+        }
+
+        td {
+            height: 24px;
+            border-left: 1px solid #f0f3f5;
+        }
+
+        tbody tr:hover td,
+        tbody tr:hover th {
+            background: #f6f9fb;
+        }
+
+        // A surface's heading row, a rule above all but the first
+        .member-records-grid-group {
+            th,
+            td {
+                height: auto;
+                padding: 8px 0 3px;
+                border-left: 0;
+            }
+
+            .member-records-surface {
+                margin-left: 0;
+            }
+        }
+
+        tbody .member-records-grid-group ~ .member-records-grid-group th,
+        tbody .member-records-grid-group ~ .member-records-grid-group td {
+            border-top: 1px solid #dde4ea;
+        }
+
+        tbody tr.member-records-grid-group:hover th,
+        tbody tr.member-records-grid-group:hover td {
+            background: #fff;
+        }
+
+        // The distance column stays put while the ages scroll
+        .member-records-grid-name {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            width: 1%;
+            min-width: 0;
+            padding-right: 10px;
+            background: #fff;
+            text-align: left;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 700;
+            color: $gray-dark;
+        }
+
+        thead .member-records-grid-name {
+            font-size: 10px;
+            font-weight: 600;
+            color: $gray-light;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+    }
+
+    .member-records-grid-dot {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: $racetype-other;
+        vertical-align: middle;
+        transition: transform .1s;
+        @include rt-surface-colors;
+
+        &:hover,
+        &:focus {
+            transform: scale(1.3);
+        }
+    }
+
+    // The surface's colour, before its name on the filter buttons
+    .member-records-dot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        margin-right: 5px;
+        border-radius: 50%;
+        background: $racetype-other;
+        @include rt-surface-colors
+    }
+
+    .time {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    // A comparison: the record (time, holder), a bar of how close, the gap
+    .member-records-cmp {
+        display: block;
+        min-width: 170px;
+    }
+
+    .member-records-cmp-top {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    // The record holder, a link to their page
+    .member-records-who {
+        color: $brand-primary-dark;
+        font-size: 12px;
+        font-weight: 600;
+
+        &:hover,
+        &:focus {
+            text-decoration: underline;
+        }
+    }
+
+    .member-records-bar {
+        display: block;
+        height: 6px;
+        margin: 4px 0 2px;
+        border-radius: 3px;
+        background: #eef2f5;
+        overflow: hidden;
+
+        > span {
+            display: block;
+            height: 100%;
+            border-radius: 3px;
+            background: $brand-primary;
+        }
+    }
+
+    // One colour per kind of record, the same on every screen: team (open)
+    // blue, masters orange, age purple
+    .mr-k-team .member-records-bar > span { background: $mr-team; }
+
+    .mr-k-masters .member-records-bar > span { background: $mr-masters; }
+
+    .mr-k-age .member-records-bar > span { background: $mr-age; }
+
+    // The goals table's headers, in their kind's colour (as its tags and bars)
+    .member-records-table:not(.member-records-formertable) > thead > tr > th {
+        color: $gray
+    }
+
+    .member-records-bestlabel {
+        display: none;
+    }
+
+    .member-records-gap {
+        color: $gray;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .member-records-notyet {
+        .member-records-who {
+            margin-left: 6px;
+        }
+
+        .member-records-gap {
+            display: block;
+        }
+    }
+
+    // A record the member holds: plain green words, not a tag (the tags
+    // name the kinds of record)
+    .member-records-holds {
+        color: #1e7b3c;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .member-records-table td {
+        vertical-align: top;
+    }
+
+    td.member-records-best,
+    th.member-records-best {
+        white-space: nowrap;
+    }
+}
+
+@media #{$phone} {
+    .member-records-page {
+        .member-records-cmp {
+            min-width: 0;
+        }
+
+        .member-records-table > tbody > tr.member-records-group > td {
+            padding: 12px 12px 6px !important;
+        }
+
+        // Surface filter: small chips on one line (the dots go; the
+        // surface tags in the table carry the colours)
+        .member-records-surfaces {
+            margin-bottom: 10px;
+
+            .member-records-toggle {
+                flex-wrap: nowrap;
+            }
+
+            .mcrrc-btn {
+                padding: 3px 8px;
+                font-size: 13px;
+                white-space: nowrap;
+            }
+
+            .member-records-dot {
+                display: none;
+            }
+
+            small {
+                margin-left: 2px;
+            }
+        }
+
+        // A record not run for yet: under its label, like a comparison
+        .member-records-table td.pc-detail > span > .member-records-notyet,
+        .member-records-table td.pc-detail > .member-records-notyet {
+            display: block;
+        }
+
+        // The filter chips carry the counts
+        .member-records-close .member-results-count {
+            display: none;
+        }
+
+        .member-records-intro {
+            margin: 6px 0 10px;
+            font-size: 13px;
+        }
+
+        // Goals: each record on a line of its own, its label on the left
+        // (never some side by side and some stacked)
+        .member-records-table:not(.member-records-formertable) > tbody > tr > td.pc-detail:not(.member-records-allheld) {
+            display: flex !important;
+            align-items: baseline;
+            gap: 8px;
+            width: 100%;
+            white-space: normal;
+
+            &::before {
+                flex: none;
+                width: 64px;
+            }
+
+            > span {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .member-records-cmp {
+                max-width: 260px;
+            }
+        }
+
+        // Records since beaten: where it was set, then who beat it, a
+        // plain line each
+        .member-records-formertable > tbody > tr > td.pc-detail {
+            width: 100%;
+            white-space: normal;
+            color: $gray-dark;
+            font-size: 13px;
+
+            &::before {
+                color: $gray;
+                font-size: 12px;
+            }
+        }
+
+        // Each record's label: a small tag in its kind's colour
+        .member-records-table:not(.member-records-formertable) > tbody > tr > td.pc-detail[data-label]::before {
+            box-sizing: border-box;
+            padding: 1px 0;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            line-height: 1.5;
+            text-align: center;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        // A thin rule between the records of one distance
+        .member-records-table:not(.member-records-formertable) > tbody > tr > td.pc-detail:not(.pc-empty) + td.pc-detail:not(.pc-empty):not(.member-records-allheld) {
+            margin-top: 4px;
+            padding-top: 6px !important;
+            box-shadow: inset 0 1px 0 #eef2f5;
+        }
+
+        // The distance and the member's best: "5k ... Best 14:45.82"
+        .member-records-table > tbody > tr > .pc-main b {
+            font-size: 15px;
+        }
+
+        .member-records-bestlabel {
+            display: inline;
+            margin-right: 4px;
+            color: $gray;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        .member-records-allheld {
+            font-size: 13px;
+            color: $gray;
+
+            .member-records-holds {
+                white-space: normal;
+            }
+        }
+    }
+}
+
+// Desktop: the phone-only cells of the Records tab
+@media (min-width: 768px) {
+    .member-records-page {
+        .member-records-allheld {
+            display: none;
+        }
+    }
+}

@@ -52,7 +52,8 @@ function piece(from: number, to: number): string {
             <div class="d3-tooltip" style="position: fixed; background: rgba(0, 0, 0, 0.8); color: white; padding: 8px; border-radius: 4px; font-size: 12px; pointer-events: none; z-index: 1000;"
                 [style.left.px]="tip.left" [style.top.px]="tip.top"><strong>{{ tip.slice.name }}</strong><br>{{ tip.slice.count }} races ({{ tip.slice.percentage }}%)</div>
         }
-    `
+    `,
+    styleUrl: './distance-pie.scss'
 })
 export class DistancePie {
     readonly slices = input.required<readonly Slice[]>();

@@ -1,0 +1,966 @@
+// The window every dialog is drawn in.
+// Only what several components draw: the rest is beside its component (docs/STYLE_GUIDE.md).
+@use 'sass:color';
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// Modern Modal Styles
+.modal {
+    &.result-modal-class .modal-dialog {
+        max-width: 950px !important;
+    }
+
+    .modal-dialog {
+        max-width: 900px;
+        margin: 30px auto;
+
+        // Override for larger modals when needed
+        &.modal-lg {
+            max-width: 1200px !important;
+        }
+
+    }
+
+    .modal-content {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+        // Ensure content can be larger than viewport
+        max-height: none !important;
+        // Only show scrollbars when content actually overflows
+        // overflow-y: auto;
+        // overflow-x: hidden;
+    }
+
+    // Modern Modal Header
+    .modern-modal-header {
+        background: linear-gradient(135deg, $brand-primary 0%, color.adjust($brand-primary, $lightness: -15%) 100%);
+        color: white;
+        border: none;
+        padding: 20px 25px;
+        position: relative;
+
+        .race-header-content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .race-title-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+
+            .race-title {
+                margin: 0;
+                font-size: 24px;
+                font-weight: 700;
+                color: white;
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        .race-details-section {
+            margin-top: 12px;
+
+            .race-info-panel {
+                background: linear-gradient(135deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.2));
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                border-radius: 10px;
+                padding: 12px 16px;
+                backdrop-filter: blur(10px);
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 20px;
+
+                .race-type-info {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    font-size: 14px;
+                    font-weight: 500;
+                    color: white;
+                    flex: 1;
+
+                    span {
+                        display: inline-block;
+                    }
+
+                }
+
+                .race-meta-info {
+                    display: flex;
+                    align-items: center;
+                    gap: 16px;
+                    font-size: 13px;
+                    color: white;
+                    opacity: 0.9;
+
+                    .meta-item {
+                        display: flex;
+                        align-items: center;
+                        gap: 6px;
+
+                        i {
+                            font-size: 12px;
+                            opacity: 0.8;
+                        }
+
+                    }
+                }
+            }
+        }
+    }
+
+    // Result Details Modal specific styles
+    .result-link {
+        color: white;
+        text-decoration: none;
+        transition: opacity 0.2s ease;
+
+        &:hover {
+            opacity: 0.8;
+            text-decoration: none;
+            color: white;
+        }
+    }
+
+    .transition-leg {
+        background-color: rgba(0, 0, 0, 0.02) !important;
+
+        .transition-badge {
+            background: #6c757d;
+            color: white;
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            margin-left: 8px;
+            text-transform: uppercase;
+            font-weight: 600;
+            display: inline-block;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+    }
+
+    .comments-section {
+        margin-top: 20px;
+
+        .comments-panel {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+
+            h5 {
+                margin: 0 0 10px 0;
+                font-size: 14px;
+                font-weight: 600;
+                color: #495057;
+
+                i {
+                    margin-right: 6px;
+                    color: #6c757d;
+                }
+            }
+
+            .comment-text {
+                font-style: italic;
+                color: #6c757d;
+                line-height: 1.4;
+            }
+        }
+    }
+
+    // Modern Modal Body
+    .modern-modal-body {
+        padding: 0;
+        background-color: #f8f9fa;
+
+        .results-table-container {
+            width: 100%;
+
+            .modern-results-header {
+                background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+                border-bottom: 2px solid #dee2e6;
+                width: 100%;
+
+                .header-row {
+                    display: flex;
+                    width: 100%;
+                    gap: 10px;
+                    align-items: center;
+                    min-height: 22px;
+                    padding: 8px 12px;
+
+                    .header-cell {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        min-height: 16px;
+                        flex: 1;
+                        min-width: 0;
+
+                        &.leg-cell {
+                            flex: 2;
+                            justify-content: flex-start;
+                            min-width: 150px;
+                        }
+
+                        &.distance-cell {
+                            flex: 1;
+                            min-width: 80px;
+                        }
+
+                        &.time-cell {
+                            flex: 1;
+                            min-width: 80px;
+                        }
+
+                        &.pace-cell {
+                            flex: 1;
+                            min-width: 80px;
+                        }
+
+                        .header-text {
+                            font-size: 10px;
+                            font-weight: 700;
+                            color: $gray-dark;
+                            text-transform: uppercase;
+                            letter-spacing: 0.5px;
+                            cursor: pointer;
+                            transition: color 0.2s ease;
+
+                            &:hover {
+                                color: $brand-primary;
+                            }
+                        }
+                    }
+                }
+            }
+
+            .results-list {
+                .modern-result-row {
+                    background: white;
+                    border-bottom: 1px solid #e9ecef;
+                    transition: all 0.2s ease;
+                    cursor: pointer;
+
+                    &:hover {
+                        background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%);
+                        transform: translateX(2px);
+                        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                    }
+
+                    &:last-child {
+                        border-bottom: none;
+                    }
+
+                    .result-content {
+                        display: flex;
+                        width: 100%;
+                        gap: 10px;
+                        align-items: center;
+                        padding: 8px 12px;
+                        min-height: 22px;
+
+                        .result-cell {
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            min-height: 16px;
+                            flex: 1;
+                            min-width: 0;
+
+                            &.leg-cell {
+                                flex: 2;
+                                justify-content: flex-start;
+                                min-width: 150px;
+                            }
+
+                            &.distance-cell {
+                                flex: 1;
+                                min-width: 80px;
+                            }
+
+                            &.time-cell {
+                                flex: 1;
+                                min-width: 80px;
+                            }
+
+                            &.pace-cell {
+                                flex: 1;
+                                min-width: 80px;
+                            }
+
+                            .time-text {
+                                font-weight: 700;
+                                color: $brand-primary;
+                                font-size: 13px;
+                                font-family: 'Courier New', monospace;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Modern Modal Footer
+    .modern-modal-footer {
+        background: white;
+        border-top: 1px solid #e9ecef;
+        padding: 20px 30px;
+
+        .footer-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            .modern-btn {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 10px 20px;
+                border-radius: 8px;
+                font-weight: 600;
+                transition: all 0.2s ease;
+                border: none;
+
+                &.btn-secondary {
+                    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+                    color: white;
+
+                    &:hover {
+                        background: linear-gradient(135deg, #5a6268 0%, #495057 100%);
+                        transform: translateY(-1px);
+                        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+                    }
+                }
+
+                i {
+                    font-size: 14px;
+                }
+            }
+        }
+    }
+}
+
+@media (max-width: $screen-sm-max) {
+    .modal {
+        // Ensure modal is properly positioned on mobile
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1050;
+
+        .modal-dialog {
+            margin: 10px;
+            // Override Bootstrap's default max-width constraints
+            max-width: none !important;
+            width: auto !important;
+            // Remove max-width constraint to maintain modal size
+            // max-width: calc(100% - 20px);
+            // Remove max-height constraint to prevent cutting
+            // max-height: calc(100vh - 20px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-content {
+            // Override Bootstrap's default max-height constraints
+            max-height: none !important;
+            // Remove max-height constraint to prevent cutting
+            // max-height: calc(100vh - 20px);
+            display: flex;
+            flex-direction: column;
+            // Ensure modal can be larger than viewport
+            max-height: none;
+        }
+
+        .modern-modal-header {
+            padding: 20px;
+
+            .race-details-section {
+                flex-direction: column;
+                gap: 15px;
+
+                .race-meta-info {
+                    flex-direction: column;
+                    gap: 10px;
+                }
+            }
+        }
+
+        .modern-modal-body {
+            padding: 15px;
+            // Remove unnecessary overflow that causes bottom scrollbar
+            // overflow-y: auto;
+            flex: 1;
+
+            .results-table-container {
+                // Maintain table structure with horizontal scroll
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                width: 100%;
+
+                // Set minimum width to prevent squishing
+                min-width: 600px;
+
+                .modern-results-header .header-row,
+                .results-list .modern-result-row .result-content {
+                    // Ensure consistent layout
+                    display: flex;
+                    width: 100%;
+                    min-width: 600px;
+                    gap: 10px;
+                    align-items: center;
+                    padding: 8px 12px;
+                }
+
+                .modern-results-header {
+                    width: 100%;
+                }
+
+                .header-cell,
+                .result-cell {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    min-height: 16px;
+                    flex: 1;
+                    min-width: 0;
+
+                    &.leg-cell {
+                        flex: 2;
+                        justify-content: flex-start;
+                        min-width: 150px;
+                    }
+
+                    &.distance-cell {
+                        flex: 1;
+                        min-width: 80px;
+                    }
+
+                    &.time-cell {
+                        flex: 1;
+                        min-width: 80px;
+                    }
+
+                    &.pace-cell {
+                        flex: 1;
+                        min-width: 80px;
+                    }
+                }
+
+            }
+        }
+    }
+}
+
+// Extra small screens (phones)
+@media #{$phone} {
+    .modal {
+        .modal-dialog {
+            margin: 5px;
+            // Override Bootstrap's default max-width constraints
+            max-width: none !important;
+            width: auto !important;
+            // Remove max-width constraint to maintain modal size
+            // max-width: calc(100% - 10px);
+        }
+
+        .modern-modal-header {
+            padding: 15px;
+
+            .race-title-section {
+                .race-title {
+                    font-size: 18px;
+                }
+            }
+        }
+
+        .modern-modal-body {
+            padding: 10px;
+
+            .results-table-container {
+                min-width: 500px;
+
+                .modern-results-header .header-row,
+                .results-list .modern-result-row .result-content {
+                    min-width: 500px;
+                }
+
+                .header-cell,
+                .result-cell {
+                    min-width: 70px;
+
+                    &.leg-cell {
+                        min-width: 120px;
+                    }
+
+                    &.distance-cell {
+                        min-width: 60px;
+                    }
+
+                    &.pace-cell {
+                        min-width: 70px;
+                    }
+
+                    &.time-cell {
+                        min-width: 90px;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Very small screens (small phones)
+@media (max-width: 480px) {
+    .modal {
+        .modal-dialog {
+            margin: 2px;
+            // Override Bootstrap's default max-width constraints
+            max-width: none !important;
+            width: auto !important;
+            // Remove max-width constraint to maintain modal size
+            // max-width: calc(100% - 4px);
+        }
+
+        .modern-modal-header {
+            padding: 12px;
+
+            .race-title-section {
+                .race-title {
+                    font-size: 16px;
+                }
+            }
+        }
+
+        .modern-modal-body {
+            padding: 8px;
+
+            .results-table-container {
+                min-width: 450px;
+
+                .modern-results-header .header-row,
+                .results-list .modern-result-row .result-content {
+                    min-width: 450px;
+                }
+
+                .modern-results-header {
+                    padding: 6px 10px;
+                }
+
+                .results-list .modern-result-row .result-content {
+                    padding: 6px 10px;
+                    gap: 8px;
+                }
+
+                .header-cell,
+                .result-cell {
+                    min-width: 60px;
+
+                    &.pace-cell {
+                        min-width: 60px;
+                    }
+
+                    &.time-cell {
+                        min-width: 80px;
+                    }
+                }
+            }
+        }
+
+        .modern-modal-footer {
+            padding: 12px 15px;
+
+            .footer-actions {
+                .modern-btn {
+                    font-size: 14px;
+                    padding: 8px 12px;
+                }
+            }
+        }
+    }
+}
+
+// Comprehensive Bootstrap Modal Override
+// Ensure modal can be larger than Bootstrap's default constraints
+.modal {
+    .modal-dialog {
+        // Override Bootstrap's default width constraints
+        @media (min-width: 768px) {
+            width: auto !important;
+            max-width: none !important;
+        }
+
+        @media (min-width: 992px) {
+            width: auto !important;
+            max-width: none !important;
+        }
+
+        @media (min-width: 1200px) {
+            width: auto !important;
+            max-width: none !important;
+        }
+    }
+
+    .modal-content {
+        // Override Bootstrap's default height constraints
+        max-height: none !important;
+        height: auto !important;
+    }
+
+    .modal-body {
+        // Ensure body can scroll when needed, but hide unnecessary scrollbars
+        overflow-y: auto;
+        overflow-x: hidden;
+        max-height: none !important;
+    }
+}
+
+// Race Edit Modal Styles
+.race-edit-modal-class .modal-dialog {
+    max-width: 1000px !important;
+}
+
+// The photo pop-up's width: room for the photo beside its controls, and
+// for the thumbnail cropper, without spreading across a wide screen
+// !important to win over the "Comprehensive Bootstrap Modal Override"
+// below, which makes every modal full width
+.modal.photo-edit-window .modal-dialog {
+    width: 820px !important;
+    max-width: calc(100vw - 24px) !important;
+}
+
+// Add / edit result, edit race, add / edit member pop-ups: the site's pop-up
+// chrome, small blue labels, rounded fields, and the Bootstrap buttons inside
+// them restyled as the site's square buttons. `.modal .site-modal` so these
+// win over the older .modal / .modern-modal-* / *-modal-class styles.
+.modal .site-modal {
+    @include site-modal-chrome;
+
+    .site-modal-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        text-align: left;
+    }
+
+    // Bootstrap's clearfix pseudo-elements would count as flex items
+    .site-modal-header,
+    .site-modal-footer {
+        &::before,
+        &::after {
+            display: none;
+        }
+    }
+
+    // Small inline number boxes (rankings, leg times)
+    input.form-inline {
+        height: 32px;
+        padding: 4px 6px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        vertical-align: middle;
+
+        &:focus {
+            outline: 0;
+            border-color: $brand-primary;
+            box-shadow: 0 0 0 2px rgba($brand-primary, 0.2);
+        }
+    }
+
+    .site-modal-subtitle {
+        margin: 8px 0 0;
+        color: #6b7f88;
+        font-size: 14px;
+    }
+
+    // "Edit race  Baltimore Marathon": the name beside the title, lighter
+    .site-modal-title-name {
+        margin-left: 6px;
+        color: #5b707a;
+        font-weight: 400;
+    }
+
+    .site-modal-header-btn {
+        flex: none;
+        margin-top: 2px;
+        padding: 5px 10px;
+        font-size: 12px;
+    }
+
+    .modern-modal-body {
+        padding: 10px 24px 22px;
+        background: #fff;
+    }
+
+    // ...except a checkbox's or radio's own text, which reads as a sentence
+    .checkbox label,
+    .radio label,
+    .checkbox-inline,
+    label.text-left[style*="font-weight: normal"] {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0;
+        text-transform: none;
+        color: #333;
+    }
+
+    .form-control {
+        border-radius: 8px;
+    }
+
+    .input-group {
+        > .form-control:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        > .form-control:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        > .input-group-btn:last-child > .btn {
+            border-radius: 0 8px 8px 0;
+        }
+
+        > .input-group-btn:first-child > .btn {
+            border-radius: 8px 0 0 8px;
+        }
+    }
+
+    .has-error .form-control {
+        border-color: $brand-danger;
+    }
+
+    .ui-select-container .select2-choice,
+    .ui-select-container .select2-choices {
+        border-radius: 8px;
+    }
+
+    // Bootstrap buttons as the site's square buttons. Inside an input group
+    // (the date picker) they keep their size so they line up with the field.
+    .btn {
+        @include mcrrc-btn-look;
+        text-shadow: none;
+        background-image: none;
+
+        &.btn-primary,
+        &.btn-success {
+            background: $brand-primary;
+            border-color: $brand-primary;
+            color: #fff;
+
+            &:hover:not(:disabled),
+            &:focus:not(:disabled) {
+                background: $brand-primary-dark;
+                border-color: $brand-primary-dark;
+            }
+        }
+
+        &.btn-danger {
+            color: $brand-danger;
+            border-color: rgba($brand-danger, 0.45);
+
+            &:hover:not(:disabled),
+            &:focus:not(:disabled) {
+                background: $brand-danger;
+                border-color: $brand-danger;
+                color: #fff;
+            }
+        }
+
+        &.btn-xs,
+        &.btn-sm {
+            padding: 4px 9px;
+            font-size: 12px;
+        }
+    }
+
+    .input-group-btn > .btn {
+        display: inline-block;
+        height: 39px;
+        box-shadow: none;
+        border-color: #ccc;
+    }
+
+    .btn-group > .btn + .btn {
+        margin-left: 4px;
+    }
+
+    // Toggle buttons (Men / Women): only the chosen one is filled. They are
+    // <label>s, so they also opt out of the field-label caps above.
+    label.btn {
+        margin-bottom: 0;
+        font-size: 13px;
+        letter-spacing: 0;
+        text-transform: none;
+        color: $brand-primary;
+    }
+
+    .btn.active,
+    label.btn.active {
+        background: $brand-primary;
+        border-color: $brand-primary;
+        color: #fff;
+        box-shadow: none;
+    }
+
+    // The race / result sub-sections (achievements, photo links, custom
+    // options, results extraction): the site's light framed box
+    .achievements-section,
+    .photo-links-section,
+    .custom-options-section,
+    .result-extraction {
+        background: $brand-primary-very-light;
+        border: 1px solid rgba($brand-primary, 0.18);
+        border-radius: 10px;
+    }
+
+    .achievement-item,
+    .photo-link-item,
+    .custom-option-item {
+        border-color: #d5e1e6;
+        border-radius: 8px;
+    }
+
+    .no-items-message {
+        border-color: rgba($brand-primary, 0.25);
+        border-radius: 8px;
+    }
+
+    // Footer: Cancel on the left, the save actions on the right
+    .site-modal-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        text-align: left;
+
+        .site-modal-footer-spacer {
+            flex: 1;
+        }
+    }
+
+    // The result pop-up's footer sits inside its form, in the body
+    .modal-result-footer {
+        margin: 18px -24px -20px;
+        padding: 14px 24px;
+        border-top: 1px solid #edf1f3;
+    }
+}
+
+// The editor pop-up: wide enough for the stage
+.modal.banner-editor-window .modal-dialog {
+    width: 1180px !important;
+    max-width: calc(100vw - 24px) !important;
+}
+
+// ---- Add / edit user pop-ups (Users page) ----
+.modal.user-modal-window .modal-dialog {
+    width: 720px !important;
+    max-width: calc(100vw - 24px) !important;
+}
+
+.modal .site-modal.user-modal {
+    .user-status-toggle {
+        display: flex;
+        gap: 6px;
+
+        .mcrrc-btn {
+            flex: 1;
+        }
+
+        // "Disabled" when chosen: grey, not the blue of a positive choice
+        .mcrrc-btn.is-on.is-off-state {
+            background: #eef2f4;
+            border-color: #b7c4ca;
+            color: #5b707a;
+        }
+    }
+
+    .user-status-hint {
+        margin: 8px 0 0;
+        color: #a05a00;
+        font-size: 12.5px;
+    }
+
+    // Approving an account: the email option, in a light callout
+    .user-notify-option {
+        margin: 0 0 16px;
+        padding: 10px 14px;
+        border: 1px solid #cfe6c8;
+        border-radius: 10px;
+        background: #f1f9ee;
+
+        .checkbox {
+            margin: 0;
+        }
+
+        small {
+            display: block;
+            margin-top: 2px;
+            padding-left: 20px;
+            color: #6b7f88;
+        }
+    }
+
+    .user-optional {
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 400;
+        color: #8aa0aa;
+    }
+}
+
+@media #{$phone} {
+    .modal-dialog {
+        width: auto;
+        margin: 10px;
+    }
+}
+
+@media #{$phone} {
+    // Every form's buttons: the main one last, all wrapping to fit
+    .site-modal-footer {
+        flex-wrap: wrap;
+
+        .site-modal-footer-spacer {
+            display: none;
+        }
+
+        > .mcrrc-btn,
+        > .member-primary-btn,
+        > .btn {
+            flex: 1 1 auto;
+        }
+    }
+}
+
+// Submit a Result: the modal asking before sending a result the site may
+// have already (ng/pages/submit/already-dialog.html). Top level: a modal
+// opens at the end of the page, outside the form's styles.
+// A short question: narrow and centred on a desktop, the screen's width
+// less margins on a phone. !important as for the other narrow dialogs
+// (.photo-edit-window, .user-modal-window): the site's modal rules set
+// width: auto and max-width: none !important at every breakpoint.
+.modal.srf-already-modal .modal-dialog {
+    width: 480px !important;
+    max-width: calc(100vw - 20px) !important;
+    margin: 10px auto !important;
+}
+
+@media (min-width: 768px) {
+    .modal.srf-already-modal .modal-dialog {
+        margin: 60px auto !important;
+    }
+}

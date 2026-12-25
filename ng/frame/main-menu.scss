@@ -1,0 +1,36 @@
+.navbar-collapse.collapse {
+    @media (min-width: 768px) {
+        display: block !important;
+        visibility: visible !important;
+        height: auto !important;
+        padding-bottom: 0;
+        overflow: visible !important;
+        padding-right: 0px;
+        padding-left: 0px;
+    }
+}
+
+.nav-submit-admin {
+    @media (min-width: 768px) {
+        float: right;
+    }
+
+    @media (max-width: 768px) {
+        float: left;
+    }
+}
+
+// Navbar item that is both a link and a menu: the name goes to the page,
+// the caret beside it opens the menu
+.navbar-nav > li.nav-split-dropdown {
+    display: flex;
+
+    > a.nav-split-main {
+        padding-right: 3px;
+    }
+
+    > a.nav-split-caret {
+        padding-left: 3px;
+        padding-right: 8px;
+    }
+}

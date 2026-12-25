@@ -1,0 +1,33 @@
+@use 'tokens' as *;
+
+// Responsive adjustments for modern modal
+@media (max-width: $screen-sm-max) {
+    .modern-modal-footer {
+        .footer-actions {
+            flex-direction: column;
+            gap: 10px;
+
+            .modern-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    }
+}
+
+// Fix for result details modal table alignment
+.results-table-container {
+    width: 100%;
+
+    .modern-results-header {
+        width: 100%;
+
+        .header-row {
+            display: flex;
+            width: 100%;
+            gap: 10px;
+            align-items: center;
+            padding: 8px 12px;
+        }
+    }
+}

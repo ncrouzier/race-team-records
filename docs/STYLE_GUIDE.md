@@ -13,7 +13,11 @@ The styles are Sass. What only one component draws is in a file beside it
 |---|---|
 | `_tokens.scss` | Colours, sizes, `$phone` |
 | `_mixins.scss` | Looks several pages share (buttons, cards, tabs, labels...) |
-| `site.scss` | What several components draw: cards, tables, tabs, dialogs, the parts of a page that has several components |
+| `site.scss` | The list of the files below, in the order they are read |
+| `_base.scss`, `_shared.scss` | The page itself; cards, tables, tags, tabs and chips used all over |
+| `_frame.scss`, `_dialogs.scss` | The banner, menus and footer; the window of every dialog |
+| `_members.scss`, `_results.scss`, `_records.scss`, `_series.scss`, `_stats.scss`, `_tools.scss`, `_submit.scss`, `_admin.scss` | What several components of these pages draw |
+| `_overrides.scss` | Rules as heavy as some above that must win over them: always last. Add here only for that |
 | `vendor/` | Bootstrap 3 and the searchable lists, as plain CSS: do not add to it |
 
 `ng build` makes one `public/dist/ng/styles.css` of them, in the order of `styles` in
@@ -33,12 +37,12 @@ with the component's own attribute, so:
 
 - **They only reach what that component's own template writes.** Not a component inside it, not
   `[innerHTML]`, not what code makes with `createElement` (head to head's chart
-  reads its colours that way). Those styles go in `site.scss`.
+  reads its colours that way). Those styles go in the area's file in `ng/styles/`.
 - **Every part of a selector must be in that template.** `.modal .my-class` never matches in a
   dialog's file (`dialogs.ts` draws `.modal`), nor `.my-page .part` in a part's file.
-- **They win over `site.scss`.** They come after it, and the mark counts as one more class
+- **They win over `ng/styles/`.** They come after it, and the mark counts as one more class
   for each part of the selector. To override one on a phone, write the phone rule in the same file.
-- **`@keyframes` get the mark too**: one that several components use goes in `site.scss`.
+- **`@keyframes` get the mark too**: one that several components use goes in `ng/styles/`.
 - They stay in the page after it is left (`ng/main.ts`): the Stats swipe shows copies of pages.
 
 In a rule, write the declarations **before** the nested blocks: Sass keeps the order, so a
@@ -225,8 +229,8 @@ number in `$brand-primary-dark` bold, caption in the small blue label style.
 ## Responsive notes
 
 Desktop (768px and up) is the reference design and must not change. Phones
-(under 768px) get their own rules, all in the **Phones** sections at the end
-of `site.scss`, under `@media #{$phone}` (767px and less).
+(under 768px) get their own rules, after the desktop's in the same file,
+under `@media #{$phone}` (767px and less).
 
 - `$screen-sm-min` is **2px** in `_tokens.scss`, so
   `@media (min-width: $screen-sm-min)` (and `$screen-xs-max`, 1px) do

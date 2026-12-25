@@ -1,6 +1,11 @@
 @use 'sass:color';
 @use 'tokens' as *;
 
+// =====================================================================
+// PODIUM TIER EFFECTS
+// Drawn inside the runner group so they travel with the figure.
+// =====================================================================
+
 // ---- Local: participation rosette ----
 .ag-fx-ribbon-tail { fill: #4a7fb5; }
 
@@ -67,6 +72,9 @@
     20%  { opacity: 0.95; }
     100% { opacity: 0; transform: translateY(-16px); }
 }
+
+// Animation lives on the wrapper groups only. Each spike carries its own
+// transform attribute for placement, which a CSS transform would override.
 
 .ag-fx-flame-outer {
     opacity: 0.85;

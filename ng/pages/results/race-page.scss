@@ -1,10 +1,6 @@
 @use 'sass:color';
 @use 'tokens' as *;
 
-// Team stats: "Most Races Completed" title with its race type picker
-// Racing Stats: one wrapping row of half-width panels (stats/team.html). A
-// panel shown for All Time only drops out and the next moves up, where floated
-// columns would leave half a row empty or snag on a taller neighbour.
 // Race page: the series link with the editions either side of it
 .rd-series-nav {
     display: inline-flex;
@@ -135,7 +131,7 @@
     display: none;
 }
 
-// ---------- Race and series pages: the header (raceDetail.html, ng/pages/series) ----------
+// ---------- Race and series pages: the header ----------
 @media #{$phone} {
     .race-detail-page {
         // Previous edition · the series · next edition: a line of its own

@@ -1,0 +1,526 @@
+// The banner, the menus, the footer, the row of Stats tabs.
+// Only what several components draw: the rest is beside its component (docs/STYLE_GUIDE.md).
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// <member-avatar>: a round profile thumbnail over the member's initials
+.member-avatar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    overflow: hidden;
+    border-radius: 50%;
+    background: $brand-primary-dark;
+    color: #fff;
+    font-weight: 700;
+    line-height: 1;
+    vertical-align: middle;
+
+    img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+footer {
+    color: $gray;
+    padding-bottom: 15px;
+    font-size: 0.7em;
+}
+
+.navimg {
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center top;
+    position: relative;
+    margin-left: 0px;
+    margin-right: 0px;
+    width: 100%;
+    height: 200px;
+    // The banner wordmark: a slanted badge — a navy strip over a solid orange
+    // block, trailed by speed stripes. It carries its own background, so it
+    // reads the same on every photo, and sits on the side of the photo away
+    // from the runner (the banner's titlePosition: right, the default, or
+    // left), or centred over group shots.
+    //
+    // Sized in container units ($bpx = one pixel of a 1140px-wide banner), so
+    // it scales with the banner exactly as the photo does: the slanted fade
+    // in banners made in the editor (app/bannerRender.js) stays lined up with
+    // the stripes at every width.
+    container-type: inline-size;
+    @include banner-title-styles
+}
+
+// Today's birthdays, between the banner and the menu (ng/frame/frame.html): a
+// thin strip, never over the photo. A row, so it spans the banner's width.
+// Plain text, the cake one of its words, so a long line wraps evenly.
+.birthday-ribbon {
+    position: relative;
+    display: block;
+    margin: 0;
+    padding: 6px 16px;
+    background: #fff7ef;
+    border-bottom: 1px solid #f6dcc4;
+    color: #333;
+    font-size: 15px;
+    line-height: 1.4;
+    text-align: center;
+
+    .birthday-ribbon-cake {
+        font-size: 18px;
+        margin-right: 2px;
+    }
+
+    // The greeting stands out from the names: bold dark orange, a little
+    // larger (the orange darkened to read on the peach background)
+    .birthday-ribbon-hello {
+        color: #c2410c;
+        font-weight: 800;
+        font-size: 16px;
+        letter-spacing: 0.01em;
+    }
+
+    a {
+        color: $brand-primary-dark;
+        font-weight: 600;
+    }
+
+    // The "+N" list opens centred under the whole ribbon, not under the
+    // "+N", so it never runs off a phone's screen
+    .birthday-ribbon-more {
+        position: static;
+        display: inline;
+
+        > a {
+            white-space: nowrap;
+        }
+    }
+
+    .birthday-ribbon-list {
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        min-width: 220px;
+        text-align: left;
+
+        > li > a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 14px;
+        }
+    }
+}
+
+.navbar {
+    margin-bottom: 10px;
+}
+
+.navbar-inverse .navbar-nav>li>a {
+    @media (max-width: $screen-md-min) {
+        padding: 12.5px 10px;
+    }
+}
+
+.transparent {
+    color: transparent;
+}
+
+.notify-message {
+    position: fixed;
+    top: 0px;
+    z-index: 9999;
+    max-width: 400px;
+    text-align: center;
+    padding: 15px;
+    border-radius: 4px;
+    -webkit-transition: top 0.5s ease-out,
+    opacity 0.2s ease-out;
+    -moz-transition: top 0.5s ease-out,
+    opacity 0.2s ease-out;
+    -o-transition: top 0.5s ease-out,
+    opacity 0.2s ease-out;
+    transition: top 0.5s ease-out,
+    opacity 0.2s ease-out;
+    visibility:hidden;
+    -webkit-box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
+
+    &-failure {
+        background-color: $brand-danger;
+        color: white;
+        border: 1px solid $brand-danger;
+    }
+
+    &-success {
+        background-color: $brand-success;
+        color: white;
+        border: 1px solid $brand-success;
+    }
+}
+
+// =====================================
+// NAVBAR: ADMIN TOOLS MENU (ng/frame/main-menu.html)
+// =====================================
+// Four labelled groups in a 2x2 grid, so the menu stays short. Colours and
+// hover follow the theme's other dropdowns; rows are a little tighter.
+.navbar .open > .admin-menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(190px, auto));
+}
+
+.navbar .admin-menu {
+    padding: 6px 0;
+
+    .admin-menu-group {
+        list-style: none;
+        padding-bottom: 6px;
+    }
+
+    .admin-menu-heading {
+        padding: 8px 15px 4px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+
+        > li > a {
+            display: block;
+            padding: 7px 15px;
+            font-size: 13px;
+            line-height: 18px;
+            white-space: nowrap;
+            color: #fff;
+            text-decoration: none;
+
+            &:hover,
+            &:focus {
+                color: #fff;
+                background-color: $brand-primary-dark;
+            }
+        }
+
+        > li.active > a {
+            background-color: $brand-primary-dark;
+        }
+    }
+}
+
+// Racing Stats page: white cards, underlined titles and menu tabs, matching
+// the member pages
+// The Stats pages' tab row: in the shared frame
+.racing-stats-page > .nav-tabs,
+.stats-shell > .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    border-bottom: 1px solid rgba($brand-primary, 0.25);
+    margin-bottom: 18px;
+
+    > li {
+        float: none;
+        margin-bottom: -1px;
+
+        > a {
+            margin: 0;
+            border: 0;
+            border-bottom: 3px solid transparent;
+            border-radius: 0;
+            background: transparent;
+            color: #5b707a;
+            font-weight: 600;
+            padding: 10px 14px 9px;
+            transition: color 0.15s, border-color 0.15s;
+
+            &:hover,
+            &:focus {
+                background: transparent;
+                color: $brand-primary-dark;
+                border-bottom-color: rgba($brand-primary, 0.35);
+            }
+        }
+
+        &.active > a,
+        &.active > a:hover,
+        &.active > a:focus {
+            border: 0;
+            border-bottom: 3px solid $brand-primary;
+            background: transparent;
+            color: $brand-primary-dark;
+        }
+    }
+}
+
+// Navbar user menu: the logged-in user's photo before their name
+.navbar .nav-avatar {
+    width: 26px;
+    height: 26px;
+    margin: -4px 7px -4px 0;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+    background: $brand-primary-dark;
+    font-size: 10px;
+    vertical-align: middle;
+}
+
+.navbar .nav-username {
+    vertical-align: middle;
+}
+
+// ============================================================
+// Submission pages: members report a result or a volunteer job
+// (ng/pages/submit,
+// ng/pages/submit/runner-picker.ts). Filled in on a phone after a race,
+// so unlike the rest of the site they work at phone width.
+// ============================================================
+
+// On a phone the page fits the screen like every other page (the Phones
+// section at the end); above that, the form keeps its own width
+.container:has(.submit-page) {
+    min-width: 0;
+}
+
+@media #{$phone} {
+    // The desktop navbar gives way to the tab bar
+    .container > .navbar {
+        display: none;
+    }
+
+    footer {
+        padding: 12px 15px 10px;
+        text-align: center;
+
+        .text-left,
+        .text-right {
+            text-align: center;
+        }
+
+        .row > div + div {
+            margin-top: 6px;
+        }
+    }
+
+    .mobile-tabbar {
+        > a,
+        > button {
+            position: relative;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            height: 58px;
+            padding: 0;
+            border: 0;
+            background: none;
+            color: #5b707a;
+            font-size: 11px;
+            font-weight: 600;
+            text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+
+            .fa {
+                font-size: 20px;
+                color: #8aa0aa;
+            }
+
+            &.active {
+                color: $brand-primary-dark;
+                box-shadow: inset 0 3px 0 $brand-primary;
+
+                .fa {
+                    color: $brand-primary;
+                }
+            }
+
+            &:focus {
+                outline: 0;
+            }
+
+            &:focus-visible {
+                outline: 2px solid $brand-primary;
+                outline-offset: -4px;
+            }
+        }
+    }
+
+    .mobile-more-user .nav-avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+    }
+
+    // The account tab: the photo (or initials) in place of an icon
+    .mobile-tabbar > .mobile-tab-account {
+        .nav-avatar {
+            width: 24px;
+            height: 24px;
+            margin: 0;
+            font-size: 10px;
+            border: 2px solid transparent;
+        }
+
+        &.active .nav-avatar {
+            border-color: $brand-primary;
+        }
+    }
+
+    .mobile-more-heading {
+        .fa {
+            width: 16px;
+            margin-right: 3px;
+        }
+    }
+
+    .mobile-more-links {
+        > a {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 42px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: $brand-primary-very-light;
+            border: 1px solid rgba($brand-primary, 0.15);
+            color: $brand-primary-dark;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.25;
+            text-decoration: none;
+
+            &:active {
+                background: rgba($brand-primary, 0.18);
+            }
+
+            .crf-unseen-badge {
+                margin-left: auto;
+            }
+        }
+    }
+
+    .mobile-more-account {
+        > a {
+            justify-content: center;
+            text-align: center;
+            flex-direction: column;
+            gap: 3px;
+            font-size: 12px;
+
+            .fa {
+                font-size: 17px;
+                color: $brand-primary;
+            }
+        }
+    }
+
+    .mobile-more-external > a {
+        background: #fff;
+    }
+}
+
+@media #{$phone} {
+    // Birthday ribbon: a size smaller, so three names and "+N" fit a line
+    .birthday-ribbon {
+        padding: 6px 10px;
+        font-size: 14px;
+
+        .birthday-ribbon-cake {
+            font-size: 16px;
+        }
+
+        .birthday-ribbon-hello {
+            font-size: 15px;
+        }
+    }
+}
+
+// ---------- Tab rows (.nav-tabs: the Stats pages, Race Series...) ----------
+// On a phone: one row that swipes sideways, each tab its icon over its label
+// and the current one underlined, like a member's page tabs. A ‹ / › over a
+// fade marks each end with more past it (ng/shared/tab-row.ts adds
+// them and the nav-tabs-more-* classes). Icons and arrows are phone-only.
+.nav-tab-icon,
+.nav-tabs > li.nav-tabs-arrow {
+    display: none;
+}
+
+@media #{$phone} {
+    .nav-tabs-indicator {
+        position: absolute;
+        bottom: 0;
+        height: 3px;
+        background: $brand-primary;
+        pointer-events: none;
+    }
+
+    // Beside the page during a swipe: the next tab's page as last seen, or a
+    // placeholder; it stays over the new page until that has loaded
+    .stats-swipe-panel {
+        position: absolute;
+        left: 0;
+        right: 0;
+        z-index: 2;
+        background: #d3dfe4;
+        pointer-events: none;
+        transition: opacity 0.15s ease-out;
+
+        &.stats-swipe-panel-out {
+            opacity: 0;
+        }
+    }
+
+    // Not opened yet: its icon and name over empty cards
+    .stats-swipe-placeholder {
+        position: sticky;
+        top: 0;
+        padding: 18px 15px;
+    }
+
+    .stats-swipe-placeholder-name {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+        color: $brand-primary-dark;
+        font-size: 20px;
+        font-weight: 700;
+
+        .nav-tab-icon {
+            display: block;
+            font-size: 20px;
+            color: $brand-primary;
+        }
+
+        .nav-tab-icon-usa {
+            width: 28px;
+            height: 20px;
+            background-color: currentColor;
+            -webkit-mask: url("/images/usa-shape.svg") center / contain no-repeat;
+            mask: url("/images/usa-shape.svg") center / contain no-repeat;
+        }
+    }
+
+    .stats-swipe-placeholder-card {
+        height: 150px;
+        margin-bottom: 14px;
+        border-radius: 12px;
+        background: linear-gradient(#eef3f5 0 0) 18px 22px / 45% 14px no-repeat,
+            linear-gradient(#eef3f5 0 0) 18px 56px / 75% 10px no-repeat,
+            linear-gradient(#eef3f5 0 0) 18px 78px / 60% 10px no-repeat,
+            #fff;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+}

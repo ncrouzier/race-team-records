@@ -1,0 +1,62 @@
+@use 'tokens' as *;
+
+.cal-cell {
+    &.cal-level-1 { background: $cal-l1; }
+
+    &.cal-level-2 { background: $cal-l2; }
+
+    &.cal-level-3 { background: $cal-l3; }
+
+    &.cal-level-4 { background: $cal-l4; }
+
+    &.cal-level-5 { background: $cal-l5; }
+
+    &.cal-level-6 { background: $cal-l6; }
+
+    &.cal-level-7 { background: $cal-l7; }
+
+    &.cal-level-8 { background: $cal-l8; }
+
+    // Padding for the 29th to 31st of short months: no day, no marker.
+    &.cal-pad {
+        background: transparent;
+    }
+
+    &.cal-busiest {
+        &:after {
+            content: "\2605";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+            line-height: 1;
+            color: $gold;
+            text-shadow: 0 0 2px rgba(0, 0, 0, 0.45);
+        }
+    }
+
+    &.cal-clickable {
+        cursor: pointer;
+
+        &:hover {
+            box-shadow: 0 0 0 2px $gray-dark;
+        }
+
+        &.cal-busiest:hover {
+            box-shadow: 0 0 0 2px $gray-dark, 0 0 6px rgba($gold, 0.7);
+        }
+    }
+}
+
+.cal-legend .cal-cell {
+    display: inline-block;
+}
+
+@media #{$phone} {
+    .cal-grid-wrap {
+        > .cal-grid:not(.cal-grid-phone) {
+            display: none;
+        }
+    }
+}

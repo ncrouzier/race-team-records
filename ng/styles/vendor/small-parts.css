@@ -1,5 +1,5 @@
 /* Small parts of the site, first styled by libraries of its AngularJS days
-   (their looks are kept). The rest of each is in ng/styles/site.scss. */
+   (their looks are kept). The rest of each is in ng/styles. */
 
 /* The loading bar (ng/site/loading-bar.ts), from angular-loading-bar, MIT */
 #loading-bar,

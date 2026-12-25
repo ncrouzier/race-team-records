@@ -76,7 +76,8 @@ let ids = 0;
                 <button type="button" class="btn btn-sm btn-success pull-right uib-close" (click)="closed.emit()">Close</button>
             </li>
         </ul>
-    `
+    `,
+    styleUrl: './calendar.scss'
 })
 export class Calendar {
     readonly value = input<Day | null>(null);

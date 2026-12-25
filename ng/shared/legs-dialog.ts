@@ -13,7 +13,8 @@ import { ResultNames } from './result-names';
     selector: 'app-legs-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, HoverLit, RaceIcons, ResultNames],
-    templateUrl: './legs-dialog.html'
+    templateUrl: './legs-dialog.html',
+    styleUrl: './legs-dialog.scss'
 })
 export class LegsDialog implements DialogContent<void> {
     readonly race = input.required<Race>();

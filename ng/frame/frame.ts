@@ -16,7 +16,8 @@ import { PhoneMenu } from './phone-menu';
     selector: 'site-frame',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Birthdays, Dropdown, DropdownToggle, MainMenu, MenuLink, PhoneMenu, RouterOutlet, SiteLink],
-    templateUrl: './frame.html'
+    templateUrl: './frame.html',
+    styleUrl: './frame.scss'
 })
 export class SiteFrame {
     protected readonly banner = inject(Banner).shown;

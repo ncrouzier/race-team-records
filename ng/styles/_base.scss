@@ -1,0 +1,47 @@
+// The page itself.
+@use 'tokens' as *;
+
+// Opt out of mobile browsers' font-inflation/text-autosizer heuristic, which
+// boosts font sizes unevenly per-element and was making some text balloon on
+// Android Firefox.
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    padding-top: 5px;
+    color: $gray;
+}
+
+h2 .club-mark {
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.1em;
+}
+
+// ============================================================
+// Phones (below 768px)
+//
+// The site was built for desktop: the container keeps 992px (min-width), and
+// Bootstrap's small breakpoint is 2px (_tokens.scss), so Bootstrap's
+// col-sm-* columns never stack and its small-screen width never ends. Below
+// 768px this lifts both, and swaps the navbar for a bottom tab bar
+// (ng/frame/phone-menu). Pages adapt in their own files, in the
+// same $phone query.
+//
+// Desktop is untouched: everything here is inside $phone, except the tab bar
+// and its sheet being hidden by default.
+// ============================================================
+
+@media #{$phone} {
+    body {
+        padding-top: 0;
+        // Room for the tab bar (and the iPhone home indicator under it)
+        padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+    }
+
+    body.mobile-more-open {
+        overflow: hidden;
+    }
+}

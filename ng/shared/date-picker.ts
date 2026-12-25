@@ -27,7 +27,8 @@ import { placeBelow } from './place';
                 <i [class]="icon()"></i>
             </button>
         </span>
-    `
+    `,
+    styleUrl: './date-picker.scss'
 })
 export class DatePicker implements ControlValueAccessor, Validator, OnDestroy {
     readonly label = input('Date');

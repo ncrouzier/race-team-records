@@ -1,0 +1,103 @@
+@use 'sass:math';
+@use 'tokens' as *;
+
+// Image version. Deliberately quiet — useful when confirming a deploy or
+// chasing a bug report, and ignorable the rest of the time. The build date
+// lives in the tooltip, set client-side so it reads in the viewer's timezone.
+.site-build {
+    margin-top: 6px;
+    opacity: 0.55;
+    font-size: 0.9em;
+    letter-spacing: 0.02em;
+
+    .site-build-version[build-stamp] {
+        cursor: pointer;
+    }
+}
+
+.navimg {
+    // The banner wordmark: a slanted badge — a navy strip over a solid orange
+    // block, trailed by speed stripes. It carries its own background, so it
+    // reads the same on every photo, and sits on the side of the photo away
+    // from the runner (the banner's titlePosition: right, the default, or
+    // left), or centred over group shots.
+    //
+    // Sized in container units ($bpx = one pixel of a 1140px-wide banner), so
+    // it scales with the banner exactly as the photo does: the slanted fade
+    // in banners made in the editor (app/bannerRender.js) stays lined up with
+    // the stripes at every width.
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--banner-gradient, linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5)));
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    @media (min-width: $screen-md-min) {
+        height: 250px;
+        width: 100%;
+    }
+
+    @media (min-width: $screen-lg-min) {
+        height: 250px;
+        width: 100%;
+    }
+
+    // Same 1140:250 aspect as the lg banner, so the crop and badge line up as
+    // app/bannerRender.js designed them.
+    @media (min-width: $screen-xxl-min) {
+        height: math.div(250px * $container-xxl-inner, 1140px);
+    }
+
+    .banner-copyright {
+        position: absolute;
+        bottom: 5px;
+        right: 8px;
+        font-size: 10px;
+        color: rgba(255,255,255,0.7);
+        text-decoration: none;
+        z-index: 3;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+
+        &:hover {
+            color: #fff;
+        }
+    }
+
+    .logo-stats {
+        padding-top: 8px;
+        padding-right: 10px;
+        position: absolute;
+        right: 0;
+        top: 0;
+        z-index: 2;
+
+        .submit-btn {
+            display: inline-block;
+            background-color: #c9302c;
+            color: #fff;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+
+            &:hover,
+            &:focus {
+                background-color: #a02622;
+                text-decoration: none;
+                color: #fff;
+            }
+        }
+    }
+}
+
+@media #{$phone} {
+    // A shorter banner: the title scales with its width
+    .navimg {
+        height: 150px;
+    }
+}

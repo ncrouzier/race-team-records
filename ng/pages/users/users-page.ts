@@ -11,7 +11,7 @@ import { Account, Column, ROLES, Role, matches, memberName, sorted } from './acc
 import { AddUserDialog, NewAccount } from './add-user-dialog';
 import { AccountChanges, EditUserDialog } from './edit-user-dialog';
 
-// As wide as site.scss says, and a click outside does not lose the form
+// As wide as _dialogs.scss says, and a click outside does not lose the form
 const DIALOG = { size: null, className: 'user-modal-window', keepOpen: true };
 
 @Component({

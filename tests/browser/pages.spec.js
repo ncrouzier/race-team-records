@@ -2,7 +2,7 @@
 // it opens without an error and looks as it did when the screenshots were
 // taken (npm run test:browser:update).
 const fs = require('fs');
-const { test, expect, open, still } = require('./fixtures');
+const { test, expect, open, still, SAMPLE_PHOTO } = require('./fixtures');
 const { shiftClock } = require('./clock');
 const { id } = require('./seed');
 
@@ -2237,7 +2237,7 @@ test('member form: bio', async ({ page, loginAs, isMobile }) => {
     await still(page);
     await expect(page.locator('.tox-dialog')).toHaveScreenshot('state-member-form-bio-strava.png');
 });
-const BIO_PHOTO = '/images/topcover2.jpg';
+const BIO_PHOTO = '/sample-photo.jpg'; // (fixtures.js)
 const withPhoto = async (page, pictureLink) => {
     await page.route(url => ['/api/members/' + id('b1', 1), '/api/members/robinashdown'].includes(url.pathname), async route => {
         const response = await route.fetch();
@@ -2252,7 +2252,7 @@ test('member form: a first photo', async ({ page, loginAs, isMobile }) => {
     await loginAs('admin');
     await openForm(page, isMobile, photoButton(page));
     await formPicture(page, 'member-form-photo-none');
-    const choose = (name, mimeType) => page.locator('.photo-edit-modal input[type=file]').setInputFiles({ name, mimeType, buffer: fs.readFileSync('public' + BIO_PHOTO) });
+    const choose = (name, mimeType) => page.locator('.photo-edit-modal input[type=file]').setInputFiles({ name, mimeType, buffer: fs.readFileSync(SAMPLE_PHOTO) });
     await choose('from-iphone.heic', 'image/heic');
     await formPicture(page, 'member-form-photo-refused');
     await choose('finish line.jpg', 'image/jpeg');
@@ -2388,7 +2388,7 @@ for (const map of ['us', 'world']) {
         await expect(page.locator('.map-picker-reset')).toHaveCount(0);
         if (isMobile) return;
         await tooltip(page, page.locator('table a.hoverhandandunderline').first(), map + '-map-count');
-        await page.locator(map === 'us' ? '.datamaps-subunit.MD' : '.datamaps-subunit.CAN').hover({ force: true });
+        await page.locator('.race-map [data-code=' + (map === 'us' ? 'MD' : 'CAN') + ']').hover({ force: true });
         await page.waitForTimeout(400);
         await expect(page).toHaveScreenshot('state-' + map + '-map-hover.png');
     });

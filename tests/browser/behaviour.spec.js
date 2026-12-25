@@ -4,7 +4,7 @@
 //
 // Every test also fails on an error in the page (fixtures.js), so cancelling a
 // dialog is a test in itself.
-const { test, expect, open } = require('./fixtures');
+const { test, expect, open, SAMPLE_PHOTO } = require('./fixtures');
 const { id, PASSWORD } = require('./seed');
 const fs = require('fs');
 const { NOW, shiftClock } = require('./clock');
@@ -37,12 +37,17 @@ const answer = async (page, text) => {
 
 // Chart.js comes with the first chart, not with every page
 test.describe('charts', () => {
-    const CHART = /Chart\.js/;
+    // The file of its own Chart.js is in, by a name in it that is not made shorter
+    const FILES = '**/dist/ng/chunk-*.js', isChartJs = text => text.includes('beforeDatasetsDraw');
     const drawn = canvas => canvas.evaluate(c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(Boolean));
 
     test('loaded by the first page that draws one, once', async ({ page }) => {
         const asked = [];
-        page.on('request', request => { if (CHART.test(request.url())) asked.push(request.url()); });
+        await page.route(FILES, async route => {
+            const response = await route.fetch(), text = await response.text();
+            if (isChartJs(text)) asked.push(route.request().url());
+            await route.fulfill({ response, body: text });
+        });
         await open(page, '/');
         expect(asked).toEqual([]);
         await open(page, '/races/' + RACE);
@@ -53,10 +58,13 @@ test.describe('charts', () => {
     });
 
     test('a page without it still shows the rest', async ({ page, problems }) => {
-        await page.route(CHART, route => route.abort());
+        await page.route(FILES, async route => {
+            const response = await route.fetch(), text = await response.text();
+            return isChartJs(text) ? route.abort() : route.fulfill({ response, body: text });
+        });
         await open(page, '/races/' + RACE);
         await expect(page.locator('.rd-results-table').first()).toBeVisible();
-        expect(problems.join()).toContain('Could not load');
+        expect(problems.join()).toMatch(/dynamically imported module|Failed to load/);
         problems.length = 0;
     });
 });
@@ -688,7 +696,7 @@ test.describe('member pages', () => {
         await page.route('**/api/members/*', async route => {
             if (route.request().method() === 'PUT') return route.fulfill({ json: route.request().postDataJSON() });
             const response = await route.fetch();
-            return route.fulfill({ response, json: { ...await response.json(), pictureLink: '/images/add.png' } });
+            return route.fulfill({ response, json: { ...await response.json(), pictureLink: '/sample-photo.jpg' } });
         });
         await open(page, '/members/ivodrummond/bio');
         await expect(page.locator('.member-picture')).toBeVisible();
@@ -708,7 +716,7 @@ test.describe('member pages', () => {
         await open(page, '/members/robinashdown/bio');
         const photo = page.locator('.member-edit-photo-btn');
         await photo.click();
-        await dialog(page).locator('input[type=file]').setInputFiles('public/images/topcover2.jpg');
+        await dialog(page).locator('input[type=file]').setInputFiles(SAMPLE_PHOTO);
         await dialog(page).getByRole('button', { name: 'Save photo, next' }).click();
         await expect(dialog(page).locator('.tcrop-box')).toBeVisible({ timeout: 20000 });
         await dialog(page).locator('#tcropSize').fill('0.5');
@@ -734,7 +742,7 @@ test.describe('member pages', () => {
         await open(page, '/members/robinashdown/bio');
         await page.route('**/api/members/*/photo', route => route.fulfill({ status: 400, json: { error: 'Not a photo' } }));
         await page.locator('.member-edit-photo-btn').click();
-        await dialog(page).locator('input[type=file]').setInputFiles('public/images/topcover2.jpg');
+        await dialog(page).locator('input[type=file]').setInputFiles(SAMPLE_PHOTO);
         await dialog(page).getByRole('button', { name: 'Save photo, next' }).click();
         await expect(dialog(page)).toContainText('Not a photo');
         await expect(dialog(page).getByRole('button', { name: 'Save photo, next' })).toBeEnabled();
@@ -2103,10 +2111,24 @@ test.describe('the public pages', () => {
         await expect(statsPanel(page, 'Club Race')).toBeVisible();
     });
 
-    for (const { map, tile, param } of [{ map: 'us', tile: '.datamaps-subunit.MD', param: { state: 'MD' } }, { map: 'world', tile: '.datamaps-subunit.USA', param: { country: 'USA' } }]) {
+    for (const { map, name, tile, param } of [{ map: 'us', name: 'Virginia', tile: '.race-map [data-code=VA]', param: { state: 'VA' } }, { map: 'world', name: 'United States', tile: '.race-map [data-code=USA]', param: { country: 'USA' } }]) {
         test('the ' + map + ' map: a place opens its races, the team\'s or a member\'s', async ({ page }) => {
+            const point = async () => {
+                // (a place's box can be mostly sea, or its neighbors)
+                const { x, y } = await page.locator(tile).evaluate(place => {
+                    const box = place.getBoundingClientRect();
+                    for (let y = box.top + box.height * 0.6; y > box.top; y -= 4) for (let x = box.left; x < box.right; x += 4) {
+                        if ([-6, 0, 6].every(by => document.elementFromPoint(x + by, y) === place)) return { x, y };
+                    }
+                });
+                await page.mouse.move(x, y, { steps: 3 });
+            };
             await open(page, '/stats/' + map + '-map');
-            await page.locator(tile).dispatchEvent('click');
+            await page.locator('.race-map').scrollIntoViewIfNeeded();
+            await point();
+            await expect(page.locator('.race-map-tip')).toContainText('ran in ' + name);
+            await page.mouse.down();
+            await page.mouse.up();
             await expect(page).toHaveURL(/\/results\?/);
             expect(params(page)).toEqual(param);
             await open(page, '/stats/' + map + '-map');
@@ -2114,13 +2136,15 @@ test.describe('the public pages', () => {
             await expect(page.locator('.map-picker-card')).toContainText('race');
             await expect(page.locator('h4').last()).toContainText('Robin\'s');
             await page.waitForTimeout(300);
-            await page.locator(tile).dispatchEvent('click');
+            await point();
+            await page.mouse.down();
+            await page.mouse.up();
             await expect(page).toHaveURL(/\/results\?/);
             expect(params(page)).toEqual({ ...param, runner: 'robinashdown' });
             await open(page, '/stats/' + map + '-map');
             await choose(page.locator('.map-member-select'), 'ashdown');
             await page.locator('.map-picker-reset').click();
-            await page.locator('td a.hoverhandandunderline').first().click();
+            await page.getByRole('row', { name }).locator('a.hoverhandandunderline').first().click();
             await expect(page).toHaveURL(/\/results\?/);
             expect(params(page)).toEqual(param);
         });

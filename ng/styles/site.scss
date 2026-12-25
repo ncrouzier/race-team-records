@@ -1,4 +1,5 @@
 // The styles several components share, in this order
+@use 'select';
 @use 'page';
 @use 'helpers';
 @use 'buttons';
@@ -8,7 +9,6 @@
 @use 'tables';
 @use 'tabs';
 @use 'forms';
-@use 'select';
 @use 'tooltips';
 @use 'result-colors';
 @use 'results-lists';

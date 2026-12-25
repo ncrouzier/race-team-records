@@ -56,7 +56,7 @@ export function raceTimesChart(race: RaceWithResults, photoOf: (memberId: string
         data: { datasets: groups },
         plugins: [{
             id: 'pointInitials',
-            destroy: () => { drawing = null; },
+            afterDestroy: () => { drawing = null; },
             afterDatasetsDraw: (chart: Drawing) => {
                 drawing = chart;
                 const { ctx } = chart;
@@ -115,7 +115,7 @@ export function raceTimesChart(race: RaceWithResults, photoOf: (memberId: string
                     type: 'linear', min: Math.floor((fastest - pad) / 1000) * 1000, max: Math.ceil((slowest + pad) / 1000) * 1000,
                     title: { display: true, text: 'Finish time' },
                     ticks: { autoSkip: true, maxTicksLimit: 10, callback: (value: number) => timeText(Math.round(value / 100) * 100) },
-                    grid: { color: '#f0f0f0' }
+                    grid: { color: '#f0f0f0' }, border: { color: '#f0f0f0' }
                 },
                 y: { display: false, min: -0.6, max: topOf(dots) + 0.6 }
             }

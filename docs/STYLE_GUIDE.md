@@ -21,7 +21,7 @@ The styles are Sass. What only one component draws is in a file beside it
 | `_result-colors`, `_results-lists`, `_results-filters` | Colours of a surface or an age grade; every list of results; the search bar and filters above them |
 | `_frame`, `_dialogs` | Birthdays and notices; the window of every dialog, and what several forms share in it |
 | `_members`, `_account`, `_race-pages`, `_records`, `_stats`, `_tools`, `_submit`, `_admin` | What several components of these pages draw, or what no component's file can reach |
-| `vendor/` | The searchable lists, as plain CSS: do not add to it |
+| `vendor/` | The loading bar, the notices and the small question window, as plain CSS: do not add to it |
 
 **Where does a rule go?** Drawn by one component: its own file. A look used in several places
 (a button, a tag, a table): the file of that look. One area's pages: the area's file. The looks
@@ -58,7 +58,7 @@ text). What to know before using something of it:
 - **Kept from before, in `theme.scss`:** `.jumbotron`, `.form-group`, `.has-error`, `.checkbox`,
   `.radio`, `.checkbox-inline`, `.form-inline`, `.btn-xs`, `.caret`.
 - Write sizes in px: Bootstrap 5 made `1rem` 16px (it was 10px).
-- Icons are FontAwesome 4 (`fa fa-...`).
+- Icons are FontAwesome 4.7 (`fa fa-...`). A name from 5 or later, such as `fa-equals`, shows nothing.
 
 Another look for all buttons, fields or cards: first see if `bootstrap.scss` has a setting
 for it (`node_modules/bootstrap/scss/_variables.scss` lists them all), then `theme.scss`.
@@ -85,7 +85,8 @@ with the component's own attribute, so:
 - **Every part of a selector must be in that template.** `.modal .my-class` never matches in a
   dialog's file (`dialogs.ts` draws `.modal`), nor `.my-page .part` in a part's file.
 - **They win over `ng/styles/`.** They come after it, and the mark counts as one more class
-  for each part of the selector. To override one on a phone, write the phone rule in the same file.
+  for each part of the selector. To override one on a phone, or for a variation of
+  the same element (`.my-tag.is-small`), write that rule in the same file.
 - **`@keyframes` get the mark too**: one that several components use goes in `ng/styles/`.
 - They stay in the page after it is left (`ng/main.ts`): the Stats swipe shows copies of pages.
 
@@ -203,10 +204,11 @@ already uses Bootstrap `.btn` classes, apply the mixin in a scoped rule
 instead of rewriting the markup. Button text is normal case
 ("All members"), never all caps.
 
-## Dropdown pickers (ui-select, select2 theme)
+## Dropdown pickers (the searchable lists)
 
+`_select.scss` has all of their look; `site.scss` reads it first, so any page can change it.
 Keep the blue gradient; make it rounded and lifted: add `class="stats-year-select"`
-to the `<ui-select>`.
+to the `<app-search-select>`.
 
 - rounded 8px, soft blue shadow, bold left-aligned text;
 - white chevron (the grey arrow box is made transparent);

@@ -62,8 +62,8 @@ instead of staying blank (`#not-loaded`).
   between elements, and buttons and labels would move by a few pixels.
 - **Bootstrap 5 and the site's own classes.** What one component draws is styled in a
   `.scss` beside it, the rest in `ng/styles/`: `docs/STYLE_GUIDE.md` has the rules.
-- **The libraries come from npm**, at exact versions: those the site had with
-  bower for Bootstrap, FontAwesome, noUiSlider and datamaps, and TinyMCE 8. `scripts/copy-libs.mjs`
+- **The libraries come from npm.** Most are built into the pages that import them (Chart.js, the
+  parts of d3 the maps use). noUiSlider and TinyMCE are fetched as they are: `scripts/copy-libs.mjs`
   copies what the browser asks for to `public/dist/`; add a TinyMCE plugin there too.
 
 ## Commands
@@ -122,7 +122,7 @@ In `ng/shared/`. Each file starts with an example.
 | "Show more" under a long text | `show-more.ts` | `showMore` (removed) |
 | Calendar of the days raced | `race-calendar.ts`, `race-calendar-panel.ts` | `StatsService.buildRaceCalendar` (removed), and its table in each view |
 | Pie of the distances raced | `distance-pie.ts` | `d3-pie-chart` (removed). Plain SVG, without d3 |
-| Chart.js chart: the first one on the site loads Chart.js | `chart.ts` | `chartDirectives.js` (removed) |
+| Chart.js 4 chart: the first one on the site loads Chart.js, with the parts named in `chart-js.ts` | `chart.ts` | `chartDirectives.js` (removed) |
 | Links to a list of results | `results-lists.ts` | `$state.go('/results', { search })` |
 | Text editor (TinyMCE) | `rich-text.ts`, `editor-html.ts` | `app-tinymce` (removed) |
 | Libraries loaded when needed | `lazy-load.ts` | `LazyLoadService.js` (removed) |
@@ -412,6 +412,11 @@ of the 185 members who have raced, and the three routes of the progress map in e
 - Anything that cannot be loaded says so.
 - Every other page is lighter: d3 (53 KB compressed) loads with the maps only,
   and `app.min.js` is 22 KB smaller compressed.
+- US and World maps, Dec 25: drawn by the site itself (`race-map.ts`, `map-shapes.ts`) with
+  current d3 modules, no longer by Datamaps and d3 3. Same outlines (`public/data/maps`), colours,
+  zoom and drag. The label of a state and a click on it work again: Datamaps moved a shape within
+  the page when pointed at, and Chrome then lost the click. A new window width draws the map
+  again; on a phone, the browser's bars coming and going no longer undo the zoom.
 
 Swiping between them (`navTabs`) was fixed after the move; most of it was so before:
 

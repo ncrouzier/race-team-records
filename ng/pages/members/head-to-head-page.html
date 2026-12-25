@@ -146,7 +146,7 @@
 
 <!-- side: 0 or 1 for the winner's, null for a tie -->
 <ng-template #winner let-side="side" let-first="first" let-second="second">
-    @if (side === null) {<span class="member-tie-color"><i class="fa fa-equals"></i> Tie</span>}
+    @if (side === null) {<span class="member-tie-color"><i class="fa fa-balance-scale"></i> Tie</span>}
     @else {<span class="member-{{ side + 1 }}-color"><i class="fa fa-trophy"></i> {{ side ? second.firstname : first.firstname }}</span>}
 </ng-template>
 

@@ -1,5 +1,6 @@
 // What every browser test starts from: the tests' clock, no chance, no other
 // sites, and a page that fails its test when anything goes wrong in it.
+const path = require('path');
 const base = require('@playwright/test');
 const { NOW, shiftClock } = require('./clock');
 const { PASSWORD } = require('./seed');
@@ -7,6 +8,9 @@ const { PASSWORD } = require('./seed');
 const EMAILS = { admin: 'admin@example.com', captain: 'captain@example.com', member: 'member@example.com' };
 // The libraries and fonts the pages load from elsewhere
 const ALLOWED = /^(https?:\/\/127\.0\.0\.1:|https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\/|data:|blob:)/;
+
+// Any photo: /sample-photo.jpg to the pages
+const SAMPLE_PHOTO = path.join(__dirname, 'sample-photo.jpg');
 
 // Google's fonts as one file per weight (what it gives old browsers) instead of
 // one file for all weights: from that one, about one page load in twenty,
@@ -38,20 +42,8 @@ function noChance() {
 
 // Charts drawn at once: a screenshot must not catch the bars growing
 function noChartAnimation() {
-    let chart;
-    Object.defineProperty(window, 'Chart', {
-        configurable: true,
-        get: () => chart,
-        set: value => {
-            chart = value;
-            if (!chart || !chart.register) return;
-            chart.register({
-                id: 'browserTests',
-                beforeInit: c => { c.options.animation = false; c.options.animations = false; c.options.transitions = {}; }
-            });
-            chart.defaults.animation = false;
-        }
-    });
+    const ask = window.matchMedia.bind(window);
+    window.matchMedia = query => query === '(prefers-reduced-motion: reduce)' ? { matches: true } : ask(query);
 }
 
 // How many requests are under way, for settled() (not the signs of life), and
@@ -84,6 +76,7 @@ const test = base.test.extend({
         await context.addInitScript('(' + shiftClock + ')(' + JSON.stringify(NOW) + '); (' + noChance + ')(); (' + noChartAnimation + ')(); (' + countRequests + ')();');
         await context.route(url => !ALLOWED.test(url.href), route => route.abort());
         await context.route('https://fonts.googleapis.com/**', steadyFonts);
+        await context.route('**/sample-photo.jpg', route => route.fulfill({ path: SAMPLE_PHOTO }));
         page.on('pageerror', err => problems.push('Error: ' + err.message));
         page.on('console', message => {
             // A blocked address (map tiles), an answer listed below anyway, or
@@ -153,4 +146,4 @@ async function still(page) {
     await settled(page);
 }
 
-module.exports = { test, expect: base.expect, settled, open, still };
+module.exports = { test, expect: base.expect, settled, open, still, SAMPLE_PHOTO };

@@ -154,3 +154,18 @@ describe('the progress map', () => {
         expect(progressOf(RACES, 2014, route)).toMatchObject({ races: [], miles: 0, done: false });
     });
 });
+
+describe('the colours of the maps', () => {
+    // (d3's packages are not for Node's require: only what draws the shapes uses them)
+    const { colorsOf } = load('pages/stats/map-shapes.ts', { 'd3-geo': {}, 'topojson-client': {} });
+    const colors = counts => [...colorsOf(counts.map((count, i) => ({ code: 'S' + i, count }))).values()];
+
+    test('from blue to red, on a log scale', () => {
+        expect(colors([1, 10, 100])).toEqual(['rgb(0, 113, 150)', 'rgb(128, 57, 75)', 'rgb(255, 0, 0)']);
+    });
+    test('all as many, or one place, or none', () => {
+        expect(colors([4, 4])).toEqual(['rgb(0, 113, 150)', 'rgb(0, 113, 150)']);
+        expect(colors([7])).toEqual(['rgb(0, 113, 150)']);
+        expect(colors([])).toEqual([]);
+    });
+});

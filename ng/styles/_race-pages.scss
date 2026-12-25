@@ -221,16 +221,6 @@
         }
     }
 
-    .rd-achievement-icon {
-        // A race count shows its number, as the race count badge does
-        &.rd-achievement-count {
-            font-size: 11px;
-            font-weight: 700;
-            color: $brand-primary-dark;
-            font-variant-numeric: tabular-nums;
-        }
-    }
-
     .rd-count-label {
         span {
             color: $gray-light;

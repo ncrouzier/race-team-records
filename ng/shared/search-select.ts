@@ -9,8 +9,8 @@ import { Highlight } from './highlight';
 const SEARCH_DELAY_MS = 250;
 let ids = 0;
 
-// The site's searchable list: the markup and classes of ui-select's "select2"
-// theme, so its styles apply as they are. A list of plain text:
+// The site's searchable list (styles: ng/styles/_select.scss). A list of plain
+// text:
 //   <app-search-select formControlName="surface" [options]="surfaces" placeholder="Select a surface" />
 // or of anything, given its text to search in and, when that is not all there
 // is to show, how to draw a row and the chosen one (member-select.ts):
@@ -27,7 +27,6 @@ let ids = 0;
     providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SearchSelect), multi: true }],
     host: {
         'class': 'ui-select-container select2 select2-container',
-        'theme': 'select2',
         '[class.select2-container-active]': 'open()',
         '[class.select2-dropdown-open]': 'open()',
         '[class.open]': 'open()',
@@ -39,7 +38,7 @@ let ids = 0;
     },
     template: `
         <a class="select2-choice ui-select-match" href="" role="button" aria-haspopup="listbox" [attr.aria-expanded]="open()"
-            [class.select2-default]="value() === null" [attr.aria-label]="(label() || placeholder()) + ': ' + (chosenText() || 'none')"
+            [attr.aria-label]="(label() || placeholder()) + ': ' + (chosenText() || 'none')"
             [style.outline]="byMouse() ? 'none' : null" (mousedown)="byMouse.set(true)" (blur)="byMouse.set(false)" (click)="toggle($event)">
             <span class="select2-chosen">
                 @if (value() === null) {{{ placeholder() }}}
@@ -47,9 +46,9 @@ let ids = 0;
                 @else {{{ chosenText() }}}
             </span>
             @if (clearable() && value() !== null) {<abbr class="select2-search-choice-close" title="Clear" (click)="clear($event)"></abbr>}
-            <span class="select2-arrow ui-select-toggle"><b></b></span>
+            <span class="select2-arrow"><b></b></span>
         </a>
-        <div #drop class="ui-select-dropdown select2-drop select2-with-searchbox select2-drop-active" [class.select2-display-none]="!open()"
+        <div #drop class="ui-select-dropdown select2-drop select2-drop-active" [class.select2-display-none]="!open()"
             [style.position]="open() && upwards() ? 'absolute' : null" [style.top.px]="open() && upwards() ? -upwards() : null">
             <div class="select2-search" [style.display]="searchable() ? null : 'none'">
                 <input #search type="text" class="ui-select-search select2-input" autocomplete="off" autocapitalize="off" spellcheck="false"
@@ -75,8 +74,7 @@ let ids = 0;
                 </li>
             </ul>
         </div>
-    `,
-    styleUrl: './search-select.scss'
+    `
 })
 export class SearchSelect<T> implements ControlValueAccessor, OnDestroy {
     readonly options = input.required<readonly T[]>();

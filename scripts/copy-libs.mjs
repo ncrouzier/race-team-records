@@ -5,7 +5,6 @@ import { cpSync, rmSync } from 'fs';
 
 const files = {
     'nouislider/dist/nouislider.min.js': 'libs/nouislider',
-    'datamaps/dist/datamaps.all.hires.min.js': 'libs/datamaps',
     // The editor, and what rich-text.ts has it load: it finds the rest from its base_url
     'tinymce/{tinymce.min.js,license.md,notices.txt}': 'libs/tinymce',
     'tinymce/{icons,models,themes}': 'libs/tinymce',

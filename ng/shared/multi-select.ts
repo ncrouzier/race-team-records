@@ -4,15 +4,14 @@ import {
 
 let ids = 0;
 
-// A searchable list to pick several from, each shown as a tag with an "x": the
-// markup and classes of ui-select's "select2" theme, like search-select.ts.
+// A searchable list to pick several from, each shown as a tag with an "x".
+// Styles: ng/styles/_select.scss.
 //   <app-multi-select [(chosen)]="members" [options]="everyone()" [text]="nameOf" [key]="idOf" placeholder="Tag members..." />
 @Component({
     selector: 'app-multi-select',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         'class': 'ui-select-container ui-select-multiple select2 select2-container select2-container-multi',
-        'theme': 'select2',
         '[class.select2-container-active]': 'open()',
         '[class.select2-dropdown-open]': 'open()',
         '[class.open]': 'open()',
@@ -21,7 +20,7 @@ let ids = 0;
     },
     template: `
         <ul #choices class="select2-choices"><span class="ui-select-match">@for (one of chosen(); track key()(one); let i = $index) {<li class="ui-select-match-item select2-search-choice"
-                [class.select2-search-choice-focus]="marked() === i"><span>{{ text()(one) }}</span> <a href="" role="button" class="ui-select-match-close select2-search-choice-close"
+                [class.select2-search-choice-focus]="marked() === i"><span>{{ text()(one) }}</span> <a href="" role="button" class="select2-search-choice-close"
                 tabindex="-1" [attr.aria-label]="'Remove ' + text()(one)" (click)="$event.preventDefault(); $event.stopPropagation(); remove(i)"></a></li>}</span>
             <li class="select2-search-field">
                 <input #search type="text" class="select2-input ui-select-search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
@@ -30,7 +29,7 @@ let ids = 0;
                     [placeholder]="chosen().length ? '' : placeholder()" (click)="show()" (input)="type(search.value)" (keydown)="pressed($event)">
             </li>
         </ul>
-        <div #drop class="ui-select-dropdown select2-drop select2-with-searchbox select2-drop-active" [class.select2-display-none]="!open()"
+        <div #drop class="ui-select-dropdown select2-drop select2-drop-active" [class.select2-display-none]="!open()"
             [style.position]="open() && upwards() ? 'absolute' : null" [style.top.px]="open() && upwards() ? -upwards() : null">
             <ul class="ui-select-choices ui-select-choices-content select2-results">
                 <li class="ui-select-choices-group">

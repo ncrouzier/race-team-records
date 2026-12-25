@@ -16,8 +16,6 @@
             "tsConfig": "ng/tsconfig.json",
             "styles": [
               "node_modules/font-awesome/css/font-awesome.css",
-              "ng/styles/vendor/select2.css",
-              "ng/styles/vendor/select2-override.css",
               "ng/styles/vendor/small-parts.css",
               "ng/styles/bootstrap.scss",
               "ng/styles/theme.scss",

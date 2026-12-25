@@ -1,24 +1,321 @@
-// The searchable lists, over vendor/select2.css.
+// The searchable lists (ng/shared/search-select.ts, multi-select.ts). First of
+// the site's styles: what a page or a dialog changes of them comes after. They
+// keep the class names, and most of the look, of Select2 3.4 and ui-select (MIT).
 @use 'tokens' as *;
 
+$list-blue: linear-gradient(90deg, #00526e 10%, $brand-primary 97%);
+$list-edge: #aaa;
+$list-focus: #5897fb;
+
+// The arrow, the magnifier and the "x", in one picture
+@mixin list-icons($position) {
+    background: url('/images/select2.png') no-repeat $position;
+
+    @media (min-resolution: 1.5dppx) {
+        background-image: url('/images/select2x2.png');
+        background-size: 60px 40px;
+    }
+}
+
+.select2-container {
+    display: inline-block;
+    position: relative;
+    margin: 0;
+    vertical-align: middle;
+}
+
+// ---------- One chosen ----------
+.select2-container .select2-choice {
+    display: block;
+    position: relative;
+    height: 36px;
+    padding: 0 0 0 8px;
+    overflow: hidden;
+    border: 1px solid $list-edge;
+    border-radius: 0;
+    background: $list-blue;
+    color: #fff;
+    line-height: 33px;
+    text-decoration: none;
+    white-space: nowrap;
+    user-select: none;
+
+    @media (max-width: $screen-lg-min) {
+        height: 35px;
+    }
+
+    > .select2-chosen {
+        display: block;
+        margin-right: 26px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .select2-arrow {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 18px;
+        height: 100%;
+        border-left: 1px solid $list-edge;
+        background: linear-gradient(to top, #ccc 0%, #eee 60%);
+
+        b {
+            @include list-icons(0 1px);
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    }
+
+    // To choose nothing
+    abbr {
+        @include list-icons(right top);
+        display: none;
+        position: absolute;
+        top: 8px;
+        right: 24px;
+        width: 12px;
+        height: 12px;
+        font-size: 1px;
+        text-decoration: none;
+        cursor: pointer;
+
+        &:hover {
+            background-position: right -11px;
+        }
+    }
+}
+
+.select2-chosen {
+    color: #fff;
+}
+
+.select2-container.select2-allowclear .select2-choice {
+    .select2-chosen {
+        margin-right: 42px;
+    }
+
+    abbr {
+        display: inline-block;
+    }
+}
+
+.select2-dropdown-open .select2-choice {
+    border-bottom-color: transparent;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+    outline: none;
+
+    .select2-arrow b {
+        background-position: -18px 1px;
+    }
+}
+
+.select2-container.select2-container-disabled .select2-choice {
+    border: 1px solid #ddd;
+    background: #f4f4f4;
+    cursor: default;
+
+    .select2-arrow {
+        border-left: 0;
+        background: #f4f4f4;
+    }
+
+    abbr {
+        display: none;
+    }
+}
+
+// ---------- Several chosen ----------
+.select2-container-multi .select2-choices {
+    position: relative;
+    min-height: 26px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid $list-edge;
+    background: #fff linear-gradient(to bottom, #eee 1%, #fff 15%);
+    cursor: text;
+
+    li {
+        float: left;
+        list-style: none;
+    }
+
+    .select2-search-field {
+        margin: 0;
+        padding: 0;
+        white-space: nowrap;
+
+        input {
+            margin: 1px 0;
+            padding: 5px;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            box-shadow: none;
+            color: #666;
+            font-family: sans-serif;
+            font-size: 100%;
+        }
+    }
+
+    .select2-search-choice {
+        position: relative;
+        margin: 3px 0 3px 5px;
+        padding: 3px 5px 3px 18px;
+        border: 1px solid $list-edge;
+        border-radius: 3px;
+        background: linear-gradient(to bottom, #f4f4f4 20%, #f0f0f0 50%, #e8e8e8 52%, #eee 100%) padding-box;
+        box-shadow: 0 0 2px #fff inset, 0 1px 0 rgba(0, 0, 0, 0.05);
+        color: #333;
+        line-height: 13px;
+        cursor: default;
+        user-select: none;
+    }
+
+    // The one the arrow keys are on
+    .select2-search-choice-focus {
+        background: #d4d4d4;
+    }
+
+    .select2-search-choice-close {
+        @include list-icons(right top);
+        display: block;
+        position: absolute;
+        top: 4px;
+        right: 3px;
+        left: 3px;
+        width: 12px;
+        height: 13px;
+        font-size: 1px;
+    }
+
+    .select2-search-choice-close:hover,
+    .select2-search-choice-focus .select2-search-choice-close {
+        background-position: right -11px;
+    }
+}
+
+.select2-container-multi.select2-container-active .select2-choices {
+    border: 1px solid $list-focus;
+    outline: none;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+}
+
+// ---------- The list that opens ----------
 .select2-drop {
-    background: linear-gradient(90deg, #00526e 10%, $brand-primary 97%);
+    position: absolute;
+    top: 100%;
+    z-index: 9999;
+    width: 100%;
+    margin-top: -1px;
+    border: 1px solid $list-edge;
+    border-top: 0;
+    border-radius: 0 0 4px 4px;
+    background: $list-blue;
+    box-shadow: 0 4px 5px rgba(0, 0, 0, 0.15);
+    color: #fff;
 }
 
-.select2-results .select2-highlighted {
-    background: $brand-primary;
+.select2-display-none {
+    display: none;
 }
 
-.ui-select-container[theme=select2].direction-up .ui-select-dropdown .select2-search {
-    margin-top: 0px;
+// One in a window is moved to the end of the page while open: above the window
+body > .select2-container.open {
+    z-index: 9999;
 }
 
-.ui-select-container[theme=select2].direction-up .ui-select-dropdown {
-    margin-top: 0px;
+.select2-search {
+    display: inline-block;
+    position: relative;
+    z-index: 10000;
+    width: 100%;
+    min-height: 26px;
+    margin: 0;
+    white-space: nowrap;
+
+    input {
+        @include list-icons(100% -22px);
+        width: 100%;
+        min-height: 26px;
+        margin: 0;
+        padding: 4px 20px 4px 5px;
+        border: 1px solid $list-edge;
+        border-radius: 0;
+        outline: 0;
+        background-color: #fff;
+        box-shadow: none;
+        font-family: sans-serif;
+        font-size: 1em;
+
+        @media (min-resolution: 1.5dppx) {
+            background-position: 100% -21px;
+        }
+    }
+}
+
+.select2-input {
+    color: $gray;
+}
+
+.select2-results {
+    position: relative;
+    max-height: 200px;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-tap-highlight-color: transparent;
+
+    li {
+        list-style: none;
+    }
+
+    .select2-result-label {
+        min-height: 1em;
+        margin: 0;
+        padding: 3px 7px 4px;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .select2-highlighted {
+        background: $brand-primary;
+        color: #fff;
+    }
+}
+
+.select2-result-single {
+    padding-left: 0;
 }
 
 .ui-select-choices-row:hover {
     background: $brand-primary;
+}
+
+// What was typed, in each row
+.ui-select-highlight {
+    font-style: italic;
+    font-weight: bold;
+}
+
+// Opening upwards
+.ui-select-container.open.direction-up {
+    .ui-select-match {
+        border-radius: 0 0 4px 4px;
+        border-bottom-color: $list-focus;
+    }
+
+    .ui-select-dropdown {
+        margin-top: 0;
+        border-top: 1px solid;
+        border-radius: 4px 4px 0 0;
+        box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.25);
+    }
 }
 
 // Racing Stats year picker: same blue gradient, but rounded and lifted like

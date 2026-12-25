@@ -1,5 +1,19 @@
 @use 'tokens' as *;
 
+.race-results-card {
+    .results-page-size select {
+        border-radius: 8px;
+    }
+}
+
+.results-page-size {
+    select {
+        width: auto;
+        height: 28px;
+        padding: 2px 6px;
+    }
+}
+
 // Team Results "By race": count | pages | page size
 .results-pager {
     .results-page-size {
@@ -10,7 +24,7 @@
         margin: 0;
         font-size: 13px;
         font-weight: normal;
-        color: $gray
+        color: $gray;
     }
 }
 

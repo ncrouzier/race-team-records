@@ -26,6 +26,13 @@
     }
 
     .resultlistrow {
+        .fa {
+            &.expanded {
+                color: white;
+                font-weight: bold;
+            }
+        }
+
         &.expanded {
             background-color: #006687;
             color: white;
@@ -52,7 +59,6 @@
     &-row {
         margin-right: 0;
     }
-
 }
 
 // Results Section Styles
@@ -61,7 +67,6 @@
     background-color: #006687;
     border-radius: 0;
     padding: 15px;
-
 }
 
 // Global achievement flag styling (used in both modals and race list)

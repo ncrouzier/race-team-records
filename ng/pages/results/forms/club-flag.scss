@@ -1,5 +1,11 @@
 @use 'tokens' as *;
 
+.nrc-check {
+    margin: 0;
+    font-weight: 600;
+    cursor: pointer;
+}
+
 // The result form's new race / existing race line
 .new-race-club-flag {
     display: flex;

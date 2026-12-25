@@ -2,6 +2,91 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
+.ag-subtitle {
+    max-width: 640px;
+    margin-bottom: 22px;
+    font-size: 14px;
+    color: $gray-light;
+}
+
+// Every control in the header row is the same height, so the gender
+// toggle, the surface toggle and "Use my info" line up.
+.ag-who .mcrrc-btn {
+    height: 36px;
+}
+
+.ag-empty {
+    i {
+        margin-right: 6px;
+    }
+}
+
+.ag-result-prompt {
+    .ag-result-level {
+        .fa {
+            color: $brand-primary;
+            margin-right: 4px;
+        }
+    }
+}
+
+.ag-targets {
+    tr.ag-target-mine {
+        td:first-child {
+            .fa {
+                margin-right: 4px;
+            }
+        }
+    }
+}
+
+// ---- Standards table --------------------------------------------
+.ag-table-caption {
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: $gray;
+}
+
+.ag-standards-table {
+    thead th {
+        text-align: center;
+        vertical-align: middle;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: $blue-dark;
+        border-bottom: 2px solid $blue-dark;
+    }
+}
+
+.ag-tabs {
+    i {
+        margin-right: 5px;
+    }
+
+    > li {
+        float: none;
+        margin-bottom: -1px;
+
+        > .nav-link {
+            margin: 0;
+            border: 0;
+            border-bottom: 3px solid transparent;
+            border-radius: 0;
+            background: transparent;
+            color: #5b707a;
+            font-weight: 600;
+            padding: 10px 14px 9px;
+        }
+    }
+}
+
+.ag-equiv-toggle {
+    .fa {
+        margin-left: 6px;
+    }
+}
+
 // =====================================================================
 // AGE GRADE TOOL
 // =====================================================================
@@ -94,11 +179,11 @@
         color: $gray-light;
         background: #f8f9fa;
         border: 1px dashed #d6dde2;
-        border-radius: 6px
+        border-radius: 6px;
     }
 
     .ag-tabs {
-        margin-top: 22px
+        margin-top: 22px;
     }
 
     .ag-panel {
@@ -187,11 +272,17 @@
         color: $brand-primary;
         font-variant-numeric: tabular-nums;
 
-        &.ag-level-world { color: color.adjust($gold, $lightness: -18%); }
+        &.ag-level-world {
+            color: color.adjust($gold, $lightness: -18%);
+        }
 
-        &.ag-level-national { color: color.adjust($silver, $lightness: -12%); }
+        &.ag-level-national {
+            color: color.adjust($silver, $lightness: -12%);
+        }
 
-        &.ag-level-regional { color: color.adjust($bronze, $lightness: -20%); }
+        &.ag-level-regional {
+            color: color.adjust($bronze, $lightness: -20%);
+        }
     }
 
     .ag-result-percent-sign {
@@ -209,7 +300,7 @@
         max-width: 300px;
 
         .ag-result-level {
-            color: $brand-primary-dark
+            color: $brand-primary-dark;
         }
 
         .ag-result-summary {
@@ -263,7 +354,7 @@
             td:first-child {
                 box-shadow: inset 3px 0 0 #f0ad4e;
                 color: color.adjust(#f0ad4e, $lightness: -30%);
-                font-weight: 600
+                font-weight: 600;
             }
 
             a {
@@ -529,7 +620,7 @@
     // Equivalent times at other distances: a button under the result, then
     // the result page's tiles (.rd-equiv)
     .ag-equiv-toggle {
-        margin-top: 14px
+        margin-top: 14px;
     }
 
     .ag-equiv {

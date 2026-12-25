@@ -15,7 +15,8 @@ import { Paging } from '../../shared/paging';
                 <a class="page-link" href="" aria-label="Next page" (click)="go($event, 1)">&raquo;</a>
             </li>
         </ul>
-    </div>}`
+    </div>}`,
+    styleUrl: './feed-pager.scss'
 })
 export class FeedPager {
     readonly paging = input.required<Paging<unknown>>();

@@ -9,6 +9,10 @@
     $agx-women: #d9734e;
 
     .member-card {
+        p:last-child {
+            margin-bottom: 0;
+        }
+
         p {
             font-size: 15px;
             line-height: 1.6;
@@ -341,14 +345,44 @@
     }
 
     .agx-ruler-tick {
+        &.is-fitted {
+            stroke-width: 3;
+        }
+
         stroke: $brand-primary-dark;
-        stroke-width: 2
+        stroke-width: 2;
     }
 
     .agx-ruler-label {
+        &.is-fitted {
+            fill: $brand-primary-dark;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
         fill: #333;
         font-size: 12px;
-        font-weight: 600
+        font-weight: 600;
+    }
+
+    .agx-dot-between {
+        fill: #fff;
+        stroke-width: 2;
+    }
+
+    .about-ag-check {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 12px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 14px;
+
+        &.is-off {
+            background: #fff8e1;
+            color: #8a6100;
+        }
     }
 
     .agx-ruler-u {
@@ -358,9 +392,15 @@
     }
 
     // The distance graph's one line, in the chosen gender's colour
-    .agx-series-men { stroke: $agx-men; fill: $agx-men; }
+    .agx-series-men {
+        stroke: $agx-men;
+        fill: $agx-men;
+    }
 
-    .agx-series-women { stroke: $agx-women; fill: $agx-women; }
+    .agx-series-women {
+        stroke: $agx-women;
+        fill: $agx-women;
+    }
 
     .agx-series-men .agx-line,
     .agx-series-women .agx-line {
@@ -374,7 +414,18 @@
 
     .agx-dot-key,
     .agx-dot-between {
-        transition: r 0.15s
+        transition: r 0.15s;
+
+        &.is-hover {
+            stroke: $brand-primary-dark;
+            stroke-width: 2.5;
+        }
+
+        &.is-selected {
+            fill: #ffd54a;
+            stroke: $brand-primary-dark;
+            stroke-width: 2.5;
+        }
     }
 
     // ---- Interaction -------------------------------------------------------
@@ -406,9 +457,13 @@
         pointer-events: none;
     }
 
-    .agx-cursor-men { stroke: $agx-men; }
+    .agx-cursor-men {
+        stroke: $agx-men;
+    }
 
-    .agx-cursor-women { stroke: $agx-women; }
+    .agx-cursor-women {
+        stroke: $agx-women;
+    }
 
     .agx-readout {
         position: absolute;
@@ -610,9 +665,13 @@
         border-radius: 2px;
     }
 
-    .agx-key-men { background: $agx-men; }
+    .agx-key-men {
+        background: $agx-men;
+    }
 
-    .agx-key-women { background: $agx-women; }
+    .agx-key-women {
+        background: $agx-women;
+    }
 
     .agx-key-prime,
     .agx-key-edge {
@@ -621,9 +680,13 @@
         border-radius: 3px;
     }
 
-    .agx-key-prime { background: rgba($brand-primary, 0.18); }
+    .agx-key-prime {
+        background: rgba($brand-primary, 0.18);
+    }
 
-    .agx-key-edge { background: rgba(#5b707a, 0.18); }
+    .agx-key-edge {
+        background: rgba(#5b707a, 0.18);
+    }
 
     .agx-key-dot,
     .agx-key-dot-small {

@@ -1,0 +1,19 @@
+.feed-pagination {
+    padding: 10px 0 14px;
+    text-align: center;
+
+    .pagination {
+        margin: 0;
+
+        >li>a {
+            padding: 8px 14px;
+            font-size: 14px;
+            min-width: 38px;
+            line-height: 1.4;
+        }
+
+        >li.active>a {
+            font-weight: 600;
+        }
+    }
+}

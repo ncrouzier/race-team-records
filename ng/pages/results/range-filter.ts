@@ -37,7 +37,8 @@ const tenths = (value: number): number => Math.round(value * 10) / 10;
         <div class="nouislider-container">
             <div #slider class="range-slider"></div>
         </div>
-    `
+    `,
+    styleUrl: './range-filter.scss'
 })
 export class RangeFilter implements OnDestroy {
     readonly name = input.required<string>();

@@ -1,5 +1,40 @@
 @use 'tokens' as *;
 
+.site-modal {
+    .site-modal-header-btn {
+        flex: none;
+        margin-top: 2px;
+        padding: 5px 10px;
+        font-size: 12px;
+    }
+
+    // The result pop-up's footer sits inside its form, in the body
+    .modal-result-footer {
+        margin: 18px -24px -20px;
+        padding: 14px 24px;
+        border-top: 1px solid #edf1f3;
+    }
+}
+
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type=number] {
+    -moz-appearance: textfield;
+}
+
+ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+li {
+    margin: 3px 0;
+}
+
 .lightbluebg {
     background-color: $lightblue-bg;
 }
@@ -47,6 +82,37 @@
 // ---------- Result form ----------
 @media #{$phone} {
     .result-modal {
+        // Hours, minutes, seconds, hundredths: four to a row, inside the
+        // form's edges (their row shares no margin with the racer column)
+        .row:has(> .time-entry) {
+            margin-left: 0;
+            margin-right: 0;
+
+            > [class*="col-lg-"]:not(.time-entry) {
+                padding-left: 0;
+                padding-right: 0;
+            }
+        }
+
+        // Age group, gender, overall: label, place, out of
+        .row > .col-lg-4:has(> input[name$="rank"]) {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+
+            > label {
+                flex: 0 0 90px;
+                margin: 0;
+            }
+
+            > input {
+                flex: 1 1 0;
+                width: auto !important;
+                min-width: 0;
+            }
+        }
+
         .time-entry {
             float: left;
             width: 25%;

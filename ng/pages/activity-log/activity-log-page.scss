@@ -1,5 +1,17 @@
 @use 'tokens' as *;
 
+.member-card-header h3 .fa {
+    color: $brand-primary;
+    font-size: 0.85em;
+    margin-right: 4px;
+}
+
+.activity-log-filters {
+    input[type=date] {
+        width: 128px;
+    }
+}
+
 // Unseen activity log row — cleared the moment the entry is opened
 .crf-row-unseen {
     font-weight: 600;
@@ -31,6 +43,17 @@
 }
 
 @media #{$phone} {
+    .member-card-header {
+        .mcrrc-btn {
+            white-space: nowrap;
+        }
+    }
+
+    .pc-actions .fa {
+        padding: 6px;
+        font-size: 16px;
+    }
+
     .site-filters.site-filters-stack {
         // A search that shares its row (with Clear)
         .site-search.site-filters-half {

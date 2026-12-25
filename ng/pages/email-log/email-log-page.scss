@@ -1,5 +1,33 @@
 @use 'tokens' as *;
 
+.site-filters-tail {
+    .site-search {
+        @media (min-width: 768px) {
+            min-width: 140px;
+        }
+    }
+}
+
+label.site-filters-check {
+    input[type=checkbox] {
+        margin: 0;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.member-card-header h3 .fa {
+    color: $brand-primary;
+    font-size: 0.85em;
+    margin-right: 4px;
+}
+
+.email-log-filters {
+    input[type=date] {
+        width: 140px;
+    }
+}
+
 .site-filters {
     // Filters that go to a new line together, never split (the search, a
     // checkbox and Clear): the row breaks before the group or not at all
@@ -8,13 +36,13 @@
         align-items: center;
         gap: 14px;
         flex: 1 1 460px;
-        min-width: 0
+        min-width: 0;
     }
 
     // A checkbox filter: the box before its text ("Hide automatic")
     label.site-filters-check {
         cursor: pointer;
-        white-space: nowrap
+        white-space: nowrap;
     }
 }
 
@@ -70,6 +98,13 @@
 // ---------- On a phone ----------
 // The action and its date, then what happened, then who and on what
 @media #{$phone} {
+    label.site-filters-check {
+        input[type=checkbox] {
+            width: 20px !important;
+            height: 20px;
+        }
+    }
+
     .site-filters.site-filters-stack {
         // Its filters take their places in the grid like the others
         > .site-filters-tail {
@@ -82,7 +117,7 @@
             align-items: center;
             align-self: center;
             gap: 8px;
-            font-size: 14px
+            font-size: 14px;
         }
     }
 

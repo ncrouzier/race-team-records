@@ -1,6 +1,54 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
+.crf-chip[disabled] {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.banner-search-field {
+    input {
+        padding-left: 30px;
+        padding-right: 30px;
+        border-radius: 8px;
+
+        // our own clear button, the same in every browser
+        &::-webkit-search-cancel-button {
+            -webkit-appearance: none;
+        }
+    }
+}
+
+.banner-missing-name {
+    &.is-disabled-only {
+        background: #fff8e1;
+        color: #8a6100;
+    }
+}
+
+.banner-card-body {
+    input[type="text"] + input[type="text"],
+    .banner-color-row {
+        margin-top: 4px;
+    }
+}
+
+.banner-color-row {
+    input[type="color"] {
+        flex-shrink: 0;
+        width: 28px;
+        height: 24px;
+        padding: 1px;
+        border: 1px solid #c8dbe4;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    input[type="text"] {
+        flex: 1;
+    }
+}
+
 .crf-chip {
     &.ta-chip-rejected {
         background: #fdecea;
@@ -122,7 +170,7 @@
         font-size: 12px;
         padding: 2px 9px;
         border-radius: 4px;
-        background: $brand-primary-very-light
+        background: $brand-primary-very-light;
     }
 
     .banner-no-match {
@@ -243,7 +291,7 @@
     }
 
     .ui-select-container.banner-members-select {
-        width: 100%
+        width: 100%;
     }
 
     .banner-segment {
@@ -272,7 +320,7 @@
     .banner-color-row {
         display: flex;
         align-items: center;
-        gap: 5px
+        gap: 5px;
     }
 
     .banner-card-footer {

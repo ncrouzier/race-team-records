@@ -29,7 +29,8 @@ import { SiteRace, dayLabel, racesNamed } from './submit';
                 }
             </ul>
         </div>
-    `
+    `,
+    styleUrl: './race-picker.scss'
 })
 export class RacePicker {
     readonly field = input.required<string>();

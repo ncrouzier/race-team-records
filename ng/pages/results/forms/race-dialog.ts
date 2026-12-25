@@ -30,7 +30,8 @@ const photoForm = ({ url, label }: PhotoLink = {}) => new FormGroup({ url: text(
     selector: 'app-race-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PresetMenu, RaceFields, RaceResults, ReactiveFormsModule, RequestAbove, SeriesPicker],
-    templateUrl: './race-dialog.html'
+    templateUrl: './race-dialog.html',
+    styleUrl: './race-dialog.scss'
 })
 export class RaceDialog implements DialogContent<{ _id: string }>, OnInit {
     readonly from = input.required<FullRace>();

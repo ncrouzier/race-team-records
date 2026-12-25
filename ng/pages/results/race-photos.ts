@@ -14,7 +14,8 @@ import { Tooltip } from '../../shared/tooltip';
             (click)="open.set(!open())" appTooltip="Race Photos"><i class="fa fa-camera race-photos-icon"></i><span class="caret" style="margin-left: 2px;"></span></a><ul class="dropdown-menu">
             @for (album of albums(); track $index) {<li><a class="dropdown-item" [href]="album.url" target="_blank" (click)="open.set(false)"><i class="fa fa-external-link"></i> {{ album.label || 'Photos' }}</a></li>}
         </ul></span>}
-    `
+    `,
+    styleUrl: './race-photos.scss'
 })
 export class RacePhotos {
     readonly links = input<readonly PhotoLink[]>();

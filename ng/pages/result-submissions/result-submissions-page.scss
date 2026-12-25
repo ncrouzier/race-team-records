@@ -37,12 +37,16 @@
     }
 
     .rsb-race {
+        &:first-of-type {
+            border-top: 0;
+        }
+
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 4px 10px;
         padding: 6px 0;
-        border-top: 1px solid #edf1f3
+        border-top: 1px solid #edf1f3;
     }
 
     .rsb-race-name {

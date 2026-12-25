@@ -1,5 +1,22 @@
 @use 'tokens' as *;
 
+.hosted-pages {
+    text-align: left;
+
+    .member-card-header h3 .fa {
+        color: $brand-primary;
+        font-size: 0.85em;
+        margin-right: 4px;
+    }
+}
+
+@media #{$phone} {
+    .hp-updated > div {
+        display: inline;
+        margin-left: 4px;
+    }
+}
+
 // Hosted Pages (admin): card with underlined title, the upload / edit form
 // in a light framed box, framed list of pages
 .jumbotron.hosted-pages-page {
@@ -8,7 +25,7 @@
         padding: 16px 20px 18px;
         background: $brand-primary-very-light;
         border: 1px solid rgba($brand-primary, 0.18);
-        border-radius: 10px
+        border-radius: 10px;
     }
 
     .hp-list {

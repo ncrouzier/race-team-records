@@ -3,6 +3,13 @@
 
 // Comp Race Form detail table
 .crf-detail-table {
+    th {
+        font-weight: 600;
+        font-size: 11px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
     margin-bottom: 0;
     font-size: 12px;
 
@@ -11,6 +18,17 @@
     }
 
     .crf-th-sortable {
+        .fa {
+            margin-left: 4px;
+            color: $gray-light;
+            font-size: 10px;
+        }
+
+        .fa-sort-asc,
+        .fa-sort-desc {
+            color: $brand-primary;
+        }
+
         cursor: pointer;
         user-select: none;
 
@@ -135,6 +153,10 @@
         }
 
         &.crf-row-cut {
+            td.crf-td-name a {
+                color: $gray-light;
+            }
+
             opacity: 0.7;
 
             .crf-slot-icon {
@@ -167,6 +189,26 @@
         &.crf-row-drag-over td {
             border-top: 2px solid $brand-primary !important;
         }
+    }
+}
+
+.crf-toolbar-search {
+    width: 180px;
+    font-weight: 400;
+
+    @media (min-width: 768px) {
+        font-size: 13px;
+    }
+}
+
+.crf-sort-select {
+    font-weight: 400;
+    width: auto;
+    min-width: 200px;
+    cursor: pointer;
+
+    @media (min-width: 768px) {
+        font-size: 12px;
     }
 }
 

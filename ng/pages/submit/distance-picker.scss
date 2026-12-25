@@ -1,0 +1,116 @@
+@use 'tokens' as *;
+
+.srf-picker-list {
+    // "Other": set apart from the distances around it
+    li.srf-dist-other {
+        margin: 4px 0;
+        border: 1px dashed #c8dbe4;
+        color: $brand-primary-dark;
+        font-weight: 600;
+    }
+}
+
+// Distance: a select-looking button that opens a searchable list
+.srf-dist-toggle {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    background: #fff;
+}
+
+.srf-dist-chosen {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.srf-placeholder {
+    color: #8a9aa1;
+}
+
+.srf-dist-caret {
+    margin-left: auto;
+    font-size: 11px;
+    color: #6b7f88;
+}
+
+.srf-dist-panel {
+    position: absolute;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    min-width: 240px;
+    margin-top: 4px;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid #d5e1e6;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+    .srf-dist-list {
+        position: static;
+        margin: 6px 0 0;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+        max-height: 270px;
+    }
+}
+
+.srf-dist-check {
+    margin-left: auto;
+    color: $brand-primary;
+}
+
+.srf-dist-empty {
+    padding: 0 12px 6px;
+}
+
+// Surface tags, in the site's race type colours
+.srf-surface {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1.5;
+    color: #fff;
+    background: #6b7f88;
+}
+
+.srf-surface-road {
+    background: $racetype-road;
+    color: #12324d;
+}
+
+.srf-surface-track {
+    background: $racetype-track;
+}
+
+.srf-surface-trail {
+    background: $racetype-crosscountry;
+    color: #163d22;
+}
+
+.srf-surface-ultra {
+    background: $racetype-ultra;
+}
+
+.srf-surface-other {
+    background: $racetype-other;
+}
+
+.srf-surface-multiple {
+    background: $racetype-multiple;
+    color: #4a2f00;
+}
+
+.srf-surface-open-water {
+    background: $racetype-open-water;
+}
+
+.srf-surface-pool {
+    background: $racetype-pool;
+}

@@ -1,4 +1,13 @@
+@use 'tokens' as *;
 @use 'mixins' as *;
+
+.member-card-header {
+    h3 .fa {
+        color: $brand-primary;
+        font-size: 0.85em;
+        margin-right: 4px;
+    }
+}
 
 // Create Report (admin): period picker, then one card per export, each with
 // its own copy button
@@ -52,7 +61,7 @@
     .report-date {
         display: flex;
         align-items: stretch;
-        width: 190px
+        width: 190px;
     }
 
     .report-code {

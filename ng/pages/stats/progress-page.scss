@@ -7,7 +7,6 @@
     // background-color: #ccc;
     overflow: hidden;
     position: relative;
-
 }
 
 // Progress Map page
@@ -44,6 +43,10 @@
     }
 
     .progress {
+        border-radius: 999px;
+        background: #fff;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+
         .progress-bar {
             border-radius: 999px;
             font-weight: 600;

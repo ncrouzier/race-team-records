@@ -15,7 +15,6 @@
     position: absolute;
     bottom: 10px;
     right: 10px;
-
 }
 
 .head-to-head-page {
@@ -29,7 +28,6 @@
             td {
                 vertical-align: middle;
             }
-
         }
     }
 
@@ -39,7 +37,6 @@
                 background-color: $gray-lighter;
                 font-weight: 600;
             }
-
         }
     }
 
@@ -57,6 +54,21 @@
     }
 
     .vs-section {
+        .ties-count {
+            .number {
+                font-weight: bold;
+                margin: 0;
+                color: $brand-warning;
+            }
+
+            .text {
+                color: $gray;
+                margin: 5px 0;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+        }
+
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -73,7 +85,7 @@
     // The scoreboard photos, ringed in each member's colour
     .h2h-photo {
         display: inline-block;
-        margin-bottom: 6px
+        margin-bottom: 6px;
     }
 
     // The name column takes the room it needs: names stay on one line
@@ -141,6 +153,15 @@
                 background: linear-gradient(135deg, $brand-primary 0%, color.adjust($brand-primary, $lightness: -10%) 100%);
 
                 th {
+                    border: none;
+                    color: #6f6f6f;
+                    font-weight: 600;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    padding: 15px 12px;
+                    font-size: 13px;
+                    text-align: center;
+                    vertical-align: middle;
                     // Race comparison table columns (8 columns)
                     &:first-child {
                         text-align: center;
@@ -194,7 +215,6 @@
                         /* Team Member */
                         text-align: left;
                         min-width: 215px;
-                        // width: auto;
                     }
 
                     &:nth-child(2):nth-last-child(6) {
@@ -262,7 +282,18 @@
                         }
 
                         &:nth-child(3) {
-                            text-align: left
+                            a {
+                                color: $brand-primary;
+                                text-decoration: none;
+                                font-weight: 500;
+
+                                &:hover {
+                                    color: color.adjust($brand-primary, $lightness: -15%);
+                                    text-decoration: underline;
+                                }
+                            }
+
+                            text-align: left;
                         }
 
                         &:nth-child(4) {
@@ -302,7 +333,11 @@
 
                             .member-1-color,
                             .member-2-color {
-                                font-weight: 600
+                                i {
+                                    margin-right: 5px;
+                                }
+
+                                font-weight: 600;
                             }
                         }
 
@@ -322,7 +357,11 @@
 
                             .member-1-color,
                             .member-2-color {
-                                font-weight: 600
+                                i {
+                                    margin-right: 5px;
+                                }
+
+                                font-weight: 600;
                             }
                         }
 
@@ -333,21 +372,30 @@
                         }
 
                         &:nth-child(2):nth-last-child(6),
-                        /* Races Together */
                         &:nth-child(3):nth-last-child(5),
-                        /* Wins */
                         &:nth-child(4):nth-last-child(4),
-                        /* Losses */
                         &:nth-child(5):nth-last-child(3),
-                        /* Ties */
                         &:nth-child(6):nth-last-child(2),
-                        /* Win Rate */
                         &:nth-child(7):nth-last-child(1) {
                             /* Actions */
                             text-align: center;
                         }
                     }
                 }
+            }
+        }
+    }
+
+    .age-grade-mode-toggle .btn {
+        @include mcrrc-btn-look;
+        margin-right: 4px !important;
+    }
+
+    .card-header {
+        h4 {
+            .fa {
+                color: $brand-primary;
+                font-size: 0.9em;
             }
         }
     }
@@ -364,7 +412,20 @@
             font-size: 16px;
         }
     }
+}
 
+.btn {
+    &.activated {
+        color: #fff;
+        background-color: #005a73;
+        border-color: #005a73;
+    }
+
+    &.deactivated {
+        color: #6c757d;
+        border-color: #6c757d;
+        opacity: 0.6;
+    }
 }
 
 // Ranking tiebreaker styling
@@ -430,7 +491,7 @@
             margin: 0;
             font-size: 20px;
             font-weight: 600;
-            color: $brand-primary-dark
+            color: $brand-primary-dark;
         }
     }
 
@@ -501,6 +562,36 @@
 }
 
 @media #{$phone} {
+    // A page without the padded .jumbotron wrapper: its rows' negative
+    // margins would stick out past the screen
+    .head-to-head-page > .row {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .h2h-record-row {
+        > [class*="col-"] {
+            flex: 1 1 0;
+            min-width: 0;
+            padding: 0 2px;
+        }
+
+        > [class*="col-"]:nth-child(2) {
+            flex: 0 0 52px;
+            align-self: center;
+        }
+
+        .win-count h2 {
+            font-size: 34px;
+            margin: 2px 0 0;
+        }
+
+        .vs-section h2 {
+            font-size: 20px;
+            margin: 0;
+        }
+    }
+
     .head-to-head-page {
         .h2h-member-select,
         .h2h-year-select {

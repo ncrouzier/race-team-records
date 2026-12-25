@@ -2,6 +2,23 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
+.yir-facts > li {
+    > span {
+        color: $gray;
+    }
+}
+
+.yir-share {
+    img {
+        display: block;
+        width: 100%;
+        max-width: 420px;
+        margin: 0 auto 14px;
+        border-radius: 10px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+}
+
 // =====================================
 // YEAR IN REVIEW
 // =====================================
@@ -41,7 +58,7 @@
         align-items: center;
         gap: 18px;
         flex: 1 1 auto;
-        min-width: 0
+        min-width: 0;
     }
 
     .yir-hero-logo {

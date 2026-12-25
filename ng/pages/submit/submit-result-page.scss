@@ -1,5 +1,15 @@
 @use 'tokens' as *;
 
+.srf-note-found {
+    > .fa {
+        color: $brand-success;
+    }
+
+    .srf-link-btn {
+        margin-top: 0;
+    }
+}
+
 .jumbotron.submit-page {
     .srf-optional {
         margin-left: 4px;
@@ -79,7 +89,7 @@
     // The result they picked is on the site already
     .srf-note-found {
         background: #eaf6ee;
-        border: 1px solid #b9dfc4
+        border: 1px solid #b9dfc4;
     }
 
     @media (max-width: 767px) {

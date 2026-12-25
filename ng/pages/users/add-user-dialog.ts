@@ -19,7 +19,8 @@ export interface NewAccount {
     selector: 'app-add-user-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MemberSelect, ReactiveFormsModule],
-    templateUrl: './add-user-dialog.html'
+    templateUrl: './add-user-dialog.html',
+    styleUrl: './add-user-dialog.scss'
 })
 export class AddUserDialog implements DialogContent<NewAccount> {
     readonly members = input.required<readonly Member[]>();

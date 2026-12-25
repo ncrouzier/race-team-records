@@ -1,0 +1,67 @@
+@use 'tokens' as *;
+
+.member-name {
+    margin: 4px 0 10px;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: $brand-primary-dark;
+}
+
+.member-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+}
+
+// Attributes in one quiet, lightly tinted box: Master · Female · Age 47
+.member-attrs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.55);
+    border-radius: 6px;
+    padding: 4px 14px;
+}
+
+.member-attr {
+    font-size: 14px;
+    color: #4f6873;
+
+    & + .member-attr::before {
+        content: '\00B7';
+        margin: 0 7px;
+        color: #9bb0b9;
+    }
+}
+
+.member-since {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #6b7f88;
+}
+
+// Admin edit/delete sit in the top-left corner (achievements take the
+// top-right), so they never push the centred name or attributes over
+.member-admin-actions {
+    position: absolute;
+    top: 4px;
+    left: 15px;
+    display: flex;
+    gap: 4px;
+    font-size: 18px;
+
+    .fa {
+        padding: 6px 8px;
+        border-radius: 6px;
+        color: $brand-primary;
+        background: rgba(255, 255, 255, 0.55);
+        transition: background-color 0.15s, color 0.15s;
+
+        &:hover {
+            background: #fff;
+            color: $brand-primary-dark;
+        }
+    }
+}

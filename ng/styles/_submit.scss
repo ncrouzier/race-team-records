@@ -153,64 +153,12 @@
             padding: 10px 12px 3px;
             cursor: default;
         }
-
-        // "Other": set apart from the distances around it
-        li.srf-dist-other {
-            margin: 4px 0;
-            border: 1px dashed #c8dbe4;
-            color: $brand-primary-dark;
-            font-weight: 600;
-        }
     }
 
     .srf-picker-empty {
         margin-top: 5px;
         font-size: 13px;
         color: #6b7f88;
-    }
-
-    .srf-runner-picked {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 11px 14px;
-        border: 1.5px solid $brand-primary;
-        border-radius: 10px;
-        background: $brand-primary-very-light;
-
-        > .fa {
-            font-size: 22px;
-            color: $brand-primary;
-        }
-
-        .srf-runner-name {
-            font-weight: 600;
-            font-size: 15px;
-            color: $brand-primary-dark;
-        }
-
-        .srf-change {
-            margin: 0 0 0 auto;
-        }
-
-        .srf-past-tag {
-            font-size: 10px;
-        }
-    }
-
-    // "I'm not on the list" → past members → type the name
-    .srf-picker-links {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px 16px;
-    }
-
-    .srf-link-muted {
-        color: #6b7f88;
-    }
-
-    .srf-past-hint {
-        margin: -2px 0 6px;
     }
 
     // Date: the picker, and Today beside it
@@ -222,102 +170,6 @@
             flex: 1;
             min-width: 0;
         }
-    }
-
-    // Distance: a select-looking button that opens a searchable list
-    .srf-dist-toggle {
-        display: flex;
-        align-items: center;
-        text-align: left;
-        background: #fff;
-    }
-
-    .srf-dist-chosen {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .srf-placeholder {
-        color: #8a9aa1;
-    }
-
-    .srf-dist-caret {
-        margin-left: auto;
-        font-size: 11px;
-        color: #6b7f88;
-    }
-
-    .srf-dist-panel {
-        position: absolute;
-        z-index: 20;
-        left: 0;
-        right: 0;
-        min-width: 240px;
-        margin-top: 4px;
-        padding: 6px;
-        background: #fff;
-        border: 1px solid #d5e1e6;
-        border-radius: 10px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-
-        .srf-dist-list {
-            position: static;
-            margin: 6px 0 0;
-            padding: 0;
-            border: 0;
-            box-shadow: none;
-            max-height: 270px;
-        }
-    }
-
-    .srf-dist-check {
-        margin-left: auto;
-        color: $brand-primary;
-    }
-
-    .srf-dist-empty {
-        padding: 0 12px 6px;
-    }
-
-    // Surface tags, in the site's race type colours
-    .srf-surface {
-        display: inline-block;
-        padding: 1px 7px;
-        border-radius: 4px;
-        font-size: 10.5px;
-        font-weight: 700;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        line-height: 1.5;
-        color: #fff;
-        background: #6b7f88;
-    }
-
-    .srf-surface-road { background: $racetype-road; color: #12324d; }
-
-    .srf-surface-track { background: $racetype-track; }
-
-    .srf-surface-trail { background: $racetype-crosscountry; color: #163d22; }
-
-    .srf-surface-ultra { background: $racetype-ultra; }
-
-    .srf-surface-other { background: $racetype-other; }
-
-    .srf-surface-multiple { background: $racetype-multiple; color: #4a2f00; }
-
-    .srf-surface-open-water { background: $racetype-open-water; }
-
-    .srf-surface-pool { background: $racetype-pool; }
-
-    // Volunteer: race suggestions, the linked race, job chips
-    .srf-event-row {
-        justify-content: space-between;
-        flex-wrap: wrap;
-    }
-
-    .srf-event-meta {
-        color: #6b7f88;
     }
 
     .srf-linked {
@@ -353,16 +205,6 @@
     .srf-existing {
         display: block;
         margin: 2px 0;
-    }
-
-    .srf-note-found {
-        > .fa {
-            color: $brand-success;
-        }
-
-        .srf-link-btn {
-            margin-top: 0;
-        }
     }
 
     .srf-alert {

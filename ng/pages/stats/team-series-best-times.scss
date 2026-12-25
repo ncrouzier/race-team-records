@@ -1,0 +1,42 @@
+@use 'sass:color';
+@use 'tokens' as *;
+
+.best-times {
+    margin: 8px -15px -10px;
+    max-height: 280px;
+    overflow-y: auto;
+    border-top: 1px solid $gray-lighter;
+    background: $brand-primary-very-light;
+    cursor: default;
+
+    .table {
+        margin: 0;
+        font-size: 12px;
+        background: transparent;
+
+        > thead > tr > th {
+            position: sticky;
+            top: 0;
+            background: $brand-primary-very-light;
+            font-size: 10px;
+            text-transform: uppercase;
+            color: $gray;
+            border-bottom-width: 1px;
+        }
+
+        > thead > tr > th,
+        > tbody > tr > td {
+            padding: 3px 15px;
+        }
+
+        > tbody > tr > td {
+            border-top-color: color.adjust($brand-primary-very-light, $lightness: -6%);
+        }
+    }
+
+    .best-times-time {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+}

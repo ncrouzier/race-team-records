@@ -1,15 +1,7 @@
 // Stats.
 // Only what several components draw: the rest is beside its component (docs/STYLE_GUIDE.md).
-@use 'sass:color';
 @use 'tokens' as *;
 @use 'mixins' as *;
-
-.row.stats-flow {
-    > [class*="col-"] {
-        float: none;
-        width: 100%;
-    }
-}
 
 // Racing Stats: the race series panels' view toggles and intro lines
 .series-stats-toggle {
@@ -35,48 +27,6 @@
     white-space: nowrap;
 }
 
-// Team Best Times: a member's races, opened under their row. Long lists
-// scroll inside the panel rather than stretching it.
-.best-times {
-    margin: 8px -15px -10px;
-    max-height: 280px;
-    overflow-y: auto;
-    border-top: 1px solid $gray-lighter;
-    background: $brand-primary-very-light;
-    cursor: default;
-
-    .table {
-        margin: 0;
-        font-size: 12px;
-        background: transparent;
-
-        > thead > tr > th {
-            position: sticky;
-            top: 0;
-            background: $brand-primary-very-light;
-            font-size: 10px;
-            text-transform: uppercase;
-            color: $gray;
-            border-bottom-width: 1px;
-        }
-
-        > thead > tr > th,
-        > tbody > tr > td {
-            padding: 3px 15px;
-        }
-
-        > tbody > tr > td {
-            border-top-color: color.adjust($brand-primary-very-light, $lightness: -6%);
-        }
-    }
-
-    .best-times-time {
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-    }
-}
-
 .series-stats-info {
     font-size: 13px;
     color: $gray-light;
@@ -99,75 +49,8 @@
     border-left: 3px solid #f0ad4e !important;
 }
 
-// Participation Stats Page Styling
-.participation-header {
-    background: linear-gradient(135deg, $brand-primary 0%, color.adjust($brand-primary, $lightness: -10%) 100%);
-    color: white;
-    padding: 25px 30px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-
-    h2 {
-        i {
-            margin-right: 10px;
-            opacity: 0.9;
-        }
-    }
-
-    p {
-        margin: 0;
-        opacity: 0.95;
-        font-size: 14px;
-        color: rgba(255, 255, 255, 0.95);
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-    }
-
-    .stats-summary {
-        .stat-item {
-            text-align: center;
-            padding: 15px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 6px;
-            backdrop-filter: blur(10px);
-
-            .stat-label {
-                display: block;
-                font-size: 12px;
-                opacity: 0.8;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-                margin-top: 5px;
-            }
-        }
-    }
-}
-
 .date-range-panel {
     .card {
-        border: none;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        border-radius: 8px;
-
-        .card-header {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            border-bottom: 1px solid #dee2e6;
-            border-radius: 8px 8px 0 0;
-            padding: 15px 20px;
-
-            h4 {
-                margin: 0;
-                font-weight: 600;
-                font-size: 16px;
-                color: $gray-dark;
-
-                i {
-                    margin-right: 8px;
-                    color: $brand-primary;
-                }
-            }
-        }
-
         .card-body {
             .input-group {
                 .form-control {
@@ -194,15 +77,6 @@
                     }
                 }
             }
-
-            .date-range-info {
-                .text-muted {
-                    i {
-                        margin-right: 5px;
-                        color: $brand-primary;
-                    }
-                }
-            }
         }
     }
 }
@@ -222,82 +96,9 @@
 }
 
 .participation-table-container {
-    .card {
-        border: none;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        border-radius: 8px;
-
-        .card-header {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            border-bottom: 1px solid #dee2e6;
-            border-radius: 8px 8px 0 0;
-            padding: 15px 20px;
-
-            h4 {
-                margin: 0;
-                font-weight: 600;
-                font-size: 16px;
-                color: $gray-dark;
-
-                i {
-                    margin-right: 8px;
-                    color: $brand-primary;
-                }
-            }
-        }
-    }
-
     .participation-table {
-        margin: 0;
-        border: none;
-        table-layout: fixed; // Force fixed table layout
-
         .table-header {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            border-bottom: 2px solid #dee2e6;
-
             th {
-                border: none;
-                padding: 10px 8px;
-                font-weight: 600;
-                color: $gray-dark;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-                font-size: 12px;
-                vertical-align: middle;
-                word-wrap: break-word;
-                overflow: hidden;
-
-                &.rank-column {
-                    width: 35px !important;
-                    max-width: 35px !important;
-                    min-width: 35px !important;
-                    text-align: center;
-                }
-
-                &.member-column {
-                    width: 40% !important;
-                    max-width: 40% !important;
-                }
-
-                &.age-column {
-                    width: 15% !important;
-                    max-width: 15% !important;
-                    text-align: center;
-                }
-
-                &.races-column {
-                    width: 15% !important;
-                    max-width: 15% !important;
-                    text-align: center;
-                }
-
-                &.agegrade-column {
-                    width: 20% !important;
-                    max-width: 20% !important;
-                    text-align: center;
-                }
-
                 .sortable-header {
                     color: $gray-dark;
                     text-decoration: none;
@@ -323,82 +124,10 @@
                 }
             }
         }
-
-        .member-row {
-            &:hover {
-                background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%);
-                transform: translateX(2px);
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            }
-
-            &.past-member-row {
-                background: rgba(220, 53, 69, 0.05);
-                opacity: 0.7
-            }
-
-            &.active-member-row {
-                background: white;
-            }
-
-            td {
-                border: none;
-                padding: 8px 8px;
-                vertical-align: middle;
-                word-wrap: break-word;
-                overflow: hidden;
-
-                &.member-cell {
-                    width: 40% !important;
-                    max-width: 40% !important;
-
-                    .member-link {
-                        color: $gray-dark;
-                        text-decoration: none;
-                        font-weight: 500;
-                        transition: color 0.2s ease;
-                        font-size: 14px;
-                        white-space: nowrap;
-                        overflow: hidden;
-                        text-overflow: ellipsis;
-                        display: block
-                    }
-                }
-
-                &.age-cell {
-                    width: 15% !important;
-                    max-width: 15% !important;
-                    text-align: center
-                }
-
-                &.races-cell {
-                    width: 15% !important;
-                    max-width: 15% !important;
-                    text-align: center
-                }
-
-                &.agegrade-cell {
-                    width: 20% !important;
-                    max-width: 20% !important;
-                    text-align: center;
-
-                    .agegrade-value {
-                        .emoji {
-                            margin-left: 4px;
-                            font-size: 12px;
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 
 @media (max-width: $screen-sm-max) {
-    .participation-header {
-        padding: 20px;
-        text-align: center
-    }
-
     .participation-table-container {
         .participation-table {
             .table-header th {
@@ -410,240 +139,10 @@
     }
 }
 
-// Members Stats Page Styling
-.members-header {
-    background: linear-gradient(135deg, $brand-primary 0%, color.adjust($brand-primary, $lightness: -10%) 100%);
-    color: white;
-    padding: 25px 30px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-
-    h2 {
-        i {
-            margin-right: 10px;
-            opacity: 0.9;
-        }
-    }
-
-    p {
-        margin: 0;
-        opacity: 0.95;
-        font-size: 14px;
-        color: rgba(255, 255, 255, 0.95);
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-    }
-
-    .stats-summary {
-        .stat-item {
-            text-align: center;
-            padding: 15px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 6px;
-            backdrop-filter: blur(10px);
-
-            .stat-label {
-                display: block;
-                font-size: 12px;
-                opacity: 0.8;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-                margin-top: 5px;
-            }
-        }
-    }
-
-    .member-status-toggle {
-        .status-toggle-option {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12px;
-            font-weight: 500;
-            cursor: pointer;
-            padding: 6px 14px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            backdrop-filter: blur(10px);
-            transition: background 0.2s ease;
-            color: rgba(255, 255, 255, 0.8);
-
-            &:hover {
-                background: rgba(255, 255, 255, 0.18);
-            }
-
-            input[type="radio"]:checked~span {
-                color: #fff;
-                font-weight: 700;
-            }
-        }
-    }
-}
-
-.birthdays-panel {
-    .card {
-        border: none;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        border-radius: 8px;
-
-        .card-header {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            border-bottom: 1px solid #dee2e6;
-            border-radius: 8px 8px 0 0;
-            padding: 15px 20px;
-
-            h4 {
-                margin: 0;
-                font-weight: 600;
-                font-size: 16px;
-                color: $gray-dark;
-
-                i {
-                    margin-right: 8px;
-                    color: $brand-primary;
-                }
-            }
-        }
-
-        .card-body {
-            .birthdays-list {
-                .birthday-item {
-                    i {
-                        color: #ff6b6b;
-                        font-size: 16px;
-                        width: 20px;
-                        text-align: center;
-                    }
-
-                    .member-link {
-                        color: $brand-primary;
-                        text-decoration: none;
-                        font-weight: 600;
-                        transition: color 0.2s ease
-                    }
-                }
-
-                .no-birthdays {
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    padding: 20px;
-                    color: $gray;
-                    font-style: italic;
-
-                    i {
-                        color: $brand-primary;
-                    }
-                }
-            }
-        }
-    }
-}
-
-.age-distribution-panel {
-    .card {
-        border: none;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        border-radius: 8px;
-
-        .card-header {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            border-bottom: 1px solid #dee2e6;
-            border-radius: 8px 8px 0 0;
-            padding: 15px 20px;
-
-            h4 {
-                margin: 0;
-                font-weight: 600;
-                font-size: 16px;
-                color: $gray-dark;
-
-                i {
-                    margin-right: 8px;
-                    color: $brand-primary;
-                }
-            }
-        }
-    }
-}
-
 .members-table-container {
-    .card {
-        border: none;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        border-radius: 8px;
-
-        .card-header {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            border-bottom: 1px solid #dee2e6;
-            border-radius: 8px 8px 0 0;
-            padding: 15px 20px;
-
-            h4 {
-                margin: 0;
-                font-weight: 600;
-                font-size: 16px;
-                color: $gray-dark;
-
-                i {
-                    margin-right: 8px;
-                    color: $brand-primary;
-                }
-            }
-        }
-    }
-
     .members-table {
-        margin: 0;
-        border: none;
-        table-layout: fixed;
-
         .table-header {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            border-bottom: 2px solid #dee2e6;
-
             th {
-                border: none;
-                padding: 10px 8px;
-                font-weight: 600;
-                color: $gray-dark;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-                font-size: 12px;
-                vertical-align: middle;
-                word-wrap: break-word;
-                overflow: hidden;
-
-                &.rank-column {
-                    width: 35px !important;
-                    max-width: 35px !important;
-                    min-width: 35px !important;
-                    text-align: center;
-                }
-
-                &.member-column {
-                    width: 30% !important;
-                    max-width: 30% !important;
-                }
-
-                &.age-column {
-                    width: 15% !important;
-                    max-width: 15% !important;
-                    text-align: center;
-                }
-
-                &.dob-column {
-                    width: 20% !important;
-                    max-width: 20% !important;
-                    text-align: center;
-                }
-
-                &.days-column {
-                    width: 20% !important;
-                    max-width: 20% !important;
-                    text-align: center;
-                }
-
                 .sortable-header {
                     color: $gray-dark;
                     text-decoration: none;
@@ -669,86 +168,10 @@
                 }
             }
         }
-
-        .member-row {
-            &:hover {
-                background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%);
-                transform: translateX(2px);
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            }
-
-            &.past-member-row {
-                background: rgba(220, 53, 69, 0.05);
-                opacity: 0.7;
-
-                &:hover {
-                    background: rgba(220, 53, 69, 0.1);
-                    opacity: 0.9;
-                }
-            }
-
-            &.active-member-row {
-                background: white;
-            }
-
-            td {
-                border: none;
-                padding: 8px 8px;
-                vertical-align: middle;
-                word-wrap: break-word;
-                overflow: hidden;
-
-                &.member-cell {
-                    width: 30% !important;
-                    max-width: 30% !important;
-
-                    .member-link {
-                        color: $gray-dark;
-                        text-decoration: none;
-                        font-weight: 500;
-                        transition: color 0.2s ease;
-                        font-size: 14px;
-                        white-space: nowrap;
-                        overflow: hidden;
-                        text-overflow: ellipsis;
-                        display: block;
-
-                        i {
-                            margin-right: 6px;
-                            color: $brand-primary;
-                            font-size: 13px;
-                        }
-                    }
-                }
-
-                &.age-cell {
-                    width: 15% !important;
-                    max-width: 15% !important;
-                    text-align: center
-                }
-
-                &.dob-cell {
-                    width: 20% !important;
-                    max-width: 20% !important;
-                    text-align: center
-                }
-
-                &.days-cell {
-                    width: 20% !important;
-                    max-width: 20% !important;
-                    text-align: center
-                }
-            }
-        }
     }
 }
 
 @media (max-width: $screen-sm-max) {
-    .members-header {
-        padding: 20px;
-        text-align: center
-    }
-
     .members-table-container {
         .members-table {
             .table-header th {
@@ -757,45 +180,6 @@
                 }
             }
         }
-    }
-}
-
-.ms-panel {
-    .ms-intro {
-        max-width: 620px;
-        margin: 0;
-        font-size: 13px;
-        color: $gray-light;
-    }
-
-    .ms-distance {
-        small {
-            display: block;
-            font-weight: 400;
-            font-size: 11px;
-            color: $gray-light;
-        }
-    }
-}
-
-// =====================================
-// VOLUNTEERING STATS ==================
-// =====================================
-// The Stats page's volunteering tab, for
-// logged-in users. Figures across the top, then who / when / where / what.
-.jumbotron.volunteer-stats-page {
-    .vs-jobs {
-        li {
-            padding: 2px 0;
-        }
-    }
-}
-
-.jumbotron.racing-stats-page.progress-stats-page {
-    .progress {
-        border-radius: 999px;
-        background: #fff;
-        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08)
     }
 }
 
@@ -851,29 +235,10 @@
                 color: $brand-primary;
             }
         }
-
-        // All / Current / Past: same square buttons as Team Best Times
         .member-status-toggle {
-            gap: 4px;
-
             .status-toggle-option {
                 @include mcrrc-btn-look;
-                backdrop-filter: none;
-
-                input[type="radio"] {
-                    display: none;
-                }
-
-                &:has(input:checked) {
-                    background: $brand-primary;
-                    border-color: $brand-primary;
-                    color: #fff;
-                }
-
-                input[type="radio"]:checked ~ span {
-                    color: inherit;
-                    font-weight: 600;
-                }
+                backdrop-filter: none
             }
         }
     }
@@ -961,10 +326,6 @@
         // (participation: beside the rank and the race count)
         .member-row > td.member-cell {
             flex-basis: calc(100% - 40px);
-        }
-
-        &.participation-table .member-row > td.member-cell {
-            flex-basis: calc(100% - 120px);
         }
 
         .table-header > th,

@@ -18,6 +18,14 @@
 }
 
 .age-records-header {
+    p {
+        color: #6b7280;
+        margin-top: 0;
+        margin-right: 0;
+        margin-left: 0;
+        font-size: 14px;
+    }
+
     margin-bottom: 14px;
 
     h3 {
@@ -25,6 +33,46 @@
         margin-bottom: 4px;
         color: #1f2937;
     }
+}
+
+tbody tr {
+    &:hover {
+        background: #e8eeff !important;
+
+        td.age-col {
+            background: #d4dfff;
+        }
+    }
+}
+
+tr.all-time-row {
+    td.all-time-label {
+        background: #dde6f7;
+        font-size: 9px;
+        font-weight: 900;
+        color: #2a4a8a;
+        letter-spacing: 0.12em;
+        border-right: 1px solid #b8c8e8;
+        box-shadow: 3px 0 8px rgba(0, 0, 0, 0.07);
+    }
+}
+
+td.age-col {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #eef2f8;
+    text-align: center;
+    width: 80px;
+    max-width: 80px;
+    height: 44px;
+    padding: 0 10px;
+    font-weight: 700;
+    font-size: 13px;
+    color: #3d5068;
+    border-right: 1px solid #c8d4e0;
+    border-bottom: 1px solid #dde5f0;
+    box-shadow: 3px 0 10px rgba(0, 0, 0, 0.10);
 }
 
 .records-subnav {
@@ -159,7 +207,6 @@
                 text-decoration: underline;
             }
         }
-
     }
 
     .custom-distance-options {
@@ -298,7 +345,7 @@
     }
 
     tbody tr {
-        transition: background-color 0.12s ease
+        transition: background-color 0.12s ease;
     }
 
     // All Time row
@@ -339,7 +386,6 @@
 
         &.cell-current-user {
             background: #fff8e1;
-            // border-left: 2px solid #f0ad4e;
         }
 
         &.cell-highlighted {

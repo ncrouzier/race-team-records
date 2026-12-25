@@ -18,7 +18,7 @@ The styles are Sass. What only one component draws is in a file beside it
 | `site.scss` | The list of the files below, in the order they are read |
 | `_base.scss`, `_shared.scss` | The page itself; cards, tables, tags, tabs and chips used all over |
 | `_frame.scss`, `_dialogs.scss` | The banner, menus and footer; the window of every dialog |
-| `_members.scss`, `_results.scss`, `_records.scss`, `_series.scss`, `_stats.scss`, `_tools.scss`, `_submit.scss`, `_admin.scss` | What several components of these pages draw |
+| `_members.scss`, `_results.scss`, `_records.scss`, `_stats.scss`, `_tools.scss`, `_submit.scss`, `_admin.scss` | What several components of these pages draw, or what no component's file can reach |
 | `_overrides.scss` | Rules as heavy as some above that must win over them: always last. Add here only for that |
 | `vendor/` | The searchable lists, as plain CSS: do not add to it |
 
@@ -64,8 +64,18 @@ Its file is named in `styleUrl`, comes with the page's own code, and starts with
 with the component's own attribute, so:
 
 - **They only reach what that component's own template writes.** Not a component inside it, not
-  `[innerHTML]`, not what code makes with `createElement` (head to head's chart
-  reads its colours that way). Those styles go in the area's file in `ng/styles/`.
+  `[innerHTML]` (an email, a comment's differences), not what code makes with `createElement`
+  (head to head's chart reads its colours that way; the birthday line measures copies of its
+  names), a tooltip's lines, or a map's button. Those styles go in the area's file in `ng/styles/`.
+- **A component inside it: only its own tag** (the avatar's `span`, with the classes it is given), and
+  nothing further in. A page that styles the inside of a shared component (the searchable
+  lists, a card's header) does it in `ng/styles/`.
+- **A class picked in code can have a second user**: search the `.ts` files too before moving
+  a rule (the race list and the series list both write `ir-sort-idle`).
+- **The component's own tag** is `:host`, and a class on it `:host(.my-class)`: see
+  `ng/shared/race-calendar-panel.scss`.
+- **A file with two components** has one style file for each: `member-header.scss` and
+  `member-header-member-tabs.scss`.
 - **Every part of a selector must be in that template.** `.modal .my-class` never matches in a
   dialog's file (`dialogs.ts` draws `.modal`), nor `.my-page .part` in a part's file.
 - **They win over `ng/styles/`.** They come after it, and the mark counts as one more class

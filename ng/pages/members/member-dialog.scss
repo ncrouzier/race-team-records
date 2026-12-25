@@ -1,7 +1,39 @@
 @use 'tokens' as *;
 
+.bubble-input input {
+    flex-grow: 1;
+    min-width: 120px;
+}
+
+.btn-group > .btn + .btn {
+    margin-left: 4px;
+}
+
+// Toggle buttons (Men / Women): only the chosen one is filled. They are
+// <label>s, so they also opt out of the field-label caps above.
+label.btn {
+    margin-bottom: 0;
+    font-size: 13px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: $brand-primary;
+}
+
+.btn.active,
+label.btn.active {
+    background: $brand-primary;
+    border-color: $brand-primary;
+    color: #fff;
+    box-shadow: none;
+}
+
+// Its two date fields, as one group (ng/shared/date-picker.ts)
+.input-group .input-group {
+    display: contents;
+}
+
 .daterangecol {
-    padding-right: 0px
+    padding-right: 0px;
 }
 
 .daterangeoptioncol {
@@ -52,6 +84,10 @@
 
 // ---------- Member form ----------
 @media #{$phone} {
+    .daterangecol > .input-group {
+        display: flex;
+    }
+
     // A membership's start and end dates share the row and shrink to fit
     // (stacked, the columns get back the padding the row's margins expect)
     .member-modal .daterangecol {

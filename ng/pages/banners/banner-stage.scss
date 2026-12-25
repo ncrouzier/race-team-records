@@ -1,5 +1,13 @@
 @use 'mixins' as *;
 
+.bstage-window {
+    position: absolute;
+    overflow: hidden;
+    pointer-events: none;
+    container-type: inline-size;
+    @include banner-title-styles;
+}
+
 .bstage {
     position: relative;
     overflow: hidden;

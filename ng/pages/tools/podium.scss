@@ -1,28 +1,145 @@
 @use 'sass:color';
 @use 'tokens' as *;
 
+// ---- Podium graphic ---------------------------------------------
+.ag-podium {
+    position: relative;
+    flex: 0 0 auto;
+    margin-left: auto;
+    width: 330px;
+    max-width: 100%;
+}
+
+// Sits in the podium's empty top-left corner — the tall step is centre
+// right and the ground-level "Local" spot is well below it. Uses the
+// page's shared button look so it reads as an action rather than the
+// faint icon-only affordance it started as.
+.ag-podium-shuffle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+    // Filled rather than the outline resting state the other buttons use:
+    // it sits alone over artwork, where an outline button disappears.
+    background: $brand-primary;
+    border-color: $brand-primary;
+    color: #fff;
+
+    &:hover:not(:disabled),
+    &:focus:not(:disabled) {
+        background: color.adjust($brand-primary, $lightness: -10%);
+        border-color: color.adjust($brand-primary, $lightness: -10%);
+        color: #fff;
+    }
+}
+
+.ag-podium-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.ag-podium-ground {
+    stroke: #d4dde3;
+    stroke-width: 2;
+}
+
+.ag-podium-face {
+    // Unearned steps sit back; the one reached comes forward.
+    opacity: 0.32;
+    transition: opacity 0.35s ease;
+}
+
+.ag-podium-block.is-active .ag-podium-face {
+    opacity: 1;
+}
+
+.ag-podium-gold {
+    fill: $gold;
+}
+
+.ag-podium-silver {
+    fill: $silver;
+}
+
+.ag-podium-bronze {
+    fill: $bronze;
+}
+
+.ag-podium-pct {
+    text-anchor: middle;
+    font-size: 13px;
+    font-weight: 700;
+    fill: #6b5a1f;
+    opacity: 0.45;
+    transition: opacity 0.35s ease;
+}
+
+.ag-podium-block.is-active .ag-podium-pct {
+    opacity: 1;
+}
+
+.ag-podium-label {
+    text-anchor: middle;
+    font-size: 11px;
+    font-weight: 600;
+    fill: $gray-light;
+    transition: fill 0.35s ease;
+
+    &.is-active {
+        fill: $brand-primary;
+        font-weight: 700;
+    }
+}
+
+// Slides between steps as the entered time changes.
+.ag-podium-runner {
+    transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
 // =====================================================================
 // PODIUM TIER EFFECTS
 // Drawn inside the runner group so they travel with the figure.
 // =====================================================================
-
 // ---- Local: participation rosette ----
-.ag-fx-ribbon-tail { fill: #4a7fb5; }
+.ag-fx-ribbon-tail {
+    fill: #4a7fb5;
+}
 
-.ag-fx-rosette-back { fill: #2f5d8c; }
+.ag-fx-rosette-back {
+    fill: #2f5d8c;
+}
 
-.ag-fx-rosette { fill: #6ea8dc; }
+.ag-fx-rosette {
+    fill: #6ea8dc;
+}
 
-.ag-fx-rosette-pip { fill: #fdfdfd; }
+.ag-fx-rosette-pip {
+    fill: #fdfdfd;
+}
 
 // ---- Regional: bronze medal ----
-.ag-fx-ribbon { fill: #2f5d8c; }
+.ag-fx-ribbon {
+    fill: #2f5d8c;
+}
 
-.ag-fx-medal-disc { fill: color.adjust($bronze, $lightness: -12%); stroke: color.adjust($bronze, $lightness: -28%); stroke-width: 0.5; }
+.ag-fx-medal-disc {
+    fill: color.adjust($bronze, $lightness: -12%);
+    stroke: color.adjust($bronze, $lightness: -28%);
+    stroke-width: 0.5;
+}
 
-.ag-fx-medal-face { fill: color.adjust($bronze, $lightness: 12%); }
+.ag-fx-medal-face {
+    fill: color.adjust($bronze, $lightness: 12%);
+}
 
-.ag-fx-medal-star { fill: color.adjust($bronze, $lightness: -30%); }
+.ag-fx-medal-star {
+    fill: color.adjust($bronze, $lightness: -30%);
+}
 
 // ---- National: fireworks ----
 .ag-fx-fw1-ray, .ag-fx-fw2-ray, .ag-fx-fw3-ray {
@@ -30,17 +147,29 @@
     stroke-linecap: round;
 }
 
-.ag-fx-fw1-ray { stroke: #ffd23f; }
+.ag-fx-fw1-ray {
+    stroke: #ffd23f;
+}
 
-.ag-fx-fw2-ray { stroke: #ff7ab8; }
+.ag-fx-fw2-ray {
+    stroke: #ff7ab8;
+}
 
-.ag-fx-fw3-ray { stroke: #6fd6ff; }
+.ag-fx-fw3-ray {
+    stroke: #6fd6ff;
+}
 
-.ag-fx-fw1-spark { fill: #ffe98a; }
+.ag-fx-fw1-spark {
+    fill: #ffe98a;
+}
 
-.ag-fx-fw2-spark { fill: #ffb3d6; }
+.ag-fx-fw2-spark {
+    fill: #ffb3d6;
+}
 
-.ag-fx-fw3-spark { fill: #b3ecff; }
+.ag-fx-fw3-spark {
+    fill: #b3ecff;
+}
 
 // Each burst expands and fades on its own offset.
 .ag-fx-burst {
@@ -50,16 +179,35 @@
 }
 
 @keyframes agBurst {
-    0%   { opacity: 0; transform: scale(0.25); }
-    12%  { opacity: 1; }
-    55%  { opacity: 0.85; transform: scale(1); }
-    100% { opacity: 0; transform: scale(1.15); }
+    0% {
+        opacity: 0;
+        transform: scale(0.25);
+    }
+
+    12% {
+        opacity: 1;
+    }
+
+    55% {
+        opacity: 0.85;
+        transform: scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.15);
+    }
 }
 
 // ---- World: rising aura ----
-.ag-fx-flame-a { fill: url(#agAuraGrad); }
+.ag-fx-flame-a {
+    fill: url(#agAuraGrad);
+}
 
-.ag-fx-flame-b { fill: #ffe066; opacity: 0.85; }
+.ag-fx-flame-b {
+    fill: #ffe066;
+    opacity: 0.85;
+}
 
 // Embers drifting up through the aura
 .ag-fx-ember {
@@ -68,14 +216,23 @@
 }
 
 @keyframes agEmberRise {
-    0%   { opacity: 0; transform: translateY(4px); }
-    20%  { opacity: 0.95; }
-    100% { opacity: 0; transform: translateY(-16px); }
+    0% {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    20% {
+        opacity: 0.95;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-16px);
+    }
 }
 
 // Animation lives on the wrapper groups only. Each spike carries its own
 // transform attribute for placement, which a CSS transform would override.
-
 .ag-fx-flame-outer {
     opacity: 0.85;
     transform-box: fill-box;
@@ -93,13 +250,23 @@
 // Small, fast displacement reads as vibrating energy; a slow ease reads as
 // a campfire.
 @keyframes agFlameOuter {
-    from { transform: scaleY(0.98) scaleX(1.02) translateX(-0.5px); }
-    to   { transform: scaleY(1.06) scaleX(0.97) translateX(0.5px); }
+    from {
+        transform: scaleY(0.98) scaleX(1.02) translateX(-0.5px);
+    }
+
+    to {
+        transform: scaleY(1.06) scaleX(0.97) translateX(0.5px);
+    }
 }
 
 @keyframes agFlameInner {
-    from { transform: scaleY(1.04) scaleX(0.97) translateX(0.6px); }
-    to   { transform: scaleY(0.95) scaleX(1.03) translateX(-0.6px); }
+    from {
+        transform: scaleY(1.04) scaleX(0.97) translateX(0.6px);
+    }
+
+    to {
+        transform: scaleY(0.95) scaleX(1.03) translateX(-0.6px);
+    }
 }
 
 // Respect a reduced-motion preference: the effects still read statically.
@@ -110,5 +277,4 @@
     .ag-fx-ember {
         animation: none;
     }
-
 }

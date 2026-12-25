@@ -8,7 +8,7 @@
     align-items: center;
     gap: 12px;
     justify-content: flex-end;
-    width: 100%
+    width: 100%;
 }
 
 // Result Extractor (admin tool): source, column mapping and processed
@@ -17,7 +17,7 @@
 .jumbotron.result-extractor-tool {
     .rx-card {
         // the race type / country pickers open over the card's edge
-        overflow: visible
+        overflow: visible;
     }
 
     .rx-header-right {
@@ -57,7 +57,7 @@
     }
 
     .rx-field {
-        margin-bottom: 16px
+        margin-bottom: 16px;
     }
 
     .rx-date {
@@ -73,7 +73,7 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 8px 12px
+        gap: 8px 12px;
     }
 
     .rx-suggest {
@@ -85,12 +85,12 @@
 
     .rx-suggest-label {
         @include site-label;
-        color: #6b7f88
+        color: #6b7f88;
     }
 
     .mcrrc-btn.rx-suggest-btn {
         padding: 4px 10px;
-        font-size: 13px
+        font-size: 13px;
     }
 
     // A required field's label ("Result web link *")
@@ -107,7 +107,7 @@
         padding-top: 7px;
         color: #333;
         font-size: 15px;
-        font-weight: 600
+        font-weight: 600;
     }
 
     // Clear, beside the paste box's label
@@ -151,14 +151,18 @@
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
-        margin: 4px 0 12px
+        margin: 4px 0 12px;
     }
 
     .rx-actions {
+        .rx-hint {
+            margin-top: 0;
+        }
+
         display: flex;
         align-items: center;
         gap: 12px;
-        margin-top: 4px
+        margin-top: 4px;
     }
 
     .rx-btn-row {
@@ -290,6 +294,138 @@
 
         .save-section {
             width: auto;
+        }
+    }
+}
+
+.saving-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(52, 152, 219, 0.1);
+    border: 1px solid rgba(52, 152, 219, 0.2);
+    border-radius: 6px;
+
+    i {
+        color: #3498db;
+        font-size: 16px;
+    }
+
+    .saving-text {
+        color: #2c3e50;
+        font-weight: 500;
+        font-size: 14px;
+    }
+}
+
+.member-card-header h3 .fa {
+    color: $brand-primary;
+    font-size: 0.85em;
+    margin-right: 4px;
+}
+
+tbody > tr.rx-unselected > td {
+    color: #9aa9b0;
+}
+
+.rx-field {
+    > label:not(.rx-check) {
+        display: block;
+        margin-bottom: 6px;
+        @include site-label;
+    }
+}
+
+.rx-suggest-label {
+    .fa {
+        color: #e0a800;
+    }
+}
+
+.mcrrc-btn.rx-suggest-btn {
+    &.is-on span {
+        color: inherit;
+        opacity: 0.85;
+    }
+}
+
+.rx-static {
+    .rx-hint {
+        margin-top: 0;
+        font-weight: 400;
+    }
+}
+
+.rx-result-sets {
+    p {
+        flex-basis: 100%;
+        margin: 0;
+    }
+
+    .mcrrc-btn {
+        white-space: normal;
+        text-align: left;
+    }
+}
+
+.rx-check {
+    input {
+        margin: 0;
+    }
+
+    // Why it is ticked, on the same line (no margin, unlike .rx-hint)
+    .rx-check-note {
+        margin: 0;
+        font-size: 12px;
+        font-weight: normal;
+        color: #6b7f88;
+    }
+}
+
+.rx-map-table {
+    > thead > tr > th,
+    > tbody > tr > td {
+        text-align: center;
+        vertical-align: middle;
+        border-top: 0;
+        border-left: 1px solid #edf1f3;
+
+        &:first-child {
+            border-left: 0;
+        }
+    }
+
+    > thead > tr > th {
+        background: $brand-primary-very-light;
+        border-bottom: 0;
+        padding: 8px;
+    }
+
+    > tbody > tr > td {
+        border-top: 1px solid #edf1f3;
+        padding: 7px 10px;
+        color: #333;
+        font-size: 13px;
+    }
+
+    > tbody > tr:hover {
+        background: $brand-primary-very-light;
+    }
+}
+
+.rx-footer {
+    .saving-indicator {
+        background: $brand-primary-very-light;
+        border-color: rgba($brand-primary, 0.25);
+        border-radius: 8px;
+
+        i {
+            color: $brand-primary;
+        }
+
+        .saving-text {
+            color: $brand-primary-dark;
         }
     }
 }

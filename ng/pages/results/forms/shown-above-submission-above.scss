@@ -1,0 +1,21 @@
+@use 'tokens' as *;
+
+.rsb-reference-line {
+    .fa {
+        color: $brand-primary;
+        margin-right: 3px;
+    }
+}
+
+.rsb-link {
+    margin-left: 6px;
+    word-break: break-all;
+}
+
+// Not the modal's small-caps field labels: a sentence and a link
+.crq-keep-open {
+    text-transform: none;
+    letter-spacing: normal;
+    font-size: 13px;
+    color: #333;
+}

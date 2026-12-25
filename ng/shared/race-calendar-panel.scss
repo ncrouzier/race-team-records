@@ -1,28 +1,67 @@
+@use 'sass:color';
 @use 'tokens' as *;
 
 .cal-cell {
-    &.cal-level-1 { background: $cal-l1; }
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border-radius: 2px;
+    background: $cal-blank;
 
-    &.cal-level-2 { background: $cal-l2; }
+    // A day never raced. Plain by default; only the grids where the gaps are
+    // few (the team's all-time view) outline them in amber, where they read as
+    // a short list of days left to collect rather than as a wall of warnings.
+    &.cal-blank {
+        background: #fff;
+        box-shadow: inset 0 0 0 1px color.adjust($cal-blank, $lightness: -6%);
+    }
 
-    &.cal-level-3 { background: $cal-l3; }
+    // Eight steps from a pale tint to a shade darker than the brand blue, so the
+    // busiest bands still separate from each other at the top of the scale.
+    &.cal-level-1 {
+        background: $cal-l1;
+    }
 
-    &.cal-level-4 { background: $cal-l4; }
+    &.cal-level-2 {
+        background: $cal-l2;
+    }
 
-    &.cal-level-5 { background: $cal-l5; }
+    &.cal-level-3 {
+        background: $cal-l3;
+    }
 
-    &.cal-level-6 { background: $cal-l6; }
+    &.cal-level-4 {
+        background: $cal-l4;
+    }
 
-    &.cal-level-7 { background: $cal-l7; }
+    &.cal-level-5 {
+        background: $cal-l5;
+    }
 
-    &.cal-level-8 { background: $cal-l8; }
+    &.cal-level-6 {
+        background: $cal-l6;
+    }
+
+    &.cal-level-7 {
+        background: $cal-l7;
+    }
+
+    &.cal-level-8 {
+        background: $cal-l8;
+    }
 
     // Padding for the 29th to 31st of short months: no day, no marker.
     &.cal-pad {
         background: transparent;
     }
 
+    // The single busiest day of the year. Colour alone cannot carry this — it
+    // already sits in the darkest band with its neighbours — so it gets a gold
+    // ring and a star that read at a glance.
     &.cal-busiest {
+        position: relative;
+        box-shadow: 0 0 0 2px $gold, 0 0 6px rgba($gold, 0.7);
+
         &:after {
             content: "\2605";
             position: absolute;
@@ -49,6 +88,137 @@
     }
 }
 
+:host(.cal-highlight-gaps) .cal-cell.cal-blank {
+    box-shadow: inset 0 0 0 1px $brand-warning;
+}
+
+.cal-grid-phone {
+    display: none;
+}
+
+.cal-headline {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.cal-score {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.cal-score-value {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1;
+    color: $brand-primary;
+}
+
+.cal-score-total {
+    font-size: 18px;
+    font-weight: 600;
+    color: $gray-light;
+}
+
+.cal-score-text {
+    font-size: 13px;
+    color: $gray;
+
+    strong {
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-size: 12px;
+        color: $gray-darkish;
+    }
+}
+
+// The whole point of the panel: the handful of days still unraced,
+// called out as a to-do list rather than left to be hunted for.
+.cal-todo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding: 10px 12px;
+    background: #fff9ec;
+    border: 1px solid #f0e2c4;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.cal-todo-label {
+    font-weight: 700;
+    color: $brand-warning;
+}
+
+.cal-todo-day {
+    padding: 2px 8px;
+    background: #fff;
+    border: 1px solid #e6d5ae;
+    border-radius: 10px;
+    font-weight: 600;
+    color: $gray-dark;
+    white-space: nowrap;
+}
+
+// 31 columns never fit a phone; the grid keeps its cell size and scrolls
+// rather than shrinking into unreadable slivers.
+.cal-grid-wrap {
+    margin-top: 16px;
+    overflow-x: auto;
+}
+
+// Centred rather than flush left: the grid is narrower than a full-width
+// panel, and left-aligned it reads as though it were cut off.
+.cal-grid {
+    margin: 0 auto;
+    border-collapse: separate;
+    border-spacing: 3px;
+
+    .cal-month-label {
+        padding-right: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        color: $gray;
+        text-align: right;
+        white-space: nowrap;
+    }
+}
+
+.cal-legend {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    font-size: 12px;
+    color: $gray-light;
+}
+
+.cal-legend-item,
+.cal-legend-scale {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.cal-legend-note {
+    margin-left: auto;
+}
+
+thead th {
+    font-size: 10px;
+    font-weight: 600;
+    color: $gray-light;
+    text-align: center;
+    padding: 0;
+}
+
 .cal-legend .cal-cell {
     display: inline-block;
 }
@@ -57,6 +227,34 @@
     .cal-grid-wrap {
         > .cal-grid:not(.cal-grid-phone) {
             display: none;
+        }
+    }
+
+    .cal-grid.cal-grid-phone {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+        border-spacing: 3px 2px;
+
+        thead th:not(.cal-day-label) {
+            font-size: 10px;
+            font-weight: 700;
+            color: $gray;
+            padding-bottom: 2px;
+        }
+
+        .cal-day-label {
+            width: 20px;
+            padding: 0 3px 0 0;
+            font-size: 9px;
+            font-weight: 600;
+            color: $gray-light;
+            text-align: right;
+        }
+
+        .cal-cell {
+            width: auto;
+            height: 16px;
         }
     }
 }

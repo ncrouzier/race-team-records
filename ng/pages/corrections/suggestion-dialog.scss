@@ -1,6 +1,19 @@
 @use 'sass:color';
 @use 'tokens' as *;
 
+// Rows as flex rows: a field that grows a "was ..." line makes its row
+// taller instead of snagging the floats around it
+.row {
+    display: flex;
+    align-items: stretch;
+
+    @media #{$phone} {
+        > * {
+            width: auto;
+        }
+    }
+}
+
 // ---- Correction requests: the member's form and the result page notes ----
 // Changed fields in the site's "yours" amber; the old value under them
 .crq-form {
@@ -69,7 +82,7 @@
         align-items: center;
         gap: 4px;
         max-width: 280px;
-        border-radius: 4px
+        border-radius: 4px;
     }
 
     .crq-was {

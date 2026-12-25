@@ -1,5 +1,11 @@
 @use 'tokens' as *;
 
+.member-card-header h3 .fa {
+    color: $brand-primary;
+    font-size: 0.85em;
+    margin-right: 4px;
+}
+
 // All Volunteer Jobs (admin): card with underlined title, filter row,
 // framed table
 .jumbotron.volunteer-jobs-page {

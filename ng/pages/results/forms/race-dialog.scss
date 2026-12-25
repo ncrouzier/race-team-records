@@ -1,0 +1,87 @@
+@use 'tokens' as *;
+
+.site-modal {
+    // "Edit race  Baltimore Marathon": the name beside the title, lighter
+    .site-modal-title-name {
+        margin-left: 6px;
+        color: #5b707a;
+        font-weight: 400;
+    }
+
+    .modern-modal-body {
+        padding: 10px 24px 22px;
+        background: #fff;
+    }
+
+    .achievement-item,
+    .photo-link-item,
+    .custom-option-item {
+        border-color: #d5e1e6;
+        border-radius: 8px;
+    }
+
+    .no-items-message {
+        border-color: rgba($brand-primary, 0.25);
+        border-radius: 8px;
+    }
+}
+
+.modern-modal-body {
+    padding: 30px;
+}
+
+.achievements-section {
+    margin-top: 30px;
+    padding: 20px;
+    background: rgba(248, 249, 250, 0.5);
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.achievements-content {
+    transition: all 0.3s ease;
+}
+
+.achievement-item,
+.photo-link-item,
+.custom-option-item {
+    margin-bottom: 20px;
+    padding: 15px;
+    background: white;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.achievement-item:last-child,
+.photo-link-item:last-child,
+.custom-option-item:last-child {
+    margin-bottom: 0;
+}
+
+.photo-links-section {
+    margin-top: 30px;
+    padding: 20px;
+    background: rgba(245, 250, 240, 0.5);
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.no-items-message {
+    text-align: center;
+    padding: 30px 20px;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 6px;
+    border: 1px dashed rgba(0, 0, 0, 0.2);
+
+    p {
+        margin: 0;
+        font-style: italic;
+    }
+}
+
+@media #{$phone} {
+    .modern-modal-body {
+        padding: 16px;
+    }
+}

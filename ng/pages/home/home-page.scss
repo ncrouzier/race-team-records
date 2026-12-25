@@ -1,5 +1,6 @@
 @use 'sass:color';
 @use 'tokens' as *;
+@use 'mixins' as *;
 
 // The welcome card shown to logged-out visitors and non-members.
 .intro-card {
@@ -59,6 +60,22 @@
 }
 
 .feed-card {
+    .feed-icon {
+        // entry and exit render a Font Awesome glyph via <i>, which has no
+        // colour of its own — it inherits this container's `color: #fff`.
+        // With no background behind it that is a white icon on the feed
+        // card's white background: present in the DOM, invisible on screen.
+        // These need a background for the same reason .raceCountBox has one;
+        // the emoji-based badges above do not.
+        &.feed-icon-entry {
+            background: #2ecc71;
+        }
+
+        &.feed-icon-exit {
+            background: #95a5a6;
+        }
+    }
+
     .feed-card-action {
         margin-left: auto;
         font-size: 13px;
@@ -76,9 +93,29 @@
     }
 
     .feed-sublist {
+        li {
+            padding: 3px 0;
+            font-size: 13px;
+            color: $gray-dark;
+        }
+
         list-style: none;
         margin: 6px 0 4px;
-        padding: 0
+        padding: 0;
+    }
+
+    .feed-empty {
+        padding: 20px 18px;
+        margin-top: 0;
+        margin-right: 0;
+        margin-left: 0;
+        text-align: center;
+        color: $gray-light;
+        font-size: 13px;
+
+        i {
+            margin-right: 6px;
+        }
     }
 
     .feed-tag {
@@ -109,8 +146,18 @@
 
     // Compact variant — tighter spacing for dense feeds
     &.feed-card-compact {
+        .feed-meta {
+            margin-top: 2px;
+            font-size: 11px;
+        }
+
         .feed-sublist {
-            margin: 4px 0 2px
+            li {
+                padding: 1px 0;
+                font-size: 12px;
+            }
+
+            margin: 4px 0 2px;
         }
 
         .feed-tag {
@@ -121,8 +168,12 @@
 
     // Personal dashboard variant
     &.feed-card-dashboard {
+        .feed-card-header {
+            background: linear-gradient(180deg, $brand-primary-very-light 0%, #fff 100%);
+        }
+
         border-color: $brand-primary;
-        border-top: 3px solid $brand-primary
+        border-top: 3px solid $brand-primary;
     }
 
     .dashboard-grid {
@@ -140,12 +191,17 @@
     }
 
     .dashboard-section-title {
+        i {
+            color: $brand-primary;
+            margin-right: 6px;
+        }
+
         font-size: 12px;
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.05em;
         color: $gray-light;
-        margin-bottom: 10px
+        margin-bottom: 10px;
     }
 
     .dashboard-section-body {
@@ -163,8 +219,12 @@
     }
 
     .dashboard-stat-line {
+        .time {
+            font-weight: 600;
+        }
+
         margin-top: 6px;
-        font-size: 14px
+        font-size: 14px;
     }
 
     .requirement-block {
@@ -324,9 +384,24 @@
 }
 
 .yir-promo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #00384d, $brand-primary-dark);
+    color: #fff;
+    font-size: 15px;
+
+    .fa-star {
+        margin-right: 6px;
+        color: $orange;
+    }
+
     .yir-promo-links {
         display: flex;
-        gap: 8px
+        gap: 8px;
     }
 
     // The whole strip is the link, between the dashboard's header and body
@@ -349,4 +424,41 @@
             box-shadow: 0 2px 6px rgba(#000, 0.25);
         }
     }
+}
+
+// Body copy, not a footnote: this used to be wrapped in <small><i>, which
+// rendered the whole paragraph italic and cramped it against a 1.1
+// line-height.
+.introtext {
+    margin: 0;
+    max-width: 80ch;
+    font-size: 15px;
+    line-height: 1.6;
+    color: $gray;
+}
+
+// Built on the shared button look used by the age grade and pace tools, so
+// the site has one button vocabulary rather than a bootstrap default here
+// and a custom one there.
+.intro-btn {
+    @include mcrrc-btn-look;
+    justify-content: center;
+    min-width: 210px;
+    padding: 11px 20px;
+    font-size: 14px;
+    white-space: nowrap;
+
+    i {
+        font-size: 0.95em;
+    }
+}
+
+// Team orange, matching the banner wordmark: this is the one call to action
+// on the page for a visitor who is not on the team, so it should not read as
+// just another blue link among the blue cards below it.
+.intro-btn-primary {
+    background: $team-orange-cta;
+    border-color: $team-orange-cta;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba($team-orange-cta, 0.35);
 }

@@ -15,7 +15,8 @@ import { SeriesSummary } from './series';
             <ng-template #chosen let-one>{{ one.name }}</ng-template>
             <ng-template #row let-one>{{ one.name }} <small class="text-muted">{{ one.racetype?.name }} · {{ one.total }} races</small></ng-template>
         </app-search-select>
-    `
+    `,
+    styleUrl: './series-select.scss'
 })
 export class SeriesSelect {
     readonly control = input.required<FormControl<SeriesSummary | null>>();

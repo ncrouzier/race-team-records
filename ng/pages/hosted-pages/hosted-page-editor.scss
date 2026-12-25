@@ -1,0 +1,79 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.form-control,
+.input-group-text {
+    border-radius: 8px;
+}
+
+.input-group {
+    .input-group-text {
+        border-radius: 8px 0 0 8px;
+        color: #5b707a;
+        background: #fff;
+    }
+
+    .form-control {
+        border-radius: 0 8px 8px 0;
+    }
+}
+
+.hp-editor-title {
+    margin: 0 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba($brand-primary, 0.2);
+    color: $brand-primary-dark;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.hp-field {
+    margin-bottom: 14px;
+
+    > label {
+        display: block;
+        margin-bottom: 6px;
+        @include site-label;
+    }
+}
+
+.hp-optional {
+    color: #6b7f88;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.hp-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.hp-checks {
+    margin-bottom: 12px;
+}
+
+.hp-check {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 6px;
+    font-weight: 400;
+    font-size: 13px;
+    color: #333;
+    cursor: pointer;
+
+    strong {
+        color: $brand-primary-dark;
+    }
+
+    input {
+        margin: 0;
+    }
+}
+
+.hp-trusted-warning {
+    font-size: 13px;
+    border-radius: 8px;
+}

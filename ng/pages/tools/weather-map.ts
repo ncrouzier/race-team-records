@@ -40,7 +40,8 @@ const popup = (title: string, [lat, lon]: LatLng) => '<strong>' + title + '</str
     selector: 'app-weather-map',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { 'style': 'display: contents' },
-    template: '<div #map class="weather-map-container"></div>'
+    template: '<div #map class="weather-map-container"></div>',
+    styleUrl: './weather-map.scss'
 })
 export class WeatherMap implements OnDestroy {
     readonly weather = input.required<Weather>();

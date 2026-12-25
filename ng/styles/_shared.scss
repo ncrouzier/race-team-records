@@ -188,14 +188,6 @@ member-avatar {
             text-align: left;
             font-size: 16px;
             word-wrap: break-word;
-
-        }
-
-        .fa {
-            &.expanded {
-                color: white;
-                font-weight: bold;
-            }
         }
 
         .resultPace {
@@ -208,7 +200,6 @@ member-avatar {
             text-align: center;
             font-size: 20px;
             font-weight: bold;
-            // color: $brand-primary;
             letter-spacing: -0.09em;
             font-family: 'Courier New', monospace;
         }
@@ -219,8 +210,6 @@ member-avatar {
         }
 
         // :hover{
-        //   background-color: $brand-primary-very-light;
-        // }
     }
 }
 
@@ -258,17 +247,6 @@ member-avatar {
     white-space: nowrap;
 }
 
-.select2-container .select2-choice {
-    background: linear-gradient(90deg, #00526e 10%, #008cba 97%);
-    height: 36px;
-    line-height: 33px;
-
-    @media (max-width: $screen-lg-min) {
-        height: 35px;
-        line-height: 33px;
-    }
-}
-
 .select2-drop {
     background: linear-gradient(90deg, #00526e 10%, #008cba 97%);
 }
@@ -286,8 +264,6 @@ member-avatar {
 }
 
 .ui-select-choices-row:hover {
-    // background-color: $brand-primary-dark;
-    // background: linear-gradient(90deg,#00526e 5%,#008cba 10%);
     background: #008cba;
 }
 
@@ -478,10 +454,8 @@ member-avatar {
         margin-bottom: 0px;
         margin-right: 1px;
 
-        // border-radius: 5% 5% 0 0;
         &:hover {
             margin-bottom: 0px;
-            // border-radius: 5% 5% 0 0;
             border: 1px solid $brand-primary-dark;
             color: $brand-primary;
             background-color: $brand-primary-very-light;
@@ -518,11 +492,6 @@ member-avatar {
     border: 1px solid #dee2e6;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 
-    &.requirement-met {
-        background: linear-gradient(135deg, #dff0d8 0%, #c8e6c0 100%);
-        border-color: #d6e9c6;
-    }
-
     &:hover {
         transform: translateY(-2px);
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -557,90 +526,6 @@ member-avatar {
         padding: 20px;
         background-color: white;
         border-radius: 0 0 8px 8px;
-    }
-}
-
-@media (max-width: $screen-sm-max) {
-    .modern-modal-footer {
-        padding: 15px 20px
-    }
-}
-
-.results-table-container {
-    .results-list {
-        .modern-result-row {
-            .result-content {
-                display: flex;
-                width: 100%;
-                gap: 10px;
-                align-items: center;
-                padding: 8px 12px;
-            }
-        }
-    }
-
-    .header-cell,
-    .result-cell {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex: 1;
-        min-width: 0;
-
-        &.leg-cell {
-            flex: 2;
-            justify-content: flex-start;
-            min-width: 150px;
-        }
-
-        &.distance-cell {
-            flex: 1;
-            min-width: 80px;
-        }
-
-        &.time-cell {
-            flex: 1;
-            min-width: 80px;
-        }
-
-        &.pace-cell {
-            flex: 1;
-            min-width: 80px;
-        }
-    }
-}
-
-.team-requirement-bar {
-    .requirement-progress {
-        .progress-track {
-            .progress-fill {
-                &.full {
-                    background: linear-gradient(90deg, #007bff 0%, #0056b3 100%);
-                    box-shadow: 0 1px 3px rgba(0, 123, 255, 0.3);
-                }
-
-                &.full.complete {
-                    background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
-                    box-shadow: 0 1px 3px rgba(40, 167, 69, 0.3);
-                    animation: pulse 2s infinite;
-                }
-            }
-        }
-
-        .requirement-stats {
-            .requirement-star {
-                &.fa-star-o {
-                    color: #adb5bd;
-                }
-
-                &.fa-star {
-                    &.ageworld {
-                        color: #ffd700;
-                        text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -703,12 +588,6 @@ member-avatar {
     display: none !important;
 }
 
-.uib-datepicker-popup.dropdown-menu {
-    .btn {
-        margin-left: 5px;
-    }
-}
-
 .searchclear {
     position: absolute;
     right: 6px;
@@ -722,14 +601,6 @@ member-avatar {
 
 .searchclear:hover {
     color: #333;
-}
-
-// The calendar of a date field (ng/shared/calendar.ts) fits a phone's width
-@media (max-width: 767px) {
-    app-calendar .uib-daypicker .btn {
-        padding-left: 8px;
-        padding-right: 8px;
-    }
 }
 
 // =====================================
@@ -827,20 +698,6 @@ member-avatar {
             border-radius: 0px;
             font-size: inherit !important;
         }
-
-        // entry and exit render a Font Awesome glyph via <i>, which has no
-        // colour of its own — it inherits this container's `color: #fff`.
-        // With no background behind it that is a white icon on the feed
-        // card's white background: present in the DOM, invisible on screen.
-        // These need a background for the same reason .raceCountBox has one;
-        // the emoji-based badges above do not.
-        &.feed-icon-entry {
-            background: #2ecc71;
-        }
-
-        &.feed-icon-exit {
-            background: #95a5a6;
-        }
     }
 
     .feed-body {
@@ -875,48 +732,6 @@ member-avatar {
         letter-spacing: 0.03em;
     }
 
-    .feed-sublist {
-        li {
-            padding: 3px 0;
-            font-size: 13px;
-            color: $gray-dark;
-        }
-    }
-
-    .feed-empty {
-        padding: 20px 18px;
-        margin: 0;
-        text-align: center;
-        color: $gray-light;
-        font-size: 13px;
-
-        i {
-            margin-right: 6px;
-        }
-    }
-
-    .feed-pagination {
-        padding: 10px 0 14px;
-        text-align: center;
-
-        .pagination {
-            margin: 0;
-
-            >li>a,
-            >li>span {
-                padding: 8px 14px;
-                font-size: 14px;
-                min-width: 38px;
-                line-height: 1.4;
-            }
-
-            >li.active>a,
-            >li.active>span {
-                font-weight: 600;
-            }
-        }
-    }
-
     &.feed-card-compact {
         .feed-item {
             padding: 8px 14px;
@@ -938,37 +753,6 @@ member-avatar {
             font-size: 13px;
             line-height: 1.4;
         }
-
-        .feed-meta {
-            margin-top: 2px;
-            font-size: 11px;
-        }
-
-        .feed-sublist {
-            li {
-                padding: 1px 0;
-                font-size: 12px;
-            }
-        }
-    }
-
-    &.feed-card-dashboard {
-        .feed-card-header {
-            background: linear-gradient(180deg, $brand-primary-very-light 0%, #fff 100%);
-        }
-    }
-
-    .dashboard-section-title {
-        i {
-            color: $brand-primary;
-            margin-right: 6px;
-        }
-    }
-
-    .dashboard-stat-line {
-        .time {
-            font-weight: 600;
-        }
     }
 }
 
@@ -977,133 +761,6 @@ member-avatar {
 // The blank cells are the feature, not the background: they are the
 // calendar days the team has never raced.
 // =====================================================================
-// Eight steps from a pale tint to a shade darker than the brand blue, so the
-// busiest bands still separate from each other at the top of the scale.
-
-.cal-panel {
-    .cal-headline {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        flex-wrap: wrap;
-    }
-
-    .cal-score {
-        display: flex;
-        align-items: baseline;
-        gap: 4px;
-        white-space: nowrap;
-    }
-
-    .cal-score-value {
-        font-size: 34px;
-        font-weight: 700;
-        line-height: 1;
-        color: $brand-primary;
-    }
-
-    .cal-score-total {
-        font-size: 18px;
-        font-weight: 600;
-        color: $gray-light;
-    }
-
-    .cal-score-text {
-        font-size: 13px;
-        color: $gray;
-
-        strong {
-            display: block;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            font-size: 12px;
-            color: $gray-darkish;
-        }
-    }
-
-    // The whole point of the panel: the handful of days still unraced,
-    // called out as a to-do list rather than left to be hunted for.
-    .cal-todo {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-wrap: wrap;
-        margin-top: 14px;
-        padding: 10px 12px;
-        background: #fff9ec;
-        border: 1px solid #f0e2c4;
-        border-radius: 4px;
-        font-size: 13px;
-    }
-
-    .cal-todo-label {
-        font-weight: 700;
-        color: $brand-warning;
-    }
-
-    .cal-todo-day {
-        padding: 2px 8px;
-        background: #fff;
-        border: 1px solid #e6d5ae;
-        border-radius: 10px;
-        font-weight: 600;
-        color: $gray-dark;
-        white-space: nowrap;
-    }
-
-    // 31 columns never fit a phone; the grid keeps its cell size and scrolls
-    // rather than shrinking into unreadable slivers.
-    .cal-grid-wrap {
-        margin-top: 16px;
-        overflow-x: auto;
-    }
-
-    // Centred rather than flush left: the grid is narrower than a full-width
-    // panel, and left-aligned it reads as though it were cut off.
-    .cal-grid {
-        margin: 0 auto;
-        border-collapse: separate;
-        border-spacing: 3px;
-
-        thead th {
-            font-size: 10px;
-            font-weight: 600;
-            color: $gray-light;
-            text-align: center;
-            padding: 0;
-        }
-
-        .cal-month-label {
-            padding-right: 10px;
-            font-size: 12px;
-            font-weight: 700;
-            color: $gray;
-            text-align: right;
-            white-space: nowrap;
-        }
-    }
-
-    .cal-legend {
-        display: flex;
-        align-items: center;
-        gap: 18px;
-        flex-wrap: wrap;
-        margin-top: 14px;
-        font-size: 12px;
-        color: $gray-light;
-    }
-
-    .cal-legend-item,
-    .cal-legend-scale {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-    }
-
-    .cal-legend-note {
-        margin-left: auto;
-    }
-}
 
 // Calendar cell tooltips carry two lines — the day's totals, then the races
 // on it — so they have to opt out of the nowrap default set on .tooltip-inner
@@ -1119,36 +776,6 @@ member-avatar {
     line-height: 1.45;
     text-align: left;
 }
-
-// Also used in the legend, which sits outside the grid.
-.cal-cell {
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    border-radius: 2px;
-    background: $cal-blank;
-
-    // A day never raced. Plain by default; only the grids where the gaps are
-    // few (the team's all-time view) outline them in amber, where they read as
-    // a short list of days left to collect rather than as a wall of warnings.
-    &.cal-blank {
-        background: #fff;
-        box-shadow: inset 0 0 0 1px color.adjust($cal-blank, $lightness: -6%);
-    }
-
-    .cal-highlight-gaps &.cal-blank {
-        box-shadow: inset 0 0 0 1px $brand-warning;
-    }
-
-    // The single busiest day of the year. Colour alone cannot carry this — it
-    // already sits in the darkest band with its neighbours — so it gets a gold
-    // ring and a star that read at a glance.
-    &.cal-busiest {
-        position: relative;
-        box-shadow: 0 0 0 2px $gold, 0 0 6px rgba($gold, 0.7)
-    }
-}
-
 // =====================================================================
 // MILESTONE COUNTERS — round-number time barriers per distance.
 // =====================================================================
@@ -1253,20 +880,6 @@ member-avatar {
         font-size: 12px;
     }
 
-    // The logged-in member's own results: the same amber as the race list's
-    // my-result-row. A bar drawn inside, not a border, so columns stay put.
-    .resultlistrow.ir-row.ir-mine {
-        background-color: #fff8e1;
-        box-shadow: inset 3px 0 0 #f0ad4e
-    }
-
-    // The result the reader arrived from (?highlight=), in green so it
-    // reads apart from the reader's own amber rows (and wins over them)
-    .resultlistrow.ir-row.ir-highlight {
-        background-color: color.adjust($brand-success, $lightness: 42%);
-        box-shadow: inset 4px 0 0 $brand-success
-    }
-
     .ir-message {
         padding: 40px 0;
         color: $gray;
@@ -1351,27 +964,6 @@ member-avatar {
             font-size: 11px;
         }
     }
-
-    // Kept to the text's height, so admins see rows no taller than anyone
-    .ir-row > span.ir-admin {
-        overflow: visible;
-        text-align: right;
-        line-height: 1;
-
-        .btn {
-            padding: 0 6px;
-            font-size: 12px;
-            line-height: 16px;
-            border-color: transparent;
-            background: transparent;
-
-            &:hover,
-            &:focus {
-                border-color: $gray-lighter;
-                background: #fff;
-            }
-        }
-    }
 }
 
 // =====================================
@@ -1436,16 +1028,6 @@ member-avatar {
     .crq-reference-title {
         font-weight: 600;
         margin-bottom: 4px;
-    }
-
-    .crq-reference-changes {
-        margin: 0 0 4px;
-        padding-left: 18px;
-    }
-
-    .crq-race-wide {
-        font-size: 11px;
-        color: $brand-primary;
     }
 
     .crq-reference-note {
@@ -1682,62 +1264,12 @@ member-avatar {
         .listheader {
             white-space: nowrap;
         }
-
-        .results-page-size select {
-            border-radius: 8px;
-        }
     }
 
     .active-filters-bar .selected-item {
         border-radius: 4px;
     }
-
-    // Advanced Filters: a white card with an underlined title instead of the
-    // dark blue bar
     .filter-panel {
-        border: 0;
-        @include site-card-shell;
-        margin-bottom: 16px;
-
-        .filter-header {
-            margin: 0 16px;
-            padding: 14px 0 10px;
-            background: transparent;
-            color: $brand-primary-dark;
-            border-bottom: 2px solid $brand-primary;
-
-            .filter-title {
-                font-size: 18px;
-
-                i {
-                    color: $brand-primary;
-                }
-
-                .filter-count {
-                    background: $brand-primary;
-                    border-color: $brand-primary;
-                    color: #fff;
-                }
-            }
-
-            .filter-controls .btn {
-                @include mcrrc-btn-look;
-                padding: 5px 12px;
-
-                &:hover {
-                    transform: none;
-                }
-            }
-        }
-
-        .filter-content {
-            padding: 14px 16px 16px;
-        }
-
-        .form-control {
-            border-radius: 8px;
-        }
-
         // Race type / Countries / States / Members pickers: rounded like the
         // stats pickers, same blue gradient
         .ui-select-container .select2-choices,
@@ -1886,11 +1418,6 @@ member-avatar {
             }
         }
 
-        // A little smaller: name and time
-        .rr-name .resultEvent {
-            font-size: 15px;
-        }
-
         .resultTime {
             font-size: 17px;
         }
@@ -2036,12 +1563,6 @@ member-avatar {
             > span {
                 overflow: visible;
             }
-
-            > span.ir-h-count,
-            > span.ir-h-distance,
-            > span:empty {
-                display: none;
-            }
         }
 
         // A result: runner and time, race and place, then the details
@@ -2154,48 +1675,6 @@ member-avatar {
 
         small {
             margin-left: 4px;
-        }
-    }
-}
-
-// ---------- Racing calendar ----------
-// On a phone the year turns on its side (.cal-grid-phone): a column per
-// month, a row per day, the full width of the card, nothing to scroll
-.cal-grid-phone {
-    display: none;
-}
-
-@media #{$phone} {
-    .cal-grid-wrap {
-        overflow-x: visible
-    }
-
-    .cal-panel .cal-grid.cal-grid-phone,
-    .cal-grid.cal-grid-phone {
-        display: table;
-        width: 100%;
-        table-layout: fixed;
-        border-spacing: 3px 2px;
-
-        thead th {
-            font-size: 10px;
-            font-weight: 700;
-            color: $gray;
-            padding-bottom: 2px;
-        }
-
-        .cal-day-label {
-            width: 20px;
-            padding: 0 3px 0 0;
-            font-size: 9px;
-            font-weight: 600;
-            color: $gray-light;
-            text-align: right;
-        }
-
-        .cal-cell {
-            width: auto;
-            height: 16px;
         }
     }
 }
@@ -2314,12 +1793,6 @@ member-avatar {
 }
 
 .stats-shell {
-    // The box's side padding, around the tabs only (the page has its own)
-    > .nav-tabs {
-        margin-left: 20px;
-        margin-right: 20px;
-    }
-
     > .stats-view > site-page .jumbotron {
         padding-top: 0;
         min-height: 654px; // the box's 730px, less the 76px of the frame above it
@@ -2328,11 +1801,6 @@ member-avatar {
 
 @media #{$phone} {
     .stats-shell {
-        > .nav-tabs {
-            margin-left: 15px;
-            margin-right: 15px;
-        }
-
         > .stats-view > site-page .jumbotron {
             min-height: 0;
         }

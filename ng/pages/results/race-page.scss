@@ -1,6 +1,18 @@
 @use 'sass:color';
 @use 'tokens' as *;
 
+.rd-series-step {
+    .fa {
+        font-size: 10px;
+    }
+}
+
+.rd-highlight-gold {
+    i {
+        color: color.adjust($gold, $lightness: -22%);
+    }
+}
+
 // Race page: the series link with the editions either side of it
 .rd-series-nav {
     display: inline-flex;
@@ -36,7 +48,7 @@
         display: flex;
         align-items: center;
         gap: 6px;
-        margin-top: 4px !important
+        margin-top: 4px !important;
     }
 
     // A one-dimensional strip of dots needs far less height than a real chart
@@ -58,12 +70,12 @@
         border: 1px solid $gray-lighter;
         background: #fff;
         color: $gray-dark;
-        font-size: 13px
+        font-size: 13px;
     }
 
     .rd-highlight-gold {
         border-color: $gold;
-        background: color.adjust($gold, $lightness: 38%)
+        background: color.adjust($gold, $lightness: 38%);
     }
 
     .rd-highlight-pb {
@@ -133,6 +145,13 @@
 
 // ---------- Race and series pages: the header ----------
 @media #{$phone} {
+    .rd-series-nav {
+        > a:not(.rd-series-step) {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+    }
+
     .race-detail-page {
         // Previous edition · the series · next edition: a line of its own
         .rd-racemeta .rd-series-nav {

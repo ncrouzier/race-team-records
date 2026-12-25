@@ -1,5 +1,6 @@
 @use 'sass:math';
 @use 'tokens' as *;
+@use 'mixins' as *;
 
 // Deliberately mirrors .location-stats / .team-members-stats further down: all
 // three are list panels on the member stats page and should read as one component.
@@ -20,7 +21,7 @@
             font-weight: 600;
             overflow: hidden;
             text-overflow: ellipsis;
-            white-space: nowrap
+            white-space: nowrap;
         }
 
         // A link to the result now; it keeps the badge look on hover
@@ -45,6 +46,11 @@
 }
 
 .stat-box {
+    &.requirement-met {
+        background: linear-gradient(135deg, #dff0d8 0%, #c8e6c0 100%);
+        border-color: #d6e9c6;
+    }
+
     .stat-number {
         font-size: 2.5em;
         font-weight: bold;
@@ -70,6 +76,16 @@
 
 // Paginated panel of stat boxes (member Racing Activity)
 .stat-carousel-nav {
+    .fa {
+        color: $gray-light;
+        padding: 0 8px;
+        transition: color 0.2s ease;
+
+        &:hover {
+            color: $brand-primary;
+        }
+    }
+
     display: flex;
     align-items: center;
     justify-content: center;
@@ -92,6 +108,11 @@
 }
 
 .stat-carousel {
+    overflow: hidden;
+    // the last row of stat boxes already carries its own bottom margin
+    padding-bottom: 0;
+
+    // kept in sync with the translateX offset set by the controller
     // kept in sync with the translateX offset set by the controller
     $stat-carousel-gap: 30px;
 
@@ -207,6 +228,52 @@
 }
 
 .member-stats-page {
+    background: transparent;
+
+    .member-stats-title {
+        margin: 4px 0 18px;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #6b7f88;
+    }
+
+    .card {
+        border: 0;
+        @include site-card-surface;
+        margin-bottom: 20px;
+        // visible, so open dropdowns can hang outside the card
+        overflow: visible;
+    }
+
+    .card-header {
+        background: transparent;
+        border: 0;
+        padding: 18px 24px 0;
+
+        h4 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid $brand-primary;
+            font-size: 20px;
+            font-weight: 600;
+            color: $brand-primary-dark;
+
+            .fa {
+                color: $brand-primary;
+                font-size: 0.9em;
+            }
+        }
+    }
+
+    .card-body {
+        padding: 16px 24px 20px;
+    }
+
     .stat-box {
         background: $brand-primary-very-light;
         border: 1px solid rgba($brand-primary, 0.15);
@@ -229,8 +296,32 @@
     }
 }
 
+.pb-name {
+    a {
+        color: $gray-dark;
+
+        &:hover,
+        &:focus {
+            color: $brand-primary;
+        }
+    }
+}
+
 // ---------- A member's Statistics and Head-to-Head ----------
 @media #{$phone} {
+    .stat-carousel-page {
+        .row,
+        > div:not(.row) {
+            display: contents !important;
+        }
+
+        [class*="col-md-"] {
+            float: none;
+            width: auto;
+            padding: 0;
+        }
+    }
+
     // In the activity carousel, a page's tiles flow through one grid,
     // whatever rows they sit in on a desktop (rows of three would leave gaps)
     .stat-carousel .stat-carousel-page {

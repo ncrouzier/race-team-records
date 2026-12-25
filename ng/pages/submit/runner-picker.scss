@@ -1,0 +1,45 @@
+@use 'tokens' as *;
+
+.srf-runner-picked {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1.5px solid $brand-primary;
+    border-radius: 10px;
+    background: $brand-primary-very-light;
+
+    > .fa {
+        font-size: 22px;
+        color: $brand-primary;
+    }
+
+    .srf-runner-name {
+        font-weight: 600;
+        font-size: 15px;
+        color: $brand-primary-dark;
+    }
+
+    .srf-change {
+        margin: 0 0 0 auto;
+    }
+
+    .srf-past-tag {
+        font-size: 10px;
+    }
+}
+
+// "I'm not on the list" → past members → type the name
+.srf-picker-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+}
+
+.srf-picker-links .srf-link-muted {
+    color: #6b7f88;
+}
+
+.srf-picker .srf-past-hint {
+    margin: -2px 0 6px;
+}

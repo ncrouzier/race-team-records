@@ -1,7 +1,61 @@
 @use 'sass:color';
 @use 'tokens' as *;
+@use 'mixins' as *;
+
+.member-records-loading {
+    padding: 40px 0;
+}
 
 .member-records-page {
+    .time {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .member-records-bar {
+        > span {
+            display: block;
+            height: 100%;
+            border-radius: 3px;
+            background: $brand-primary;
+        }
+    }
+
+    // One colour per kind of record, the same on every screen: team (open)
+    // blue, masters orange, age purple
+    .mr-k-team .member-records-bar > span {
+        background: $mr-team;
+    }
+
+    .mr-k-masters .member-records-bar > span {
+        background: $mr-masters;
+    }
+
+    .mr-k-age .member-records-bar > span {
+        background: $mr-age;
+    }
+
+    .member-records-gap {
+        color: $gray;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .member-records-notyet {
+        .member-records-gap {
+            display: block;
+        }
+    }
+
+    // A record the member holds: plain green words, not a tag (the tags
+    // name the kinds of record)
+    .member-records-holds {
+        color: #1e7b3c;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
     .member-records-formertable {
         // The same distance again: no rule above, so its records read as one block
         > tbody > tr.is-samedistance > td {
@@ -26,16 +80,433 @@
     }
 
     .member-records-table:not(.member-records-formertable) > thead > tr > th {
-        &.mr-k-team { color: color.adjust($mr-team, $lightness: -8%); }
+        &.mr-k-team {
+            color: color.adjust($mr-team, $lightness: -8%);
+        }
 
-        &.mr-k-masters { color: color.adjust($mr-masters, $lightness: -10%); }
+        &.mr-k-masters {
+            color: color.adjust($mr-masters, $lightness: -10%);
+        }
 
-        &.mr-k-age { color: $mr-age; }
+        &.mr-k-age {
+            color: $mr-age;
+        }
     }
+}
+
+.member-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.member-records-intro {
+    margin: 12px 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: $gray;
+}
+
+.member-records-more {
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: $brand-primary-dark;
+}
+
+// Team records since beaten: the header opens and closes the list
+a.member-records-collapse {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+        text-decoration: none;
+    }
+
+    .fa {
+        margin-left: 3px;
+        font-size: 11px;
+    }
+}
+
+.member-records-h3icon {
+    font-size: .85em;
+}
+
+.member-records-formertable {
+    td {
+        font-size: 13px;
+    }
+
+    // The kind of record, in words (no tag)
+    .member-records-kindtext {
+        margin-left: 4px;
+        color: $gray;
+        font-size: 12px;
+    }
+
+    .member-records-when {
+        color: $gray;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+}
+
+// Road, track or trail at a glance, in the Race Types colours
+.member-records-surface {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: $racetype-other;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    line-height: 1.5;
+    text-transform: uppercase;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, .3);
+    vertical-align: 1px;
+    @include rt-surface-colors
+    ;
+}
+
+.member-records-toggle {
+    display: flex;
+    gap: 4px;
+}
+
+.member-records-surfaces {
+    margin: 0 0 12px;
+
+    .member-records-toggle {
+        flex-wrap: wrap;
+    }
+
+    .mcrrc-btn {
+        text-transform: capitalize;
+    }
+
+    small {
+        margin-left: 3px;
+        opacity: .7;
+    }
+}
+
+// A main distance not raced yet: the records as goals, its name lighter
+.member-records-notraced {
+    color: $gray;
+    font-size: 12px;
+    font-style: italic;
+    white-space: nowrap;
+}
+
+.member-records-group-count {
+    margin-left: 8px;
+    font-size: 12px;
+    color: $gray;
+}
+
+// Age records: the summary, then the grid (distances by ages)
+.member-records-agesum {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: $gray;
+
+    b {
+        color: $gray-dark;
+    }
+}
+
+.member-records-grid-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+// Full width: the ages share what the distance names leave (each at least
+// 22px; past that the grid scrolls sideways)
+.member-records-grid {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    th,
+    td {
+        padding: 0;
+        text-align: center;
+    }
+
+    thead th {
+        width: 22px;
+        min-width: 22px;
+        padding-bottom: 4px;
+        font-size: 10px;
+        font-weight: 600;
+        color: $gray-light;
+        font-variant-numeric: tabular-nums;
+    }
+
+    td {
+        height: 24px;
+        border-left: 1px solid #f0f3f5;
+    }
+
+    tbody tr:hover td,
+    tbody tr:hover th {
+        background: #f6f9fb;
+    }
+
+    // A surface's heading row, a rule above all but the first
+    .member-records-grid-group {
+        th,
+        td {
+            height: auto;
+            padding: 8px 0 3px;
+            border-left: 0;
+        }
+    }
+
+    tbody tr.member-records-grid-group:hover th,
+    tbody tr.member-records-grid-group:hover td {
+        background: #fff;
+    }
+
+    // The distance column stays put while the ages scroll
+    .member-records-grid-name {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        width: 1%;
+        min-width: 0;
+        padding-right: 10px;
+        background: #fff;
+        text-align: left;
+        white-space: nowrap;
+        font-size: 13px;
+        font-weight: 700;
+        color: $gray-dark;
+    }
+
+    thead .member-records-grid-name {
+        min-width: 0;
+        font-size: 10px;
+        font-weight: 600;
+        color: $gray-light;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+}
+
+.member-records-grid-dot {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: $racetype-other;
+    vertical-align: middle;
+    transition: transform .1s;
+    @include rt-surface-colors;
+
+    &:hover,
+    &:focus {
+        transform: scale(1.3);
+    }
+}
+
+// The surface's colour, before its name on the filter buttons
+.member-records-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background: $racetype-other;
+    @include rt-surface-colors
+    ;
+}
+
+// The goals table's headers, in their kind's colour (as its tags and bars)
+.member-records-table:not(.member-records-formertable) > thead > tr > th {
+    color: $gray;
+}
+
+.member-records-bestlabel {
+    display: none;
+}
+
+.member-records-table td {
+    vertical-align: top;
+}
+
+td.member-records-best,
+th.member-records-best {
+    white-space: nowrap;
+}
+
+.member-records-beatenby a {
+    color: $brand-primary-dark;
+    font-weight: 600;
+}
+
+tbody:first-of-type > tr.member-records-group > td {
+    border-top: 0;
+}
+
+.member-records-grid-group {
+    .member-records-surface {
+        margin-left: 0;
+    }
+}
+
+// "Can't score without goals": a surface's heading over its distances
+tr.member-records-group > td {
+    padding: 14px 8px 6px;
+    background: #f6f9fb;
+    border-top: 2px solid #dde4ea;
+
+    .member-records-surface {
+        margin-left: 0;
+        font-size: 11px;
+    }
+}
+
+.member-records-grid-group ~ .member-records-grid-group th,
+.member-records-grid-group ~ .member-records-grid-group td {
+    border-top: 1px solid #dde4ea;
 }
 
 @media #{$phone} {
     .member-records-page {
+        .member-records-table > tbody > tr.member-records-group > td {
+            padding: 12px 12px 6px !important;
+        }
+
+        // Surface filter: small chips on one line (the dots go; the
+        // surface tags in the table carry the colours)
+        .member-records-surfaces {
+            margin-bottom: 10px;
+
+            .member-records-toggle {
+                flex-wrap: nowrap;
+            }
+
+            .mcrrc-btn {
+                padding: 3px 8px;
+                font-size: 13px;
+                white-space: nowrap;
+            }
+
+            .member-records-dot {
+                display: none;
+            }
+
+            small {
+                margin-left: 2px;
+            }
+        }
+
+        // A record not run for yet: under its label, like a comparison
+        .member-records-table td.pc-detail > span > .member-records-notyet,
+        .member-records-table td.pc-detail > .member-records-notyet {
+            display: block;
+        }
+
+        // The filter chips carry the counts
+        .member-records-close .member-results-count {
+            display: none;
+        }
+
+        .member-records-intro {
+            margin: 6px 0 10px;
+            font-size: 13px;
+        }
+
+        // Goals: each record on a line of its own, its label on the left
+        // (never some side by side and some stacked)
+        .member-records-table:not(.member-records-formertable) > tbody > tr > td.pc-detail:not(.member-records-allheld) {
+            display: flex !important;
+            align-items: baseline;
+            gap: 8px;
+            width: 100%;
+            white-space: normal;
+
+            &::before {
+                flex: none;
+                width: 64px;
+            }
+
+            > span {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .member-records-cmp {
+                max-width: 260px;
+            }
+        }
+
+        // Records since beaten: where it was set, then who beat it, a
+        // plain line each
+        .member-records-formertable > tbody > tr > td.pc-detail {
+            width: 100%;
+            white-space: normal;
+            color: $gray-dark;
+            font-size: 13px;
+
+            &::before {
+                color: $gray;
+                font-size: 12px;
+            }
+        }
+
+        // Each record's label: a small tag in its kind's colour
+        .member-records-table:not(.member-records-formertable) > tbody > tr > td.pc-detail[data-label]::before {
+            box-sizing: border-box;
+            padding: 1px 0;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            line-height: 1.5;
+            text-align: center;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        // A thin rule between the records of one distance
+        .member-records-table:not(.member-records-formertable) > tbody > tr > td.pc-detail:not(.pc-empty) + td.pc-detail:not(.pc-empty):not(.member-records-allheld) {
+            margin-top: 4px;
+            padding-top: 6px !important;
+            box-shadow: inset 0 1px 0 #eef2f5;
+        }
+
+        // The distance and the member's best: "5k ... Best 14:45.82"
+        .member-records-table > tbody > tr > .pc-main b {
+            font-size: 15px;
+        }
+
+        .member-records-bestlabel {
+            display: inline;
+            margin-right: 4px;
+            color: $gray;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        .member-records-allheld {
+            color: $gray;
+
+            .member-records-holds {
+                white-space: normal;
+            }
+        }
+
         // Not raced yet: the record and its holder on that one line
         .member-records-table > tbody > tr.is-notraced > td.pc-detail .member-records-notyet {
             display: inline !important;
@@ -60,5 +531,11 @@
         .member-records-table > tbody > tr.is-allheld > td.pc-detail:not(.member-records-allheld) {
             display: none !important;
         }
+    }
+}
+
+@media (min-width: 768px) {
+    .member-records-allheld {
+        display: none;
     }
 }

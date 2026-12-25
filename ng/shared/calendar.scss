@@ -26,10 +26,21 @@
 }
 
 .uib-datepicker-popup.dropdown-menu {
+    .btn {
+        margin-left: 5px;
+    }
+
     display: block;
     float: none;
     margin: 0;
-    padding: 10px !important
+    padding: 10px !important;
+}
+
+@media (max-width: 767px) {
+    .uib-daypicker .btn {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
 }
 
 // Fix datepicker z-index to appear above modals

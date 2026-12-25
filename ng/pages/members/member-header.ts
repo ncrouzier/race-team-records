@@ -31,7 +31,8 @@ import { membershipText } from './membership';
             }
         </div>
         <div class="member-since" [appTooltip]="sinceTip()">{{ membershipText(member().membershipDates) }}</div>
-    `
+    `,
+    styleUrl: './member-header.scss'
 })
 export class MemberHeader {
     readonly member = input.required<FullMember>({ alias: 'appMemberHeader' });
@@ -90,7 +91,8 @@ export type MemberTab = 'bio' | 'stats' | 'records' | 'head-to-head' | 'voluntee
     template: `<div class="btn-group" role="group">
         @for (tab of tabs; track tab.path) {<a siteLink [href]="'/members/' + member().username + '/' + tab.path" class="btn btn-primary" [class.active]="tab.path === active()"
             ><i class="fa {{ tab.icon }}"></i> {{ tab.title }}</a>}
-    </div>`
+    </div>`,
+    styleUrl: './member-header-member-tabs.scss'
 })
 export class MemberTabs {
     readonly member = input.required<FullMember>({ alias: 'appMemberTabs' });

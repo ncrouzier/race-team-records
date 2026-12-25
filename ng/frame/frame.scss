@@ -1,5 +1,12 @@
 @use 'sass:math';
 @use 'tokens' as *;
+@use 'mixins' as *;
+
+footer {
+    color: $gray;
+    padding-bottom: 15px;
+    font-size: 0.7em;
+}
 
 // Image version. Deliberately quiet — useful when confirming a deploy or
 // chasing a bug report, and ignorable the rest of the time. The build date
@@ -16,6 +23,14 @@
 }
 
 .navimg {
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center top;
+    position: relative;
+    margin-left: 0px;
+    margin-right: 0px;
+    width: 100%;
+    height: 200px;
     // The banner wordmark: a slanted badge — a navy strip over a solid orange
     // block, trailed by speed stripes. It carries its own background, so it
     // reads the same on every photo, and sits on the side of the photo away
@@ -26,7 +41,19 @@
     // it scales with the banner exactly as the photo does: the slanted fade
     // in banners made in the editor (app/bannerRender.js) stays lined up with
     // the stripes at every width.
-
+    container-type: inline-size;
+    @include banner-title-styles
+;
+    // The banner wordmark: a slanted badge — a navy strip over a solid orange
+    // block, trailed by speed stripes. It carries its own background, so it
+    // reads the same on every photo, and sits on the side of the photo away
+    // from the runner (the banner's titlePosition: right, the default, or
+    // left), or centred over group shots.
+    //
+    // Sized in container units ($bpx = one pixel of a 1140px-wide banner), so
+    // it scales with the banner exactly as the photo does: the slanted fade
+    // in banners made in the editor (app/bannerRender.js) stays lined up with
+    // the stripes at every width.
     @media (min-width: $screen-md-min) {
         height: 250px;
         width: 100%;
@@ -86,7 +113,30 @@
     }
 }
 
+.navbar {
+    margin-bottom: 10px;
+}
+
 @media #{$phone} {
+    // The desktop navbar gives way to the tab bar
+    .container > .navbar {
+        display: none;
+    }
+
+    footer {
+        padding: 12px 15px 10px;
+        text-align: center;
+
+        .text-start,
+        .text-end {
+            text-align: center;
+        }
+
+        .row > div + div {
+            margin-top: 6px;
+        }
+    }
+
     // A shorter banner: the title scales with its width
     .navimg {
         height: 150px;

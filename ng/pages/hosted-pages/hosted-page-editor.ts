@@ -14,7 +14,8 @@ const box = (checked: boolean) => new FormControl(checked, { nonNullable: true }
     selector: 'div[appHostedPageEditor]',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ReactiveFormsModule],
-    templateUrl: './hosted-page-editor.html'
+    templateUrl: './hosted-page-editor.html',
+    styleUrl: './hosted-page-editor.scss'
 })
 export class HostedPageEditor implements OnInit {
     readonly page = input<HostedPage | null>(null);

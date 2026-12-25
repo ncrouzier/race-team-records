@@ -31,7 +31,8 @@ const DAYS_A_MONTH = 30;
     selector: 'app-parkrun-check',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePicker, DatePipe, ReactiveFormsModule, Tooltip],
-    templateUrl: './parkrun-check.html'
+    templateUrl: './parkrun-check.html',
+    styleUrl: './parkrun-check.scss'
 })
 export class ParkrunCheck {
     // Everyone, past members too; empty until they are here

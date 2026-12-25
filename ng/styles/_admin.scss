@@ -1,6 +1,5 @@
 // Admin and captain pages.
 // Only what several components draw: the rest is beside its component (docs/STYLE_GUIDE.md).
-@use 'sass:color';
 @use 'tokens' as *;
 @use 'mixins' as *;
 
@@ -23,12 +22,6 @@
         color: $brand-primary-dark;
     }
 
-    .site-filters-tail {
-        .site-search {
-            min-width: 140px;
-        }
-    }
-
     .form-control {
         border-radius: 8px;
     }
@@ -38,14 +31,6 @@
     .site-filters-clear {
         align-self: center;
         flex-shrink: 0;
-    }
-
-    label.site-filters-check {
-        input[type=checkbox] {
-            margin: 0;
-            width: 16px;
-            height: 16px;
-        }
     }
 
     .site-search {
@@ -86,31 +71,6 @@
     background: #fdecea;
     color: #b3261e;
     text-decoration: line-through;
-}
-
-.jumbotron.racetypes-page {
-    // Surface: the surface's own colour, as a flat tag
-    .rt-surface {
-        display: inline-block;
-        padding: 2px 8px;
-        border-radius: 4px;
-        background: #8a9aa1;
-        color: #fff;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        @include rt-surface-colors;
-    }
-
-    .rt-surface-dot {
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        background: #8a9aa1;
-        flex: none;
-        @include rt-surface-colors;
-    }
 }
 
 // Comp Race Forms — chip buttons
@@ -204,15 +164,6 @@
             background: #fdf0ee;
             border-color: $brand-danger;
         }
-    }
-}
-
-.crf-form-item {
-    .crf-actions {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        flex-shrink: 0;
     }
 }
 
@@ -336,91 +287,6 @@
     }
 }
 
-.crf-detail-table {
-    th {
-        border-top: none;
-        border-bottom: 2px solid #e6e9ec;
-        color: $gray-dark;
-        font-weight: 600;
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        padding: 7px 10px;
-        white-space: nowrap;
-    }
-
-    .crf-th-sortable {
-        .fa {
-            margin-left: 4px;
-            color: $gray-light;
-            font-size: 10px;
-        }
-
-        .fa-sort-asc,
-        .fa-sort-desc {
-            color: $brand-primary;
-        }
-    }
-
-    td {
-        padding: 5px 10px;
-        vertical-align: middle;
-        border-top: 1px solid #f1f3f5;
-        line-height: 1.3;
-    }
-
-    tbody tr {
-        &.crf-row-cut {
-            td.crf-td-name a {
-                color: $gray-light;
-            }
-        }
-    }
-}
-
-.crf-toolbar-search {
-    width: 180px;
-    font-weight: 400;
-    font-size: 13px;
-}
-
-.crf-sort-select {
-    font-size: 12px;
-    font-weight: 400;
-    width: auto;
-    min-width: 200px;
-    cursor: pointer;
-}
-
-.jumbotron.agt-tool {
-    .agt-table {
-        th,
-        td {
-            padding: 6px 14px;
-        }
-
-        thead th {
-            position: sticky;
-            top: 0;
-            z-index: 2;
-            padding-top: 10px;
-            padding-bottom: 10px;
-            background: $brand-primary-very-light;
-            text-align: right;
-            @include site-label;
-            color: $brand-primary-dark;
-            // A real border would scroll away from a sticky cell, so the rule
-            // under the header is drawn as a shadow instead
-            box-shadow: inset 0 -2px 0 $brand-primary;
-        }
-
-        // A distance the table does not carry, rather than a zero
-        .agt-missing {
-            background-image: linear-gradient(135deg, transparent 45%, #eef1f3 45%, #eef1f3 55%, transparent 55%);
-        }
-    }
-}
-
 // =====================================
 // ADMIN: RACE SERIES
 // The Comp Race Forms card look (.crf-list-page), the tabs as menu items,
@@ -447,23 +313,6 @@
 
     .form-control {
         border-radius: 8px;
-    }
-
-    .rs-tabs {
-        > li {
-            float: none;
-            margin-bottom: -1px;
-
-            > .nav-link {
-                @include site-menu-tab;
-            }
-
-            > .nav-link.active,
-            > .nav-link.active:hover,
-            > .nav-link.active:focus {
-                @include site-menu-tab-on;
-            }
-        }
     }
 
     .rs-toolbar {
@@ -511,19 +360,9 @@
         }
     }
 
-    .ui-select-container.rs-picker {
-        flex: 1 1 220px;
-        max-width: 360px;
-        margin-bottom: 0;
-    }
-
     .rs-table {
         font-size: 13px;
         margin-bottom: 8px;
-
-        > tbody > tr.rs-pending > td {
-            background: #fffaf0;
-        }
 
         > tbody > tr.table-info > td {
             background: rgba($brand-primary, 0.1);
@@ -571,19 +410,6 @@
 }
 
 .crq-form {
-    // Rows as flex rows: a field that grows a "was ..." line makes its row
-    // taller instead of snagging the floats around it
-    .row {
-        display: flex;
-        align-items: stretch;
-
-        @media #{$phone} {
-            > * {
-                width: auto;
-            }
-        }
-    }
-
     .crq-time {
         input {
             width: 64px;
@@ -809,30 +635,12 @@
 // (ng/pages/results/forms/shown-above.ts), in the correction request's box
 .rsb-reference {
     .rsb-reference-line {
-        margin-bottom: 4px;
-
-        .fa {
-            color: $brand-primary;
-            margin-right: 3px;
-        }
+        margin-bottom: 4px
     }
 
     .rsb-not-roster {
         color: $brand-danger;
         font-weight: 600;
-    }
-
-    .rsb-link {
-        margin-left: 6px;
-        word-break: break-all;
-    }
-
-    // Not the modal's small-caps field labels: a sentence and a link
-    .crq-keep-open {
-        text-transform: none;
-        letter-spacing: normal;
-        font-size: 13px;
-        color: #333;
     }
 }
 
@@ -863,12 +671,6 @@
         > .fa {
             color: #b06a12;
             margin-right: 4px;
-        }
-    }
-
-    .rsb-race {
-        &:first-of-type {
-            border-top: 0;
         }
     }
 }
@@ -927,18 +729,6 @@
 }
 
 .jumbotron.activity-log-page {
-    .member-card-header h3 .fa {
-        color: $brand-primary;
-        font-size: 0.85em;
-        margin-right: 4px;
-    }
-
-    .activity-log-filters {
-        input[type=date] {
-            width: 128px;
-        }
-    }
-
     .activity-log-pager {
         display: flex;
         justify-content: space-between;
@@ -953,18 +743,6 @@
 }
 
 .jumbotron.email-log-page {
-    .member-card-header h3 .fa {
-        color: $brand-primary;
-        font-size: 0.85em;
-        margin-right: 4px;
-    }
-
-    .email-log-filters {
-        input[type=date] {
-            width: 140px;
-        }
-    }
-
     .activity-log-pager {
         display: flex;
         justify-content: space-between;
@@ -978,161 +756,7 @@
     }
 }
 
-.email-log-modal {
-    .email-log-headers {
-        display: grid;
-        grid-template-columns: 90px 1fr;
-        gap: 4px 12px;
-        margin-bottom: 14px;
-
-        dt {
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: $brand-primary;
-            padding-top: 2px;
-        }
-
-        dd {
-            margin: 0;
-            color: #333;
-            overflow-wrap: anywhere;
-        }
-
-        .email-log-msgid {
-            color: #6b7f88;
-            font-size: 12px;
-        }
-    }
-
-    .email-log-redacted {
-        color: #5b707a;
-        font-size: 13px;
-    }
-
-    .email-log-loading {
-        color: #5b707a;
-        padding: 16px 0;
-    }
-
-    .email-log-body {
-        display: block;
-        width: 100%;
-        min-height: 120px;
-        border: 1px solid #d5e1e6;
-        border-radius: 8px;
-        background: #fff;
-    }
-
-    .email-log-text {
-        padding: 12px 14px;
-        white-space: pre-wrap;
-        word-wrap: break-word;
-        font-family: inherit;
-        font-size: 14px;
-        color: #333;
-    }
-}
-
 .jumbotron.result-extractor-tool {
-    .rx-card {
-        .member-card-header h3 .fa {
-            color: $brand-primary;
-            font-size: 0.85em;
-            margin-right: 4px;
-        }
-    }
-
-    .rx-parkrun-total {
-        margin-left: auto;
-    }
-
-    .rx-parkrun-bar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 10px;
-
-        > label {
-            margin: 0;
-            font-weight: 600;
-            color: $brand-primary-dark;
-        }
-
-        .rx-parkrun-date {
-            width: 230px;
-        }
-    }
-
-    .rx-parkrun-table {
-        margin-bottom: 0;
-        background: #fff;
-
-        > tbody > tr > td {
-            vertical-align: middle;
-            padding: 6px 10px;
-        }
-
-        .rx-parkrun-name {
-            width: 34%;
-
-            small {
-                display: block;
-            }
-        }
-
-        .rx-parkrun-names {
-            display: block;
-            margin-top: 2px;
-            color: #333;
-        }
-
-        .rx-parkrun-requests {
-            display: block;
-            margin-top: 2px;
-        }
-
-        // How the page came: a small tag after the request count
-        .rx-parkrun-via {
-            display: inline-block;
-            margin-left: 6px;
-            padding: 0 6px;
-            border: 1px solid $gray-lighter;
-            border-radius: 8px;
-            font-size: 11px;
-            line-height: 16px;
-
-            &.is-direct {
-                border-color: $brand-warning;
-                color: color.adjust($brand-warning, $lightness: -20%);
-            }
-        }
-
-        .rx-parkrun-actions {
-            text-align: right;
-            white-space: nowrap;
-
-            .mcrrc-btn + .mcrrc-btn {
-                margin-left: 4px;
-            }
-        }
-
-        // The one opened in the extractor below
-        > tbody > tr.rx-parkrun-open > td {
-            background: $brand-primary-very-light;
-        }
-    }
-
-    .rx-field {
-        > label:not(.rx-check) {
-            display: block;
-            margin-bottom: 6px;
-            @include site-label;
-        }
-    }
-
     .form-control {
         border-radius: 8px;
     }
@@ -1174,63 +798,11 @@
         }
     }
 
-    .rx-suggest-label {
-        .fa {
-            color: #e0a800;
-        }
-    }
-
-    .mcrrc-btn.rx-suggest-btn {
-        &.is-on span {
-            color: inherit;
-            opacity: 0.85;
-        }
-    }
-
     .rx-hint {
         display: inline-block;
         margin-top: 6px;
         color: #6b7f88;
         font-size: 12px;
-    }
-
-    .rx-static {
-        .rx-hint {
-            margin-top: 0;
-            font-weight: 400;
-        }
-    }
-
-    .rx-result-sets {
-        p {
-            flex-basis: 100%;
-            margin: 0;
-        }
-
-        .mcrrc-btn {
-            white-space: normal;
-            text-align: left;
-        }
-    }
-
-    .rx-actions {
-        .rx-hint {
-            margin-top: 0;
-        }
-    }
-
-    .rx-check {
-        input {
-            margin: 0;
-        }
-
-        // Why it is ticked, on the same line (no margin, unlike .rx-hint)
-        .rx-check-note {
-            margin: 0;
-            font-size: 12px;
-            font-weight: normal;
-            color: #6b7f88;
-        }
     }
 
     .ui-select-container.rx-select {
@@ -1250,200 +822,20 @@
         border-radius: 8px;
         margin: 4px 0 14px;
     }
-
-    .rx-map-table {
-        > thead > tr > th,
-        > tbody > tr > td {
-            text-align: center;
-            vertical-align: middle;
-            border-top: 0;
-            border-left: 1px solid #edf1f3;
-
-            &:first-child {
-                border-left: 0;
-            }
-        }
-
-        > thead > tr > th {
-            background: $brand-primary-very-light;
-            border-bottom: 0;
-            padding: 8px;
-        }
-
-        > tbody > tr > td {
-            border-top: 1px solid #edf1f3;
-            padding: 7px 10px;
-            color: #333;
-            font-size: 13px;
-        }
-
-        > tbody > tr:hover {
-            background: $brand-primary-very-light;
-        }
-    }
-
-    .rx-results-table {
-        > tbody > tr.rx-unselected > td {
-            color: #9aa9b0;
-        }
-    }
-
-    .rx-footer {
-        .saving-indicator {
-            background: $brand-primary-very-light;
-            border-color: rgba($brand-primary, 0.25);
-            border-radius: 8px;
-
-            i {
-                color: $brand-primary;
-            }
-
-            .saving-text {
-                color: $brand-primary-dark;
-            }
-        }
-    }
-}
-
-.jumbotron.users-page {
-    .member-card-header h3 .fa {
-        color: $brand-primary;
-        font-size: 0.85em;
-        margin-right: 4px;
-    }
 }
 
 .jumbotron.hosted-pages-page {
     .hosted-pages {
-        text-align: left;
-
         // the page sits in a .jumbotron, which enlarges every <p>
         p,
         .form-text {
             font-size: 13px;
             margin-bottom: 6px;
         }
-
-        .member-card-header h3 .fa {
-            color: $brand-primary;
-            font-size: 0.85em;
-            margin-right: 4px;
-        }
-    }
-
-    .hp-editor {
-        .form-control,
-        .input-group-text {
-            border-radius: 8px;
-        }
-
-        .input-group {
-            .input-group-text {
-                border-radius: 8px 0 0 8px;
-                color: #5b707a;
-                background: #fff;
-            }
-
-            .form-control {
-                border-radius: 0 8px 8px 0;
-            }
-        }
-    }
-
-    .hp-editor-title {
-        margin: 0 0 14px;
-        padding-bottom: 8px;
-        border-bottom: 1px solid rgba($brand-primary, 0.2);
-        color: $brand-primary-dark;
-        font-size: 16px;
-        font-weight: 600;
-    }
-
-    .hp-field {
-        margin-bottom: 14px;
-
-        > label {
-            display: block;
-            margin-bottom: 6px;
-            @include site-label;
-        }
-    }
-
-    .hp-optional {
-        color: #6b7f88;
-        font-weight: 400;
-        letter-spacing: 0;
-        text-transform: none;
-    }
-
-    .hp-btn-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px;
-    }
-
-    .hp-checks {
-        margin-bottom: 12px;
-    }
-
-    .hp-check {
-        display: flex;
-        align-items: baseline;
-        gap: 8px;
-        margin: 0 0 6px;
-        font-weight: 400;
-        font-size: 13px;
-        color: #333;
-        cursor: pointer;
-
-        strong {
-            color: $brand-primary-dark;
-        }
-
-        input {
-            margin: 0;
-        }
-    }
-
-    .hp-trusted-warning {
-        font-size: 13px;
-        border-radius: 8px;
     }
 }
 
 .jumbotron.banners-page {
-    .crf-chip[disabled] {
-        opacity: 0.5;
-        cursor: default;
-    }
-
-    .banner-search-field {
-        input {
-            padding-left: 30px;
-            padding-right: 30px;
-            border-radius: 8px;
-
-            // our own clear button, the same in every browser
-            &::-webkit-search-cancel-button {
-                -webkit-appearance: none;
-            }
-        }
-    }
-
-    .banner-missing-name {
-        &.is-disabled-only {
-            background: #fff8e1;
-            color: #8a6100;
-        }
-    }
-
-    .banner-card-body {
-        input[type="text"] + input[type="text"],
-        .banner-color-row {
-            margin-top: 4px;
-        }
-    }
-
     .ui-select-container.banner-members-select {
         .select2-choices {
             border-color: #ccc;
@@ -1451,41 +843,9 @@
             background-image: none;
         }
     }
-
-    .banner-color-row {
-        input[type="color"] {
-            flex-shrink: 0;
-            width: 28px;
-            height: 24px;
-            padding: 1px;
-            border: 1px solid #c8dbe4;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        input[type="text"] {
-            flex: 1;
-        }
-    }
-}
-
-.jumbotron.volunteer-jobs-page {
-    .member-card-header h3 .fa {
-        color: $brand-primary;
-        font-size: 0.85em;
-        margin-right: 4px;
-    }
 }
 
 .jumbotron.report-tool {
-    .report-card .member-card-header {
-        h3 .fa {
-            color: $brand-primary;
-            font-size: 0.85em;
-            margin-right: 4px;
-        }
-    }
-
     .form-control {
         border-radius: 8px;
     }
@@ -1513,43 +873,6 @@
     }
 }
 
-.banner-editor-modal {
-    .bed-pick {
-        input[type=file] {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            cursor: pointer;
-        }
-    }
-
-    .bed-preview {
-        img {
-            display: block;
-            width: 100%;
-            max-width: 1100px;
-            margin-top: 6px;
-            border: 1px solid #d5e1e6;
-            background: #fff;
-        }
-    }
-}
-
-// The stage: the photo, dimmed outside the banner's window
-app-banner-stage {
-    display: block;
-}
-
-// The window is a container, like the site's banner: the badge inside is
-// the site's own (.banner-title-styles), sized in its units
-.bstage-window {
-    position: absolute;
-    overflow: hidden;
-    pointer-events: none;
-    container-type: inline-size;
-    @include banner-title-styles;
-}
-
 // ---------- Comp race forms and team applications lists ----------
 // The action chips go under the
 // name instead of crushing it
@@ -1566,21 +889,6 @@ app-banner-stage {
             flex-wrap: wrap;
             justify-content: flex-start;
             margin: 8px 0 0;
-        }
-    }
-}
-
-// =====================================================================
-// Admin and captain pages on phones
-// =====================================================================
-// Same pattern as the public pages: tables as cards (pc-table), headers and
-// filter rows that wrap. Desktop is untouched.
-@media #{$phone} {
-    .jumbotron.users-page .users-table.pc-table > tbody > tr:not(:has(> .member-table-empty)) {
-        > .u-status .site-tag {
-            .fa {
-                font-size: 11px;
-            }
         }
     }
 }
@@ -1630,38 +938,6 @@ app-banner-stage {
             align-self: end;
             height: 38px;
         }
-
-        label.site-filters-check {
-            input[type=checkbox] {
-                width: 20px !important;
-                height: 20px;
-            }
-        }
-    }
-
-    .jumbotron.activity-log-page .member-card-header {
-        .mcrrc-btn {
-            white-space: nowrap;
-        }
-    }
-
-    .email-log-modal .email-log-headers {
-        grid-template-columns: 70px 1fr;
-    }
-
-    .activity-log-table.pc-table {
-        .pc-actions .fa {
-            padding: 6px;
-            font-size: 16px;
-        }
-    }
-}
-
-// ---------- Hosted pages ----------
-@media #{$phone} {
-    .hp-table.pc-table .hp-updated > div {
-        display: inline;
-        margin-left: 4px;
     }
 }
 

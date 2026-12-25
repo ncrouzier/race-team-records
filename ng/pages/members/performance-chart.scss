@@ -1,5 +1,9 @@
 @use 'tokens' as *;
 
+input {
+    margin: 0;
+}
+
 // Chart Directives
 .chart-container {
     position: relative;
@@ -50,7 +54,7 @@
 .best-time-chart-check {
     display: flex;
     align-items: center;
-    gap: 6px
+    gap: 6px;
 }
 
 .best-time-chart-mode {

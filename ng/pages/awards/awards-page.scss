@@ -1,5 +1,12 @@
 @use 'tokens' as *;
 
+.award-tile-badge {
+    img {
+        width: 17px;
+        height: 17px;
+    }
+}
+
 // Awards page: one card per year, a tile per award
 .jumbotron.racing-stats-page.awards-stats-page {
     .awards-content {
@@ -72,7 +79,7 @@
         height: 26px;
         border: 2px solid #fff;
         border-radius: 50%;
-        background: $brand-primary-dark
+        background: $brand-primary-dark;
     }
 
     .award-tile-text {

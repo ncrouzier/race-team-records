@@ -1,170 +1,195 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
-.temp-adjustment-tool {
-  table {
-    border-collapse: separate;
-    border-spacing: 0;
-    border: 5px solid #dee2e6;
-
+table {
     td {
-      &:first-child {
-        border-left: none;
-      }
-
-      &:hover {
-        cursor: pointer;
-      }
-
-      &:not(.highlight-cell):not(.highlight-row):not(.highlight-col):not([class*="adj-"]) {
-        background-color: white !important;
-      }
+        border: none !important;
     }
+}
 
-    tr td:last-child {
-      border-right: none;
-    }
-  }
-
-  .highlight-cell {
-    font-weight: bold;
-    font-size: 14px;
-    box-shadow: inset 0 0 0 2px $highlight-blue;
-    position: relative;
-    z-index: 1;
-  }
-
-  .highlight-row {
-    td, th {
-      border-top: 1px solid $blue-light !important;
-      border-bottom: 1px solid $blue-light !important;
-    }
-  }
-
-  .highlight-col {
-    border-left: 1px solid $blue-light !important;
-    border-right: 1px solid $blue-light !important;
-  }
-
-  input.form-control {
-    margin-bottom: 8px;
-  }
-
-  .adj-impossible { background-color: white; }
-
-  .adj-safe { background-color: #d4edda; }
-
-  .adj-moderate { background-color: #fff3cd; }
-
-  .adj-high { background-color: #f8d7da; }
-
-  .adj-extreme {
-    background-color: #d6d8db;
-    color: $text-muted;
-  }
-
-  .temp-adjustment-input-panel {
+th {
+    border: none !important;
     background-color: $bg-light;
-    border-left: 4px solid $border-accent;
-    padding: 14px;
-    border-radius: 4px;
-    margin-bottom: 20px;
-
-    h2 {
-      margin-top: 0;
-      font-size: 26px;
-    }
-
-    label {
-      margin-top: 0;
-      font-size: 14px;
-    }
-  }
-
-  .temp-adjustment-explainer {
-    margin-top: 10px;
+    text-align: center;
     font-size: 16px;
-    background-color: $bg-light;
-    border-left: 4px solid $border-accent;
+    font-weight: 600;
+    vertical-align: middle;
     padding: 10px;
-    border-radius: 4px;
-  }
+    white-space: nowrap;
+}
 
-  .temp-adjustment-source-note {
-    margin-top: 20px;
-    font-size: 12px;
-    color: $text-muted;
-    text-align: left;
-  }
+.temp-adjustment-tool {
+    table {
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 5px solid #dee2e6;
 
-  // "Use my current conditions" — deliberately styled to sit in the same
-  // visual family as the map controls below it (white, hairline border,
-  // soft drop shadow) rather than as a generic Bootstrap button.
-  // Shares the mixin with the age grade page so the two stay identical.
-  .weather-locate-btn {
-    @include mcrrc-btn-look;
-  }
+        td {
+            &:first-child {
+                border-left: none;
+            }
 
-  .weather-locate-note {
-    margin-left: 10px;
-    font-size: 12px;
-    color: $text-muted;
-  }
+            &:hover {
+                cursor: pointer;
+            }
 
-  .weather-readout-hint {
-    display: block;
-    margin-bottom: 2px;
+            &:not(.highlight-cell):not(.highlight-row):not(.highlight-col):not([class*="adj-"]) {
+                background-color: white !important;
+            }
+        }
 
-    i {
-      color: $highlight-blue;
+        tr td:last-child {
+            border-right: none;
+        }
     }
-  }
 
-  // Current-conditions readout, shown after "Use my current conditions"
-  .weather-readout {
-    background-color: $bg-light;
-    border: 1px solid #dee2e6;
-    border-left: 4px solid $highlight-blue;
-    border-radius: 4px;
-    padding: 12px 14px;
-    text-align: left;
-  }
-
-  .weather-readout-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .weather-readout-conditions {
-    font-size: 16px;
-    line-height: 1.4;
-  }
-
-  .weather-readout-dismiss {
-    padding: 0 4px;
-    color: $text-muted;
-    line-height: 1;
-  }
-
-  .weather-readout-meta {
-    margin-top: 6px;
-    font-size: 12px;
-    line-height: 1.7;
-    color: #444;
-
-    i {
-      width: 14px;
-      color: $text-muted;
+    .highlight-cell {
+        font-weight: bold;
+        font-size: 14px;
+        box-shadow: inset 0 0 0 2px $highlight-blue;
+        position: relative;
+        z-index: 1;
     }
-  }
 
-  .weather-readout-source {
-    margin-top: 8px;
-    font-size: 11px;
-    color: $text-muted;
-  }
+    .highlight-row {
+        td, th {
+            border-top: 1px solid $blue-light !important;
+            border-bottom: 1px solid $blue-light !important;
+        }
+    }
+
+    .highlight-col {
+        border-left: 1px solid $blue-light !important;
+        border-right: 1px solid $blue-light !important;
+    }
+
+    input.form-control {
+        margin-bottom: 8px;
+    }
+
+    .adj-impossible {
+        background-color: white;
+    }
+
+    .adj-safe {
+        background-color: #d4edda;
+    }
+
+    .adj-moderate {
+        background-color: #fff3cd;
+    }
+
+    .adj-high {
+        background-color: #f8d7da;
+    }
+
+    .adj-extreme {
+        background-color: #d6d8db;
+        color: $text-muted;
+    }
+
+    .temp-adjustment-input-panel {
+        background-color: $bg-light;
+        border-left: 4px solid $border-accent;
+        padding: 14px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+
+        h2 {
+            margin-top: 0;
+            font-size: 26px;
+        }
+
+        label {
+            margin-top: 0;
+            font-size: 14px;
+        }
+    }
+
+    .temp-adjustment-explainer {
+        margin-top: 10px;
+        font-size: 16px;
+        background-color: $bg-light;
+        border-left: 4px solid $border-accent;
+        padding: 10px;
+        border-radius: 4px;
+    }
+
+    .temp-adjustment-source-note {
+        margin-top: 20px;
+        font-size: 12px;
+        color: $text-muted;
+        text-align: left;
+    }
+
+    // "Use my current conditions" — deliberately styled to sit in the same
+    // visual family as the map controls below it (white, hairline border,
+    // soft drop shadow) rather than as a generic Bootstrap button.
+    // Shares the mixin with the age grade page so the two stay identical.
+    .weather-locate-btn {
+        @include mcrrc-btn-look;
+    }
+
+    .weather-locate-note {
+        margin-left: 10px;
+        font-size: 12px;
+        color: $text-muted;
+    }
+
+    .weather-readout-hint {
+        display: block;
+        margin-bottom: 2px;
+
+        i {
+            color: $highlight-blue;
+        }
+    }
+
+    // Current-conditions readout, shown after "Use my current conditions"
+    .weather-readout {
+        background-color: $bg-light;
+        border: 1px solid #dee2e6;
+        border-left: 4px solid $highlight-blue;
+        border-radius: 4px;
+        padding: 12px 14px;
+        text-align: left;
+    }
+
+    .weather-readout-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .weather-readout-conditions {
+        font-size: 16px;
+        line-height: 1.4;
+    }
+
+    .weather-readout-dismiss {
+        padding: 0 4px;
+        color: $text-muted;
+        line-height: 1;
+    }
+
+    .weather-readout-meta {
+        margin-top: 6px;
+        font-size: 12px;
+        line-height: 1.7;
+        color: #444;
+
+        i {
+            width: 14px;
+            color: $text-muted;
+        }
+    }
+
+    .weather-readout-source {
+        margin-top: 8px;
+        font-size: 11px;
+        color: $text-muted;
+    }
 }
 
 .temp-adjustment-tool.jumbotron {
@@ -222,6 +247,17 @@
 // ---------- Pace adjustment tool ----------
 @media #{$phone} {
     .temp-adjustment-tool.jumbotron {
+        .table > thead > tr > th:first-child,
+        .table > tbody > tr > th:first-child,
+        .table > tr > th:first-child {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            width: auto !important;
+            background: #f4f7f9;
+            font-size: 12px;
+        }
+
         // Temperature, dew point and pace side by side, labels above
         .form-inline {
             display: grid;

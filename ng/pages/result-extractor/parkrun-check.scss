@@ -1,0 +1,83 @@
+@use 'sass:color';
+@use 'tokens' as *;
+
+.rx-parkrun-total {
+    margin-left: auto;
+}
+
+.rx-parkrun-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+
+    > label {
+        margin: 0;
+        font-weight: 600;
+        color: $brand-primary-dark;
+    }
+
+    .rx-parkrun-date {
+        width: 230px;
+    }
+}
+
+.rx-parkrun-table {
+    margin-bottom: 0;
+    background: #fff;
+
+    > tbody > tr > td {
+        vertical-align: middle;
+        padding: 6px 10px;
+    }
+
+    .rx-parkrun-name {
+        width: 34%;
+
+        small {
+            display: block;
+        }
+    }
+
+    .rx-parkrun-names {
+        display: block;
+        margin-top: 2px;
+        color: #333;
+    }
+
+    .rx-parkrun-requests {
+        display: block;
+        margin-top: 2px;
+    }
+
+    // How the page came: a small tag after the request count
+    .rx-parkrun-via {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 0 6px;
+        border: 1px solid $gray-lighter;
+        border-radius: 8px;
+        font-size: 11px;
+        line-height: 16px;
+
+        &.is-direct {
+            border-color: $brand-warning;
+            color: color.adjust($brand-warning, $lightness: -20%);
+        }
+    }
+
+    .rx-parkrun-actions {
+        text-align: right;
+        white-space: nowrap;
+
+        .mcrrc-btn + .mcrrc-btn {
+            margin-left: 4px;
+        }
+    }
+
+    // The one opened in the extractor below
+    > tbody > tr.rx-parkrun-open > td {
+        background: $brand-primary-very-light;
+    }
+}

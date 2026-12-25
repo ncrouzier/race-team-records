@@ -1,0 +1,8 @@
+// Leaflet needs a real height on its container or the map renders blank
+.weather-map-container {
+    height: 220px;
+    width: 100%;
+    margin-top: 10px;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+}

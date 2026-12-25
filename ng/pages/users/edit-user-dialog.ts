@@ -21,7 +21,8 @@ export interface AccountChanges {
     selector: 'app-edit-user-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MemberSelect, ReactiveFormsModule],
-    templateUrl: './edit-user-dialog.html'
+    templateUrl: './edit-user-dialog.html',
+    styleUrl: './edit-user-dialog.scss'
 })
 export class EditUserDialog implements DialogContent<AccountChanges>, OnInit {
     readonly account = input.required<Account>();

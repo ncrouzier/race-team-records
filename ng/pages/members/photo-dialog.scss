@@ -1,5 +1,41 @@
 @use 'tokens' as *;
 
+.photo-preview-box {
+    img {
+        max-width: 100%;
+        max-height: 320px;
+        border-radius: 6px;
+    }
+}
+
+.photo-preview-empty {
+    .fa {
+        font-size: 56px;
+    }
+}
+
+.photo-pick-btn {
+    input[type=file] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+}
+
+.photo-file-name {
+    .fa {
+        color: $brand-primary;
+    }
+}
+
+.photo-tip-card {
+    > strong .fa {
+        color: #e0a800;
+        margin-right: 2px;
+    }
+}
+
 // Photo modal specifics: the photo beside its controls, then the tips
 .photo-edit-modal {
     .photo-upload-grid {
@@ -31,7 +67,7 @@
         flex-direction: column;
         align-items: center;
         gap: 6px;
-        color: #8aa0aa
+        color: #8aa0aa;
     }
 
     .photo-preview-tag {

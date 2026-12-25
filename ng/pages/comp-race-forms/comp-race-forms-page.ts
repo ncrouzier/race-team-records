@@ -17,7 +17,8 @@ const COPIED_MS = 2000, PREVIEW_LENGTH = 50;
     selector: 'app-comp-race-forms-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, Tooltip],
-    templateUrl: './comp-race-forms-page.html'
+    templateUrl: './comp-race-forms-page.html',
+    styleUrl: './comp-race-forms-page.scss'
 })
 export class CompRaceFormsPage implements OnDestroy {
     private readonly api = inject(Api);

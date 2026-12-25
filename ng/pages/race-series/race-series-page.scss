@@ -1,6 +1,23 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
+.rs-tabs {
+    > li {
+        float: none;
+        margin-bottom: -1px;
+
+        > .nav-link {
+            @include site-menu-tab;
+        }
+
+        > .nav-link.active,
+        > .nav-link.active:hover,
+        > .nav-link.active:focus {
+            @include site-menu-tab-on;
+        }
+    }
+}
+
 .jumbotron.race-series-page .race-series {
     .rs-intro {
         padding-bottom: 0;

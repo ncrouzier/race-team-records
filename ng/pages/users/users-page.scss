@@ -1,5 +1,11 @@
 @use 'tokens' as *;
 
+.member-card-header h3 .fa {
+    color: $brand-primary;
+    font-size: 0.85em;
+    margin-right: 4px;
+}
+
 // Users (admin): card with underlined title, filter row, framed table
 .jumbotron.users-page {
     .users-header-actions {
@@ -50,6 +56,14 @@
 // were last active; the buttons on the right. The last login and the times
 // are left to a desktop.
 @media #{$phone} {
+    tr:not(:has(> .member-table-empty)) {
+        > .u-status .site-tag {
+            .fa {
+                font-size: 11px;
+            }
+        }
+    }
+
     .jumbotron.users-page .users-table.pc-table > tbody > tr:not(:has(> .member-table-empty)) {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
@@ -99,7 +113,7 @@
             overflow: hidden;
             white-space: nowrap;
             text-align: center;
-            font-size: 0
+            font-size: 0;
         }
 
         > .u-member {

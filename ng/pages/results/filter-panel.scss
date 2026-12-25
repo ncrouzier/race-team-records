@@ -1,24 +1,96 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// Advanced Filters: a white card with an underlined title
 .filter-panel {
+    background: white;
+    border: 0;
+    @include site-card-shell;
+    margin-bottom: 16px;
+
     .filter-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 0 16px;
+        padding: 14px 0 10px;
+        background: transparent;
+        color: $brand-primary-dark;
+        border-bottom: 2px solid $brand-primary;
+
+        .filter-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+            font-weight: 600;
+
+            i {
+                font-size: 16px;
+                color: $brand-primary;
+            }
+
+            .filter-count {
+                background: $brand-primary;
+                color: #fff;
+                padding: 2px 8px;
+                border-radius: 12px;
+                font-size: 11px;
+                font-weight: 500;
+                margin-left: 4px;
+                border: 1px solid $brand-primary;
+            }
+        }
+
         .filter-controls {
             display: flex;
-            gap: 8px
+            gap: 8px;
+
+            .btn {
+                @include mcrrc-btn-look;
+                padding: 5px 12px;
+
+                &:hover {
+                    transform: none;
+                }
+            }
         }
     }
 
+    .form-control {
+        border-radius: 8px;
+    }
+
     .filter-content {
+        padding: 14px 16px 16px;
+
+        .row {
+            @media (min-width: 768px) {
+                margin-bottom: 12px;
+            }
+
+            &:last-child {
+                margin-bottom: 0;
+            }
+        }
+
         .form-group {
             margin-bottom: 0;
         }
 
         .filter-label {
+            i {
+                color: #006687;
+                font-size: 14px;
+            }
+
             display: flex;
             align-items: center;
             gap: 6px;
             font-size: 12px;
             font-weight: 600;
             color: #333;
-            margin-bottom: 6px
+            margin-bottom: 6px;
         }
 
         // Date range styling
@@ -32,6 +104,22 @@
             gap: 4px;
 
             .date-input-group {
+                input {
+                    flex: 1 1 auto;
+                    min-width: 0;
+                    height: 32px;
+                    border-radius: 6px;
+                    border: 2px solid #e9ecef;
+                    padding: 4px 8px;
+                    font-size: 13px;
+                    transition: all 0.2s ease;
+
+                    &:focus {
+                        border-color: #006687;
+                        box-shadow: 0 0 0 3px rgba(0, 102, 135, 0.1);
+                    }
+                }
+
                 display: flex;
                 align-items: center;
                 gap: 6px;
@@ -74,6 +162,31 @@
                 opacity: 0;
                 transform: translateY(-5px);
             }
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    .filter-header {
+        padding: 15px 20px;
+
+        .filter-title {
+            font-size: 16px;
+        }
+
+        .filter-controls {
+            .btn {
+                padding: 4px 12px;
+                font-size: 12px;
+            }
+        }
+    }
+
+    .filter-content {
+        padding: 20px;
+
+        .row {
+            margin-bottom: 15px;
         }
     }
 }

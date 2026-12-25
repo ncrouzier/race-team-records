@@ -12,7 +12,8 @@ import { EmailFrame } from './email-frame';
     selector: 'app-email-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, EmailFrame, SiteLink],
-    templateUrl: './email-dialog.html'
+    templateUrl: './email-dialog.html',
+    styleUrl: './email-dialog.scss'
 })
 export class EmailDialog implements DialogContent<void>, OnInit {
     readonly summary = input.required<EmailSummary>();

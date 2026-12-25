@@ -1,0 +1,63 @@
+@use 'tokens' as *;
+
+.btn-group {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    border-bottom: 1px solid rgba($brand-primary, 0.25);
+    margin: 0 15px;
+
+    > .btn {
+        + .btn {
+            margin-left: 0;
+        }
+
+        .fa {
+            margin-right: 3px;
+        }
+
+        &:hover,
+        &:focus {
+            background: transparent;
+            color: $brand-primary-dark;
+            border-bottom-color: rgba($brand-primary, 0.35);
+        }
+
+        &.active,
+        &.active:hover {
+            background: transparent;
+            color: $brand-primary-dark;
+            border-bottom-color: $brand-primary;
+        }
+    }
+}
+
+.btn {
+    margin-right: 5px !important;
+}
+
+@media #{$phone} {
+    .btn-group {
+        margin: 0;
+        gap: 0;
+
+        > .btn {
+            flex: 1 1 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            min-width: 0;
+            padding: 8px 2px 7px;
+            margin: 0 0 -1px !important;
+            font-size: 11.5px;
+            line-height: 1.15;
+            white-space: normal;
+
+            .fa {
+                margin: 0;
+                font-size: 15px;
+            }
+        }
+    }
+}

@@ -2,14 +2,42 @@
 @use 'tokens' as *;
 
 .members-header {
+    background: linear-gradient(135deg, $brand-primary 0%, color.adjust($brand-primary, $lightness: -10%) 100%);
+    color: white;
+    padding: 25px 30px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
     h2 {
+        i {
+            margin-right: 10px;
+        }
+
         margin: 0 0 8px 0;
         font-weight: 600;
-        font-size: 24px
+        font-size: 24px;
+    }
+
+    p {
+        margin-top: 0;
+        margin-right: 0;
+        margin-left: 0;
+        opacity: 0.95;
+        font-size: 14px;
     }
 
     .stats-summary {
         .stat-item {
+            text-align: center;
+            padding: 15px;
+
+            .stat-label {
+                display: block;
+                text-transform: uppercase;
+                margin-top: 5px;
+            }
+
             .stat-number {
                 display: block;
                 font-size: 28px;
@@ -19,16 +47,33 @@
         }
     }
 
+    // All / Current / Past: same square buttons as Team Best Times
     .member-status-toggle {
         display: flex;
-        gap: 8px;
+        gap: 4px;
         justify-content: flex-end;
         margin-bottom: 12px;
 
         .status-toggle-option {
+            cursor: pointer;
+
+            &:hover {
+                background: rgba(255, 255, 255, 0.18);
+            }
+
+            &:has(input:checked) {
+                background: $brand-primary;
+                border-color: $brand-primary;
+                color: #fff;
+            }
+
             input[type="radio"] {
-                margin: 0;
-                cursor: pointer;
+                display: none;
+            }
+
+            input[type="radio"]:checked ~ span {
+                color: inherit;
+                font-weight: 600;
             }
         }
     }
@@ -38,11 +83,31 @@
     margin-bottom: 25px;
 
     .card {
+        border: none;
+
+        .card-header {
+            h4 {
+                margin: 0;
+
+                i {
+                    margin-right: 8px;
+                    color: $brand-primary;
+                }
+            }
+        }
+
         .card-body {
             padding: 20px;
 
             .birthdays-list {
                 .birthday-item {
+                    i {
+                        color: #ff6b6b;
+                        font-size: 16px;
+                        width: 20px;
+                        text-align: center;
+                    }
+
                     display: flex;
                     align-items: center;
                     gap: 12px;
@@ -54,6 +119,11 @@
                     }
 
                     .member-link {
+                        color: $brand-primary;
+                        text-decoration: none;
+                        font-weight: 600;
+                        transition: color 0.2s ease;
+
                         &:hover {
                             color: color.adjust($brand-primary, $lightness: -15%);
                             text-decoration: underline;
@@ -66,6 +136,19 @@
                         margin-left: auto;
                     }
                 }
+
+                .no-birthdays {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    padding: 20px;
+                    color: $gray;
+                    font-style: italic;
+
+                    i {
+                        color: $brand-primary;
+                    }
+                }
             }
         }
     }
@@ -75,7 +158,18 @@
     margin-bottom: 25px;
 
     .card {
+        border: none;
+
         .card-header {
+            h4 {
+                margin: 0;
+
+                i {
+                    margin-right: 8px;
+                    color: $brand-primary;
+                }
+            }
+
             .age-bucket-selector {
                 label {
                     color: $gray-dark;
@@ -100,8 +194,106 @@
 }
 
 .members-table-container {
+    .card {
+        border: none;
+
+        .card-header {
+            h4 {
+                margin: 0;
+
+                i {
+                    margin-right: 8px;
+                    color: $brand-primary;
+                }
+            }
+        }
+    }
+
     .members-table {
+        margin: 0;
+        border: none;
+        table-layout: fixed;
+
+        .table-header {
+            border-bottom: 2px solid #dee2e6;
+
+            th {
+                border-right: none;
+                border-left: none;
+                padding: 10px 8px;
+                font-weight: 600;
+                text-transform: uppercase;
+                vertical-align: middle;
+                word-wrap: break-word;
+                overflow: hidden;
+
+                &.rank-column {
+                    text-align: center;
+
+                    @media (min-width: 768px) {
+                        width: 35px !important;
+                        max-width: 35px !important;
+                        min-width: 35px !important;
+                    }
+                }
+
+                &.member-column {
+                    @media (min-width: 768px) {
+                        width: 30% !important;
+                        max-width: 30% !important;
+                    }
+                }
+
+                &.age-column {
+                    text-align: center;
+
+                    @media (min-width: 768px) {
+                        width: 15% !important;
+                        max-width: 15% !important;
+                    }
+                }
+
+                &.dob-column {
+                    text-align: center;
+
+                    @media (min-width: 768px) {
+                        width: 20% !important;
+                        max-width: 20% !important;
+                    }
+                }
+
+                &.days-column {
+                    text-align: center;
+
+                    @media (min-width: 768px) {
+                        width: 20% !important;
+                        max-width: 20% !important;
+                    }
+                }
+            }
+        }
+
         .member-row {
+            &:hover {
+                background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%);
+                transform: translateX(2px);
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            }
+
+            &.past-member-row {
+                background: rgba(220, 53, 69, 0.05);
+                opacity: 0.7;
+
+                &:hover {
+                    background: rgba(220, 53, 69, 0.1);
+                    opacity: 0.9;
+                }
+            }
+
+            &.active-member-row {
+                background: white;
+            }
+
             border-bottom: 1px solid #f1f3f4;
             transition: all 0.2s ease;
 
@@ -110,6 +302,14 @@
             }
 
             td {
+                border-right: none;
+                border-bottom: none;
+                border-left: none;
+                padding: 8px 8px;
+                vertical-align: middle;
+                word-wrap: break-word;
+                overflow: hidden;
+
                 &.rank-cell {
                     width: 35px !important;
                     max-width: 35px !important;
@@ -131,7 +331,31 @@
                 }
 
                 &.member-cell {
+                    @media (min-width: 768px) {
+                        width: 30% !important;
+                        max-width: 30% !important;
+                    }
+
                     .member-link {
+                        color: $gray-dark;
+                        text-decoration: none;
+                        font-weight: 500;
+                        transition: color 0.2s ease;
+                        font-size: 14px;
+                        text-overflow: ellipsis;
+                        display: block;
+
+                        @media (min-width: 768px) {
+                            white-space: nowrap;
+                            overflow: hidden;
+                        }
+
+                        i {
+                            margin-right: 6px;
+                            color: $brand-primary;
+                            font-size: 13px;
+                        }
+
                         &:hover {
                             color: $brand-primary;
                             text-decoration: none;
@@ -144,6 +368,13 @@
                 }
 
                 &.age-cell {
+                    text-align: center;
+
+                    @media (min-width: 768px) {
+                        width: 15% !important;
+                        max-width: 15% !important;
+                    }
+
                     .age-value {
                         font-weight: 500;
                         color: $gray-dark;
@@ -152,6 +383,13 @@
                 }
 
                 &.dob-cell {
+                    text-align: center;
+
+                    @media (min-width: 768px) {
+                        width: 20% !important;
+                        max-width: 20% !important;
+                    }
+
                     .dob-value {
                         font-weight: 500;
                         color: $gray-dark;
@@ -161,6 +399,13 @@
                 }
 
                 &.days-cell {
+                    text-align: center;
+
+                    @media (min-width: 768px) {
+                        width: 20% !important;
+                        max-width: 20% !important;
+                    }
+
                     .days-value {
                         font-weight: 500;
                         color: $gray-dark;
@@ -175,6 +420,9 @@
 // Responsive adjustments for members page
 @media (max-width: $screen-sm-max) {
     .members-header {
+        padding: 20px;
+        text-align: center;
+
         .member-status-toggle {
             justify-content: center;
             margin-top: 15px;
@@ -207,7 +455,7 @@
         .members-table {
             .table-header th {
                 padding: 8px 6px;
-                font-size: 11px
+                font-size: 11px;
             }
 
             .member-row td {

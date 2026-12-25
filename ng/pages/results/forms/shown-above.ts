@@ -33,7 +33,8 @@ export interface OpenSubmission { submission: ResultSubmission; race: SameDayRac
                 <span class="text-muted">(after saving; for a request that needs another edit)</span>
             </label>
         </div>
-    `
+    `,
+    styleUrl: './shown-above.scss'
 })
 export class RequestAbove {
     readonly request = input.required<OpenRequest>();
@@ -69,7 +70,8 @@ export class RequestAbove {
                 </label>
             }
         </div>
-    `
+    `,
+    styleUrl: './shown-above-submission-above.scss'
 })
 export class SubmissionAbove {
     readonly from = input.required<OpenSubmission>();

@@ -55,7 +55,8 @@ import { Listed, NOBODY, Runner, named } from './submit';
             }
             @if (error()) {<div class="srf-field-error">{{ error() }}</div>}
         </div>
-    `
+    `,
+    styleUrl: './runner-picker.scss'
 })
 export class RunnerPicker {
     readonly runner = model.required<Runner>();

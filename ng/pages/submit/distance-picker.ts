@@ -44,7 +44,8 @@ import { Distance, OTHER, distanceRows, isOption } from './submit';
                 </div>
             }
         </div>
-    `
+    `,
+    styleUrl: './distance-picker.scss'
 })
 export class DistancePicker {
     readonly chosen = model.required<string>();

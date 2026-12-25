@@ -1,0 +1,62 @@
+@use 'tokens' as *;
+
+.email-log-headers {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 4px 12px;
+    margin-bottom: 14px;
+
+    dt {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: $brand-primary;
+        padding-top: 2px;
+    }
+
+    dd {
+        margin: 0;
+        color: #333;
+        overflow-wrap: anywhere;
+    }
+
+    .email-log-msgid {
+        color: #6b7f88;
+        font-size: 12px;
+    }
+}
+
+.email-log-redacted {
+    color: #5b707a;
+    font-size: 13px;
+}
+
+.email-log-loading {
+    color: #5b707a;
+    padding: 16px 0;
+}
+
+.email-log-body {
+    display: block;
+    width: 100%;
+    min-height: 120px;
+    border: 1px solid #d5e1e6;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.email-log-text {
+    padding: 12px 14px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-family: inherit;
+    font-size: 14px;
+    color: #333;
+}
+
+@media #{$phone} {
+    .email-log-headers {
+        grid-template-columns: 70px 1fr;
+    }
+}

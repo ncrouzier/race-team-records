@@ -1,5 +1,21 @@
 @use 'tokens' as *;
 
+.member-results-filters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0 12px;
+
+    .ui-select-container {
+        min-width: 280px;
+    }
+}
+
+input {
+    padding-right: 24px;
+    /* space for the X button */
+}
+
 .site-admin-actions-end {
     justify-content: flex-end;
 }
@@ -40,10 +56,18 @@
 
 // ---------- A member's pages: header and tabs ----------
 @media #{$phone} {
+    // The results' search and race type: one under the other
     .member-results-filters {
+        flex-wrap: wrap;
+
         .input-wrapper {
             flex: 1 1 100%;
         }
+    }
+
+    // A little smaller: name and time
+    .rr-name .resultEvent {
+        font-size: 15px;
     }
 
     // EVENT sorts by date: it stays in the sort strip

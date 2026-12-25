@@ -75,7 +75,8 @@ let ids = 0;
                 </li>
             </ul>
         </div>
-    `
+    `,
+    styleUrl: './search-select.scss'
 })
 export class SearchSelect<T> implements ControlValueAccessor, OnDestroy {
     readonly options = input.required<readonly T[]>();

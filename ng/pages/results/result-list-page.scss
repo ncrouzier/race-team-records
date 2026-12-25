@@ -1,6 +1,56 @@
 @use 'sass:color';
 @use 'tokens' as *;
 
+// The logged-in member's own results: the same amber as the race list's
+// my-result-row. A bar drawn inside, not a border, so columns stay put.
+.resultlistrow.ir-row.ir-mine {
+    background-color: #fff8e1;
+    box-shadow: inset 3px 0 0 #f0ad4e;
+}
+
+// The result the reader arrived from (?highlight=), in green so it
+// reads apart from the reader's own amber rows (and wins over them)
+.resultlistrow.ir-row.ir-highlight {
+    background-color: color.adjust($brand-success, $lightness: 42%);
+    box-shadow: inset 4px 0 0 $brand-success;
+}
+
+// Kept to the text's height, so admins see rows no taller than anyone
+.ir-row > span.ir-admin {
+    overflow: visible;
+    line-height: 1;
+
+    @media (min-width: 768px) {
+        text-align: right;
+    }
+
+    .btn {
+        padding: 0 6px;
+        font-size: 12px;
+        line-height: 16px;
+        border-color: transparent;
+        background: transparent;
+
+        &:hover,
+        &:focus {
+            border-color: $gray-lighter;
+            background: #fff;
+        }
+    }
+}
+
+.selected-item.selected-item-highlight {
+    a {
+        color: $gray-darker;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .fa-times {
+        color: $gray-darker;
+    }
+}
+
 .individual-results {
     .ir-age {
         color: $gray;
@@ -62,12 +112,20 @@
     .selected-item.selected-item-highlight {
         background: color.adjust($brand-success, $lightness: 42%);
         color: $gray-darker;
-        box-shadow: inset 0 0 0 1px $brand-success
+        box-shadow: inset 0 0 0 1px $brand-success;
     }
 }
 
 // ---------- Individual Results ----------
 @media #{$phone} {
+    .ir-head {
+        > span.ir-h-count,
+        > span.ir-h-distance,
+        > span:empty {
+            display: none;
+        }
+    }
+
     .individual-results {
         .resultlistrow.ir-row {
             .ir-name {

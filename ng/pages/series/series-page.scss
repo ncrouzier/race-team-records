@@ -1,10 +1,23 @@
 @use 'sass:color';
 @use 'tokens' as *;
 
+// A member's own history, opened under their row
+.sd-history > td {
+    background: $brand-primary-very-light;
+}
+
+@media #{$phone} {
+    .rd-figure {
+        &:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+        }
+    }
+}
+
 .series-page {
     .sd-best-table {
         margin-bottom: 0;
-        font-size: 13px
+        font-size: 13px;
     }
 
     .sd-team-names {
@@ -141,5 +154,4 @@
     .sd-nowrap {
         white-space: nowrap;
     }
-
 }

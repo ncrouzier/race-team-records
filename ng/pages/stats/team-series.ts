@@ -187,7 +187,8 @@ export class Courses extends SeriesPanel {
                 }
             </div>
         </div>
-    `
+    `,
+    styleUrl: './team-series-best-times.scss'
 })
 export class BestTimes extends SeriesPanel {
     protected readonly sexes: { sex: Sex; name: string }[] = [{ sex: 'all', name: 'All' }, { sex: 'men', name: 'Men' }, { sex: 'women', name: 'Women' }];

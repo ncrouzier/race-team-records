@@ -1,14 +1,43 @@
+@use 'sass:color';
 @use 'tokens' as *;
 
 .participation-header {
+    background: linear-gradient(135deg, $brand-primary 0%, color.adjust($brand-primary, $lightness: -10%) 100%);
+    color: white;
+    padding: 25px 30px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
     h2 {
+        i {
+            margin-right: 10px;
+        }
+
         margin: 0 0 8px 0;
         font-weight: 600;
-        font-size: 24px
+        font-size: 24px;
+    }
+
+    p {
+        margin-top: 0;
+        margin-right: 0;
+        margin-left: 0;
+        opacity: 0.95;
+        font-size: 14px;
     }
 
     .stats-summary {
         .stat-item {
+            text-align: center;
+            padding: 15px;
+
+            .stat-label {
+                display: block;
+                text-transform: uppercase;
+                margin-top: 5px;
+            }
+
             .stat-number {
                 display: block;
                 font-size: 28px;
@@ -23,6 +52,19 @@
     margin-bottom: 25px;
 
     .card {
+        border: none;
+
+        .card-header {
+            h4 {
+                margin: 0;
+
+                i {
+                    margin-right: 8px;
+                    color: $brand-primary;
+                }
+            }
+        }
+
         .card-body {
             padding: 20px;
 
@@ -36,9 +78,14 @@
                 padding: 10px 0;
 
                 .text-muted {
+                    i {
+                        margin-right: 5px;
+                        color: $brand-primary;
+                    }
+
                     font-size: 13px;
                     color: #495057;
-                    font-weight: 500
+                    font-weight: 500;
                 }
             }
         }
@@ -46,8 +93,92 @@
 }
 
 .participation-table-container {
+    .card {
+        border: none;
+
+        .card-header {
+            h4 {
+                margin: 0;
+
+                i {
+                    margin-right: 8px;
+                    color: $brand-primary;
+                }
+            }
+        }
+    }
+
     .participation-table {
+        margin: 0;
+        border: none;
+        table-layout: fixed;
+        // Force fixed table layout
+        .table-header {
+            border-bottom: 2px solid #dee2e6;
+
+            th {
+                border-right: none;
+                border-left: none;
+                padding: 10px 8px;
+                font-weight: 600;
+                text-transform: uppercase;
+                vertical-align: middle;
+                word-wrap: break-word;
+                overflow: hidden;
+
+                &.rank-column {
+                    text-align: center;
+
+                    @media (min-width: 768px) {
+                        width: 35px !important;
+                        max-width: 35px !important;
+                        min-width: 35px !important;
+                    }
+                }
+
+                &.member-column {
+                    @media (min-width: 768px) {
+                        width: 40% !important;
+                        max-width: 40% !important;
+                    }
+                }
+
+                &.age-column {
+                    text-align: center;
+
+                    @media (min-width: 768px) {
+                        width: 15% !important;
+                        max-width: 15% !important;
+                    }
+                }
+
+                &.races-column {
+                    text-align: center;
+
+                    @media (min-width: 768px) {
+                        width: 15% !important;
+                        max-width: 15% !important;
+                    }
+                }
+
+                &.agegrade-column {
+                    text-align: center;
+
+                    @media (min-width: 768px) {
+                        width: 20% !important;
+                        max-width: 20% !important;
+                    }
+                }
+            }
+        }
+
         .member-row {
+            &:hover {
+                background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%);
+                transform: translateX(2px);
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            }
+
             border-bottom: 1px solid #f1f3f4;
             transition: all 0.2s ease;
 
@@ -56,13 +187,28 @@
             }
 
             &.past-member-row {
+                background: rgba(220, 53, 69, 0.05);
+                opacity: 0.7;
+
                 &:hover {
                     background: rgba(220, 53, 69, 0.1);
                     opacity: 0.9;
                 }
             }
 
+            &.active-member-row {
+                background: white;
+            }
+
             td {
+                border-right: none;
+                border-bottom: none;
+                border-left: none;
+                padding: 8px 8px;
+                vertical-align: middle;
+                word-wrap: break-word;
+                overflow: hidden;
+
                 &.rank-cell {
                     width: 35px !important;
                     max-width: 35px !important;
@@ -84,7 +230,25 @@
                 }
 
                 &.member-cell {
+                    @media (min-width: 768px) {
+                        width: 40% !important;
+                        max-width: 40% !important;
+                    }
+
                     .member-link {
+                        color: $gray-dark;
+                        text-decoration: none;
+                        font-weight: 500;
+                        transition: color 0.2s ease;
+                        font-size: 14px;
+                        text-overflow: ellipsis;
+                        display: block;
+
+                        @media (min-width: 768px) {
+                            white-space: nowrap;
+                            overflow: hidden;
+                        }
+
                         &:hover {
                             color: $brand-primary;
                             text-decoration: none;
@@ -97,6 +261,13 @@
                 }
 
                 &.age-cell {
+                    text-align: center;
+
+                    @media (min-width: 768px) {
+                        width: 15% !important;
+                        max-width: 15% !important;
+                    }
+
                     .age-value {
                         font-weight: 500;
                         color: $gray-dark;
@@ -105,6 +276,13 @@
                 }
 
                 &.races-cell {
+                    text-align: center;
+
+                    @media (min-width: 768px) {
+                        width: 15% !important;
+                        max-width: 15% !important;
+                    }
+
                     .races-count {
                         font-weight: 600;
                         color: $brand-primary;
@@ -113,7 +291,19 @@
                 }
 
                 &.agegrade-cell {
+                    text-align: center;
+
+                    @media (min-width: 768px) {
+                        width: 20% !important;
+                        max-width: 20% !important;
+                    }
+
                     .agegrade-value {
+                        .emoji {
+                            margin-left: 4px;
+                            font-size: 12px;
+                        }
+
                         font-weight: 600;
                         color: $gray-dark;
                         cursor: pointer;
@@ -133,6 +323,9 @@
 // Responsive adjustments for participation page
 @media (max-width: $screen-sm-max) {
     .participation-header {
+        padding: 20px;
+        text-align: center;
+
         .stats-summary {
             margin-top: 15px;
         }
@@ -152,7 +345,7 @@
         .participation-table {
             .table-header th {
                 padding: 8px 6px;
-                font-size: 11px
+                font-size: 11px;
             }
 
             .member-row td {
@@ -166,6 +359,14 @@
                     font-size: 11px;
                 }
             }
+        }
+    }
+}
+
+@media #{$phone} {
+    .participation-table.pc-table {
+        &.participation-table .member-row > td.member-cell {
+            flex-basis: calc(100% - 120px);
         }
     }
 }

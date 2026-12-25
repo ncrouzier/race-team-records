@@ -1,6 +1,12 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
+.vs-jobs {
+    li {
+        padding: 2px 0;
+    }
+}
+
 // .jumbotron in the selector: the site's `.container .jumbotron` sets the
 // text to brand blue, and this has to out-rank it.
 .jumbotron.volunteer-stats-page {
@@ -134,7 +140,7 @@
         margin: 0;
         padding: 0 0 6px 18px;
         list-style: none;
-        font-size: 13px
+        font-size: 13px;
     }
 
     // A count drawn as a bar, with the number at the end

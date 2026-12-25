@@ -1,20 +1,50 @@
 @use 'tokens' as *;
 
+// The box's side padding, around the tabs only (the page has its own)
+.nav-tabs {
+    margin-left: 20px;
+    margin-right: 20px;
+}
+
+li {
+    > .nav-link {
+        &:hover,
+        &:focus {
+            background: transparent;
+            color: $brand-primary-dark;
+            border-bottom-color: rgba($brand-primary, 0.35);
+        }
+    }
+
+    > .nav-link.active,
+    > .nav-link.active:hover,
+    > .nav-link.active:focus {
+        border: 0;
+        border-bottom: 3px solid $brand-primary;
+        background: transparent;
+        color: $brand-primary-dark;
+    }
+}
+
 // ---------- The Stats pages' shared frame ----------
 // The top of a page's box (.container .jumbotron): its ground and padding,
 // around the tab row; the page's own box continues under it with no top
 // padding, so the two read as one, as when each page had its own tabs
 .stats-shell {
     background-color: #D3DFE4;
-    padding-top: 15px
+    padding-top: 15px;
 }
 
 @media #{$phone} {
+    .nav-tabs {
+        margin-left: 15px;
+        margin-right: 15px;
+    }
+
     .stats-shell {
         padding-top: 12px;
         // The page sliding sideways under a swipe stays inside; clip, unlike
         // hidden, leaves sticky things in the page working
-        overflow-x: hidden;
         overflow-x: clip;
         // Sideways is ours (ng/frame/stats-swipe.ts), not the browser's to take
         // over halfway

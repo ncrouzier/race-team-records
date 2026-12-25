@@ -12,7 +12,7 @@ import { NewFormDialog } from './new-form-dialog';
 const COPIED_MS = 2000, PREVIEW_LENGTH = 50;
 
 // Captains and admins: the forms where members ask for a race's free entries.
-// Members fill them at /form/... (views/compRaceForm.ejs).
+// Members fill them at /form/... (ng/forms/sign-up.ts).
 @Component({
     selector: 'app-comp-race-forms-page',
     changeDetection: ChangeDetectionStrategy.OnPush,

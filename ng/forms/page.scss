@@ -149,6 +149,40 @@ body.crf-has-banner .crf-footer a {
     font-style: italic;
 }
 
+// The application's header: the club's logo above the team's name. The image has
+// its real width and height, so the header does not jump while it loads.
+.taf-logo {
+    display: block;
+    width: 6.5rem;
+    height: auto;
+    margin: 0 auto 0.85rem;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.28));
+}
+
+.taf-join,
+.taf-brand {
+    // Follows the window's width, between a readable size and a computer's
+    font-size: clamp(1.25rem, 6vw, 1.85rem);
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    line-height: 1.15;
+    margin-bottom: 0.85rem;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.taf-brand {
+    color: #ff8300;
+}
+
+.taf-description {
+    margin: 0.8rem auto 0;
+    max-width: 560px;
+    opacity: 0.85;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
 // Body
 .crf-body {
     flex: 1;
@@ -258,5 +292,9 @@ body.crf-has-banner .crf-footer a {
 
     .crf-card {
         padding: 1.4rem 1.2rem;
+    }
+
+    .taf-logo {
+        width: 5rem;
     }
 }

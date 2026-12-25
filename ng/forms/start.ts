@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import { Distance, Rules } from './application-answers';
 
 // What the server says to a form in its page (views/partials/form-start.ejs)
 
@@ -11,6 +12,13 @@ export interface CompFormStart {
     racetype: string;
     // How far back the member's results are offered, in months
     months: number;
+}
+
+// An application to the team (views/applyForm.ejs)
+export interface ApplicationStart {
+    // Those with age grading tables, a mile or more, the shortest first
+    distances: Distance[];
+    rules: Rules;
 }
 
 export const START = new InjectionToken<unknown>('START');

@@ -1,0 +1,205 @@
+@if (sent()) {
+    <div class="crf-card crf-success">
+        <i class="fa fa-check-circle fa-3x"></i>
+        <h2>Application received</h2>
+        <p class="mb-0">
+            Thanks for applying! The team captains will review your application and get back to you by email at
+            <strong>{{ applicant().email }}</strong>.
+        </p>
+    </div>
+} @else {
+    <form class="crf-card taf-card" (submit)="$event.preventDefault(); send()" novalidate>
+        <!-- Club membership: a prerequisite, so it is asked before anything else -->
+        <div class="taf-section">
+            <h2 class="crf-section-title"><i class="fa fa-id-card-o"></i> MCRRC club membership <span class="text-danger">*</span></h2>
+            <p class="text-muted taf-section-hint">
+                The racing team is open to members of the Montgomery County Road Runners Club.
+                <strong>Club membership is required</strong> to join the team.
+            </p>
+            <div class="taf-choice-group" [class.is-invalid]="problems()['clubmember']">
+                <label class="taf-choice" [class.taf-choice-on]="applicant().isClubMember === true">
+                    <input type="radio" name="clubmember" [checked]="applicant().isClubMember === true" (change)="set({ isClubMember: true })">
+                    <i class="fa fa-check-circle"></i> Yes, I'm a current MCRRC member
+                </label>
+                <label class="taf-choice" [class.taf-choice-on]="applicant().isClubMember === false">
+                    <input type="radio" name="clubmember" [checked]="applicant().isClubMember === false" (change)="set({ isClubMember: false })">
+                    <i class="fa fa-times-circle"></i> No, not yet
+                </label>
+            </div>
+            @if (problems()['clubmember']; as problem) { <div class="taf-field-error">{{ problem }}</div> }
+            @if (applicant().isClubMember === false) {
+                <div class="taf-note taf-note-warn">
+                    <i class="fa fa-exclamation-triangle"></i>
+                    <div class="taf-note-text">
+                        Club membership is required to race for the team. You can still send this application,
+                        but you'll need to join the club before you can be added to the team — sign up at
+                        <a href="https://www.mcrrc.org" target="_blank" rel="noopener">mcrrc.org</a>.
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="taf-section">
+            <h2 class="crf-section-title"><i class="fa fa-user"></i> About you</h2>
+            <div class="row g-3 mt-1">
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold" for="firstname">First name <span class="text-danger">*</span></label>
+                    <input #firstname type="text" class="form-control" id="firstname" autocomplete="given-name" required
+                        [class.is-invalid]="problems()['firstname']" [value]="applicant().firstname" (input)="set({ firstname: firstname.value })">
+                    @if (problems()['firstname']; as problem) { <div class="taf-field-error">{{ problem }}</div> }
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold" for="lastname">Last name <span class="text-danger">*</span></label>
+                    <input #lastname type="text" class="form-control" id="lastname" autocomplete="family-name" required
+                        [class.is-invalid]="problems()['lastname']" [value]="applicant().lastname" (input)="set({ lastname: lastname.value })">
+                    @if (problems()['lastname']; as problem) { <div class="taf-field-error">{{ problem }}</div> }
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold" for="email">Email <span class="text-danger">*</span></label>
+                    <input #email type="email" class="form-control" id="email" placeholder="youremail@email.com" autocomplete="email" required
+                        [class.is-invalid]="problems()['email']" [value]="applicant().email" (input)="set({ email: email.value })">
+                    <div class="form-text">We'll use this to let you know about your application.</div>
+                    @if (problems()['email']; as problem) { <div class="taf-field-error">{{ problem }}</div> }
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold" for="sex">Gender <span class="text-danger">*</span></label>
+                    <select #sex class="form-select" id="sex" required [class.is-invalid]="problems()['sex']" (change)="set({ sex: sex.value }); gradeAll()">
+                        <option value="">Select…</option>
+                        <option value="female">Female</option>
+                        <option value="male">Male</option>
+                        <option value="other">Other</option>
+                    </select>
+                    @if (problems()['sex']; as problem) { <div class="taf-field-error">{{ problem }}</div> }
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold" for="dob">Date of birth <span class="text-danger">*</span></label>
+                    <input #dob type="date" class="form-control" id="dob" [max]="days.today" required
+                        [class.is-invalid]="problems()['dob']" [value]="applicant().dateofbirth" (input)="set({ dateofbirth: dob.value })" (change)="gradeAll()">
+                    @if (problems()['dob']; as problem) { <div class="taf-field-error">{{ problem }}</div> }
+                </div>
+            </div>
+            @if (applicant().sex === 'other') {
+                <div class="taf-note mt-3">
+                    <i class="fa fa-info-circle"></i>
+                    <div class="taf-note-text">
+                        Age grading tables only cover male and female standards, so we can't calculate a percentage
+                        automatically. Enter your races anyway and the captains will review them by hand.
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="taf-section">
+            <h2 class="crf-section-title"><i class="fa fa-flag-checkered"></i> Two recent races</h2>
+            <p class="text-muted taf-section-hint">
+                Please provide two race results at <strong>two different distances</strong> from the <strong>last {{ start.rules.maxAgeDays }} days</strong>
+                that are age graded <strong>{{ start.rules.minAgeGrade }}% or higher</strong>@if (start.rules.minLong) {, <strong>at least one of them 5k or longer</strong>}.
+                The form will calculate it for you as you enter your times.
+            </p>
+
+            @for (race of races; track $index; let i = $index) {
+                <div class="taf-race">
+                    <div class="taf-race-head">
+                        <span class="taf-race-number">Race {{ i + 1 }}</span>
+                        @if (race.grade(); as grade) {
+                            <span class="taf-ag-badge" [class]="isLow(grade) ? 'taf-ag-low' : 'taf-ag-good'">
+                                <i class="fa" [class]="isLow(grade) ? 'fa-exclamation-triangle' : 'fa-check'"></i>
+                                <span>{{ grade.toFixed(1) }}% age grade</span>
+                            </span>
+                        }
+                        @if (race.grading()) { <span class="taf-ag-badge taf-ag-busy"><i class="fa fa-spinner fa-spin"></i> calculating…</span> }
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" [for]="'racename-' + i">Race name <span class="text-danger">*</span></label>
+                            <input #racename type="text" class="form-control" [id]="'racename-' + i" [placeholder]="race.example.racename"
+                                [class.is-invalid]="problems()['racename-' + i]" [value]="race.value().racename" (input)="setRace(i, { racename: racename.value })">
+                            @if (problems()['racename-' + i]; as problem) { <div class="taf-field-error">{{ problem }}</div> }
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" [for]="'racedate-' + i">Date <span class="text-danger">*</span></label>
+                            <input #racedate type="date" class="form-control" [id]="'racedate-' + i" [min]="days.oldest" [max]="days.today"
+                                [class.is-invalid]="problems()['racedate-' + i]" [value]="race.value().racedate" (input)="setRace(i, { racedate: racedate.value })" (change)="grade(i)">
+                            @if (problems()['racedate-' + i]; as problem) { <div class="taf-field-error">{{ problem }}</div> }
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" [for]="'racetype-' + i">Distance <span class="text-danger">*</span></label>
+                            <select #racetype class="form-select" [id]="'racetype-' + i" [class.is-invalid]="problems()['racetype-' + i]" (change)="pickDistance(i, racetype.value)">
+                                <option value="" [selected]="!race.value().racetype">Select…</option>
+                                @for (distance of distances[i](); track distance._id) {
+                                    <option [value]="distance._id" [selected]="race.value().racetype === distance._id">{{ distance.name }} ({{ distance.surface }})</option>
+                                }
+                            </select>
+                            @if (problems()['racetype-' + i]; as problem) { <div class="taf-field-error">{{ problem }}</div> }
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" [for]="'time-' + i">Finish time <span class="text-danger">*</span></label>
+                            <input #time type="text" class="form-control" [id]="'time-' + i" [placeholder]="race.example.time" inputmode="numeric" autocomplete="off" maxlength="9"
+                                [class.is-invalid]="problems()['time-' + i]" [value]="race.value().time" (input)="typeTime(i, time)">
+                            <div class="form-text">
+                                Just type the digits and the colons appear as you go, e.g. <strong>3210</strong> becomes 32:10 and
+                                <strong>12500</strong> becomes 1:25:00.
+                            </div>
+                            @if (problems()['time-' + i]; as problem) { <div class="taf-field-error">{{ problem }}</div> }
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" [for]="'link-' + i">Link to the results <span class="text-muted fw-normal">(optional)</span></label>
+                            <input #link type="url" class="form-control" [id]="'link-' + i" placeholder="https://…" inputmode="url" autocomplete="off" spellcheck="false"
+                                [value]="race.value().link" (input)="setRace(i, { link: link.value })">
+                            <div class="form-text">Helps the captains verify your time.</div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (lowGrade()) {
+                <div class="taf-note taf-note-warn">
+                    <i class="fa fa-exclamation-triangle"></i>
+                    <div class="taf-note-text">
+                        One of your races is under {{ start.rules.minAgeGrade }}%. Team membership requires two races at {{ start.rules.minAgeGrade }}% or higher age grade.
+                    </div>
+                </div>
+            }
+            @if (noLongRace()) {
+                <div class="taf-note taf-note-warn">
+                    <i class="fa fa-exclamation-triangle"></i>
+                    <div class="taf-note-text">At least one of your two races must be <strong>5k or longer</strong>.</div>
+                </div>
+            }
+        </div>
+
+        <div class="taf-section">
+            <h2 class="crf-section-title"><i class="fa fa-calendar-check-o"></i> Race commitment <span class="text-danger">*</span></h2>
+            <p class="text-muted taf-section-hint">Team members are required to race at least <strong>{{ start.rules.commitment }} times a year</strong>.</p>
+            <div class="taf-choice-group" [class.is-invalid]="problems()['committed']">
+                <label class="taf-choice" [class.taf-choice-on]="applicant().committedToRaces === true">
+                    <input type="radio" name="committed" [checked]="applicant().committedToRaces === true" (change)="set({ committedToRaces: true })">
+                    <i class="fa fa-check-circle"></i> Yes, I can commit to {{ start.rules.commitment }} races a year
+                </label>
+                <label class="taf-choice" [class.taf-choice-on]="applicant().committedToRaces === false">
+                    <input type="radio" name="committed" [checked]="applicant().committedToRaces === false" (change)="set({ committedToRaces: false })">
+                    <i class="fa fa-times-circle"></i> No, I can't commit to that right now
+                </label>
+            </div>
+            @if (problems()['committed']; as problem) { <div class="taf-field-error">{{ problem }}</div> }
+        </div>
+
+        <div class="taf-section">
+            <h2 class="crf-section-title"><i class="fa fa-comment-o"></i> <label for="motivation">Why do you want to join?</label> <span class="text-danger">*</span></h2>
+            <p class="text-muted taf-section-hint">
+                Please share with us why you would like to join and anything else you would like to let us know (e.g., what you're training for, injuries, lifetime PRs, etc.)
+            </p>
+            <textarea #motivation class="form-control" id="motivation" rows="5" placeholder="Tell us a bit about yourself and your running…"
+                [class.is-invalid]="problems()['motivation']" [value]="applicant().motivation" (input)="set({ motivation: motivation.value })"></textarea>
+            @if (problems()['motivation']; as problem) { <div class="taf-field-error">{{ problem }}</div> }
+        </div>
+
+        @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
+
+        <button type="submit" class="btn crf-btn-primary taf-submit" [disabled]="sending()">
+            <i class="fa" [class]="sending() ? 'fa-spinner fa-spin' : 'fa-paper-plane'"></i>
+            Submit Application
+        </button>
+    </form>
+}

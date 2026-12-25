@@ -1,4 +1,4 @@
-// A runner's application to join the team, sent from /apply (views/applyForm.ejs)
+// A runner's application to join the team, sent from /apply (ng/forms/application-form.ts)
 export type Status = 'pending' | 'approved' | 'rejected';
 
 export interface SentEmail {

@@ -8,9 +8,7 @@
     gaDebug     mark every hit debug_mode (app.locals: on outside production)
     gaUserRole  the visitor's role, as the user_role user property
 
-  window.gaEvent(name, params, done) is always defined, so a page can call it
-  whether GA is on or not. With done: called once GA has the hit (at most a
-  second later), or at once without GA; for an event followed by a reload.
+  Events go through ng/site/analytics.ts.
 
   window.gaPageLocation(href) is the address GA gets for a page: the secret
   in a magic-login or password-reset link replaced by ":token". Set before
@@ -19,21 +17,6 @@
 <script>
 	window.gaPageLocation = function (href) {
 		return String(href).replace(/(\/(?:magic-login|reset-password)\/)[^\/?#]+/, '$1:token');
-	};
-	window.gaEvent = function (name, params, done) {
-		if (typeof window.gtag !== 'function') {
-			if (done) done();
-			return;
-		}
-		if (!done) {
-			window.gtag('event', name, params || {});
-			return;
-		}
-		var called = false;
-		var finish = function () { if (!called) { called = true; done(); } };
-		var withCallback = Object.assign({}, params, { event_callback: finish, event_timeout: 1000 });
-		window.gtag('event', name, withCallback);
-		setTimeout(finish, 1200);
 	};
 </script>
 <% if (typeof gaEnabled !== 'undefined' && gaEnabled) { %>

@@ -73,12 +73,12 @@ The forms people open from a link, without the menus, are a second small build:
 none of the site's router, menus or lists, so that the page loads quickly.
 
 - The server sends the page: the head, the header, a form that is closed, the footer
-  (`views/compRaceForm.ejs`). Where the form goes, `views/partials/form-start.ejs`
+  (`views/compRaceForm.ejs`, `applyForm.ejs`). Where the form goes, `views/partials/form-start.ejs`
   puts the component's element, with a spinner until it is drawn, and the start data.
 - `ng/forms/main.ts` starts the one component that is in the page. They read the start
   data with `inject(START)` (`start.ts`: its types).
 - What is asked, checked and sent is plain TypeScript with unit tests
-  (`sign-up-answers.ts`); fields are plain signals, without Angular's forms library.
+  (`sign-up-answers.ts`, `application-answers.ts`); fields are plain signals, without Angular's forms library.
 - From the site they may import what brings little with it: `Api`, `event()`, the
   helpers for times. `SITE` has only `request` there.
 - Look: Bootstrap as it comes (`bootstrap.scss`, only the parts used), not the site's
@@ -592,9 +592,12 @@ same day with the same start date, which was the database's.
 | Page | Date | Differences |
 |---|---|---|
 | A race's sign-up form (`/form/...`), with its log in | Dec 25, 2026 | Changing a response shows the result chosen before (the list looked as if nothing was), and works when no projected time was given (the empty field held a dash that could not be sent). "1:75" is refused as a time. If the form cannot load, the page says so |
+| The application to the team (`/apply`) | Dec 25, 2026 | The oldest race date offered is the oldest one the server takes: it was a day too early. In the evening, tomorrow is no longer offered as a race date |
 
 - Compared in pictures with the version before, on a computer and a phone: logged out,
-  refused, the login link, an account, each kind of result, an error, a banner. The same.
+  refused, the login link, an account, each kind of result, a banner, a closed form; the
+  application with every error and note, under the 70% and the 72% standard, and sent.
+  The same.
 - Before: the pages wrote their own requests, log in and times in Alpine.js, loaded with
   Bootstrap and the icons from other sites.
 

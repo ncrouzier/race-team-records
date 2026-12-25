@@ -46,7 +46,6 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/public/images ./public/images
 COPY --from=build /app/public/data ./public/data
 COPY --from=build /app/public/dist ./public/dist
-COPY --from=build /app/public/css ./public/css
 # The result extractor's bookmark is made from this script, fetched as is
 COPY --from=build /app/public/bookmarklets ./public/bookmarklets
 # The installed site's manifest, service worker and offline page sit at the

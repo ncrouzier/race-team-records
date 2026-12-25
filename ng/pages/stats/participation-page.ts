@@ -19,7 +19,8 @@ const LOW_AGE_GRADE = 70;
     selector: 'app-participation-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePicker, ReactiveFormsModule, SiteLink, SortHeader],
-    templateUrl: './participation-page.html'
+    templateUrl: './participation-page.html',
+    styleUrl: './participation-page.scss'
 })
 export class ParticipationPage {
     private readonly server = inject(Api);

@@ -25,7 +25,8 @@ export class PointerX {
     selector: 'app-about-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PointerX, SiteLink],
-    templateUrl: './about-page.html'
+    templateUrl: './about-page.html',
+    styleUrl: './about-page.scss'
 })
 export class AboutPage {
     protected readonly lifetime = LIFETIME;

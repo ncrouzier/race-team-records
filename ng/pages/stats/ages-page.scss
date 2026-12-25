@@ -1,0 +1,243 @@
+@use 'sass:color';
+@use 'tokens' as *;
+
+.members-header {
+    h2 {
+        margin: 0 0 8px 0;
+        font-weight: 600;
+        font-size: 24px
+    }
+
+    .stats-summary {
+        .stat-item {
+            .stat-number {
+                display: block;
+                font-size: 28px;
+                font-weight: 700;
+                line-height: 1;
+            }
+        }
+    }
+
+    .member-status-toggle {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-bottom: 12px;
+
+        .status-toggle-option {
+            input[type="radio"] {
+                margin: 0;
+                cursor: pointer;
+            }
+        }
+    }
+}
+
+.birthdays-panel {
+    margin-bottom: 25px;
+
+    .panel {
+        .panel-body {
+            padding: 20px;
+
+            .birthdays-list {
+                .birthday-item {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    padding: 10px 0;
+                    border-bottom: 1px solid #f1f3f4;
+
+                    &:last-child {
+                        border-bottom: none;
+                    }
+
+                    .member-link {
+                        &:hover {
+                            color: color.adjust($brand-primary, $lightness: -15%);
+                            text-decoration: underline;
+                        }
+                    }
+
+                    .birthday-info {
+                        color: $gray-dark;
+                        font-size: 14px;
+                        margin-left: auto;
+                    }
+                }
+            }
+        }
+    }
+}
+
+.age-distribution-panel {
+    margin-bottom: 25px;
+
+    .panel {
+        .panel-heading {
+            .age-bucket-selector {
+                label {
+                    color: $gray-dark;
+                }
+
+                select.form-control {
+                    // Force explicit light styling — without this the select
+                    // picks up the browser's native dark-mode form control
+                    // rendering (white text) on this light panel heading.
+                    color: $gray-dark;
+                    background-color: #fff;
+                    color-scheme: light;
+                    border: 1px solid #ced4da;
+                }
+            }
+        }
+
+        .panel-body {
+            padding: 20px;
+        }
+    }
+}
+
+.members-table-container {
+    .members-table {
+        .member-row {
+            border-bottom: 1px solid #f1f3f4;
+            transition: all 0.2s ease;
+
+            &:last-child {
+                border-bottom: none;
+            }
+
+            td {
+                &.rank-cell {
+                    width: 35px !important;
+                    max-width: 35px !important;
+                    min-width: 35px !important;
+                    text-align: center;
+
+                    .rank-number {
+                        display: inline-block;
+                        width: 20px;
+                        height: 20px;
+                        line-height: 20px;
+                        text-align: center;
+                        background: $brand-primary;
+                        color: white;
+                        border-radius: 50%;
+                        font-weight: 600;
+                        font-size: 11px;
+                    }
+                }
+
+                &.member-cell {
+                    .member-link {
+                        &:hover {
+                            color: $brand-primary;
+                            text-decoration: none;
+                        }
+
+                        &.past-member-link {
+                            color: #dc3545;
+                        }
+                    }
+                }
+
+                &.age-cell {
+                    .age-value {
+                        font-weight: 500;
+                        color: $gray-dark;
+                        font-size: 14px;
+                    }
+                }
+
+                &.dob-cell {
+                    .dob-value {
+                        font-weight: 500;
+                        color: $gray-dark;
+                        font-size: 14px;
+                        font-family: 'Courier New', monospace;
+                    }
+                }
+
+                &.days-cell {
+                    .days-value {
+                        font-weight: 500;
+                        color: $gray-dark;
+                        font-size: 14px;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Responsive adjustments for members page
+@media (max-width: $screen-sm-max) {
+    .members-header {
+        .member-status-toggle {
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .stats-summary {
+            margin-top: 15px;
+        }
+    }
+
+    .birthdays-panel {
+        .panel-body {
+            padding: 15px;
+
+            .birthdays-list {
+                .birthday-item {
+                    flex-direction: column;
+                    align-items: flex-start;
+                    gap: 8px;
+
+                    .birthday-info {
+                        margin-left: 0;
+                    }
+                }
+            }
+        }
+    }
+
+    .members-table-container {
+        .members-table {
+            .table-header th {
+                padding: 8px 6px;
+                font-size: 11px
+            }
+
+            .member-row td {
+                padding: 6px 6px;
+                font-size: 13px;
+
+                &.rank-cell .rank-number {
+                    width: 18px;
+                    height: 18px;
+                    line-height: 18px;
+                    font-size: 10px;
+                }
+            }
+        }
+    }
+}
+
+// ---------- Members and Participation stats (stats/members.html, participation.html) ----------
+@media #{$phone} {
+    // A birthday: the gift, the name, then the age and day on the right
+    .birthdays-panel .panel-body .birthdays-list .birthday-item {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 10px;
+        text-align: left;
+
+        .birthday-info {
+            margin-left: auto;
+            font-size: 13px;
+        }
+    }
+}

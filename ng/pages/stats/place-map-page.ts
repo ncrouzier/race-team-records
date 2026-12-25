@@ -74,7 +74,8 @@ import { RaceMap } from './race-map';
                 </div>
             </div>
         </div>
-    `
+    `,
+    styleUrl: './place-map-page.scss'
 })
 export class PlaceMap implements OnInit {
     readonly kind = input.required<PlaceKind>();

@@ -1,0 +1,264 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.temp-adjustment-tool {
+  table {
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 5px solid #dee2e6;
+
+    td {
+      &:first-child {
+        border-left: none;
+      }
+
+      &:hover {
+        cursor: pointer;
+      }
+
+      &:not(.highlight-cell):not(.highlight-row):not(.highlight-col):not([class*="adj-"]) {
+        background-color: white !important;
+      }
+    }
+
+    tr td:last-child {
+      border-right: none;
+    }
+  }
+
+  .highlight-cell {
+    font-weight: bold;
+    font-size: 14px;
+    box-shadow: inset 0 0 0 2px $highlight-blue;
+    position: relative;
+    z-index: 1;
+  }
+
+  .highlight-row {
+    td, th {
+      border-top: 1px solid $blue-light !important;
+      border-bottom: 1px solid $blue-light !important;
+    }
+  }
+
+  .highlight-col {
+    border-left: 1px solid $blue-light !important;
+    border-right: 1px solid $blue-light !important;
+  }
+
+  input.form-control {
+    margin-bottom: 8px;
+  }
+
+  .adj-impossible { background-color: white; }
+
+  .adj-safe { background-color: #d4edda; }
+
+  .adj-moderate { background-color: #fff3cd; }
+
+  .adj-high { background-color: #f8d7da; }
+
+  .adj-extreme {
+    background-color: #d6d8db;
+    color: $text-muted;
+  }
+
+  .temp-adjustment-input-panel {
+    background-color: $bg-light;
+    border-left: 4px solid $border-accent;
+    padding: 14px;
+    border-radius: 4px;
+    margin-bottom: 2rem;
+
+    h2 {
+      margin-top: 0;
+      font-size: 26px;
+    }
+
+    label {
+      margin-top: 0;
+      font-size: 14px;
+    }
+  }
+
+  .temp-adjustment-explainer {
+    margin-top: 1rem;
+    font-size: 16px;
+    background-color: $bg-light;
+    border-left: 4px solid $border-accent;
+    padding: 10px;
+    border-radius: 4px;
+  }
+
+  .temp-adjustment-source-note {
+    margin-top: 2rem;
+    font-size: 12px;
+    color: $text-muted;
+    text-align: left;
+  }
+
+  // "Use my current conditions" — deliberately styled to sit in the same
+  // visual family as the map controls below it (white, hairline border,
+  // soft drop shadow) rather than as a generic Bootstrap button.
+  // Shares the mixin with the age grade page so the two stay identical.
+  .weather-locate-btn {
+    @include mcrrc-btn-look;
+  }
+
+  .weather-locate-note {
+    margin-left: 10px;
+    font-size: 12px;
+    color: $text-muted;
+  }
+
+  .weather-readout-hint {
+    display: block;
+    margin-bottom: 2px;
+
+    i {
+      color: $highlight-blue;
+    }
+  }
+
+  // Current-conditions readout, shown after "Use my current conditions"
+  .weather-readout {
+    background-color: $bg-light;
+    border: 1px solid #dee2e6;
+    border-left: 4px solid $highlight-blue;
+    border-radius: 4px;
+    padding: 12px 14px;
+    text-align: left;
+  }
+
+  .weather-readout-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .weather-readout-conditions {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .weather-readout-dismiss {
+    padding: 0 4px;
+    color: $text-muted;
+    line-height: 1;
+  }
+
+  .weather-readout-meta {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #444;
+
+    i {
+      width: 14px;
+      color: $text-muted;
+    }
+  }
+
+  .weather-readout-source {
+    margin-top: 8px;
+    font-size: 11px;
+    color: $text-muted;
+  }
+}
+
+.temp-adjustment-tool.jumbotron {
+    .temp-adjustment-input-panel {
+        @include site-card-surface;
+        border-left: 0;
+        padding: 18px 24px 20px;
+        margin-bottom: 20px;
+
+        h2 {
+            display: inline-block;
+            margin: 0 0 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid $brand-primary;
+            font-weight: 700;
+            color: $brand-primary-dark;
+        }
+
+        label {
+            color: $brand-primary;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .form-control {
+            border-radius: 8px !important;
+        }
+    }
+
+    // the adjustment grid in a white card
+    > .table-responsive {
+        @include site-card-surface;
+        padding: 14px;
+
+        .table {
+            margin-bottom: 0;
+            border: 1px solid #d5e1e6;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+    }
+
+    .temp-adjustment-explainer {
+        @include site-card-surface;
+        border-left: 0;
+        padding: 14px 20px;
+        margin-top: 20px;
+        color: #333;
+        font-size: 15px;
+    }
+}
+
+// ---------- Pace adjustment tool (ng/pages/tools) ----------
+@media #{$phone} {
+    .temp-adjustment-tool.jumbotron {
+        // Temperature, dew point and pace side by side, labels above
+        .form-inline {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            align-items: end;
+
+            .form-group {
+                display: block;
+                margin: 0;
+            }
+
+            label {
+                font-size: 10px;
+            }
+
+            .input-group,
+            .form-control {
+                width: 100% !important;
+            }
+        }
+
+        .weather-locate-note {
+            display: block;
+            margin-top: 6px;
+        }
+
+        // The grid scrolls sideways; the dew point column stays in view
+        .table-responsive::before {
+            content: "\2190  Swipe sideways for hotter temperatures  \2192";
+            position: sticky;
+            left: 0;
+            display: block;
+            padding: 0 0 6px;
+            text-align: center;
+            font-size: 11px;
+            color: #6b7f88;
+        }
+    }
+}

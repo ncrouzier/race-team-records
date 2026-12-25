@@ -1,0 +1,171 @@
+@use 'tokens' as *;
+
+.participation-header {
+    h2 {
+        margin: 0 0 8px 0;
+        font-weight: 600;
+        font-size: 24px
+    }
+
+    .stats-summary {
+        .stat-item {
+            .stat-number {
+                display: block;
+                font-size: 28px;
+                font-weight: 700;
+                line-height: 1;
+            }
+        }
+    }
+}
+
+.date-range-panel {
+    margin-bottom: 25px;
+
+    .panel {
+        .panel-body {
+            padding: 20px;
+
+            .control-label {
+                font-weight: 600;
+                color: $gray-dark;
+                margin-bottom: 8px;
+            }
+
+            .date-range-info {
+                padding: 10px 0;
+
+                .text-muted {
+                    font-size: 13px;
+                    color: #495057;
+                    font-weight: 500
+                }
+            }
+        }
+    }
+}
+
+.participation-table-container {
+    .participation-table {
+        .member-row {
+            border-bottom: 1px solid #f1f3f4;
+            transition: all 0.2s ease;
+
+            &:last-child {
+                border-bottom: none;
+            }
+
+            &.past-member-row {
+                &:hover {
+                    background: rgba(220, 53, 69, 0.1);
+                    opacity: 0.9;
+                }
+            }
+
+            td {
+                &.rank-cell {
+                    width: 35px !important;
+                    max-width: 35px !important;
+                    min-width: 35px !important;
+                    text-align: center;
+
+                    .rank-number {
+                        display: inline-block;
+                        width: 20px;
+                        height: 20px;
+                        line-height: 20px;
+                        text-align: center;
+                        background: $brand-primary;
+                        color: white;
+                        border-radius: 50%;
+                        font-weight: 600;
+                        font-size: 11px;
+                    }
+                }
+
+                &.member-cell {
+                    .member-link {
+                        &:hover {
+                            color: $brand-primary;
+                            text-decoration: none;
+                        }
+
+                        &.past-member-link {
+                            color: #dc3545;
+                        }
+                    }
+                }
+
+                &.age-cell {
+                    .age-value {
+                        font-weight: 500;
+                        color: $gray-dark;
+                        font-size: 14px;
+                    }
+                }
+
+                &.races-cell {
+                    .races-count {
+                        font-weight: 600;
+                        color: $brand-primary;
+                        font-size: 14px;
+                    }
+                }
+
+                &.agegrade-cell {
+                    .agegrade-value {
+                        font-weight: 600;
+                        color: $gray-dark;
+                        cursor: pointer;
+                        transition: color 0.2s ease;
+                        font-size: 14px;
+
+                        &:hover {
+                            color: $brand-primary;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Responsive adjustments for participation page
+@media (max-width: $screen-sm-max) {
+    .participation-header {
+        .stats-summary {
+            margin-top: 15px;
+        }
+    }
+
+    .date-range-panel {
+        .panel-body {
+            padding: 15px;
+
+            .row>div {
+                margin-bottom: 15px;
+            }
+        }
+    }
+
+    .participation-table-container {
+        .participation-table {
+            .table-header th {
+                padding: 8px 6px;
+                font-size: 11px
+            }
+
+            .member-row td {
+                padding: 6px 6px;
+                font-size: 13px;
+
+                &.rank-cell .rank-number {
+                    width: 20px;
+                    height: 20px;
+                    line-height: 20px;
+                    font-size: 11px;
+                }
+            }
+        }
+    }
+}

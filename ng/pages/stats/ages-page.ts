@@ -21,7 +21,8 @@ const METRICS = [{ of: 'best', label: "Members' Best AG" }, { of: 'average', lab
     selector: 'app-ages-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Chart, DatePipe, DecimalPipe, SiteLink, SortHeader, Tooltip],
-    templateUrl: './ages-page.html'
+    templateUrl: './ages-page.html',
+    styleUrl: './ages-page.scss'
 })
 export class AgesPage {
     private readonly server = inject(Api);

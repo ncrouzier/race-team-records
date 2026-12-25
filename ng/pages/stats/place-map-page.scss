@@ -1,0 +1,49 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// US / World map pages: the list under the map
+.map-stats-page .member-table img {
+    margin-right: 6px;
+    vertical-align: -2px;
+}
+
+// One member's map: the picker above the map
+.map-stats-page .map-picker-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 14px 20px;
+    margin-bottom: 16px;
+    overflow: visible;
+
+    .map-picker-label {
+        @include site-label;
+    }
+
+    .ui-select-container.map-member-select {
+        flex: 0 1 320px;
+        min-width: 220px;
+        margin-bottom: 0;
+    }
+
+    .map-member-choice small {
+        margin-left: 6px;
+        opacity: 0.85;
+        font-weight: 400;
+    }
+}
+
+.map-stats-page .map-card {
+    padding: 12px;
+}
+
+// ---------- US and World race maps (ng/pages/stats) ----------
+// The map scales to the width; its 700px desktop height left it floating in
+// a tall empty card
+@media #{$phone} {
+    .map-card > .race-map {
+        min-height: 0 !important;
+        height: 70vw;
+    }
+}

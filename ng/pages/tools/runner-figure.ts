@@ -94,7 +94,8 @@ import { Look } from './runner';
             </g>
         }
         <path class="ag-runner-hair" [attr.fill]="look().hair" [attr.d]="look().style.front" />
-    </svg:g>`
+    </svg:g>`,
+    styleUrl: './runner-figure.scss'
 })
 export class RunnerFigure {
     readonly look = input.required<Look>();

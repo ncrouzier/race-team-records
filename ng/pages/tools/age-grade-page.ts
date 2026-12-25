@@ -22,7 +22,8 @@ const MIN_AGE = 5, MAX_AGE = 110;
     selector: 'app-age-grade-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, DecimalPipe, Podium, SiteLink, Stopwatch, TabRow, Tooltip],
-    templateUrl: './age-grade-page.html'
+    templateUrl: './age-grade-page.html',
+    styleUrl: './age-grade-page.scss'
 })
 export class AgeGradePage {
     private readonly site = inject(SITE);

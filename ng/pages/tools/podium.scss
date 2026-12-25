@@ -1,0 +1,106 @@
+@use 'sass:color';
+@use 'tokens' as *;
+
+// ---- Local: participation rosette ----
+.ag-fx-ribbon-tail { fill: #4a7fb5; }
+
+.ag-fx-rosette-back { fill: #2f5d8c; }
+
+.ag-fx-rosette { fill: #6ea8dc; }
+
+.ag-fx-rosette-pip { fill: #fdfdfd; }
+
+// ---- Regional: bronze medal ----
+.ag-fx-ribbon { fill: #2f5d8c; }
+
+.ag-fx-medal-disc { fill: color.adjust($bronze, $lightness: -12%); stroke: color.adjust($bronze, $lightness: -28%); stroke-width: 0.5; }
+
+.ag-fx-medal-face { fill: color.adjust($bronze, $lightness: 12%); }
+
+.ag-fx-medal-star { fill: color.adjust($bronze, $lightness: -30%); }
+
+// ---- National: fireworks ----
+.ag-fx-fw1-ray, .ag-fx-fw2-ray, .ag-fx-fw3-ray {
+    stroke-width: 1.1;
+    stroke-linecap: round;
+}
+
+.ag-fx-fw1-ray { stroke: #ffd23f; }
+
+.ag-fx-fw2-ray { stroke: #ff7ab8; }
+
+.ag-fx-fw3-ray { stroke: #6fd6ff; }
+
+.ag-fx-fw1-spark { fill: #ffe98a; }
+
+.ag-fx-fw2-spark { fill: #ffb3d6; }
+
+.ag-fx-fw3-spark { fill: #b3ecff; }
+
+// Each burst expands and fades on its own offset.
+.ag-fx-burst {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: agBurst 2.2s ease-out infinite;
+}
+
+@keyframes agBurst {
+    0%   { opacity: 0; transform: scale(0.25); }
+    12%  { opacity: 1; }
+    55%  { opacity: 0.85; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.15); }
+}
+
+// ---- World: rising aura ----
+.ag-fx-flame-a { fill: url(#agAuraGrad); }
+
+.ag-fx-flame-b { fill: #ffe066; opacity: 0.85; }
+
+// Embers drifting up through the aura
+.ag-fx-ember {
+    fill: #ffd88a;
+    animation: agEmberRise 2.4s ease-out infinite;
+}
+
+@keyframes agEmberRise {
+    0%   { opacity: 0; transform: translateY(4px); }
+    20%  { opacity: 0.95; }
+    100% { opacity: 0; transform: translateY(-16px); }
+}
+
+.ag-fx-flame-outer {
+    opacity: 0.85;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: agFlameOuter 0.17s ease-in-out infinite alternate;
+}
+
+.ag-fx-flame-inner {
+    opacity: 0.9;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: agFlameInner 0.13s ease-in-out infinite alternate;
+}
+
+// Small, fast displacement reads as vibrating energy; a slow ease reads as
+// a campfire.
+@keyframes agFlameOuter {
+    from { transform: scaleY(0.98) scaleX(1.02) translateX(-0.5px); }
+    to   { transform: scaleY(1.06) scaleX(0.97) translateX(0.5px); }
+}
+
+@keyframes agFlameInner {
+    from { transform: scaleY(1.04) scaleX(0.97) translateX(0.6px); }
+    to   { transform: scaleY(0.95) scaleX(1.03) translateX(-0.6px); }
+}
+
+// Respect a reduced-motion preference: the effects still read statically.
+@media (prefers-reduced-motion: reduce) {
+    .ag-fx-flame-outer,
+    .ag-fx-flame-inner,
+    .ag-fx-burst,
+    .ag-fx-ember {
+        animation: none;
+    }
+
+}

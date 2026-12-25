@@ -21,7 +21,8 @@ const STAT_ICONS: Record<string, string> = { pbdrop: '⏱️', rank: '🏆', fav
     selector: 'app-year-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, DecimalPipe, MemberAvatar, NgTemplateOutlet, SiteLink],
-    templateUrl: './year-page.html'
+    templateUrl: './year-page.html',
+    styleUrl: './year-page.scss'
 })
 export class YearPage {
     private readonly site = inject(SITE);

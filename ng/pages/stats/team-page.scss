@@ -1,0 +1,164 @@
+@use 'sass:color';
+@use 'tokens' as *;
+
+.row.stats-flow {
+    display: flex;
+    flex-wrap: wrap;
+
+    // Bootstrap's clearfix would be a flex item of its own
+    &:before,
+    &:after {
+        display: none;
+    }
+
+    @media (min-width: $screen-md-min) {
+        > .col-md-6 {
+            width: 50%;
+        }
+    }
+}
+
+.panel-heading.most-races-heading {
+    select {
+        width: auto;
+        color: $gray-dark;
+    }
+}
+
+.ms-panel {
+    .ms-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        flex-wrap: wrap;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #e4e8eb;
+    }
+
+    .ms-toggle {
+        display: flex;
+        gap: 6px;
+        flex: 0 0 auto;
+    }
+
+    .ms-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 10px 0;
+        border-bottom: 1px solid $gray-lighter;
+
+        &:last-child {
+            border-bottom: none;
+        }
+    }
+
+    // Fixed width so every distance's tiers line up in a column, which is what
+    // makes the ladder readable down the page as well as across.
+    .ms-distance {
+        flex: 0 0 130px;
+        font-weight: 700;
+        color: $gray-dark
+    }
+
+    .ms-tiers {
+        display: flex;
+        gap: 10px;
+        flex: 1 1 auto;
+        flex-wrap: wrap;
+    }
+
+    .ms-tier {
+        flex: 1 1 0;
+        min-width: 110px;
+        padding: 8px 10px;
+        text-align: center;
+        background: $brand-primary-very-light;
+        border: 1px solid #dce9ef;
+        border-radius: 4px;
+
+        // The hardest barrier the logged-in reader has cleared at this distance.
+        // Amber rather than another blue: it has to separate from the tiles
+        // around it, which are already the panel's brand colour.
+        &.is-mine {
+            position: relative;
+            background: #fff8e9;
+            border-color: $brand-warning;
+            box-shadow: inset 0 0 0 1px $brand-warning;
+
+            .ms-tier-primary {
+                color: color.adjust($brand-warning, $lightness: -8%);
+            }
+        }
+
+        &.is-clickable {
+            cursor: pointer;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+            &:hover {
+                border-color: $brand-primary;
+                box-shadow: 0 1px 5px rgba(0, 0, 0, 0.12);
+            }
+        }
+
+        // A barrier nobody has broken yet is still worth showing — it is the
+        // next thing to chase — but it should not read as a live counter.
+        &.is-empty {
+            background: #fafbfc;
+            border-color: $gray-lighter;
+
+            .ms-tier-primary {
+                color: $gray-light;
+            }
+        }
+    }
+
+    .ms-tier-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: $gray;
+    }
+
+    // The headline figure is how many different runners have cleared the
+    // barrier; the caption is how many times it has been done.
+    .ms-tier-primary {
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.1;
+        color: $brand-primary;
+    }
+
+    .ms-tier-secondary {
+        font-size: 11px;
+        color: $gray-light;
+    }
+
+    .ms-mine-flag {
+        position: absolute;
+        top: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 1px 7px;
+        border-radius: 8px;
+        background: $brand-warning;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        line-height: 1.5;
+    }
+}
+
+@media (max-width: 767px) {
+    .ms-panel .ms-row {
+        display: block;
+    }
+
+    .ms-panel .ms-distance {
+        margin-bottom: 8px;
+    }
+}

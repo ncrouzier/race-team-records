@@ -1,0 +1,97 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.progress-bar {
+    width: 100%;
+    // height: 15px;
+    // background-color: #ccc;
+    overflow: hidden;
+    position: relative;
+
+}
+
+// Progress Map page
+.jumbotron.racing-stats-page.progress-stats-page {
+    h2 {
+        font-weight: 700;
+        color: $brand-primary-dark;
+    }
+
+    .stats-route-select {
+        min-width: 220px;
+    }
+
+    // route description under the title
+    h2 + .text-muted {
+        margin-bottom: 16px;
+    }
+
+    .progress-figure {
+        margin-bottom: 15px;
+
+        .panel-body {
+            padding: 14px 10px;
+        }
+
+        h3 {
+            font-weight: 700;
+            color: $brand-primary-dark;
+        }
+
+        p {
+            @include site-label-important;
+        }
+    }
+
+    .progress {
+        .progress-bar {
+            border-radius: 999px;
+            font-weight: 600;
+            line-height: 25px;
+        }
+
+        .progress-bar-info {
+            background: $brand-primary;
+        }
+    }
+
+    .alert {
+        border: 0;
+        @include site-card-shell;
+    }
+
+    .alert-info {
+        background: #fff;
+        color: $brand-primary-dark;
+
+        .fa-compass {
+            color: $brand-primary;
+        }
+    }
+
+    // Race / Member segments and table switchers (mcrrc-btn buttons)
+    .progress-toggle {
+        display: inline-flex;
+        gap: 4px;
+    }
+}
+
+// ---------- Progress map (stats/progress-map.html) ----------
+@media #{$phone} {
+    // The figures, two then three to a row (their col-xs widths)
+    .progress-figure {
+        margin-bottom: 10px;
+
+        .panel-body {
+            padding: 10px 4px;
+        }
+
+        h3 {
+            font-size: 20px;
+        }
+
+        p {
+            font-size: 10px;
+        }
+    }
+}

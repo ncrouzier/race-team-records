@@ -1,0 +1,596 @@
+@use 'sass:color';
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// =====================================================================
+// AGE GRADE TOOL
+// =====================================================================
+.ag-tool {
+    .ag-title {
+        margin-top: 0;
+        margin-bottom: 6px;
+        font-size: 26px;
+    }
+
+    .ag-about-link {
+        margin-left: 4px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    // Age / gender / surface row
+    .ag-who {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 16px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid #e4e8eb;
+    }
+
+    .ag-field {
+        display: flex;
+        flex-direction: column;
+
+        // Direct child only: the toggle groups nest their own controls, which
+        // must not inherit the small uppercase caption styling.
+        > label {
+            margin-bottom: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: $gray-light;
+        }
+    }
+
+    .ag-age-input {
+        height: 36px;
+    }
+
+    // Inline SVG rather than emoji: emoji render differently on every
+    // platform, and there is no running-track emoji to pair with the road.
+    // currentColor lets one icon serve both button states.
+    .ag-btn-icon {
+        width: 15px;
+        height: 15px;
+        flex: 0 0 auto;
+        vertical-align: -2px;
+    }
+
+    // Gap'd rather than a bootstrap .btn-group: these buttons carry their own
+    // border and shadow, which look wrong butted together.
+    .ag-toggle {
+        display: flex;
+        gap: 6px;
+    }
+
+    // Number inputs keep their spinners on some browsers, which crowds a
+    // field this narrow.
+    .ag-age-input {
+        width: 90px;
+        -moz-appearance: textfield;
+
+        &::-webkit-outer-spin-button,
+        &::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    }
+
+    .ag-validation,
+    .ag-error {
+        margin-top: 10px;
+        font-size: 13px;
+        font-weight: 500;
+        color: $brand-danger;
+    }
+
+    .ag-empty {
+        margin-top: 22px;
+        padding: 26px;
+        text-align: center;
+        font-size: 15px;
+        color: $gray-light;
+        background: #f8f9fa;
+        border: 1px dashed #d6dde2;
+        border-radius: 6px
+    }
+
+    .ag-tabs {
+        margin-top: 22px
+    }
+
+    .ag-panel {
+        padding-top: 22px;
+    }
+
+    // ---- Calculator -------------------------------------------------
+    .ag-calc-inputs {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .ag-distance-select {
+        min-width: 190px;
+    }
+
+    // Shrink-wraps the input so the clear button anchors to its edge. The
+    // parent .ag-field is a column flex container, whose default
+    // align-items:stretch would otherwise pull this to full width.
+    .ag-time-wrap {
+        position: relative;
+        display: inline-block;
+        align-self: flex-start;
+    }
+
+    .ag-time-input {
+        width: 150px;
+        padding-right: 30px;
+        font-size: 20px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.02em;
+
+        &.ag-time-invalid {
+            border-color: $brand-danger;
+        }
+    }
+
+    .ag-time-clear {
+        position: absolute;
+        top: 50%;
+        right: 8px;
+        transform: translateY(-50%);
+        padding: 0;
+        border: none;
+        background: none;
+        color: $gray-light;
+        line-height: 1;
+
+        &:hover {
+            color: $gray;
+        }
+    }
+
+    .ag-hint {
+        display: block;
+        margin-top: 5px;
+        font-size: 11px;
+        color: $gray-light;
+    }
+
+    .ag-result {
+        margin-top: 22px;
+        background: #fff;
+        border: 1px solid #dbe3e8;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .ag-result-main {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 22px;
+        padding: 20px 22px;
+        background: linear-gradient(180deg, #f7fbfd 0%, #fff 100%);
+        border-bottom: 1px solid #e8edf0;
+    }
+
+    .ag-result-percent {
+        font-size: 52px;
+        font-weight: 700;
+        line-height: 1;
+        color: $brand-primary;
+        font-variant-numeric: tabular-nums;
+
+        &.ag-level-world { color: color.adjust($gold, $lightness: -18%); }
+
+        &.ag-level-national { color: color.adjust($silver, $lightness: -12%); }
+
+        &.ag-level-regional { color: color.adjust($bronze, $lightness: -20%); }
+    }
+
+    .ag-result-percent-sign {
+        font-size: 26px;
+        font-weight: 600;
+        margin-left: 2px;
+    }
+
+    // Before a time is entered: a placeholder number and the prompt
+    .ag-result-percent-empty {
+        color: #c3d3da;
+    }
+
+    .ag-result-prompt {
+        max-width: 300px;
+
+        .ag-result-level {
+            color: $brand-primary-dark
+        }
+
+        .ag-result-summary {
+            color: #5b707a;
+            font-size: 14px;
+        }
+    }
+
+    .ag-result-level {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 3px;
+    }
+
+    .ag-result-summary {
+        font-size: 15px;
+    }
+
+    // Threshold breakdown under the headline number
+    .ag-targets {
+        width: 100%;
+        font-size: 14px;
+
+        th {
+            padding: 8px 14px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: $gray-light;
+            border-bottom: 1px solid #e8edf0;
+        }
+
+        td {
+            padding: 9px 14px;
+            border-bottom: 1px solid #f0f3f5;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr.ag-target-reached {
+            background: #f4fbf6;
+        }
+
+        // The logged-in member's own best: the site's "yours" amber
+        tr.ag-target-mine {
+            background: #fff8e1;
+
+            td:first-child {
+                box-shadow: inset 3px 0 0 #f0ad4e;
+                color: color.adjust(#f0ad4e, $lightness: -30%);
+                font-weight: 600
+            }
+
+            a {
+                font-weight: 600;
+            }
+        }
+    }
+
+    .ag-mine-date {
+        margin-left: 6px;
+        color: #6b7f88;
+        font-size: 12px;
+    }
+
+    .ag-target-yes {
+        font-weight: 600;
+        color: $brand-success;
+    }
+
+    .ag-target-no {
+        color: $gray-light;
+    }
+
+    .ag-mono {
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .ag-standards-table {
+        background: #fff;
+        font-size: 14px;
+
+        td {
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .ag-col-distance {
+            text-align: left;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .ag-pace-cell {
+            color: $gray-light;
+        }
+
+        tr.ag-row-selected {
+            background: #eef7fb;
+        }
+
+        // A row the user has actually graded should stand out from the
+        // reference rows around it.
+        tr.ag-row-graded {
+            background: #f4fbf6;
+        }
+    }
+
+    // ---- Per-row time entry in the standards table ------------------
+    .ag-col-yourtime {
+        width: 110px;
+    }
+
+    .ag-col-yourgrade {
+        width: 130px;
+        white-space: nowrap;
+    }
+
+    .ag-row-time-wrap {
+        position: relative;
+        display: inline-block;
+    }
+
+    .ag-row-time {
+        width: 92px;
+        padding-right: 22px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+
+        &.ag-time-invalid {
+            border-color: $brand-danger;
+        }
+    }
+
+    .ag-row-time-clear {
+        position: absolute;
+        top: 50%;
+        right: 5px;
+        transform: translateY(-50%);
+        padding: 0;
+        border: none;
+        background: none;
+        font-size: 11px;
+        line-height: 1;
+        color: $gray-light;
+
+        &:hover {
+            color: $gray;
+        }
+    }
+
+    .ag-row-grade {
+        strong {
+            font-size: 15px;
+        }
+    }
+
+    .ag-row-grade-pace {
+        display: block;
+        font-size: 11px;
+        color: $gray-light;
+    }
+
+    .ag-row-grade-invalid {
+        color: $brand-danger;
+    }
+
+    .ag-row-grade-empty {
+        color: $gray-light;
+    }
+
+    .ag-kit-flag {
+        color: $orange;
+    }
+
+    .ag-kit-tag {
+        display: block;
+        font-size: 9px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: $orange;
+        line-height: 1.2;
+    }
+
+    .ag-standards-table th.ag-col-kit {
+        background: rgba($orange, 0.08);
+    }
+
+    .ag-table-footnote {
+        margin-top: 12px;
+        font-size: 12px;
+        color: $gray-light;
+    }
+
+    @media (max-width: 767px) {
+        .ag-result-percent {
+            font-size: 42px;
+        }
+
+        // Deliberately not full width — these are short values, and stretching
+        // them across the screen just leaves a long empty field.
+        .ag-calc-inputs {
+            gap: 14px;
+        }
+
+        .ag-distance-select {
+            width: auto;
+            min-width: 150px;
+            max-width: 100%;
+        }
+
+        .ag-time-input {
+            width: 130px;
+        }
+    }
+}
+
+// Tools: Age Grade Calculator and Pace Adjustment, same cards / titles /
+// menu tabs as the rest of the site
+.jumbotron.ag-tool {
+    .ag-intro-card {
+        padding: 18px 24px 20px;
+        margin-bottom: 18px;
+
+        .ag-title {
+            display: inline-block;
+            margin: 0 0 8px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid $brand-primary;
+            font-weight: 700;
+            color: $brand-primary-dark;
+        }
+
+        .ag-subtitle {
+            color: #6b7f88;
+        }
+
+        .ag-field label {
+            color: $brand-primary;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+
+        .form-control {
+            border-radius: 8px;
+        }
+
+        // the card already frames this; no divider under the inputs
+        .ag-who {
+            padding-bottom: 0;
+            border-bottom: 0;
+            margin-bottom: 0;
+        }
+    }
+
+    .ag-panel .ag-field label {
+        color: $brand-primary;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+    }
+
+    .ag-empty {
+        @include site-card-surface;
+        border: 0;
+    }
+
+    // Calculate my age grade / All standards as menu items
+    .ag-tabs {
+        display: flex;
+        gap: 4px;
+        border-bottom: 1px solid rgba($brand-primary, 0.25);
+        margin-bottom: 16px;
+
+        > li {
+            > a {
+                &:hover,
+                &:focus {
+                    background: transparent;
+                    color: $brand-primary-dark;
+                    border-bottom-color: rgba($brand-primary, 0.35);
+                }
+            }
+
+            &.active > a,
+            &.active > a:hover,
+            &.active > a:focus {
+                border: 0;
+                border-bottom: 3px solid $brand-primary;
+                background: transparent;
+                color: $brand-primary-dark;
+            }
+        }
+    }
+
+    .ag-panel {
+        @include site-card-surface;
+        border: 0;
+        padding: 20px 24px;
+
+        .form-control {
+            border-radius: 8px;
+        }
+    }
+
+    // Equivalent times at other distances: a button under the result, then
+    // the result page's tiles (.rd-equiv)
+    .ag-equiv-toggle {
+        margin-top: 14px
+    }
+
+    .ag-equiv {
+        margin-top: 14px;
+    }
+
+    .ag-equiv-heading {
+        margin-bottom: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        color: $brand-primary-dark;
+
+        small {
+            margin-left: 6px;
+            color: $gray;
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        @media #{$phone} {
+            small {
+                display: block;
+                margin: 2px 0 0;
+            }
+        }
+    }
+
+    // "All distances": the main ones until ticked
+    .ag-equiv-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin: 0 0 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: $gray-dark;
+        cursor: pointer;
+
+        input[type=checkbox] {
+            margin: 0;
+            width: 16px;
+            height: 16px;
+        }
+
+        .ag-equiv-all-count {
+            font-weight: 400;
+            color: $gray;
+        }
+    }
+
+    // The member's own best there, under a line
+    .ag-equiv-mine {
+        margin-top: 4px;
+        padding-top: 4px;
+        border-top: 1px solid #e3ecf0;
+    }
+
+    .ag-targets,
+    .ag-standards-table {
+        @include site-table-frame;
+        overflow: hidden;
+
+        thead th {
+            background: $brand-primary-very-light;
+            color: $brand-primary-dark;
+            border-bottom: 2px solid $brand-primary;
+        }
+    }
+}

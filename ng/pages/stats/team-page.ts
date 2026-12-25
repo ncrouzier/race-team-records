@@ -28,7 +28,8 @@ import { ALL_TIME, yearsSince } from './years';
         ReactiveFormsModule, SearchSelect, SiteLink, Tooltip
     ],
     providers: [TeamSeries],
-    templateUrl: './team-page.html'
+    templateUrl: './team-page.html',
+    styleUrl: './team-page.scss'
 })
 export class TeamPage {
     private readonly site = inject(SITE);

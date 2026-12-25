@@ -35,7 +35,8 @@ const FEW_EVENTS = 10;
     selector: 'app-volunteering-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Chart, DatePipe, ReactiveFormsModule, SearchSelect, SiteLink, Tooltip],
-    templateUrl: './volunteering-page.html'
+    templateUrl: './volunteering-page.html',
+    styleUrl: './volunteering-page.scss'
 })
 export class VolunteeringPage {
     private readonly server = inject(Api);

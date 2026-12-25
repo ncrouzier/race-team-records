@@ -12,7 +12,8 @@ import { LooksDialog } from './looks-dialog';
     selector: 'app-podium',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [RunnerFigure],
-    templateUrl: './podium.html'
+    templateUrl: './podium.html',
+    styleUrl: './podium.scss'
 })
 export class Podium {
     readonly percent = input.required<number | null>();

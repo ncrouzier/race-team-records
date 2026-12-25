@@ -21,7 +21,8 @@ type Mode = 'races' | 'members';
     selector: 'app-progress-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, DecimalPipe, NgTemplateOutlet, ReactiveFormsModule, RouteMap, SearchSelect, SiteLink, Tooltip],
-    templateUrl: './progress-page.html'
+    templateUrl: './progress-page.html',
+    styleUrl: './progress-page.scss'
 })
 export class ProgressPage {
     private readonly server = inject(Api);

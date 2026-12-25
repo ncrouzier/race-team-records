@@ -15,7 +15,8 @@ const KEPT = 'ageAdjustment.pace';
     selector: 'app-pace-adjustment-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DecimalPipe, Tooltip, WeatherMap],
-    templateUrl: './pace-adjustment-page.html'
+    templateUrl: './pace-adjustment-page.html',
+    styleUrl: './pace-adjustment-page.scss'
 })
 export class PaceAdjustmentPage {
     private readonly site = inject(SITE);

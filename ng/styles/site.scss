@@ -223,28 +223,8 @@ member-avatar {
 
 .temp-adjustment-tool {
   table {
-    border-collapse: separate;
-    border-spacing: 0;
-    border: 5px solid #dee2e6;
-
     td {
-      border: none !important;
-
-      &:first-child {
-        border-left: none;
-      }
-
-      &:hover {
-        cursor: pointer;
-      }
-
-      &:not(.highlight-cell):not(.highlight-row):not(.highlight-col):not([class*="adj-"]) {
-        background-color: white !important;
-      }
-    }
-
-    tr td:last-child {
-      border-right: none;
+      border: none !important
     }
   }
 
@@ -259,93 +239,8 @@ member-avatar {
     white-space: nowrap;
   }
 
-  .highlight-cell {
-    font-weight: bold;
-    font-size: 14px;
-    box-shadow: inset 0 0 0 2px $highlight-blue;
-    position: relative;
-    z-index: 1;
-  }
-
-  .highlight-row {
-    td, th {
-      border-top: 1px solid $blue-light !important;
-      border-bottom: 1px solid $blue-light !important;
-    }
-  }
-
-  .highlight-col {
-    border-left: 1px solid $blue-light !important;
-    border-right: 1px solid $blue-light !important;
-  }
-
   .active-col {
     background-color: #fff8e0;
-  }
-
-  input.form-control {
-    margin-bottom: 8px;
-  }
-
-  .adj-impossible { background-color: white; }
-
-  .adj-safe { background-color: #d4edda; }
-
-  .adj-moderate { background-color: #fff3cd; }
-
-  .adj-high { background-color: #f8d7da; }
-
-  .adj-extreme {
-    background-color: #d6d8db;
-    color: $text-muted;
-  }
-
-  .temp-adjustment-input-panel {
-    background-color: $bg-light;
-    border-left: 4px solid $border-accent;
-    padding: 14px;
-    border-radius: 4px;
-    margin-bottom: 2rem;
-
-    h2 {
-      margin-top: 0;
-      font-size: 26px;
-    }
-
-    label {
-      margin-top: 0;
-      font-size: 14px;
-    }
-  }
-
-  .temp-adjustment-explainer {
-    margin-top: 1rem;
-    font-size: 16px;
-    background-color: $bg-light;
-    border-left: 4px solid $border-accent;
-    padding: 10px;
-    border-radius: 4px;
-  }
-
-  .temp-adjustment-source-note {
-    margin-top: 2rem;
-    font-size: 12px;
-    color: $text-muted;
-    text-align: left;
-  }
-
-  // "Use my current conditions" — deliberately styled to sit in the same
-  // visual family as the map controls below it (white, hairline border,
-  // soft drop shadow) rather than as a generic Bootstrap button.
-  // Shares the mixin with the age grade page so the two stay identical.
-  .weather-locate-btn {
-    @include mcrrc-btn-look;
-  }
-
-  .weather-locate-note {
-    margin-left: 10px;
-    font-size: 12px;
-    color: $text-muted;
   }
 
   // Map control that arms click-to-read-here
@@ -368,55 +263,6 @@ member-avatar {
     .leaflet-grab,
     .leaflet-interactive {
       cursor: crosshair;
-    }
-  }
-
-  .weather-readout-hint {
-    display: block;
-    margin-bottom: 2px;
-
-    i {
-      color: $highlight-blue;
-    }
-  }
-
-  // Current-conditions readout, shown after "Use my current conditions"
-  .weather-readout {
-    background-color: $bg-light;
-    border: 1px solid #dee2e6;
-    border-left: 4px solid $highlight-blue;
-    border-radius: 4px;
-    padding: 12px 14px;
-    text-align: left;
-  }
-
-  .weather-readout-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .weather-readout-conditions {
-    font-size: 16px;
-    line-height: 1.4;
-  }
-
-  .weather-readout-dismiss {
-    padding: 0 4px;
-    color: $text-muted;
-    line-height: 1;
-  }
-
-  .weather-readout-meta {
-    margin-top: 6px;
-    font-size: 12px;
-    line-height: 1.7;
-    color: #444;
-
-    i {
-      width: 14px;
-      color: $text-muted;
     }
   }
 
@@ -457,12 +303,6 @@ member-avatar {
 
   .weather-marker-source {
     color: #d9534f;
-  }
-
-  .weather-readout-source {
-    margin-top: 8px;
-    font-size: 11px;
-    color: $text-muted;
   }
 }
 
@@ -815,24 +655,9 @@ footer {
 }
 
 .row.stats-flow {
-    display: flex;
-    flex-wrap: wrap;
-
-    // Bootstrap's clearfix would be a flex item of its own
-    &:before,
-    &:after {
-        display: none;
-    }
-
     > [class*="col-"] {
         float: none;
         width: 100%;
-    }
-
-    @media (min-width: $screen-md-min) {
-        > .col-md-6 {
-            width: 50%;
-        }
     }
 }
 
@@ -916,11 +741,6 @@ footer {
 
     h4 {
         margin: 0;
-    }
-
-    select {
-        width: auto;
-        color: $gray-dark;
     }
 }
 
@@ -1694,15 +1514,6 @@ footer {
             color: white;
         }
     }
-}
-
-.progress-bar {
-    width: 100%;
-    // height: 15px;
-    // background-color: #ccc;
-    overflow: hidden;
-    position: relative;
-
 }
 
 .nowrap {
@@ -2551,10 +2362,6 @@ footer {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 
     h2 {
-        margin: 0 0 8px 0;
-        font-weight: 600;
-        font-size: 24px;
-
         i {
             margin-right: 10px;
             opacity: 0.9;
@@ -2577,13 +2384,6 @@ footer {
             border-radius: 6px;
             backdrop-filter: blur(10px);
 
-            .stat-number {
-                display: block;
-                font-size: 28px;
-                font-weight: 700;
-                line-height: 1;
-            }
-
             .stat-label {
                 display: block;
                 font-size: 12px;
@@ -2597,8 +2397,6 @@ footer {
 }
 
 .date-range-panel {
-    margin-bottom: 25px;
-
     .panel {
         border: none;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -2624,14 +2422,6 @@ footer {
         }
 
         .panel-body {
-            padding: 20px;
-
-            .control-label {
-                font-weight: 600;
-                color: $gray-dark;
-                margin-bottom: 8px;
-            }
-
             .input-group {
                 .form-control {
                     border-radius: 6px 0 0 6px;
@@ -2659,13 +2449,7 @@ footer {
             }
 
             .date-range-info {
-                padding: 10px 0;
-
                 .text-muted {
-                    font-size: 13px;
-                    color: #495057;
-                    font-weight: 500;
-
                     i {
                         margin-right: 5px;
                         color: $brand-primary;
@@ -2794,27 +2578,15 @@ footer {
         }
 
         .member-row {
-            border-bottom: 1px solid #f1f3f4;
-            transition: all 0.2s ease;
-
             &:hover {
                 background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%);
                 transform: translateX(2px);
                 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
             }
 
-            &:last-child {
-                border-bottom: none;
-            }
-
             &.past-member-row {
                 background: rgba(220, 53, 69, 0.05);
-                opacity: 0.7;
-
-                &:hover {
-                    background: rgba(220, 53, 69, 0.1);
-                    opacity: 0.9;
-                }
+                opacity: 0.7
             }
 
             &.active-member-row {
@@ -2827,26 +2599,6 @@ footer {
                 vertical-align: middle;
                 word-wrap: break-word;
                 overflow: hidden;
-
-                &.rank-cell {
-                    width: 35px !important;
-                    max-width: 35px !important;
-                    min-width: 35px !important;
-                    text-align: center;
-
-                    .rank-number {
-                        display: inline-block;
-                        width: 20px;
-                        height: 20px;
-                        line-height: 20px;
-                        text-align: center;
-                        background: $brand-primary;
-                        color: white;
-                        border-radius: 50%;
-                        font-weight: 600;
-                        font-size: 11px;
-                    }
-                }
 
                 &.member-cell {
                     width: 40% !important;
@@ -2861,41 +2613,20 @@ footer {
                         white-space: nowrap;
                         overflow: hidden;
                         text-overflow: ellipsis;
-                        display: block;
-
-                        &:hover {
-                            color: $brand-primary;
-                            text-decoration: none;
-                        }
-
-                        &.past-member-link {
-                            color: #dc3545;
-                        }
+                        display: block
                     }
                 }
 
                 &.age-cell {
                     width: 15% !important;
                     max-width: 15% !important;
-                    text-align: center;
-
-                    .age-value {
-                        font-weight: 500;
-                        color: $gray-dark;
-                        font-size: 14px;
-                    }
+                    text-align: center
                 }
 
                 &.races-cell {
                     width: 15% !important;
                     max-width: 15% !important;
-                    text-align: center;
-
-                    .races-count {
-                        font-weight: 600;
-                        color: $brand-primary;
-                        font-size: 14px;
-                    }
+                    text-align: center
                 }
 
                 &.agegrade-cell {
@@ -2904,16 +2635,6 @@ footer {
                     text-align: center;
 
                     .agegrade-value {
-                        font-weight: 600;
-                        color: $gray-dark;
-                        cursor: pointer;
-                        transition: color 0.2s ease;
-                        font-size: 14px;
-
-                        &:hover {
-                            color: $brand-primary;
-                        }
-
                         .emoji {
                             margin-left: 4px;
                             font-size: 12px;
@@ -2925,47 +2646,17 @@ footer {
     }
 }
 
-// Responsive adjustments for participation page
 @media (max-width: $screen-sm-max) {
     .participation-header {
         padding: 20px;
-        text-align: center;
-
-        .stats-summary {
-            margin-top: 15px;
-        }
-    }
-
-    .date-range-panel {
-        .panel-body {
-            padding: 15px;
-
-            .row>div {
-                margin-bottom: 15px;
-            }
-        }
+        text-align: center
     }
 
     .participation-table-container {
         .participation-table {
             .table-header th {
-                padding: 8px 6px;
-                font-size: 11px;
-
                 .sortable-header {
                     gap: 4px;
-                }
-            }
-
-            .member-row td {
-                padding: 6px 6px;
-                font-size: 13px;
-
-                &.rank-cell .rank-number {
-                    width: 20px;
-                    height: 20px;
-                    line-height: 20px;
-                    font-size: 11px;
                 }
             }
         }
@@ -2982,10 +2673,6 @@ footer {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 
     h2 {
-        margin: 0 0 8px 0;
-        font-weight: 600;
-        font-size: 24px;
-
         i {
             margin-right: 10px;
             opacity: 0.9;
@@ -3008,13 +2695,6 @@ footer {
             border-radius: 6px;
             backdrop-filter: blur(10px);
 
-            .stat-number {
-                display: block;
-                font-size: 28px;
-                font-weight: 700;
-                line-height: 1;
-            }
-
             .stat-label {
                 display: block;
                 font-size: 12px;
@@ -3027,11 +2707,6 @@ footer {
     }
 
     .member-status-toggle {
-        display: flex;
-        gap: 8px;
-        justify-content: flex-end;
-        margin-bottom: 12px;
-
         .status-toggle-option {
             display: flex;
             align-items: center;
@@ -3046,11 +2721,6 @@ footer {
             transition: background 0.2s ease;
             color: rgba(255, 255, 255, 0.8);
 
-            input[type="radio"] {
-                margin: 0;
-                cursor: pointer;
-            }
-
             &:hover {
                 background: rgba(255, 255, 255, 0.18);
             }
@@ -3064,8 +2734,6 @@ footer {
 }
 
 .birthdays-panel {
-    margin-bottom: 25px;
-
     .panel {
         border: none;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -3091,20 +2759,8 @@ footer {
         }
 
         .panel-body {
-            padding: 20px;
-
             .birthdays-list {
                 .birthday-item {
-                    display: flex;
-                    align-items: center;
-                    gap: 12px;
-                    padding: 10px 0;
-                    border-bottom: 1px solid #f1f3f4;
-
-                    &:last-child {
-                        border-bottom: none;
-                    }
-
                     i {
                         color: #ff6b6b;
                         font-size: 16px;
@@ -3116,18 +2772,7 @@ footer {
                         color: $brand-primary;
                         text-decoration: none;
                         font-weight: 600;
-                        transition: color 0.2s ease;
-
-                        &:hover {
-                            color: color.adjust($brand-primary, $lightness: -15%);
-                            text-decoration: underline;
-                        }
-                    }
-
-                    .birthday-info {
-                        color: $gray-dark;
-                        font-size: 14px;
-                        margin-left: auto;
+                        transition: color 0.2s ease
                     }
                 }
 
@@ -3149,8 +2794,6 @@ footer {
 }
 
 .age-distribution-panel {
-    margin-bottom: 25px;
-
     .panel {
         border: none;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -3173,26 +2816,6 @@ footer {
                     color: $brand-primary;
                 }
             }
-
-            .age-bucket-selector {
-                label {
-                    color: $gray-dark;
-                }
-
-                select.form-control {
-                    // Force explicit light styling — without this the select
-                    // picks up the browser's native dark-mode form control
-                    // rendering (white text) on this light panel heading.
-                    color: $gray-dark;
-                    background-color: #fff;
-                    color-scheme: light;
-                    border: 1px solid #ced4da;
-                }
-            }
-        }
-
-        .panel-body {
-            padding: 20px;
         }
     }
 }
@@ -3301,17 +2924,10 @@ footer {
         }
 
         .member-row {
-            border-bottom: 1px solid #f1f3f4;
-            transition: all 0.2s ease;
-
             &:hover {
                 background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%);
                 transform: translateX(2px);
                 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            }
-
-            &:last-child {
-                border-bottom: none;
             }
 
             &.past-member-row {
@@ -3335,26 +2951,6 @@ footer {
                 word-wrap: break-word;
                 overflow: hidden;
 
-                &.rank-cell {
-                    width: 35px !important;
-                    max-width: 35px !important;
-                    min-width: 35px !important;
-                    text-align: center;
-
-                    .rank-number {
-                        display: inline-block;
-                        width: 20px;
-                        height: 20px;
-                        line-height: 20px;
-                        text-align: center;
-                        background: $brand-primary;
-                        color: white;
-                        border-radius: 50%;
-                        font-weight: 600;
-                        font-size: 11px;
-                    }
-                }
-
                 &.member-cell {
                     width: 30% !important;
                     max-width: 30% !important;
@@ -3370,15 +2966,6 @@ footer {
                         text-overflow: ellipsis;
                         display: block;
 
-                        &:hover {
-                            color: $brand-primary;
-                            text-decoration: none;
-                        }
-
-                        &.past-member-link {
-                            color: #dc3545;
-                        }
-
                         i {
                             margin-right: 6px;
                             color: $brand-primary;
@@ -3390,98 +2977,36 @@ footer {
                 &.age-cell {
                     width: 15% !important;
                     max-width: 15% !important;
-                    text-align: center;
-
-                    .age-value {
-                        font-weight: 500;
-                        color: $gray-dark;
-                        font-size: 14px;
-                    }
+                    text-align: center
                 }
 
                 &.dob-cell {
                     width: 20% !important;
                     max-width: 20% !important;
-                    text-align: center;
-
-                    .dob-value {
-                        font-weight: 500;
-                        color: $gray-dark;
-                        font-size: 14px;
-                        font-family: 'Courier New', monospace;
-                    }
+                    text-align: center
                 }
 
                 &.days-cell {
                     width: 20% !important;
                     max-width: 20% !important;
-                    text-align: center;
-
-                    .days-value {
-                        font-weight: 500;
-                        color: $gray-dark;
-                        font-size: 14px;
-                    }
+                    text-align: center
                 }
             }
         }
     }
 }
 
-// Responsive adjustments for members page
 @media (max-width: $screen-sm-max) {
     .members-header {
         padding: 20px;
-        text-align: center;
-
-        .member-status-toggle {
-            justify-content: center;
-            margin-top: 15px;
-        }
-
-        .stats-summary {
-            margin-top: 15px;
-        }
-    }
-
-    .birthdays-panel {
-        .panel-body {
-            padding: 15px;
-
-            .birthdays-list {
-                .birthday-item {
-                    flex-direction: column;
-                    align-items: flex-start;
-                    gap: 8px;
-
-                    .birthday-info {
-                        margin-left: 0;
-                    }
-                }
-            }
-        }
+        text-align: center
     }
 
     .members-table-container {
         .members-table {
             .table-header th {
-                padding: 8px 6px;
-                font-size: 11px;
-
                 .sortable-header {
                     gap: 4px;
-                }
-            }
-
-            .member-row td {
-                padding: 6px 6px;
-                font-size: 13px;
-
-                &.rank-cell .rank-number {
-                    width: 18px;
-                    height: 18px;
-                    line-height: 18px;
-                    font-size: 10px;
                 }
             }
         }
@@ -5225,53 +4750,12 @@ footer {
     cursor: pointer;
 }
 
-// =====================================================================
-// AGE GRADE TOOL
-// =====================================================================
 .ag-tool {
-    .ag-title {
-        margin-top: 0;
-        margin-bottom: 6px;
-        font-size: 26px;
-    }
-
     .ag-subtitle {
         max-width: 640px;
         margin-bottom: 22px;
         font-size: 14px;
         color: $gray-light;
-    }
-
-    .ag-about-link {
-        margin-left: 4px;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    // Age / gender / surface row
-    .ag-who {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        gap: 16px;
-        padding-bottom: 18px;
-        border-bottom: 1px solid #e4e8eb;
-    }
-
-    .ag-field {
-        display: flex;
-        flex-direction: column;
-
-        // Direct child only: the toggle groups nest their own controls, which
-        // must not inherit the small uppercase caption styling.
-        > label {
-            margin-bottom: 4px;
-            font-size: 12px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: $gray-light;
-        }
     }
 
     // Every control in the header row is the same height, so the gender
@@ -5280,201 +4764,25 @@ footer {
         height: 36px;
     }
 
-    .ag-age-input {
-        height: 36px;
-    }
-
-    // Inline SVG rather than emoji: emoji render differently on every
-    // platform, and there is no running-track emoji to pair with the road.
-    // currentColor lets one icon serve both button states.
-    .ag-btn-icon {
-        width: 15px;
-        height: 15px;
-        flex: 0 0 auto;
-        vertical-align: -2px;
-    }
-
-    // Gap'd rather than a bootstrap .btn-group: these buttons carry their own
-    // border and shadow, which look wrong butted together.
-    .ag-toggle {
-        display: flex;
-        gap: 6px;
-    }
-
-    // Number inputs keep their spinners on some browsers, which crowds a
-    // field this narrow.
-    .ag-age-input {
-        width: 90px;
-        -moz-appearance: textfield;
-
-        &::-webkit-outer-spin-button,
-        &::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-    }
-
-    .ag-validation,
-    .ag-error {
-        margin-top: 10px;
-        font-size: 13px;
-        font-weight: 500;
-        color: $brand-danger;
-    }
-
     .ag-empty {
-        margin-top: 22px;
-        padding: 26px;
-        text-align: center;
-        font-size: 15px;
-        color: $gray-light;
-        background: #f8f9fa;
-        border: 1px dashed #d6dde2;
-        border-radius: 6px;
-
         i {
             margin-right: 6px;
         }
     }
 
     .ag-tabs {
-        margin-top: 22px;
-
         i {
             margin-right: 5px;
         }
     }
 
-    .ag-panel {
-        padding-top: 22px;
-    }
-
-    // ---- Calculator -------------------------------------------------
-    .ag-calc-inputs {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-start;
-        gap: 18px;
-    }
-
-    .ag-distance-select {
-        min-width: 190px;
-    }
-
-    // Shrink-wraps the input so the clear button anchors to its edge. The
-    // parent .ag-field is a column flex container, whose default
-    // align-items:stretch would otherwise pull this to full width.
-    .ag-time-wrap {
-        position: relative;
-        display: inline-block;
-        align-self: flex-start;
-    }
-
-    .ag-time-input {
-        width: 150px;
-        padding-right: 30px;
-        font-size: 20px;
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-        letter-spacing: 0.02em;
-
-        &.ag-time-invalid {
-            border-color: $brand-danger;
-        }
-    }
-
-    .ag-time-clear {
-        position: absolute;
-        top: 50%;
-        right: 8px;
-        transform: translateY(-50%);
-        padding: 0;
-        border: none;
-        background: none;
-        color: $gray-light;
-        line-height: 1;
-
-        &:hover {
-            color: $gray;
-        }
-    }
-
-    .ag-hint {
-        display: block;
-        margin-top: 5px;
-        font-size: 11px;
-        color: $gray-light;
-    }
-
-    .ag-result {
-        margin-top: 22px;
-        background: #fff;
-        border: 1px solid #dbe3e8;
-        border-radius: 8px;
-        overflow: hidden;
-    }
-
-    .ag-result-main {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 22px;
-        padding: 20px 22px;
-        background: linear-gradient(180deg, #f7fbfd 0%, #fff 100%);
-        border-bottom: 1px solid #e8edf0;
-    }
-
-    .ag-result-percent {
-        font-size: 52px;
-        font-weight: 700;
-        line-height: 1;
-        color: $brand-primary;
-        font-variant-numeric: tabular-nums;
-
-        &.ag-level-world { color: color.adjust($gold, $lightness: -18%); }
-
-        &.ag-level-national { color: color.adjust($silver, $lightness: -12%); }
-
-        &.ag-level-regional { color: color.adjust($bronze, $lightness: -20%); }
-    }
-
-    .ag-result-percent-sign {
-        font-size: 26px;
-        font-weight: 600;
-        margin-left: 2px;
-    }
-
-    // Before a time is entered: a placeholder number and the prompt
-    .ag-result-percent-empty {
-        color: #c3d3da;
-    }
-
     .ag-result-prompt {
-        max-width: 300px;
-
         .ag-result-level {
-            color: $brand-primary-dark;
-
             .fa {
                 color: $brand-primary;
                 margin-right: 4px;
             }
         }
-
-        .ag-result-summary {
-            color: #5b707a;
-            font-size: 14px;
-        }
-    }
-
-    .ag-result-level {
-        font-size: 16px;
-        font-weight: 700;
-        margin-bottom: 3px;
-    }
-
-    .ag-result-summary {
-        font-size: 15px;
     }
 
     // ---- Podium graphic ---------------------------------------------
@@ -5571,72 +4879,14 @@ footer {
         transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.64, 1);
     }
 
-    // Threshold breakdown under the headline number
     .ag-targets {
-        width: 100%;
-        font-size: 14px;
-
-        th {
-            padding: 8px 14px;
-            font-size: 11px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: $gray-light;
-            border-bottom: 1px solid #e8edf0;
-        }
-
-        td {
-            padding: 9px 14px;
-            border-bottom: 1px solid #f0f3f5;
-        }
-
-        tr:last-child td {
-            border-bottom: none;
-        }
-
-        tr.ag-target-reached {
-            background: #f4fbf6;
-        }
-
-        // The logged-in member's own best: the site's "yours" amber
         tr.ag-target-mine {
-            background: #fff8e1;
-
             td:first-child {
-                box-shadow: inset 3px 0 0 #f0ad4e;
-                color: color.adjust(#f0ad4e, $lightness: -30%);
-                font-weight: 600;
-
                 .fa {
                     margin-right: 4px;
                 }
             }
-
-            a {
-                font-weight: 600;
-            }
         }
-    }
-
-    .ag-mine-date {
-        margin-left: 6px;
-        color: #6b7f88;
-        font-size: 12px;
-    }
-
-    .ag-target-yes {
-        font-weight: 600;
-        color: $brand-success;
-    }
-
-    .ag-target-no {
-        color: $gray-light;
-    }
-
-    .ag-mono {
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
     }
 
     // ---- Standards table --------------------------------------------
@@ -5647,9 +4897,6 @@ footer {
     }
 
     .ag-standards-table {
-        background: #fff;
-        font-size: 14px;
-
         thead th {
             text-align: center;
             vertical-align: middle;
@@ -5658,321 +4905,6 @@ footer {
             letter-spacing: 0.03em;
             color: $blue-dark;
             border-bottom: 2px solid $blue-dark;
-        }
-
-        td {
-            text-align: center;
-            vertical-align: middle;
-        }
-
-        .ag-col-distance {
-            text-align: left;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .ag-pace-cell {
-            color: $gray-light;
-        }
-
-        tr.ag-row-selected {
-            background: #eef7fb;
-        }
-
-        // A row the user has actually graded should stand out from the
-        // reference rows around it.
-        tr.ag-row-graded {
-            background: #f4fbf6;
-        }
-    }
-
-    // ---- Per-row time entry in the standards table ------------------
-    .ag-col-yourtime {
-        width: 110px;
-    }
-
-    .ag-col-yourgrade {
-        width: 130px;
-        white-space: nowrap;
-    }
-
-    .ag-row-time-wrap {
-        position: relative;
-        display: inline-block;
-    }
-
-    .ag-row-time {
-        width: 92px;
-        padding-right: 22px;
-        text-align: center;
-        font-variant-numeric: tabular-nums;
-
-        &.ag-time-invalid {
-            border-color: $brand-danger;
-        }
-    }
-
-    .ag-row-time-clear {
-        position: absolute;
-        top: 50%;
-        right: 5px;
-        transform: translateY(-50%);
-        padding: 0;
-        border: none;
-        background: none;
-        font-size: 11px;
-        line-height: 1;
-        color: $gray-light;
-
-        &:hover {
-            color: $gray;
-        }
-    }
-
-    .ag-row-grade {
-        strong {
-            font-size: 15px;
-        }
-    }
-
-    .ag-row-grade-pace {
-        display: block;
-        font-size: 11px;
-        color: $gray-light;
-    }
-
-    .ag-row-grade-invalid {
-        color: $brand-danger;
-    }
-
-    .ag-row-grade-empty {
-        color: $gray-light;
-    }
-
-    .ag-kit-flag {
-        color: $orange;
-    }
-
-    .ag-kit-tag {
-        display: block;
-        font-size: 9px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: $orange;
-        line-height: 1.2;
-    }
-
-    .ag-standards-table th.ag-col-kit {
-        background: rgba($orange, 0.08);
-    }
-
-    .ag-table-footnote {
-        margin-top: 12px;
-        font-size: 12px;
-        color: $gray-light;
-    }
-
-    @media (max-width: 767px) {
-        .ag-result-percent {
-            font-size: 42px;
-        }
-
-        // Deliberately not full width — these are short values, and stretching
-        // them across the screen just leaves a long empty field.
-        .ag-calc-inputs {
-            gap: 14px;
-        }
-
-        .ag-distance-select {
-            width: auto;
-            min-width: 150px;
-            max-width: 100%;
-        }
-
-        .ag-time-input {
-            width: 130px;
-        }
-    }
-}
-
-// =====================================================================
-// RUNNER STYLE PICKER (age grade podium)
-// =====================================================================
-.rs-body {
-    .rs-layout {
-        display: flex;
-        gap: 22px;
-        flex-wrap: wrap;
-    }
-
-    .rs-preview {
-        flex: 0 0 190px;
-        text-align: center;
-        padding: 14px 10px;
-        background: linear-gradient(180deg, #f7fbfd 0%, #fff 100%);
-        border: 1px solid #e2e8ec;
-        border-radius: 8px;
-        align-self: flex-start;
-    }
-
-    .rs-preview-svg {
-        display: block;
-        width: 100%;
-        height: auto;
-        max-height: 260px;
-    }
-
-    .rs-preview-note {
-        margin-top: 8px;
-        font-size: 11px;
-        color: $gray-light;
-        line-height: 1.4;
-    }
-
-    .rs-shuffle {
-        margin-top: 10px;
-    }
-
-    .rs-options {
-        flex: 1 1 340px;
-        min-width: 300px;
-    }
-
-    .rs-group {
-        margin-bottom: 16px;
-    }
-
-    .rs-group-title {
-        margin-bottom: 6px;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: $gray-light;
-    }
-
-    .rs-choices {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 7px;
-    }
-
-    // ---- Colour swatches ----
-    .rs-swatch {
-        width: 30px;
-        height: 30px;
-        padding: 0;
-        border: 2px solid #dfe6ea;
-        border-radius: 50%;
-        background: #fff;
-        transition: transform 0.12s ease, border-color 0.12s ease;
-
-        &:hover {
-            transform: scale(1.08);
-        }
-
-        &.is-on {
-            border-color: $brand-primary;
-            box-shadow: 0 0 0 2px rgba($brand-primary, 0.25);
-        }
-    }
-
-    .rs-swatch-random {
-        color: $gray-light;
-        font-size: 12px;
-    }
-
-    // Native colour input, hidden behind a swatch-shaped label
-    .rs-custom {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 30px;
-        height: 30px;
-        margin: 0;
-        border: 2px dashed #c9d4da;
-        border-radius: 50%;
-        cursor: pointer;
-        overflow: hidden;
-
-        input[type="color"] {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            width: 100%;
-            height: 100%;
-            padding: 0;
-            border: none;
-            cursor: pointer;
-        }
-
-        .rs-custom-face {
-            position: absolute;
-            inset: 2px;
-            border-radius: 50%;
-            opacity: 0.55;
-        }
-
-        i {
-            position: relative;
-            font-size: 11px;
-            color: #fff;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-        }
-    }
-
-    // ---- Hairstyle thumbnails ----
-    .rs-hair {
-        width: 64px;
-        padding: 4px 2px 3px;
-        border: 2px solid #dfe6ea;
-        border-radius: 8px;
-        background: #fff;
-        transition: border-color 0.12s ease;
-
-        &:hover {
-            border-color: #b9c7cf;
-        }
-
-        &.is-on {
-            border-color: $brand-primary;
-            box-shadow: 0 0 0 2px rgba($brand-primary, 0.22);
-        }
-    }
-
-    .rs-thumb-svg {
-        display: block;
-        width: 100%;
-        height: 42px;
-    }
-
-    .rs-hair-random {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        height: 42px;
-        color: $gray-light;
-    }
-
-    .rs-hair-name {
-        display: block;
-        font-size: 10px;
-        line-height: 1.2;
-        color: $gray;
-    }
-
-    .rs-kit-note {
-        margin: 4px 0 0;
-        font-size: 11px;
-        color: $gray-light;
-    }
-
-    @media (max-width: 640px) {
-        .rs-preview {
-            flex: 1 1 100%;
         }
     }
 }
@@ -6059,29 +4991,6 @@ footer {
     fill: $orange;
 }
 
-.ag-kit-accent {
-    fill: none;
-    stroke: #ffffff;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    opacity: 0.55;
-}
-
-.ag-kit-badge-ring {
-    fill: #12386b;
-}
-
-.ag-kit-badge-face {
-    fill: #ffffff;
-}
-
-.ag-kit-badge-mark {
-    fill: none;
-    stroke: #2f7fbf;
-    stroke-width: 0.55;
-    stroke-linecap: round;
-}
-
 // The figure is a stack of separately filled shapes, so a stroke on each
 // one would draw every internal seam. A tight dark halo on the group traces
 // the silhouette only, which is what actually separates the runner from a
@@ -6106,61 +5015,6 @@ footer {
 // Drawn inside the runner group so they travel with the figure.
 // =====================================================================
 
-// ---- Local: participation rosette ----
-.ag-fx-ribbon-tail { fill: #4a7fb5; }
-
-.ag-fx-rosette-back { fill: #2f5d8c; }
-
-.ag-fx-rosette { fill: #6ea8dc; }
-
-.ag-fx-rosette-pip { fill: #fdfdfd; }
-
-// ---- Regional: bronze medal ----
-.ag-fx-ribbon { fill: #2f5d8c; }
-
-.ag-fx-medal-disc { fill: color.adjust($bronze, $lightness: -12%); stroke: color.adjust($bronze, $lightness: -28%); stroke-width: 0.5; }
-
-.ag-fx-medal-face { fill: color.adjust($bronze, $lightness: 12%); }
-
-.ag-fx-medal-star { fill: color.adjust($bronze, $lightness: -30%); }
-
-// ---- National: fireworks ----
-.ag-fx-fw1-ray, .ag-fx-fw2-ray, .ag-fx-fw3-ray {
-    stroke-width: 1.1;
-    stroke-linecap: round;
-}
-
-.ag-fx-fw1-ray { stroke: #ffd23f; }
-
-.ag-fx-fw2-ray { stroke: #ff7ab8; }
-
-.ag-fx-fw3-ray { stroke: #6fd6ff; }
-
-.ag-fx-fw1-spark { fill: #ffe98a; }
-
-.ag-fx-fw2-spark { fill: #ffb3d6; }
-
-.ag-fx-fw3-spark { fill: #b3ecff; }
-
-// Each burst expands and fades on its own offset.
-.ag-fx-burst {
-    transform-box: fill-box;
-    transform-origin: 50% 50%;
-    animation: agBurst 2.2s ease-out infinite;
-}
-
-@keyframes agBurst {
-    0%   { opacity: 0; transform: scale(0.25); }
-    12%  { opacity: 1; }
-    55%  { opacity: 0.85; transform: scale(1); }
-    100% { opacity: 0; transform: scale(1.15); }
-}
-
-// ---- World: rising aura ----
-.ag-fx-flame-a { fill: url(#agAuraGrad); }
-
-.ag-fx-flame-b { fill: #ffe066; opacity: 0.85; }
-
 // Shouting face, used on the top step only
 .ag-runner-brow {
     fill: none;
@@ -6173,58 +5027,8 @@ footer {
     fill: #7a2f22;
 }
 
-// Embers drifting up through the aura
-.ag-fx-ember {
-    fill: #ffd88a;
-    animation: agEmberRise 2.4s ease-out infinite;
-}
-
-@keyframes agEmberRise {
-    0%   { opacity: 0; transform: translateY(4px); }
-    20%  { opacity: 0.95; }
-    100% { opacity: 0; transform: translateY(-16px); }
-}
-
 // Animation lives on the wrapper groups only. Each spike carries its own
 // transform attribute for placement, which a CSS transform would override.
-
-.ag-fx-flame-outer {
-    opacity: 0.85;
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    animation: agFlameOuter 0.17s ease-in-out infinite alternate;
-}
-
-.ag-fx-flame-inner {
-    opacity: 0.9;
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    animation: agFlameInner 0.13s ease-in-out infinite alternate;
-}
-
-// Small, fast displacement reads as vibrating energy; a slow ease reads as
-// a campfire.
-@keyframes agFlameOuter {
-    from { transform: scaleY(0.98) scaleX(1.02) translateX(-0.5px); }
-    to   { transform: scaleY(1.06) scaleX(0.97) translateX(0.5px); }
-}
-
-@keyframes agFlameInner {
-    from { transform: scaleY(1.04) scaleX(0.97) translateX(0.6px); }
-    to   { transform: scaleY(0.95) scaleX(1.03) translateX(-0.6px); }
-}
-
-// Respect a reduced-motion preference: the effects still read statically.
-@media (prefers-reduced-motion: reduce) {
-    .ag-fx-flame-outer,
-    .ag-fx-flame-inner,
-    .ag-fx-burst,
-    .ag-fx-ember {
-        animation: none;
-    }
-
-}
-
 .jumbotron.agt-tool {
     .agt-table {
         th,
@@ -6254,36 +5058,12 @@ footer {
     }
 }
 
-// About Age Grading (public): a title card, then the sources and the
-// tables in use as white cards
 .jumbotron.about-ag-page {
     // ---- How age grading works, simply ----------------------------------
-    $agx-men: $brand-primary;
-    $agx-women: #d9734e;
 
     .member-card {
-        p {
-            font-size: 15px;
-            line-height: 1.6;
-            color: #333;
-        }
-
         p:last-child {
             margin-bottom: 0;
-        }
-
-        .member-card-header {
-            margin-bottom: 14px;
-
-            h3 .fa {
-                color: $brand-primary;
-                font-size: 0.85em;
-                margin-right: 4px;
-            }
-        }
-
-        a {
-            font-weight: 600;
         }
     }
 
@@ -6296,356 +5076,18 @@ footer {
         color: $brand-primary-dark;
     }
 
-    .about-ag-table-wrap {
-        margin: 12px 0 0;
-    }
-
-    .about-ag-table {
-        font-size: 14px;
-
-        .about-ag-surface {
-            width: 140px;
-            font-weight: 600;
-            color: $brand-primary-dark;
-
-            .fa {
-                width: 16px;
-                margin-right: 6px;
-                color: $brand-primary;
-            }
-        }
-
-        .site-tag {
-            font-size: 12px;
-        }
-
-        > tbody > tr > td:last-child {
-            color: #5b707a;
-        }
-
-        // A surface spans several version rows, so no row hover
-        > tbody > tr:hover {
-            background: transparent;
-        }
-
-        .about-ag-surface {
-            vertical-align: top;
-        }
-
-        > tbody > tr.about-ag-surface-start > td {
-            border-top: 2px solid #d5e1e6;
-        }
-    }
-
-    .about-ag-current {
-        margin-left: 4px;
-        color: #2a7a4b;
-        font-size: 12px;
-        font-weight: 600;
-    }
-
-    .about-ag-step {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin: 26px 0 10px;
-        color: $brand-primary-dark;
-        font-size: 18px;
-        font-weight: 600;
-    }
-
-    .about-ag-step-num {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 26px;
-        height: 26px;
-        border-radius: 50%;
-        background: $brand-primary;
-        color: #fff;
-        font-size: 14px;
-        font-weight: 700;
-        flex: none;
-    }
-
-    .about-ag-formula {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        margin: 14px 0 16px;
-        padding: 16px;
-        background: $brand-primary-very-light;
-        border: 1px solid rgba($brand-primary, 0.18);
-        border-radius: 10px;
-        color: $brand-primary-dark;
-        font-size: 17px;
-        font-weight: 600;
-    }
-
-    .about-ag-frac {
-        display: inline-flex;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-
-        > span:first-child {
-            padding: 0 8px 3px;
-            border-bottom: 2px solid $brand-primary-dark;
-        }
-
-        > span:last-child {
-            padding-top: 3px;
-        }
-    }
-
-    .about-ag-examples {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-        gap: 12px;
-        margin: 6px 0 4px;
-    }
-
-    .about-ag-example {
-        padding: 14px 16px;
-        @include site-framed-box;
-        background: #fff;
-
-        p {
-            font-size: 14px !important;
-            margin-bottom: 8px;
-        }
-    }
-
-    .about-ag-example-label {
-        margin-bottom: 8px;
-        @include site-label;
-    }
-
-    .about-ag-calc {
-        display: inline-block;
-        padding: 5px 10px;
-        border-radius: 6px;
-        background: $brand-primary-very-light;
-        color: $brand-primary-dark;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .about-ag-same {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-
-        li {
-            display: flex;
-            justify-content: space-between;
-            padding: 5px 0;
-            border-top: 1px solid #edf1f3;
-            font-size: 14px;
-
-            &:first-child {
-                border-top: 0;
-            }
-
-            span {
-                color: #5b707a;
-            }
-
-            strong {
-                color: $brand-primary-dark;
-                font-variant-numeric: tabular-nums;
-            }
-        }
-    }
-
-    .about-ag-steps {
-        margin: 0;
-        padding-left: 20px;
-        font-size: 14px;
-        line-height: 1.7;
-    }
-
-    // The jumbotron colours list items; these are body text
-    .about-ag-steps li,
-    .about-ag-edges li,
-    .about-ag-site li {
-        color: #333;
-    }
-
-    .about-ag-edges,
-    .about-ag-site {
-        padding-left: 20px;
-        font-size: 15px;
-        line-height: 1.6;
-
-        li + li {
-            margin-top: 8px;
-        }
-    }
-
-    .about-ag-sources {
-        margin-top: 22px;
-        padding-top: 14px;
-        border-top: 1px solid #edf1f3;
-
-        ul {
-            margin: 6px 0 0;
-            padding: 0;
-            list-style: none;
-        }
-
-        li {
-            padding: 3px 0;
-            color: #5b707a;
-            font-size: 13px;
-
-            .fa:first-child {
-                width: 18px;
-                color: $brand-primary;
-            }
-        }
-    }
-
-    // ---- The graphs (inline SVG) ----------------------------------------
-    .about-ag-chart {
-        margin: 14px 0 16px;
-        padding: 14px 16px 12px;
-        @include site-framed-box;
-        background: #fff;
-
-        figcaption {
-            margin-bottom: 6px;
-            @include site-label;
-        }
-    }
-
-    // Keeps the text legible on a phone: the graph scrolls instead of shrinking
-    .about-ag-chart-scroll {
-        overflow-x: auto;
-
-        .agx-plot {
-            min-width: 520px;
-        }
-
-        svg {
-            display: block;
-            width: 100%;
-            height: auto;
-        }
-    }
-
-    .agx-grid {
-        stroke: #edf1f3;
-        stroke-width: 1;
-    }
-
-    .agx-grid-key {
-        stroke: rgba($brand-primary, 0.18);
-        stroke-dasharray: 3 3;
-    }
-
-    .agx-tick {
-        fill: #6b7f88;
-        font-size: 11px;
-    }
-
-    .agx-axis {
-        fill: #5b707a;
-        font-size: 12px;
-        font-weight: 600;
-    }
-
-    .agx-line {
-        fill: none;
-        stroke-width: 2.5;
-        stroke-linejoin: round;
-        stroke-linecap: round;
-    }
-
-    .agx-men {
-        stroke: $agx-men;
-    }
-
-    .agx-women {
-        stroke: $agx-women;
-    }
-
-    .agx-zone-prime {
-        fill: rgba($brand-primary, 0.09);
-    }
-
-    .agx-zone-edge {
-        fill: rgba(#5b707a, 0.09);
-    }
-
-    .agx-zone-label {
-        fill: $brand-primary-dark;
-        font-size: 11px;
-        font-weight: 600;
-    }
-
-    .agx-zone-label-edge {
-        fill: #5b707a;
-    }
-
-    .agx-example {
-        fill: #fff;
-        stroke: $brand-primary-dark;
-        stroke-width: 2.5;
-    }
-
-    .agx-example-label {
-        fill: $brand-primary-dark;
-        font-size: 12px;
-        font-weight: 700;
-    }
-
-    .agx-ruler {
-        stroke: $brand-primary;
-        stroke-width: 3;
-        stroke-linecap: round;
-    }
-
     .agx-ruler-tick {
-        stroke: $brand-primary-dark;
-        stroke-width: 2;
-
         &.is-fitted {
             stroke-width: 3;
         }
     }
 
     .agx-ruler-label {
-        fill: #333;
-        font-size: 12px;
-        font-weight: 600;
-
         &.is-fitted {
             fill: $brand-primary-dark;
             font-size: 13px;
             font-weight: 700;
         }
-    }
-
-    .agx-ruler-u {
-        fill: #6b7f88;
-        font-size: 11px;
-        font-variant-numeric: tabular-nums;
-    }
-
-    // The distance graph's one line, in the chosen gender's colour
-    .agx-series-men { stroke: $agx-men; fill: $agx-men; }
-
-    .agx-series-women { stroke: $agx-women; fill: $agx-women; }
-
-    .agx-series-men .agx-line,
-    .agx-series-women .agx-line {
-        stroke: inherit;
-    }
-
-    .agx-dot-key {
-        stroke: #fff;
-        stroke-width: 1.5;
     }
 
     .agx-dot-between {
@@ -6655,8 +5097,6 @@ footer {
 
     .agx-dot-key,
     .agx-dot-between {
-        transition: r 0.15s;
-
         &.is-hover {
             stroke: $brand-primary-dark;
             stroke-width: 2.5;
@@ -6667,208 +5107,6 @@ footer {
             stroke: $brand-primary-dark;
             stroke-width: 2.5;
         }
-    }
-
-    // ---- Interaction -------------------------------------------------------
-    // Sized to the drawn graph, so a readout can sit at a percentage of it
-    .agx-plot {
-        position: relative;
-        max-width: 820px;
-        margin: 0 auto;
-        touch-action: pan-y;
-    }
-
-    // Invisible, but takes the pointer across the whole plot area
-    .agx-hit {
-        fill: transparent;
-        cursor: crosshair;
-    }
-
-    .agx-cursor line,
-    .agx-cursor-line {
-        stroke: $brand-primary-dark;
-        stroke-width: 1;
-        stroke-dasharray: 3 3;
-        pointer-events: none;
-    }
-
-    .agx-cursor circle {
-        fill: #fff;
-        stroke-width: 3;
-        pointer-events: none;
-    }
-
-    .agx-cursor-men { stroke: $agx-men; }
-
-    .agx-cursor-women { stroke: $agx-women; }
-
-    .agx-readout {
-        position: absolute;
-        z-index: 2;
-        margin-left: 12px;
-        padding: 8px 10px;
-        min-width: 150px;
-        background: #fff;
-        border: 1px solid #d5e1e6;
-        border-radius: 8px;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-        color: #333;
-        font-size: 12px;
-        line-height: 1.6;
-        pointer-events: none;
-        white-space: nowrap;
-
-        &.is-flipped {
-            margin-left: 0;
-            transform: translateX(calc(-100% - 12px));
-        }
-
-        strong {
-            color: $brand-primary-dark;
-            font-variant-numeric: tabular-nums;
-        }
-
-        span {
-            margin-left: 4px;
-            color: #6b7f88;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .agx-key {
-            width: 12px;
-            vertical-align: middle;
-            margin-right: 2px;
-        }
-    }
-
-    .agx-readout-title {
-        @include site-label;
-        color: $brand-primary-dark;
-    }
-
-    .agx-readout-note {
-        color: #6b7f88;
-        font-size: 11px;
-    }
-
-    .agx-hint {
-        margin-left: 6px;
-        color: #8a9aa1;
-        font-weight: 400;
-        letter-spacing: 0;
-        text-transform: none;
-    }
-
-    // The u-scale: in-between distances can be clicked
-    .agx-ruler-mark {
-        &.is-pickable {
-            cursor: pointer;
-
-            &:hover .agx-ruler-label {
-                fill: $brand-primary;
-            }
-        }
-
-        &.is-selected {
-            .agx-ruler-tick {
-                stroke: #e0a800;
-                stroke-width: 4;
-            }
-
-            .agx-ruler-label {
-                fill: $brand-primary-dark;
-                font-size: 14px;
-                font-weight: 700;
-            }
-
-            .agx-ruler-u {
-                fill: $brand-primary-dark;
-                font-weight: 700;
-            }
-        }
-
-        &.is-fitted {
-            .agx-ruler-tick {
-                stroke-width: 3;
-            }
-
-            .agx-ruler-label {
-                fill: $brand-primary-dark;
-                font-size: 13px;
-                font-weight: 700;
-            }
-        }
-    }
-
-    // The try-it panel: controls, then the scale, the sum and the graph
-    .about-ag-tryit {
-        margin: 16px 0;
-        padding: 16px 18px;
-        background: $brand-primary-very-light;
-        border: 1px solid rgba($brand-primary, 0.18);
-        border-radius: 12px;
-
-        .about-ag-steps {
-            margin: 4px 0 10px;
-            padding: 12px 14px 12px 34px;
-            @include site-framed-box;
-            background: #fff;
-        }
-    }
-
-    .about-ag-tryit-head {
-        margin-bottom: 12px;
-    }
-
-    .about-ag-tryit-controls {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        gap: 12px 24px;
-    }
-
-    .about-ag-control {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-
-        > label {
-            margin: 0;
-            @include site-label;
-
-            strong {
-                margin-left: 4px;
-                color: $brand-primary-dark;
-                font-size: 14px;
-                letter-spacing: 0;
-            }
-        }
-
-        select {
-            min-width: 120px;
-            border-radius: 8px;
-        }
-    }
-
-    .about-ag-control-age {
-        flex: 1;
-        min-width: 200px;
-        max-width: 360px;
-
-        input[type="range"] {
-            width: 100%;
-            accent-color: $brand-primary;
-            cursor: pointer;
-        }
-    }
-
-    .about-ag-btn-row {
-        display: flex;
-        gap: 4px;
-    }
-
-    .about-ag-chart-flat {
-        margin: 0 0 12px;
     }
 
     .about-ag-check {
@@ -6884,78 +5122,6 @@ footer {
             background: #fff8e1;
             color: #8a6100;
         }
-    }
-
-    .about-ag-calc-link {
-        margin-top: 12px;
-        font-size: 14px !important;
-
-        .fa {
-            margin-right: 4px;
-        }
-    }
-
-    .about-ag-legend {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px 18px;
-        margin-top: 8px;
-        font-size: 12px;
-        color: #5b707a;
-
-        span {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-    }
-
-    .agx-key {
-        display: inline-block;
-        width: 18px;
-        height: 4px;
-        border-radius: 2px;
-    }
-
-    .agx-key-men { background: $agx-men; }
-
-    .agx-key-women { background: $agx-women; }
-
-    .agx-key-prime,
-    .agx-key-edge {
-        width: 14px;
-        height: 14px;
-        border-radius: 3px;
-    }
-
-    .agx-key-prime { background: rgba($brand-primary, 0.18); }
-
-    .agx-key-edge { background: rgba(#5b707a, 0.18); }
-
-    .agx-key-dot,
-    .agx-key-dot-small {
-        border-radius: 50%;
-        background: $brand-primary;
-    }
-
-    .agx-key-dot {
-        width: 10px;
-        height: 10px;
-    }
-
-    .agx-key-dot-small {
-        width: 7px;
-        height: 7px;
-        background: #fff;
-        border: 2px solid $brand-primary;
-    }
-
-    .agx-key-dot-selected {
-        width: 11px;
-        height: 11px;
-        border-radius: 50%;
-        background: #ffd54a;
-        border: 2px solid $brand-primary-dark;
     }
 }
 
@@ -7200,16 +5366,6 @@ footer {
 }
 
 .ms-panel {
-    .ms-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 20px;
-        flex-wrap: wrap;
-        padding-bottom: 14px;
-        border-bottom: 1px solid #e4e8eb;
-    }
-
     .ms-intro {
         max-width: 620px;
         margin: 0;
@@ -7217,137 +5373,13 @@ footer {
         color: $gray-light;
     }
 
-    .ms-toggle {
-        display: flex;
-        gap: 6px;
-        flex: 0 0 auto;
-    }
-
-    .ms-row {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        padding: 10px 0;
-        border-bottom: 1px solid $gray-lighter;
-
-        &:last-child {
-            border-bottom: none;
-        }
-    }
-
-    // Fixed width so every distance's tiers line up in a column, which is what
-    // makes the ladder readable down the page as well as across.
     .ms-distance {
-        flex: 0 0 130px;
-        font-weight: 700;
-        color: $gray-dark;
-
         small {
             display: block;
             font-weight: 400;
             font-size: 11px;
             color: $gray-light;
         }
-    }
-
-    .ms-tiers {
-        display: flex;
-        gap: 10px;
-        flex: 1 1 auto;
-        flex-wrap: wrap;
-    }
-
-    .ms-tier {
-        flex: 1 1 0;
-        min-width: 110px;
-        padding: 8px 10px;
-        text-align: center;
-        background: $brand-primary-very-light;
-        border: 1px solid #dce9ef;
-        border-radius: 4px;
-
-        // The hardest barrier the logged-in reader has cleared at this distance.
-        // Amber rather than another blue: it has to separate from the tiles
-        // around it, which are already the panel's brand colour.
-        &.is-mine {
-            position: relative;
-            background: #fff8e9;
-            border-color: $brand-warning;
-            box-shadow: inset 0 0 0 1px $brand-warning;
-
-            .ms-tier-primary {
-                color: color.adjust($brand-warning, $lightness: -8%);
-            }
-        }
-
-        &.is-clickable {
-            cursor: pointer;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
-
-            &:hover {
-                border-color: $brand-primary;
-                box-shadow: 0 1px 5px rgba(0, 0, 0, 0.12);
-            }
-        }
-
-        // A barrier nobody has broken yet is still worth showing — it is the
-        // next thing to chase — but it should not read as a live counter.
-        &.is-empty {
-            background: #fafbfc;
-            border-color: $gray-lighter;
-
-            .ms-tier-primary {
-                color: $gray-light;
-            }
-        }
-    }
-
-    .ms-tier-label {
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-        color: $gray;
-    }
-
-    // The headline figure is how many different runners have cleared the
-    // barrier; the caption is how many times it has been done.
-    .ms-tier-primary {
-        font-size: 22px;
-        font-weight: 700;
-        line-height: 1.1;
-        color: $brand-primary;
-    }
-
-    .ms-tier-secondary {
-        font-size: 11px;
-        color: $gray-light;
-    }
-
-    .ms-mine-flag {
-        position: absolute;
-        top: -8px;
-        left: 50%;
-        transform: translateX(-50%);
-        padding: 1px 7px;
-        border-radius: 8px;
-        background: $brand-warning;
-        color: #fff;
-        font-size: 10px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        line-height: 1.5;
-    }
-}
-
-@media (max-width: 767px) {
-    .ms-panel .ms-row {
-        display: block;
-    }
-
-    .ms-panel .ms-distance {
-        margin-bottom: 8px;
     }
 }
 
@@ -8166,172 +6198,11 @@ footer {
 // =====================================
 // views/stats/volunteering.html — the Stats page's volunteering tab, for
 // logged-in users. Figures across the top, then who / when / where / what.
-
-// .jumbotron in the selector: the site's `.container .jumbotron` sets the
-// text to brand blue, and this has to out-rank it.
 .jumbotron.volunteer-stats-page {
-    color: $gray-dark;
-
-    .vs-nowrap {
-        white-space: nowrap;
-    }
-
-    .vs-more {
-        display: block;
-        padding: 8px 12px;
-        border-top: 1px solid $gray-lighter;
-        font-size: 13px;
-        text-align: center;
-    }
-
-    .vs-toolbar {
-        margin: 15px 0 10px;
-    }
-
-    .vs-title {
-        margin: 0;
-        font-weight: 600;
-        color: $brand-primary-dark;
-
-        small {
-            color: $gray;
-        }
-    }
-
-    .vs-message {
-        margin: 30px 0;
-        padding: 20px;
-        border-radius: 8px;
-        background: #fff;
-        text-align: center;
-        color: $gray;
-        font-size: 15px;
-    }
-
-    .vs-figures {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-bottom: 20px;
-    }
-
-    .vs-figure {
-        flex: 1 1 160px;
-        padding: 14px 18px;
-        border-top: 3px solid $brand-primary;
-        border-radius: 8px;
-        background: #fff;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-    }
-
-    .vs-figure-value {
-        font-size: 30px;
-        font-weight: 700;
-        line-height: 1.1;
-        color: $brand-primary-dark;
-    }
-
-    .vs-figure-label {
-        margin-top: 2px;
-        font-size: 13px;
-        color: $gray;
-
-        small {
-            color: $gray-light;
-        }
-    }
-
-    // Tables sit edge to edge in their panels
-    .vs-flush {
-        padding: 0;
-    }
-
-    .vs-table {
-        margin-bottom: 0;
-        font-size: 14px;
-
-        > thead > tr > th {
-            padding: 9px 12px;
-            border-bottom: 3px solid $blue-dark;
-            font-size: 12px;
-            font-weight: bold;
-            text-transform: uppercase;
-            color: $blue-dark;
-        }
-
-        > tbody > tr > td {
-            padding: 8px 12px;
-            vertical-align: middle;
-        }
-    }
-
-    .vs-rank {
-        width: 36px;
-        color: $gray-light;
-    }
-
-    .vs-row {
-        cursor: pointer;
-
-        &:hover > td {
-            background-color: $brand-primary-very-light;
-        }
-    }
-
-    .vs-chevron {
-        width: 14px;
-        margin-right: 4px;
-        font-size: 11px;
-        color: $gray-light;
-    }
-
-    .vs-muted {
-        color: $gray;
-        font-size: 13px;
-    }
-
-    .vs-jobs-row > td {
-        border-top: none !important;
-        padding-top: 0 !important;
-        background: $brand-primary-very-light;
-    }
-
     .vs-jobs {
-        margin: 0;
-        padding: 0 0 6px 18px;
-        list-style: none;
-        font-size: 13px;
-
         li {
             padding: 2px 0;
         }
-    }
-
-    // A count drawn as a bar, with the number at the end
-    .vs-bar-col {
-        width: 30%;
-    }
-
-    .vs-bar {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .vs-bar-fill {
-        height: 8px;
-        border-radius: 4px;
-        background: $brand-primary;
-    }
-
-    .vs-bar-value {
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .vs-chart {
-        position: relative;
-        height: 220px;
     }
 }
 
@@ -9640,245 +7511,20 @@ h2 .club-mark {
     }
 }
 
-// Volunteering Stats: figure tiles and framed tables like the other stats pages
-.jumbotron.racing-stats-page.volunteer-stats-page {
-    .vs-figure {
-        border-top: 0;
-        @include site-card-shell;
-        padding: 16px 20px;
-    }
-
-    .vs-figure-label {
-        @include site-label;
-
-        small {
-            text-transform: none;
-            letter-spacing: 0;
-            font-weight: 400;
-            color: #6b7f88;
-        }
-    }
-
-    .vs-flush {
-        padding: 14px 15px 16px;
-    }
-
-    .member-table > thead > tr > th {
-        padding: 12px;
-        border-bottom: 2px solid $brand-primary;
-        font-size: 11px;
-        letter-spacing: 0.08em;
-        color: $brand-primary-dark;
-    }
-
-    .vs-more {
-        border-top: 0;
-        padding: 10px 12px 0;
-    }
-}
-
-// US / World map pages: the list under the map
-.map-stats-page .member-table img {
-    margin-right: 6px;
-    vertical-align: -2px;
-}
-
-// One member's map: the picker above the map
-.map-stats-page .map-picker-card {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 14px;
-    padding: 14px 20px;
-    margin-bottom: 16px;
-    overflow: visible;
-
-    .map-picker-label {
-        @include site-label;
-    }
-
-    .ui-select-container.map-member-select {
-        flex: 0 1 320px;
-        min-width: 220px;
-        margin-bottom: 0;
-    }
-
-    .map-member-choice small {
-        margin-left: 6px;
-        opacity: 0.85;
-        font-weight: 400;
-    }
-}
-
-.map-stats-page .map-card {
-    padding: 12px;
-}
-
-// Progress Map page
 .jumbotron.racing-stats-page.progress-stats-page {
-    h2 {
-        font-weight: 700;
-        color: $brand-primary-dark;
-    }
-
-    .stats-route-select {
-        min-width: 220px;
-    }
-
-    // route description under the title
-    h2 + .text-muted {
-        margin-bottom: 16px;
-    }
-
-    .progress-figure {
-        margin-bottom: 15px;
-
-        .panel-body {
-            padding: 14px 10px;
-        }
-
-        h3 {
-            font-weight: 700;
-            color: $brand-primary-dark;
-        }
-
-        p {
-            @include site-label-important;
-        }
-    }
-
     .progress {
         border-radius: 999px;
         background: #fff;
-        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
-
-        .progress-bar {
-            border-radius: 999px;
-            font-weight: 600;
-            line-height: 25px;
-        }
-
-        .progress-bar-info {
-            background: $brand-primary;
-        }
-    }
-
-    .alert {
-        border: 0;
-        @include site-card-shell;
-    }
-
-    .alert-info {
-        background: #fff;
-        color: $brand-primary-dark;
-
-        .fa-compass {
-            color: $brand-primary;
-        }
-    }
-
-    // Race / Member segments and table switchers (mcrrc-btn buttons)
-    .progress-toggle {
-        display: inline-flex;
-        gap: 4px;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08)
     }
 }
 
-// Awards page: one card per year, a tile per award
 .jumbotron.racing-stats-page.awards-stats-page {
-    .awards-content {
-        margin-top: 4px;
-    }
-
-    .awards-title {
-        margin: 0 0 18px;
-        font-weight: 700;
-        color: $brand-primary-dark;
-
-        .fa {
-            color: $brand-primary;
-        }
-    }
-
-    .awards-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-        gap: 10px;
-        margin-top: 14px;
-    }
-
-    .award-tile {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 12px;
-        border: 1px solid #e3ecf0;
-        border-radius: 10px;
-        background: #fff;
-        text-decoration: none;
-        transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
-
-        &:hover {
-            background: $brand-primary-very-light;
-            border-color: rgba($brand-primary, 0.35);
-            box-shadow: 0 3px 10px rgba(0, 100, 135, 0.12);
-        }
-    }
-
-    // MUTROY (mountain / ultra / trail): a faint checkerboard of small
-    // mountains behind the tile, light enough that the name stays easy to read
-    .award-tile.award-tile-mutroy {
-        background-color: #f6f9f3;
-        background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><g fill='%235f7f4f' fill-opacity='0.16'><path d='M1 13 L6 5 L8.6 9 L10.4 7 L15 13 Z'/><path d='M17 29 L22 21 L24.6 25 L26.4 23 L31 29 Z'/></g><g fill='%23ffffff' fill-opacity='0.9'><path d='M6 5 L7.4 7.2 L6.6 6.8 L6 7.6 L5.3 6.8 L4.7 7.1 Z'/><path d='M22 21 L23.4 23.2 L22.6 22.8 L22 23.6 L21.3 22.8 L20.7 23.1 Z'/></g></svg>");
-        background-size: 32px 32px;
-        border-color: #dbe6d3;
-
-        &:hover {
-            background-color: #eef5ea;
-            border-color: rgba(#5f7f4f, 0.4);
-        }
-    }
-
-    // The winner's photo, with the award's laurel / cleaver as a badge on it
-    .award-tile-photo {
-        position: relative;
-        flex: none;
-    }
-
     .award-tile-badge {
-        position: absolute;
-        right: -6px;
-        bottom: -4px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 26px;
-        height: 26px;
-        border: 2px solid #fff;
-        border-radius: 50%;
-        background: $brand-primary-dark;
-
         img {
             width: 17px;
             height: 17px;
         }
-    }
-
-    .award-tile-text {
-        display: flex;
-        flex-direction: column;
-        line-height: 1.3;
-    }
-
-    .award-tile-name {
-        font-size: 15px;
-        font-weight: 600;
-        color: $brand-primary-dark;
-    }
-
-    .award-tile-type {
-        font-size: 12px;
-        color: #6b7f88;
     }
 }
 
@@ -10243,64 +7889,8 @@ h2 .club-mark {
     }
 }
 
-// Tools: Age Grade Calculator and Pace Adjustment, same cards / titles /
-// menu tabs as the rest of the site
 .jumbotron.ag-tool {
-    .ag-intro-card {
-        padding: 18px 24px 20px;
-        margin-bottom: 18px;
-
-        .ag-title {
-            display: inline-block;
-            margin: 0 0 8px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid $brand-primary;
-            font-weight: 700;
-            color: $brand-primary-dark;
-        }
-
-        .ag-subtitle {
-            color: #6b7f88;
-        }
-
-        .ag-field label {
-            color: $brand-primary;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-        }
-
-        .form-control {
-            border-radius: 8px;
-        }
-
-        // the card already frames this; no divider under the inputs
-        .ag-who {
-            padding-bottom: 0;
-            border-bottom: 0;
-            margin-bottom: 0;
-        }
-    }
-
-    .ag-panel .ag-field label {
-        color: $brand-primary;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-    }
-
-    .ag-empty {
-        @include site-card-surface;
-        border: 0;
-    }
-
-    // Calculate my age grade / All standards as menu items
     .ag-tabs {
-        display: flex;
-        gap: 4px;
-        border-bottom: 1px solid rgba($brand-primary, 0.25);
-        margin-bottom: 16px;
-
         > li {
             float: none;
             margin-bottom: -1px;
@@ -10313,164 +7903,15 @@ h2 .club-mark {
                 background: transparent;
                 color: #5b707a;
                 font-weight: 600;
-                padding: 10px 14px 9px;
-
-                &:hover,
-                &:focus {
-                    background: transparent;
-                    color: $brand-primary-dark;
-                    border-bottom-color: rgba($brand-primary, 0.35);
-                }
-            }
-
-            &.active > a,
-            &.active > a:hover,
-            &.active > a:focus {
-                border: 0;
-                border-bottom: 3px solid $brand-primary;
-                background: transparent;
-                color: $brand-primary-dark;
+                padding: 10px 14px 9px
             }
         }
     }
 
-    .ag-panel {
-        @include site-card-surface;
-        border: 0;
-        padding: 20px 24px;
-
-        .form-control {
-            border-radius: 8px;
-        }
-    }
-
-    // Equivalent times at other distances: a button under the result, then
-    // the result page's tiles (.rd-equiv)
     .ag-equiv-toggle {
-        margin-top: 14px;
-
         .fa {
             margin-left: 6px;
         }
-    }
-
-    .ag-equiv {
-        margin-top: 14px;
-    }
-
-    .ag-equiv-heading {
-        margin-bottom: 8px;
-        font-size: 15px;
-        font-weight: 600;
-        color: $brand-primary-dark;
-
-        small {
-            margin-left: 6px;
-            color: $gray;
-            font-size: 13px;
-            font-weight: 400;
-        }
-
-        @media #{$phone} {
-            small {
-                display: block;
-                margin: 2px 0 0;
-            }
-        }
-    }
-
-    // "All distances": the main ones until ticked
-    .ag-equiv-all {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        margin: 0 0 10px;
-        font-size: 14px;
-        font-weight: 600;
-        color: $gray-dark;
-        cursor: pointer;
-
-        input[type=checkbox] {
-            margin: 0;
-            width: 16px;
-            height: 16px;
-        }
-
-        .ag-equiv-all-count {
-            font-weight: 400;
-            color: $gray;
-        }
-    }
-
-    // The member's own best there, under a line
-    .ag-equiv-mine {
-        margin-top: 4px;
-        padding-top: 4px;
-        border-top: 1px solid #e3ecf0;
-    }
-
-    .ag-targets,
-    .ag-standards-table {
-        @include site-table-frame;
-        overflow: hidden;
-
-        thead th {
-            background: $brand-primary-very-light;
-            color: $brand-primary-dark;
-            border-bottom: 2px solid $brand-primary;
-        }
-    }
-}
-
-.temp-adjustment-tool.jumbotron {
-    .temp-adjustment-input-panel {
-        @include site-card-surface;
-        border-left: 0;
-        padding: 18px 24px 20px;
-        margin-bottom: 20px;
-
-        h2 {
-            display: inline-block;
-            margin: 0 0 12px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid $brand-primary;
-            font-weight: 700;
-            color: $brand-primary-dark;
-        }
-
-        label {
-            color: $brand-primary;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-        }
-
-        .form-control {
-            border-radius: 8px !important;
-        }
-    }
-
-    // the adjustment grid in a white card
-    > .table-responsive {
-        @include site-card-surface;
-        padding: 14px;
-
-        .table {
-            margin-bottom: 0;
-            border: 1px solid #d5e1e6;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-    }
-
-    .temp-adjustment-explainer {
-        @include site-card-surface;
-        border-left: 0;
-        padding: 14px 20px;
-        margin-top: 20px;
-        color: #333;
-        font-size: 15px;
     }
 }
 
@@ -13221,50 +10662,13 @@ app-banner-stage {
     }
 }
 
-// ---------- Volunteering stats (stats/volunteering.html) ----------
 @media #{$phone} {
     // One tbody per volunteer (row + its jobs): no 2px rule between them
     table.pc-table > tbody + tbody {
         border-top: 0;
     }
-
-    // The job count bar right under the name, then events and last job
-    .vs-table.pc-table > tbody > tr > .vs-bar-col {
-        order: 1;
-        flex-basis: 100%;
-    }
-
-    .vs-table.pc-table .vs-rank {
-        width: auto;
-        min-width: 18px;
-    }
-
-    .vs-table.pc-table .vs-jobs {
-        padding: 4px 12px 6px;
-    }
 }
 
-// ---------- Progress map (stats/progress-map.html) ----------
-@media #{$phone} {
-    // The figures, two then three to a row (their col-xs widths)
-    .progress-figure {
-        margin-bottom: 10px;
-
-        .panel-body {
-            padding: 10px 4px;
-        }
-
-        h3 {
-            font-size: 20px;
-        }
-
-        p {
-            font-size: 10px;
-        }
-    }
-}
-
-// ---------- Members and Participation stats (stats/members.html, participation.html) ----------
 @media #{$phone} {
     // The title, the status toggle and the count, centred under each other
     .members-header,
@@ -13274,20 +10678,6 @@ app-banner-stage {
 
         .text-right {
             text-align: center;
-        }
-    }
-
-    // A birthday: the gift, the name, then the age and day on the right
-    .birthdays-panel .panel-body .birthdays-list .birthday-item {
-        flex-direction: row;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 4px 10px;
-        text-align: left;
-
-        .birthday-info {
-            margin-left: auto;
-            font-size: 13px;
         }
     }
 
@@ -13332,16 +10722,6 @@ app-banner-stage {
     }
 }
 
-// ---------- US and World race maps (ng/pages/stats) ----------
-// The map scales to the width; its 700px desktop height left it floating in
-// a tall empty card
-@media #{$phone} {
-    .map-card > .race-map {
-        min-height: 0 !important;
-        height: 70vw;
-    }
-}
-
 // ---------- Wide tables (.table-responsive) ----------
 // Bootstrap scrolls these sideways below $screen-xs-max, which is 1px here:
 // on phones they were cut off instead. Card tables (.pc-wrap) don't need it.
@@ -13352,48 +10732,8 @@ app-banner-stage {
     }
 }
 
-// ---------- Pace adjustment tool (ng/pages/tools) ----------
 @media #{$phone} {
     .temp-adjustment-tool.jumbotron {
-        // Temperature, dew point and pace side by side, labels above
-        .form-inline {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 10px;
-            align-items: end;
-
-            .form-group {
-                display: block;
-                margin: 0;
-            }
-
-            label {
-                font-size: 10px;
-            }
-
-            .input-group,
-            .form-control {
-                width: 100% !important;
-            }
-        }
-
-        .weather-locate-note {
-            display: block;
-            margin-top: 6px;
-        }
-
-        // The grid scrolls sideways; the dew point column stays in view
-        .table-responsive::before {
-            content: "\2190  Swipe sideways for hotter temperatures  \2192";
-            position: sticky;
-            left: 0;
-            display: block;
-            padding: 0 0 6px;
-            text-align: center;
-            font-size: 11px;
-            color: #6b7f88;
-        }
-
         .table > thead > tr > th:first-child,
         .table > tbody > tr > th:first-child,
         .table > tr > th:first-child {
@@ -13402,25 +10742,6 @@ app-banner-stage {
             z-index: 1;
             width: auto !important;
             background: #f4f7f9;
-            font-size: 12px;
-        }
-    }
-}
-
-// ---------- About age grading: the versions table (about.html) ----------
-@media #{$phone} {
-    .about-ag-table {
-        font-size: 13px;
-
-        > thead > tr > th,
-        > tbody > tr > td {
-            padding: 8px 6px;
-        }
-
-        // The notes get a readable width; the other columns stay tight
-        > thead > tr > th:last-child,
-        > tbody > tr > td:last-child {
-            width: 40%;
             font-size: 12px;
         }
     }
@@ -14190,342 +11511,21 @@ app-banner-stage {
     }
 }
 
-// =====================================
-// YEAR IN REVIEW (yearInReview.html)
-// =====================================
-// A member's year or the team's: a heading card, big figures, then cards.
 .jumbotron.yir-page {
-    text-align: left;
-
-    .yir-state {
-        padding: 40px 0;
-        text-align: center;
-    }
-
-    .yir-hero {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 14px 24px;
-        background: linear-gradient(135deg, #00384d, $brand-primary-dark);
-        color: #fff;
-    }
-
-    .yir-back {
-        flex: 1 1 100%;
-        color: #9fd9ee;
-        font-size: 13px;
-        font-weight: 600;
-
-        &:hover,
-        &:focus {
-            color: #fff;
-            text-decoration: none;
-        }
-    }
-
     .yir-hero-main {
-        display: flex;
-        align-items: center;
-        gap: 18px;
-        flex: 1 1 auto;
-        min-width: 0;
-
         .member-avatar {
             flex: 0 0 auto;
             box-shadow: 0 0 0 4px $orange;
         }
     }
 
-    .yir-hero-logo {
-        width: 80px;
-        height: 80px;
-    }
-
-    .yir-kicker {
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.15em;
-        text-transform: uppercase;
-        color: #9fd9ee;
-    }
-
-    .yir-title {
-        margin: 2px 0 0;
-        font-size: 30px;
-        font-weight: 800;
-        color: #fff;
-        overflow-wrap: anywhere;
-    }
-
-    .yir-title-year {
-        color: $orange;
-        white-space: nowrap;
-    }
-
-    .yir-sub {
-        margin-top: 4px;
-        font-size: 13px;
-        color: #cde9f3;
-    }
-
-    .yir-hero-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        align-items: center;
-
-        .yir-year {
-            width: auto;
-            border-radius: 8px;
-        }
-    }
-
-    .yir-empty {
-        font-size: 16px;
-        color: $gray-dark;
-    }
-
-    // The big figures: tiles that fill their rows
-    .yir-figures {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-        gap: 12px;
-        margin-bottom: 20px;
-    }
-
-    .yir-figure {
-        padding: 16px 18px;
-        border-radius: 12px;
-        background: #fff;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-    }
-
-    .yir-figure-value {
-        font-size: 30px;
-        font-weight: 800;
-        line-height: 1.1;
-        color: $brand-primary-dark;
-        white-space: nowrap;
-    }
-
-    .yir-figure-label {
-        margin-top: 2px;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: $brand-primary;
-    }
-
-    .yir-figure-change {
-        margin-top: 4px;
-        font-size: 12px;
-        color: $gray-light;
-    }
-
-    .yir-card .member-card-header h3 .yir-emoji {
-        margin-right: 4px;
-    }
-
-    .yir-list {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-
-        > li {
-            display: flex;
-            align-items: baseline;
-            gap: 10px;
-            padding: 8px 0;
-            border-top: 1px solid #edf1f3;
-            font-size: 14px;
-            color: $gray-darker;
-
-            &:first-child {
-                border-top: 0;
-            }
-
-            > .fa {
-                flex: 0 0 18px;
-                color: $brand-primary;
-                text-align: center;
-            }
-        }
-
-        .yir-highlight-gold > .fa {
-            color: color.adjust($gold, $lightness: -22%);
-        }
-    }
-
-    .yir-emoji {
-        flex: 0 0 18px;
-        text-align: center;
-    }
-
-    .yir-muted {
-        color: $gray-light;
-        font-size: 12px;
-    }
-
-    // Name on the left, figure on the right
-    .yir-rows > li {
-        align-items: center;
-        justify-content: space-between;
-
-        .yir-row-main {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 4px 8px;
-            min-width: 0;
-        }
-    }
-
-    .yir-row-value {
-        margin-left: auto;
-        font-weight: 700;
-        color: $brand-primary-dark;
-        white-space: nowrap;
-        font-variant-numeric: tabular-nums;
-    }
-
     .yir-facts > li {
-        justify-content: space-between;
-
         > span {
             color: $gray;
         }
-
-        > strong {
-            text-align: right;
-        }
-    }
-
-    // Twelve bars, the busiest in orange
-    .yir-months {
-        display: flex;
-        align-items: flex-end;
-        gap: 4px;
-        height: 130px;
-        margin: 6px 0 12px;
-    }
-
-    .yir-month {
-        flex: 1 1 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        align-items: center;
-        height: 100%;
-    }
-
-    .yir-month-count {
-        font-size: 10px;
-        font-weight: 700;
-        color: $gray;
-    }
-
-    .yir-month-bar {
-        width: 100%;
-        min-height: 2px;
-        border-radius: 4px 4px 0 0;
-        background: rgba($brand-primary, 0.55);
-    }
-
-    .yir-month-top .yir-month-bar {
-        background: $orange;
-    }
-
-    .yir-month-name {
-        margin-top: 4px;
-        font-size: 11px;
-        font-weight: 600;
-        color: $gray-light;
-    }
-
-    .yir-places {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-    }
-
-    // The team's leaders: four short lists, two to a row
-    .yir-leaders {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px 24px;
-
-        ol {
-            margin: 0;
-            padding: 0;
-            list-style: none;
-        }
-
-        li {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 5px 0;
-            font-size: 14px;
-
-            > a {
-                min-width: 0;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
-            }
-        }
-    }
-
-    .yir-leader-title {
-        margin-bottom: 4px;
-        @include site-label;
     }
 
     .yir-share {
-        text-align: center;
-
-        .yir-customize {
-            margin-top: 16px;
-            padding-top: 14px;
-            border-top: 1px solid #edf1f3;
-            text-align: left;
-
-            label {
-                @include site-label;
-            }
-
-            select {
-                border-radius: 8px;
-            }
-        }
-
-        .yir-customize-title {
-            margin-bottom: 10px;
-            font-weight: 700;
-            color: $brand-primary-dark;
-        }
-
-        .yir-place-picker {
-            display: flex;
-            gap: 6px;
-            margin: 8px 0 4px;
-
-            > button {
-                flex: 1 1 0;
-                padding: 5px 6px;
-            }
-        }
-
-        .yir-share-actions {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 8px;
-            margin-bottom: 6px;
-        }
-
         img {
             display: block;
             width: 100%;
@@ -14539,46 +11539,9 @@ app-banner-stage {
 
 @media #{$phone} {
     .jumbotron.yir-page {
-        .yir-title {
-            font-size: 24px;
-        }
-
         .yir-hero-main .member-avatar {
             width: 64px !important;
             height: 64px !important;
-        }
-
-        .yir-hero-logo {
-            width: 60px;
-            height: 60px;
-        }
-
-        // Year and Share on one row, the copy buttons sharing the next
-        .yir-hero-actions {
-            flex: 1 1 100%;
-            flex-wrap: wrap;
-
-            .yir-year {
-                flex: 0 0 auto;
-            }
-        }
-
-        .yir-figures {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-
-        .yir-figure {
-            padding: 12px 14px;
-        }
-
-        .yir-figure-value {
-            font-size: 24px;
-        }
-
-        .yir-leaders {
-            grid-template-columns: minmax(0, 1fr);
         }
     }
 }
@@ -14606,24 +11569,6 @@ app-banner-stage {
             border-color: rgba(#fff, 0.5);
         }
     }
-}
-
-// The stat picked for the share image, among the fun facts
-.jumbotron.yir-page .yir-fun .yir-list > li.is-picked {
-    margin: 0 -10px;
-    padding-left: 10px;
-    padding-right: 10px;
-    border-radius: 8px;
-    background: rgba($orange, 0.1);
-}
-
-// A card title's quiet note: "Personal bests while on the team"
-.jumbotron.yir-page .member-card-header h3 .yir-h3-note {
-    margin-left: 4px;
-    font-size: 14px;
-    font-weight: 500;
-    color: $gray-light;
-    white-space: nowrap;
 }
 
 // ---------- Results lists on a phone (race-rows.html, member-results.html) ----------

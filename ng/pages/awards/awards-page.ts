@@ -53,7 +53,8 @@ import { AwardYear, awardsByYear } from './awards';
                 }
             </div>
         </div>
-    `
+    `,
+    styleUrl: './awards-page.scss'
 })
 export class AwardsPage {
     private readonly site = inject(SITE);

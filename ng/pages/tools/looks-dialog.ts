@@ -12,7 +12,8 @@ const FIRST: Record<Part, string> = { skin: COLORS.skin[1], hair: COLORS.hair[2]
     selector: 'app-looks-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [RunnerFigure],
-    templateUrl: './looks-dialog.html'
+    templateUrl: './looks-dialog.html',
+    styleUrl: './looks-dialog.scss'
 })
 export class LooksDialog implements DialogContent<Choice>, OnInit {
     readonly sex = input.required<Sex>();

@@ -1,0 +1,94 @@
+@use 'tokens' as *;
+
+// Awards page: one card per year, a tile per award
+.jumbotron.racing-stats-page.awards-stats-page {
+    .awards-content {
+        margin-top: 4px;
+    }
+
+    .awards-title {
+        margin: 0 0 18px;
+        font-weight: 700;
+        color: $brand-primary-dark;
+
+        .fa {
+            color: $brand-primary;
+        }
+    }
+
+    .awards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 10px;
+        margin-top: 14px;
+    }
+
+    .award-tile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border: 1px solid #e3ecf0;
+        border-radius: 10px;
+        background: #fff;
+        text-decoration: none;
+        transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+
+        &:hover {
+            background: $brand-primary-very-light;
+            border-color: rgba($brand-primary, 0.35);
+            box-shadow: 0 3px 10px rgba(0, 100, 135, 0.12);
+        }
+    }
+
+    // MUTROY (mountain / ultra / trail): a faint checkerboard of small
+    // mountains behind the tile, light enough that the name stays easy to read
+    .award-tile.award-tile-mutroy {
+        background-color: #f6f9f3;
+        background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><g fill='%235f7f4f' fill-opacity='0.16'><path d='M1 13 L6 5 L8.6 9 L10.4 7 L15 13 Z'/><path d='M17 29 L22 21 L24.6 25 L26.4 23 L31 29 Z'/></g><g fill='%23ffffff' fill-opacity='0.9'><path d='M6 5 L7.4 7.2 L6.6 6.8 L6 7.6 L5.3 6.8 L4.7 7.1 Z'/><path d='M22 21 L23.4 23.2 L22.6 22.8 L22 23.6 L21.3 22.8 L20.7 23.1 Z'/></g></svg>");
+        background-size: 32px 32px;
+        border-color: #dbe6d3;
+
+        &:hover {
+            background-color: #eef5ea;
+            border-color: rgba(#5f7f4f, 0.4);
+        }
+    }
+
+    // The winner's photo, with the award's laurel / cleaver as a badge on it
+    .award-tile-photo {
+        position: relative;
+        flex: none;
+    }
+
+    .award-tile-badge {
+        position: absolute;
+        right: -6px;
+        bottom: -4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        background: $brand-primary-dark
+    }
+
+    .award-tile-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.3;
+    }
+
+    .award-tile-name {
+        font-size: 15px;
+        font-weight: 600;
+        color: $brand-primary-dark;
+    }
+
+    .award-tile-type {
+        font-size: 12px;
+        color: #6b7f88;
+    }
+}

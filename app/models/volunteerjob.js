@@ -1,6 +1,5 @@
 var mongoose = require('mongoose');
 const bumpStamp = require('./stamp');
-const SystemInfo = require('./systeminfo');
 
 // define the schema for volunteer job model
 var volunteerJobSchema = mongoose.Schema({

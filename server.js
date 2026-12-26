@@ -27,9 +27,6 @@ require('./app/asyncErrors')(app);
 process.on('unhandledRejection', function (reason) {
     console.error('Unhandled promise rejection:', reason);
 });
-var osipaddress = process.env.OPENSHIFT_NODEJS_IP || '127.0.0.1';
-var osport = process.env.OPENSHIFT_NODEJS_PORT || 8080;
-
 
 var port = process.env.PORT || 8090;
 var session = require('express-session');
@@ -40,8 +37,6 @@ var passport = require('passport');
 var flash = require('connect-flash');
 
 var morgan = require('morgan');
-
-var crypto = require('crypto');
 
 var favicon = require('serve-favicon');
 
@@ -106,13 +101,10 @@ if (process.env.MONGODB_URI) {
     mongourl = process.env.MONGODB_URI;
 } else if (process.env.MLAB_MONGODB_DB_URL) {
     mongourl = process.env.MLAB_MONGODB_DB_URL + 'mcrrcrecords';
-    // mongoose.connect(process.env.MLAB_MONGODB_DB_URL + 'mcrrcrecords');
 } else if (process.env.OPENSHIFT_MONGODB_DB_URL) {
     mongourl = process.env.OPENSHIFT_MONGODB_DB_URL + 'records';
-    // mongoose.connect(process.env.OPENSHIFT_MONGODB_DB_URL + 'records');
 } else {
     mongourl = process.env.MONGO_DEV_URL;
-    // mongoose.connect('mongodb://127.0.0.1:27017/mcrrcrecords'); // connect to our database
 }
 //connect to mongodb
 const clientP = mongoose.connect(mongourl).then(m => m.connection.getClient());
@@ -306,12 +298,6 @@ require('./app/routes.js')(app, qs, passport); // load our routes and pass in ou
 
 
 
-// launch ======================================================================
-// app.listen(port);
-// app.listen(osport, osipaddress, function() {
-//     console.log('The magic happens on port ' + port);
-// });
-
 //update at startup and every day
 service.startUpUpdate();
 
@@ -364,7 +350,7 @@ const rule = new schedule.RecurrenceRule();
 rule.hour = 0;
 rule.minute = 1;
 rule.tz = 'Etc/GMT+5';
-const job = schedule.scheduleJob(rule, function () {
+schedule.scheduleJob(rule, function () {
     console.log("team requirement stats updated");
     service.startUpUpdate();
 });

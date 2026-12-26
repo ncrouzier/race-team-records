@@ -354,10 +354,6 @@ module.exports = function (app) {
         res.json(await summaries());
     }));
 
-    app.get('/api/race-series/pending-count', service.isAdminLoggedIn, route(async (req, res) => {
-        res.json({ series: await RaceSeries.countDocuments({ 'races.status': 'suggested' }) });
-    }));
-
     app.get('/api/race-series/ungrouped', service.isAdminLoggedIn, route(async (req, res) => {
         const q = String(req.query.q || '').trim();
         const filter = q ? { racename: new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') } : {};

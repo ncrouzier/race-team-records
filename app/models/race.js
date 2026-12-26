@@ -1,9 +1,6 @@
 var mongoose = require('mongoose');
 const bumpStamp = require('./stamp');
-const racetype = require('./racetype');
 const racetypeSchema = require('./racetype').schema
-
-var SystemInfo = require('./systeminfo');
 
 
 // define the schema for our user model

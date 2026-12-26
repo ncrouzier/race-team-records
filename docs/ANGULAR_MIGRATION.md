@@ -94,7 +94,7 @@ none of the site's router, menus or lists, so that the page loads quickly.
 | `npm run prod` | Builds everything and runs the site as in production |
 | `npm test` | Unit tests |
 | `npm run test:browser` | Browser tests, with pictures (`tests/browser/README.md`) |
-| `npm run lint` | Mistakes in the server's code and in the pages (below) |
+| `npm run lint` | Mistakes in the server's code, with anything it declares and never uses, and in the pages (below) |
 
 ### What lint checks in the pages
 

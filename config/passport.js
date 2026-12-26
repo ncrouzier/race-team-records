@@ -23,7 +23,6 @@ module.exports = function(passport) {
 
     // used to serialize the user for the session
     passport.serializeUser(function(user, done) {
-        // console.log("serializing user",user);
         done(null, user.id);
     });
 
@@ -80,10 +79,6 @@ module.exports = function(passport) {
                     newUser.email = email;
                     newUser.password = await newUser.generateHash(password);
                     newUser.username = req.body.username;
-                    // if we let users decide a role at signup
-                    // if (req.body.role){
-                    //     newUser.role = req.body.role;   
-                    // }
                     //default to user, disabled until admin approves
                     newUser.role = "user";
                     newUser.enabled = false;

@@ -1,9 +1,6 @@
 const mongoose = require('mongoose');
 const bumpStamp = require('./stamp');
 const raceSchema = require('./race').schema
-// const memberSchema = require('./member').schema
-
-const SystemInfo = require('./systeminfo');
 
 
 

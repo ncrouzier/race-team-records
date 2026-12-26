@@ -1,7 +1,6 @@
 var mongoose = require('mongoose');
 const bumpStamp = require('./stamp');
  const resultSchema = require('./result').schema
- const SystemInfo = require('./systeminfo');
 
 
 // define the schema for our user model
@@ -104,7 +103,6 @@ memberSchema.pre('save', function() {
     }
 
     // Set username if not defined
-    // console.log(this.username + "--"); 
     if (!this.username || this.username.trim() === "") {
         this.username = ((this.firstname || "") + (this.lastname || ""))
             .toLowerCase()

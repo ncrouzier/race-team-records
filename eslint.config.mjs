@@ -44,6 +44,8 @@ export default [
         languageOptions: { ecmaVersion: 2024, sourceType: 'commonjs', globals: known('require module exports __dirname __filename ' + node) },
         rules
     },
+    // The server: nothing declared and then never used
+    { files: ['server.js', 'app/**/*.js', 'config/**/*.js'], rules: { 'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none', ignoreRestSiblings: true }], 'no-empty': 'error' } },
     { files: ['**/*.mjs'], languageOptions: { ecmaVersion: 2024, sourceType: 'module', globals: known(node) }, rules },
     // (the browser tests also run code in the page)
     { files: ['tests/**/*.js'], languageOptions: { globals: known('jest describe test expect beforeAll afterAll beforeEach afterEach window document location localStorage indexedDB navigator getComputedStyle Element Event KeyboardEvent MouseEvent PopStateEvent dispatchEvent transport requestAnimationFrame history') }, rules },

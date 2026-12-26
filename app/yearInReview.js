@@ -306,11 +306,6 @@ function longestStreak(months) {
     return best;
 }
 
-function ordinal(n) {
-    const v = n % 100;
-    return n + (v >= 11 && v <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
-}
-
 /**
  * Where everyone on the team placed that year: member id -> { races, miles,
  * agegrade } ranks (1: the most), and how many raced. From every result of

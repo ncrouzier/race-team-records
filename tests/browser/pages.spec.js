@@ -796,7 +796,6 @@ test('race series: states', async ({ page, loginAs, problems, isMobile }) => {
     await page.route(/api\/race-series(\/[a-z0-9-]+)*(\?|$)/, route => {
         const { pathname, searchParams } = new URL(route.request().url());
         if (route.request().method() !== 'GET') return route.fulfill({ status: 400, json: { error: 'Someone else changed it.' } });
-        if (pathname.endsWith('/pending-count')) return route.fulfill({ json: { series: 29 } });
         if (pathname.endsWith('/ungrouped')) return route.fulfill({ json: searchParams.get('q') === 'none' ? { total: 0, races: [] } : { total: 240, races: loose } });
         if (pathname.endsWith('/possible-merges')) return route.fulfill({ json: pairs });
         return route.fulfill({ json: all });
@@ -882,7 +881,6 @@ test('a race series: states', async ({ page, loginAs, problems, isMobile }) => {
     await page.route(/api\/race-series(\/[a-z0-9-]+)*(\?|$)/, route => {
         const { pathname, searchParams } = new URL(route.request().url());
         if (route.request().method() !== 'GET') return route.fulfill({ status: 400, json: { error: 'Someone else changed it.' } });
-        if (pathname.endsWith('/pending-count')) return route.fulfill({ json: { series: 1 } });
         if (pathname.endsWith('/ungrouped')) return route.fulfill({ json: { total: 1, races: searchParams.get('q') === 'none' ? [] : [{ ...race, _id: 'x9' }] } });
         if (pathname.endsWith('/race-series')) return route.fulfill({ json: [{ ...series, total: 3 }, { _id: 'g2', name: 'Cherry Pit 5K', racetype: type, total: 6 }] });
         return route.fulfill({ json: series });

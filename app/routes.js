@@ -5,7 +5,6 @@ const raceInfosEncoding = require('./raceInfosEncoding');
 const { createRecentCache } = require('./recentCache');
 const { publicSelect, publicSort } = require('./publicMembers');
 const { FRAMING } = require('./securityHeaders');
-const fs = require('fs');
 const path = require('path');
 const service = require('./service');
 // Every email goes through siteEmail.sendEmail, which records it in the email log
@@ -16,7 +15,6 @@ const resultDuplicates = require('./resultDuplicates');
 const runsignup = require('./runsignup');
 const athlinks = require('./athlinks');
 const { resultStanding } = require('./resultStanding');
-const cheerio = require('cheerio');
 const axios = require('axios');
 const sanitizeHtml = require('sanitize-html');
 const { sanitizeBio } = require('./bioHtml');
@@ -379,13 +377,6 @@ module.exports = async function (app, qs, passport) {
             }
         })(req, res, next);
     });
-
-    // process the login form
-    // app.post('/api/login', passport.authenticate('local-login', {
-    //     successRedirect : '/profile', // redirect to the secure profile section
-    //     failureRedirect : '/login', // redirect back to the signup page if there is an error
-    //     failureFlash : true // allow flash messages
-    // }));
 
     // =====================================
     // SIGNUP ==============================
@@ -2728,19 +2719,6 @@ module.exports = async function (app, qs, passport) {
             const ageGradeResults = [];
 
             for (let result of results) {
-                // Update race information in the result
-                // const raceUpdate = {
-                //     'race.racename': updatedRace.racename,
-                //     'race.distanceName': updatedRace.distanceName,
-                //     'race.racedate': updatedRace.racedate,
-                //     'race.order': updatedRace.order,
-                //     'race.isMultisport': updatedRace.isMultisport,
-                //     'race.racetype': updatedRace.racetype,
-                //     'race.location': updatedRace.location,
-                //     'race.achievements': updatedRace.achievements,
-                //     'race.customOptions': updatedRace.customOptions
-                // };
-
                 // Check if age grade needs recalculation
                 if (result.members.length === 1 &&
                     !updatedRace.isMultisport &&
@@ -2777,7 +2755,6 @@ module.exports = async function (app, qs, passport) {
                     updatedRace.racetype.surface,
                     updatedRace.racedate
                 );
-                // console.log("age grade", ag);
 
                 let newAgeGrade = null;
                 if (ag && ag[updatedRace.racetype.name.toLowerCase()] !== undefined) {
@@ -2934,14 +2911,6 @@ module.exports = async function (app, qs, passport) {
             res.status(500).json({ error: 'Error updating race' });
         }
     });
-
-    //  app.get('/api/results/:result_id',  async function(req, res) {
-    //     try{
-    //         res.json(await Result.findOne(req.params.result_id));
-    //     }catch(err){
-    //         res.send(err);
-    //     }
-    // });
 
     // get raceinfo list
     // Holds the compressed response bytes rather than the result objects. This
@@ -3255,7 +3224,6 @@ module.exports = async function (app, qs, passport) {
                         const agegrade = (ag[res.race.racetype.name.toLowerCase()] / (res.time / 100) * 100).toFixed(2);
                         if (res.agegrade - agegrade > maxDiff) {
                             maxDiff = res.agegrade - agegrade;
-                            // console.log(res.race.racedate,res.race.racename,res.members[0].firstname + ' ' + res.members[0].lastname, res.agegrade, agegrade, maxDiff);
                         }
                         if (res.agegrade - agegrade) {
                             diffrenceArray.push({
@@ -3268,7 +3236,6 @@ module.exports = async function (app, qs, passport) {
                             });
                         }
                         res.agegrade = agegrade;
-                        // numberOfUpdates++;                                                        
                         res.save().then(() => {
                             numberOfUpdates++;
                         });
@@ -3430,20 +3397,10 @@ module.exports = async function (app, qs, passport) {
         try {
             query.exec().then(results => {
                 let ret = [];
-                let total = 0;
                 results.forEach(function (resu) {
                     if (resu["name"] !== null) {
-                        total += resu["count"];
-                    }
-                });
-
-                results.forEach(function (resu) {
-                    if (resu["name"] !== null) {
-                        //ret[resu["name"]]={count:resu["count"],fillKey:"red"};
                         ret.push([resu["name"], resu["count"]])
                     }
-
-                    // i++;
                 });
 
                 res.json(ret); // return all race in JSON format            
@@ -3592,7 +3549,6 @@ module.exports = async function (app, qs, passport) {
     app.get('/api/stats/participation', service.isUserLoggedIn, function (req, res) {
         const startdateReq = parseInt(req.query.startdate);
         const enddateReq = parseInt(req.query.enddate);
-        // let memberStatusReq = req.query.memberstatus;
         let startdate;
         if (startdateReq !== undefined) {
             startdate = new Date(startdateReq);
@@ -3860,84 +3816,6 @@ module.exports = async function (app, qs, passport) {
             res.status(500).json({ error: 'Error fetching age grading table' });
         }
     });
-
-
-
-
-
-    app.get('/api/milesraced', async function (req, res) {
-        if (!req.query.filters) return res.status(400).send("no dates provided");
-        const filters = JSON.parse(req.query.filters);
-        let query = Result.aggregate([
-            {
-                $match:
-                /**
-                 * query: The query in MQL.
-                 */
-                {
-                    $and: [{
-                        "race.racedate": {
-                            $gte: new Date(filters.dateFrom)
-                        }
-                    },
-                    {
-                        "race.racedate": {
-                            $lte: new Date(filters.dateTo)
-                        }
-                    }]
-                }
-
-            },
-
-            {
-                $group: {
-                    _id: null,
-                    resultsCount: {
-                        $sum: 1
-                    },
-                    raceWon: {
-                        $sum: {
-                            $cond: [{ $or: [{ $eq: ["$ranking.overallrank", 1] }, { $eq: ["$ranking.genderrank", 1] }] }, 1, 0]
-                        }
-                    },
-                    milesRaced: {
-                        $sum: {
-                            $cond: {
-                                if: { $gt: [{ $size: { $ifNull: ["$legs", []] } }, 0] },
-                                then: {
-                                    $sum: {
-                                        $map: {
-                                            input: {
-                                                $filter: {
-                                                    input: "$legs",
-                                                    as: "leg",
-                                                    cond: { $eq: ["$$leg.legType", "run"] }
-                                                }
-                                            },
-                                            as: "runLeg",
-                                            in: { $ifNull: ["$$runLeg.miles", 0] }
-                                        }
-                                    }
-                                },
-                                else: { $ifNull: ["$race.racetype.miles", 0] }
-                            }
-                        }
-                    }
-                }
-            }]);
-        try {
-            let queryRes = await query.exec();
-            // No result in the range: no group at all
-            const totals = queryRes[0] || { resultsCount: 0, milesRaced: 0, raceWon: 0 };
-            return res.json({ resultsCount: totals.resultsCount, milesRaced: totals.milesRaced, raceWon: totals.raceWon });
-
-        } catch (err) {
-            console.error('Error counting miles raced:', err);
-            res.status(500).json({ error: 'Error counting miles raced' });
-        }
-
-    });
-
 
     // =====================================
     // RaceTypes =============================
@@ -5208,7 +5086,7 @@ module.exports = async function (app, qs, passport) {
 
     // Shared helper: build recentResult snapshot and calculate projected age grade
     async function buildResponseData(req, form, body) {
-        const { recentResultId, manualResult, projectedTimeCentiseconds, comments } = body;
+        const { recentResultId, manualResult, projectedTimeCentiseconds } = body;
 
         let recentResultSnapshot = null;
         if (recentResultId) {
@@ -6055,7 +5933,6 @@ module.exports = async function (app, qs, passport) {
     // the preview cannot drift from what is actually sent.
     app.post('/api/email-templates/:type/preview', service.isCaptainOrAdminLoggedIn, async function (req, res) {
         try {
-            const type = templateType(req.params.type);
             const sample = {
                 firstname: 'Alex',
                 lastname: 'Runner',

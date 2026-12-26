@@ -1,7 +1,4 @@
 const mongoose = require('mongoose');
-const member = require('./models/member');
-const { query } = require('express');
-const path = require("path");
 const SystemInfo = require('./models/systeminfo');
 const RaceType = require('./models/racetype');
 const Member = require('./models/member');
@@ -58,7 +55,6 @@ function teamRequirementStatsKey(stats) {
     return JSON.stringify([stats.year, stats.raceCount, stats.maxAgeGrade, stats.volunteerJobCount,
         stats.standard, stats.qualifyingCount, stats.longQualifyingCount, next]);
 }
-const { configDotenv } = require('dotenv');
 
 // In-memory age grading cache for performance optimization
 let ageGradingCache = null;
@@ -162,7 +158,6 @@ module.exports = {
         dataChangeListeners.forEach(function (listener) {
             try { listener(); } catch (e) { console.error('Data change listener failed:', e); }
         });
-        // console.log('System info cache invalidated');
     },
     updateSystemInfoAndInvalidateSystemInfoCache: async function (type) {
         try {
@@ -224,49 +219,12 @@ module.exports = {
         }
     },
 
-    // Middleware to add latest resultUpdate date to response headers
-    // addSystemInfoHeaders: async function(req, res, next) {
-    //     console.log("addSystemInfoHeaders");
-    //     try {
-    //         // Get the latest system info from cache
-    //         const systemInfo = await getCachedSystemInfo();
-    //         if (systemInfo) {
-    //             // Add the individual update dates to response headers
-    //             res.set('X-Result-Update', systemInfo.resultUpdate ? systemInfo.resultUpdate.toISOString() : '');
-    //             res.set('X-Race-Update', systemInfo.raceUpdate ? systemInfo.raceUpdate.toISOString() : '');
-    //             res.set('X-Racetype-Update', systemInfo.racetypeUpdate ? systemInfo.racetypeUpdate.toISOString() : '');
-    //             res.set('X-Member-Update', systemInfo.memberUpdate ? systemInfo.memberUpdate.toISOString() : '');
-
-    //             // Calculate the latest overall update date
-    //             const dates = [
-    //                 systemInfo.resultUpdate,
-    //                 systemInfo.raceUpdate,
-    //                 systemInfo.racetypeUpdate,
-    //                 systemInfo.memberUpdate
-    //             ].filter(date => date); // Remove null/undefined dates
-
-    //             if (dates.length > 0) {
-    //                 const latestDate = new Date(Math.max(...dates.map(date => new Date(date))));
-    //                 console.log("latestDate", latestDate);
-    //                 res.set('X-Overall-Update', latestDate.toISOString());
-    //             }
-    //         }
-    //         console.log("addSystemInfoHeaders");
-    //         next();
-    //     } catch (error) {
-    //         console.error('Error adding system info headers:', error);
-    //         next(); // Continue even if there's an error
-    //     }
-    // },
-
     updateMemberStats: async function (member) {
         // OPTIMIZATION: Run functions sequentially to avoid conflicts on member object
         // but use optimized versions for better performance
         // OPTIMIZATION: Use bulk processing for single member
         await this.updateMemberStatsBulk([member._id]);
         return;
-        // await this.updatePBsandAchivementsOptimized(member);
-        // await this.updateTeamRequirementStatsOptimized(member);
     },
 
     updateMemberStatsBulk: async function (memberIds) {
@@ -318,12 +276,10 @@ module.exports = {
             if (clear) {
                 if (result.achievements.findIndex(item => (item.name === "pb" && item.value.memberId && item.value.memberId.equals(member._id))) > -1) {
                     result.achievements = result.achievements.filter(item => !(item.name === "pb" && item.value.memberId && item.value.memberId.equals(member._id)));
-                    // console.log("resModification");
                     resModification = true;
                 }
                 if (result.achievements.findIndex(item => (item.name === "raceCount" && item.value.memberId && item.value.memberId.equals(member._id))) > -1) {
                     result.achievements = result.achievements.filter(item => !(item.name === "raceCount" && item.value.memberId && item.value.memberId.equals(member._id)));
-                    // console.log("resModification2");
                     resModification = true;
                 }
             }
@@ -339,7 +295,6 @@ module.exports = {
                         value: { raceCount: index + 1, memberId: new mongoose.Types.ObjectId(member._id) }
                     };
                     returnRes.push(result.race.racename + " is " + member.firstname + "'s " + addOrdinalSuffix(index + 1) + " race with the team!");
-                    // console.log("resModification3");
                     resModification = true;
                 } else if (ind === -1) { //if we have no raceCount achievements
                     result.achievements.push({
@@ -348,7 +303,6 @@ module.exports = {
                         value: { raceCount: index + 1, memberId: new mongoose.Types.ObjectId(member._id) }
                     });
                     returnRes.push(result.race.racename + " is " + member.firstname + "'s " + addOrdinalSuffix(index + 1) + " race with the team!");
-                    // console.log("resModification4");
                     resModification = true;
                 }
             } else {
@@ -392,7 +346,6 @@ module.exports = {
                                     value: { time: result.time, memberId: new mongoose.Types.ObjectId(member._id) }
                                 };
                                 returnRes.push("New " + result.race.racetype.name + " (" + getSurfaceText(result.race.racetype.surface) + ") PB at " + result.race.racename + "!");
-                                // console.log("resModification5");
                                 resModification = true;
                             }
                         } else { //otherwise we add it
@@ -402,7 +355,6 @@ module.exports = {
                                 value: { time: result.time, memberId: new mongoose.Types.ObjectId(member._id) }
                             });
                             returnRes.push("New " + result.race.racetype.name + " (" + getSurfaceText(result.race.racetype.surface) + ") PB at " + result.race.racename + "!");
-                            // console.log("resModification6");
                             resModification = true;
                         }
                     } else {
@@ -410,7 +362,6 @@ module.exports = {
                         if (result.achievements) {
                             if (result.achievements.findIndex(item => (item.name === "pb" && item.value.memberId && item.value.memberId.equals(member._id))) > -1) {
                                 result.achievements = result.achievements.filter(item => !(item.name === "pb" && item.value.memberId && item.value.memberId.equals(member._id)));
-                                // console.log("resModification7 removed",member.firstname," ", result.race.racename );
                                 resModification = true;
                             }
                         }
@@ -437,7 +388,6 @@ module.exports = {
                                 value: { time: result.time, memberId: new mongoose.Types.ObjectId(member._id) }
                             };
                             returnRes.push("New " + result.race.racetype.name + " (" + getSurfaceText(result.race.racetype.surface) + ") PB at " + result.race.racename + "!");
-                            // console.log("resModification8");
                             resModification = true;
                         }
                     } else { //otherwise we add it
@@ -447,11 +397,8 @@ module.exports = {
                             value: { time: result.time, memberId: new mongoose.Types.ObjectId(member._id) }
                         });
                         returnRes.push("New " + result.race.racetype.name + " (" + getSurfaceText(result.race.racetype.surface) + ") PB at " + result.race.racename + "!");
-                        // console.log("resModification9");
                         resModification = true;
                     }
-                    // resModification = true;
-                    // returnRes.push("New "+res.race.racetype.name+" ("+getSurfaceText(res.race.racetype.surface)+") PB at "+res.race.racename +"!");   
                 }//end with pb 
             }
 
@@ -472,13 +419,11 @@ module.exports = {
                                 value: result.agegrade
                             };
                             returnRes.push(result.race.racename + " is " + member.firstname + "'s best age graded result with the team! " + result.agegrade + "%");
-                            // console.log("resModification10");
                             resModification = true;
                         }
                     } else if (result.agegrade < bestAG) {
                         //we remove it if it's not accurate anymore
                         result.achievements.splice(agInd, 1);
-                        // console.log("resModification11");
                         resModification = true;
                     } else {
                         //we don't do anything if the agegrade is the same
@@ -494,7 +439,6 @@ module.exports = {
                             value: result.agegrade
                         });
                         returnRes.push(result.race.racename + " is " + member.firstname + "'s best age graded result with the team! " + result.agegrade + "%");
-                        // console.log("resModification12");
                         resModification = true;
                     }
                 }
@@ -514,42 +458,6 @@ module.exports = {
         await member.save();
         return { "Number of saves": numberOfSaves, "Results": returnRes }; //returnRes;
     },
-
-    /**
-     * Optimized version of updatePBsandAchivements using processMemberAchievements to avoid code duplication
-     */
-    // updatePBsandAchivementsOptimized: async function (member) {
-    //     try {
-    //         // Fetch member results with projection for efficiency
-    //         const results = await Result.find({
-    //             'members._id': member._id
-    //         })
-    //         .populate('race')
-    //         .sort('race.racedate race.order')
-    //         .lean();
-
-    //         // Use the shared processMemberAchievements function
-    //         const { resultOps, memberOp } = await this.processMemberAchievements(member, results);
-
-    //         // Execute bulk operations
-    //         if (resultOps.length > 0) {
-    //             await Result.bulkWrite(resultOps);
-    //         }
-
-    //         if (memberOp) {
-    //             await Member.bulkWrite([memberOp]);
-    //         }
-
-    //         return { 
-    //             "Number of saves": resultOps.length, 
-    //             "Results": [] // processMemberAchievements doesn't return detailed results
-    //         };
-
-    //     } catch (error) {
-    //         console.error(`❌ Error in updatePBsandAchivementsOptimized for ${member.firstname}:`, error);
-    //         throw error;
-    //     }
-    // },
 
     // Helper function to compare achievements efficiently
     achievementsAreDifferent: function (existingAchievements, calculatedAchievements) {
@@ -855,7 +763,6 @@ module.exports = {
 
 
     updatePBs: async function (member) {
-        //const pbDistances = ["1 mile","5k","5 miles", "8k", "10k", "10 miles", "Half Marathon","Marathon","50K", "100k", "100 miles"];
         const pbDistances = ["400m", "800m", "1500m", "1 mile", "2 miles", "5k", "5000m", "4 miles",
             "5 miles", "8k", "10k", "10000m", "10 miles", "Half Marathon", "20 miles",
             "Marathon", "50k", "50 miles", "100k", "100 miles"];
@@ -884,13 +791,9 @@ module.exports = {
                     resModification = true;
                 }
 
-                // console.log(res.achievements);
-                // res.achievements.splice(ind,1);               
-
                 if (res.isRecordEligible) {
                     //version where we don't mix surfaces
                     const index = member.personalBests.findIndex(r => (r.name === res.race.racetype.name && r.surface === res.race.racetype.surface));
-                    // const index = member.personalBests.findIndex(r => (r.name === res.race.racetype.name) )
                     //pb entry exists?
                     if (index > -1) {
                         //if it exists we update it
@@ -904,7 +807,6 @@ module.exports = {
                                 time: res.time,
                                 source: "computed"
                             }
-                            // console.log("updated pb",member.firstname, res.race.racename);
                             res.achievements.push({
                                 name: "pb",
                                 text: member.firstname + "'s new " + res.race.racetype.name + " (" + getSurfaceText(res.race.racetype.surface) + ") personal best with the team!",
@@ -923,7 +825,6 @@ module.exports = {
                             time: res.time,
                             source: "computed"
                         })
-                        // console.log("new pb",member.firstname,res.race.racename);
                         res.achievements.push({
                             name: "pb",
                             text: member.firstname + "'s new " + res.race.racetype.name + " (" + getSurfaceText(res.race.racetype.surface) + ") personal best with the team!",
@@ -943,7 +844,6 @@ module.exports = {
     },
 
     updateAchievements: async function (member) {
-        // console.log(member.lastname);
         //check if it's a race count milestone
         const raceNumber = [1, 10, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300, 325, 350, 375, 400, 425, 450, 475, 500, 525, 550, 575, 600, 625, 650, 675, 700, 725, 750, 775, 800, 825, 850, 875, 900, 925, 950, 975, 1000];
         let returnRes = [];
@@ -957,8 +857,6 @@ module.exports = {
         resultquery.sort('race.racedate race.order');
         const results = await resultquery.exec();
 
-        //write code to find index of the element with the same id as result._id
-        // const index = results.findIndex(item => item._id === result._id);
         let index = 0;
         for (let result of results) {
 
@@ -974,7 +872,6 @@ module.exports = {
                         value: { raceCount: index + 1, memberId: new mongoose.Types.ObjectId(member._id) }
                     };
                     returnRes.push(result.race.racename + " is " + member.firstname + "'s " + addOrdinalSuffix(index + 1) + " race with the team!");
-                    // console.log("updated achievement: ",result.race.racename, " ",member.firstname+"'s "+addOrdinalSuffix(index+1)+" race with the team!");
                 } else {
                     //we add
                     result.achievements.push({
@@ -983,17 +880,13 @@ module.exports = {
                         value: { raceCount: index + 1, memberId: new mongoose.Types.ObjectId(member._id) }
                     });
                     returnRes.push(result.race.racename + " is " + member.firstname + "'s " + addOrdinalSuffix(index + 1) + " race with the team!");
-                    // console.log("added achievement: ",result.race.racename, " ",member.firstname+"'s "+addOrdinalSuffix(index+1)+" race with the team!");
                 }
-                // console.log(result);
-                // console.log(result.race.racename, " ", result.race.racedate, " ", result.achievements.length)
                 await result.save();
             } else {
                 if (result.achievements) {
                     //we remove raceCount info if it's related to the current member
                     let ind = result.achievements.findIndex(item => (item.name === "raceCount" && item.value.memberId && item.value.memberId.equals(member._id)));
                     if (ind !== -1) {
-                        // console.log("removing ",result.achievements[ind].value.memberId," member._id: ", member._id," from result ", result._id); 
                         result.achievements.splice(ind, 1);
                         await result.save();
                     }
@@ -1006,7 +899,6 @@ module.exports = {
                 if (agInd !== -1) {
                     if (result.agegrade > bestAG && result.isRecordEligible) {
                         //update
-                        // console.log("update ag for member",member.firstname," ", result.agegrade, "("+bestAG+")");  
                         bestAG = result.agegrade;
                         result.achievements[agInd] = {
                             name: "agegrade",
@@ -1022,7 +914,6 @@ module.exports = {
                 } else {
                     //add   
                     if (result.agegrade > bestAG && result.isRecordEligible) {
-                        // console.log("add ag for member",member.firstname," ", result.agegrade, "("+bestAG+")");  
                         bestAG = result.agegrade;
                         result.achievements.push({
                             name: "agegrade",
@@ -1138,85 +1029,6 @@ module.exports = {
         }
 
     },
-
-    /**
-     * Optimized version of updateTeamRequirementStats using aggregation for better performance
-     */
-    // updateTeamRequirementStatsOptimized: async function (member) {
-
-    //     if (!member) {
-    //         return null;
-    //     }
-
-    //     // Only update team requirement stats for current members
-    //     if (member.memberStatus === 'past') {
-    //         if (member.teamRequirementStats != undefined) {
-    //             member.teamRequirementStats = undefined;
-    //             await member.save();
-    //         }
-    //         return null;
-    //     }
-
-    //     const currentYear = new Date().getFullYear();
-    //     //get current year start time in epoc time
-    //     const currentYearStart = new Date(currentYear, 0, 1).getTime();
-    //     //get current year end time in epoc time
-    //     const currentYearEnd = new Date(currentYear + 1, 0, 1).getTime();
-
-    //     // OPTIMIZATION: Use aggregation to calculate stats in one query
-    //     const statsAggregation = await Result.aggregate([
-    //         {
-    //             $match: {
-    //                 "members._id": member._id,
-    //                 "race.racedate": {
-    //                     $gte: new Date(currentYearStart),
-    //                     $lt: new Date(currentYearEnd)
-    //                 }
-    //             }
-    //         },
-    //         {
-    //             $group: {
-    //                 _id: null,
-    //                 raceCount: { $sum: 1 },
-    //                 maxAgeGrade: {
-    //                     $max: {
-    //                         $cond: [
-    //                             { $and: [{ $ne: ["$agegrade", null] }, { $ne: ["$agegrade", undefined] }] },
-    //                             "$agegrade",
-    //                             -Infinity
-    //                         ]
-    //                     }
-    //                 }
-    //             }
-    //         }
-    //     ]);
-
-    //     let raceCount = 0;
-    //     let maxAgeGrade = "N/A";
-
-    //     if (statsAggregation.length > 0) {
-    //         raceCount = statsAggregation[0].raceCount;
-    //         maxAgeGrade = statsAggregation[0].maxAgeGrade === -Infinity ? "N/A" : statsAggregation[0].maxAgeGrade;
-    //     }
-
-    //     // OPTIMIZATION: Only save if stats have actually changed
-    //     const currentStats = member.teamRequirementStats;
-    //     const statsChanged = !currentStats || 
-    //         currentStats.year !== currentYear ||
-    //         currentStats.raceCount !== raceCount ||
-    //         currentStats.maxAgeGrade !== maxAgeGrade;
-
-    //     if (statsChanged) {
-    //         member.teamRequirementStats = { 
-    //             year: currentYear, 
-    //             raceCount: raceCount, 
-    //             maxAgeGrade: maxAgeGrade 
-    //         };
-    //         await member.save();
-    //     }
-
-    //     return [raceCount, maxAgeGrade];
-    // },
 
     updateTeamRequirementStatsBulk: async function (memberIds) {
         try {
@@ -1375,7 +1187,6 @@ module.exports = {
                             memberElement.sex = member.sex;
                             memberElement.dateofbirth = member.dateofbirth;
                             await resultForMemberUpdate.save();
-                        } else {
                         }
                     }
                 }
@@ -1403,10 +1214,8 @@ module.exports = {
 
             // OPTIMIZATION: Use bulk team requirement stats update
             await this.updateTeamRequirementStatsBulk(memberIds);
-            // await this.updateMemberStatsBulk(memberIds);
 
             await this.updateAllTeamRecordAchievements();
-            // console.log("startUpUpdate completed");
 
         } catch (error) {
             console.error('❌ Error in startUpUpdate:', error);

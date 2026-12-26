@@ -61,10 +61,6 @@ function formatPace(secondsPerMile) {
     return formatTime(secondsPerMile * 100) + '/mile';
 }
 
-function day(date) {
-    return new Date(date).toISOString().slice(0, 10);
-}
-
 function formatDay(date) {
     return new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }

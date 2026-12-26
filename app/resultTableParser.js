@@ -30,7 +30,6 @@ const HEADER_SIGNALS = [
 
 // h:mm:ss, mm:ss, with optional decimals — the strongest hint a row is a result
 const TIME_PATTERN = /^\s*\d{1,2}:\d{2}(:\d{2})?([.,]\d+)?\s*$/;
-const TIME_ANYWHERE = /\d{1,2}:\d{2}(:\d{2})?/;
 
 // Table headers scraped from the wild are routinely blank or repeated. Rows are
 // keyed by header name, so dropping blanks while still indexing cells

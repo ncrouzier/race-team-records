@@ -223,7 +223,7 @@ app.use(async function (req, res, next) {
 });
 
 // Rate limiting for auth endpoints
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minute window
     max: 20,                   // limit each IP to 20 requests per window

@@ -3,7 +3,7 @@
 // Files: app/bannerFiles.js; the framing and render: app/bannerRender.js.
 const express = require('express');
 const mongoose = require('mongoose');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const service = require('./service');
 const Banner = require('./models/banner');
 const bannerFiles = require('./bannerFiles');

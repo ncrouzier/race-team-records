@@ -31,7 +31,7 @@ const { createParkrunFetcher } = require('./parkrunFetch');
 const mika = require('./mika');
 const siteStart = require('./siteStart');
 const bookmarkletRoster = require('./bookmarkletRoster');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const express = require('express');
 
 // Locating the results on a scraped page is its own problem — layout tables,

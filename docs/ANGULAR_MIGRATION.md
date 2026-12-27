@@ -92,7 +92,7 @@ none of the site's router, menus or lists, so that the page loads quickly.
 | `npm run build:ng` | Builds the pages, then the forms with a page of their own, and checks their types |
 | `npm run build` | Everything. The Docker image and CI run this one |
 | `npm run prod` | Builds everything and runs the site as in production |
-| `npm test` | Unit tests |
+| `npm test` | Unit tests. Jest stays at 29 for now: Jest 30 brings packages with known security problems, and 30.5 cannot load `sanitize-html` (checked 2026-12-26) |
 | `npm run test:browser` | Browser tests, with pictures (`tests/browser/README.md`) |
 | `npm run lint` | Mistakes in the server's code, with anything it declares and never uses, and in the pages (below) |
 

@@ -21,6 +21,8 @@ const sharp = require('sharp');
 
 const RESULT_FIELDS = 'time ranking members agegrade legs miles achievements race._id race.racename race.racedate race.order ' +
     'race.racetype race.distanceName race.location race.isMultisport';
+// One request each: Express has no pattern for "this or that" in an address
+const IMAGE_FORMATS = ['png', 'webp'];
 const CACHE_MS = 5 * 60 * 1000;
 
 // A few minutes of each answer (and image): results change rarely, and a
@@ -167,20 +169,20 @@ module.exports = function (app) {
         }
     });
 
-    app.get('/api/year-in-review/team/:year/image.:format(png|webp)', async function (req, res) {
+    IMAGE_FORMATS.forEach(format => app.get('/api/year-in-review/team/:year/image.' + format, async function (req, res) {
         const year = validYear(req.params.year);
         if (!year) return res.status(404).end();
         try {
-            const buf = await imageIn(req.params.format, 'ti:' + year, async () => {
+            const buf = await imageIn(format, 'ti:' + year, async () => {
                 const [data, faces] = await Promise.all([getTeamYear(year), teamFaces(year)]);
                 return image.render(data, null, faces);
             });
-            sendImage(res, req.params.format, buf);
+            sendImage(res, format, buf);
         } catch (err) {
             console.error('Year in review image (team) error:', err);
             res.status(500).end();
         }
-    });
+    }));
 
     app.get('/api/year-in-review/members/:username/:year', async function (req, res) {
         const year = validYear(req.params.year);
@@ -195,23 +197,23 @@ module.exports = function (app) {
         }
     });
 
-    app.get('/api/year-in-review/members/:username/:year/image.:format(png|webp)', async function (req, res) {
+    IMAGE_FORMATS.forEach(format => app.get('/api/year-in-review/members/:username/:year/image.' + format, async function (req, res) {
         const year = validYear(req.params.year);
         if (!year) return res.status(404).end();
         try {
             const picks = picksFrom(req.query);
             const key = 'mi:' + req.params.username + ':' + year + ':' + [picks.race, picks.place, picks.food, picks.stat, picks.bg].join(':');
-            const buf = await imageIn(req.params.format, key, async () => {
+            const buf = await imageIn(format, key, async () => {
                 const [data, member] = await Promise.all([getMemberYear(req.params.username, year), findMember(req.params.username, true)]);
                 return data ? image.render(withChoices(data, picks), member) : null;
             });
             if (!buf) return res.status(404).end();
-            sendImage(res, req.params.format, buf);
+            sendImage(res, format, buf);
         } catch (err) {
             console.error('Year in review image (member) error:', err);
             res.status(500).end();
         }
-    });
+    }));
 };
 
 module.exports.getMemberYear = getMemberYear;

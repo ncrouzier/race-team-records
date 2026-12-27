@@ -17,7 +17,7 @@ const WITHOUT = [
     // (its drafts are files)
     'DELETE /api/admin/banner-drafts/:id',
     // The page itself is shown, without its preview or its distances
-    'GET *', 'GET /apply',
+    'GET /{*path}', 'GET /apply',
     // Says there is nothing to warn about, or no age grade: only a help
     'GET /api/result-submissions/check', 'GET /api/volunteer-submissions/check', 'POST /api/results/checks',
     'GET /api/team-applications/agegrade', 'GET /api/agegrade',
@@ -87,8 +87,8 @@ const BODY = {
     type: 'approval', subject: 'S', body: '<p>B</p>', projectedTimeCentiseconds: 1, name: 'N', surface: 'road', time: 1, value: true
 };
 const address = route => route
-    .replace(/:format\([^)]*\)/, 'png').replace(/:year/, '2025').replace(/:type/, 'approval').replace(/:flag/, 'addedToEmailList')
-    .replace(/:slug/, 'test').replace(/:file/, 'x.jpg').replace(/:username|:uniqueId|:token|:name/, 'test').replace(/:\w+/g, some).replace('*', '/members/test') +
+    .replace(/:year/, '2025').replace(/:type/, 'approval').replace(/:flag/, 'addedToEmailList')
+    .replace(/:slug/, 'test').replace(/:file/, 'x.jpg').replace(/:username|:uniqueId|:token|:name/, 'test').replace(/:\w+/g, some).replace('/{*path}', '/members/test') +
     '?sex=female&type=road&age=40&racetype_id=' + some + '&racedate=2026-05-01&timeCentiseconds=100000&dateofbirth=1990-01-01&date=2026-05-01&year=2025&startdate=1&enddate=2&name=test';
 
 test('every request answers, and says it failed', async () => {

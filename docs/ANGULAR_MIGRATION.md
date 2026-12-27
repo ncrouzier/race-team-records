@@ -66,6 +66,14 @@ What several of them use is next to them: `applicationRules`, `applicationEmails
   request without a database and checks this.
 - An id from an address may be anything: `mongoose.isValidObjectId` before `findById`,
   then 404.
+- **Express 5** since December 2026. What differs from most examples for Express 4:
+  - An address has no patterns: `'/{*path}'` is any address, and "png or webp" is
+    two requests (`yearInReviewRoutes`).
+  - Express answers 500 by itself when an `async` handler fails. `app/asyncErrors.js`
+    still wraps them: it logs which request failed, and leaves alone an answer
+    already on its way.
+  - `server.js` keeps two habits of Express 4: `filters[name]=x` in an address is read
+    as an object, and `req.body` is `{}` when nothing was sent.
 
 ### Decisions, and why
 

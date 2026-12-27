@@ -2582,6 +2582,29 @@ test.describe('submissions and the extractor', () => {
 });
 
 test.describe('the server', () => {
+    test('reads filters written as filters[name] in an address', async ({ request }) => {
+        const members = async params => (await request.get('/api/members', { params })).json();
+        const all = await members({ 'filters[memberStatus]': 'all' }), past = await members({ 'filters[memberStatus]': 'past' });
+        expect(past.length).toBeGreaterThan(0);
+        expect(all.length).toBeGreaterThan(past.length);
+        expect(new Set(past.map(member => member.memberStatus))).toEqual(new Set(['past']));
+    });
+
+    test('refuses a request sent without a body, rather than failing', async ({ request }) => {
+        for (const url of ['/api/login', '/api/forgot', '/api/team-applications', '/api/result-submissions', '/sendEmail']) {
+            const status = (await request.post(url)).status();
+            expect(status, url).toBeGreaterThanOrEqual(400);
+            expect(status, url).toBeLessThan(500);
+        }
+    });
+
+    test('has the year in review image in its two formats only', async ({ request }) => {
+        const type = async format => (await request.get('/api/year-in-review/team/2026/image.' + format)).headers()['content-type'];
+        expect(await type('png')).toBe('image/png');
+        expect(await type('webp')).toBe('image/webp');
+        expect(await type('gif')).toContain('text/html');
+    });
+
     test('a results list in an order it cannot make is refused, not left waiting', async ({ page }) => {
         expect((await page.request.get('/api/results?limit=1&sort=%24a', { timeout: 10000 })).status()).toBe(500);
         expect((await page.request.get('/api/results?limit=1&sort=-time')).status()).toBe(200);

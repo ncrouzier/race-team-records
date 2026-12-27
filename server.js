@@ -51,6 +51,9 @@ process.env.TZ = 'UTC';
 // rate limits further down would pool all users into a single bucket and lock
 // everyone out together. Left at 0 locally, where there is no proxy.
 app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 0));
+// Reads ?filters[memberStatus]=all as { filters: { memberStatus: 'all' } }, as
+// the pages send it. Express's own setting is 'simple', which does not.
+app.set('query parser', 'extended');
 
 // Before anything that answers, so every response has them
 app.use(require('./app/securityHeaders').securityHeaders);
@@ -68,6 +71,12 @@ if (apiTrace) {
 app.use(express.json({ limit: '50mb' }));
 if (apiTrace) app.use('/api', apiTrace.bodyRead, apiTrace.bodyFailed);
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
+// A request sent without a body has an empty one, so a route can read
+// req.body.name without checking. Express leaves it undefined.
+app.use(function (req, res, next) {
+    req.body ??= {};
+    next();
+});
 
 app.use(compression({
     threshold: 1024,
@@ -372,7 +381,9 @@ schedule.scheduleJob('* * * * *', async function () {
     }
 });
 
-var server = app.listen(port, function () {
+var server = app.listen(port, function (err) {
+    // The port is taken, say: stop, rather than stay up and answer nobody
+    if (err) throw err;
     console.log('Node app is running on port', port);
 });
 // Caddy keeps its connections to the app open for 2 minutes and reuses them;

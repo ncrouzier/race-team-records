@@ -1,17 +1,15 @@
-// Express 4 does not catch errors from async route handlers: the rejected
-// promise goes unhandled, and Node then stops the whole server. One bad
-// request (a malformed query string, say) took the site down.
-//
-// Called on the app before any route is registered (server.js), this wraps
-// every handler given to app.get/post/put/delete/patch/all so that an error,
-// thrown or rejected, goes to next(): Express answers that request with a 500
-// and carries on serving the others.
+// Errors in a route handler, thrown or rejected, async or not: logged with the
+// request they came from, then given to next(), so Express answers that request
+// with a 500 and carries on serving the others.
 //
 // Unless the handler had already answered: then the error is only logged.
-// A 500 written over a response on its way stops the server just the same.
-// On /api the answer can be on its way before Express can tell: the send
-// override in app/routes.js sends after an await, so it marks the response
-// started (res.locals.responseStarted) as soon as res.send is called.
+// Express would cut off an answer on its way, or answer a second time. On /api
+// the answer can be on its way before Express can tell: the send override in
+// app/routes.js sends after an await, so it marks the response started
+// (res.locals.responseStarted) as soon as res.send is called.
+//
+// Called on the app before any route is registered (server.js), this wraps
+// every handler given to app.get/post/put/delete/patch/all.
 
 const METHODS = ['get', 'post', 'put', 'delete', 'patch', 'all'];
 
@@ -32,8 +30,8 @@ function wrap(handler) {
     return function (req, res, next) {
         try {
             const result = handler(req, res, next);
+            // Not returned: Express would handle the same rejection itself
             if (result && typeof result.catch === 'function') result.catch(fail(req, res, next));
-            return result;
         } catch (err) {
             fail(req, res, next)(err);
         }

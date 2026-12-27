@@ -81,7 +81,7 @@ module.exports = async function (app, qs, passport) {
     // - Persists to database at most once per 5 minutes per user
     const lastActiveCache = {};
     const lastActiveDbWrite = {};
-    app.use('/*', function (req, res, next) {
+    app.use(function (req, res, next) {
         if (req.isAuthenticated && req.isAuthenticated() && req.user) {
             const now = new Date();
             req.user.lastActive = now;
@@ -236,7 +236,7 @@ module.exports = async function (app, qs, passport) {
         res.redirect(301, '/about-agegrading');
     });
 
-    app.get('*', async function (req, res) {
+    app.get('/{*path}', async function (req, res) {
         // Never let a bad id or a DB hiccup break the page itself — the site's
         // default title/description still render
         const social = await socialMetaForPath(req.path, req.query).catch(function () { return null; });

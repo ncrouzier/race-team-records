@@ -12,7 +12,7 @@ const service = require('../app/service');
 const EXPECTED = {
     // Anyone
     open: [
-        'GET *',
+        'GET /{*path}',
         'GET /about',
         'GET /api/agegrade',
         'GET /api/banners',
@@ -64,9 +64,11 @@ const EXPECTED = {
         'GET /api/volunteerjobs',
         'GET /api/weather/current',
         'GET /api/year-in-review/members/:username/:year',
-        'GET /api/year-in-review/members/:username/:year/image.:format(png|webp)',
+        'GET /api/year-in-review/members/:username/:year/image.png',
+        'GET /api/year-in-review/members/:username/:year/image.webp',
         'GET /api/year-in-review/team/:year',
-        'GET /api/year-in-review/team/:year/image.:format(png|webp)',
+        'GET /api/year-in-review/team/:year/image.png',
+        'GET /api/year-in-review/team/:year/image.webp',
         'GET /apply',
         'GET /form/:uniqueId',
         'GET /logout',

@@ -1,11 +1,13 @@
 // Requests about something that is not there, or whose address holds no id at
 // all, say so (they used to leave the page waiting), and an edited race type
-// reaches its results before the answer.
+// reaches its races, series and results before the answer.
 const service = require('../app/service');
 const Member = require('../app/models/member');
 const Race = require('../app/models/race');
+const RaceSeries = require('../app/models/raceseries');
 const RaceType = require('../app/models/racetype');
 const Result = require('../app/models/result');
+const SystemInfo = require('../app/models/systeminfo');
 const VolunteerJob = require('../app/models/volunteerjob');
 const { start, quiet, id, account } = require('./support/routes');
 
@@ -55,7 +57,18 @@ describe('PUT /api/racetypes/:id', () => {
             save: jest.fn(async function () { await new Promise(resolve => setTimeout(resolve, 1)); this.saved = true; })
         }));
         jest.spyOn(Result, 'find').mockResolvedValue(results);
+        [Race, RaceSeries].forEach(model => jest.spyOn(model, 'updateMany').mockResolvedValue({}));
+        jest.spyOn(SystemInfo, 'updateOne').mockResolvedValue({});
     };
+    const copied = () => [Race, RaceSeries].map(model => model.updateMany.mock.calls);
+
+    test('its races and series follow, and browsers read the races again', async () => {
+        stub(0);
+        await site.send('PUT', '/api/racetypes/' + typeId, fields);
+        const call = [{ 'racetype._id': typeId }, { $set: Object.fromEntries(Object.entries(fields).map(([key, value]) => ['racetype.' + key, value])) }];
+        expect(copied()).toEqual([[call], [call]]);
+        expect(SystemInfo.updateOne).toHaveBeenCalledWith({ name: 'mcrrc' }, { $set: { raceUpdate: expect.any(Date) } });
+    });
 
     test('every result is saved, then the cache dropped, then the answer', async () => {
         stub(250);
@@ -69,6 +82,11 @@ describe('PUT /api/racetypes/:id', () => {
         stub(2);
         await site.send('PUT', '/api/racetypes/' + typeId, { ...fields, isVariable: true });
         expect(results[1].race.racetype).toMatchObject({ name: '5k', meters: 1001, miles: 1, isVariable: true });
+        copied().forEach(([[, { $set }]]) => {
+            expect($set).toMatchObject({ 'racetype.name': '5k', 'racetype.isVariable': true });
+            expect(Object.keys($set)).not.toEqual(expect.arrayContaining(['racetype.meters']));
+            expect(Object.keys($set)).not.toEqual(expect.arrayContaining(['racetype.miles']));
+        });
     });
 
     test('one result fails: the others are saved, and the answer says so', async () => {

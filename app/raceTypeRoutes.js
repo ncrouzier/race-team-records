@@ -1,9 +1,24 @@
-// The race types: a distance on a surface. Results keep a copy of theirs, which
-// follows when the race type is edited.
+// The race types: a distance on a surface. Races, race series and results keep a
+// copy of theirs, which follows when the race type is edited.
 const mongoose = require('mongoose');
 const service = require('./service');
+const bumpStamp = require('./models/stamp');
+const Race = require('./models/race');
+const RaceSeries = require('./models/raceseries');
 const RaceType = require('./models/racetype');
 const Result = require('./models/result');
+
+// The copies kept by the races and the race series. Together: a race whose
+// distance has another name than its series' counts as run at another distance.
+// Straight to the database: through the save hooks, each race would be matched
+// to a series again, though it is still the same race.
+async function updateCopies(racetype) {
+    const fields = ['name', 'surface', 'isVariable', 'hasAgeGradedInfo'];
+    // A variable one has no length of its own: each race keeps its own
+    if (!racetype.isVariable) fields.push('meters', 'miles');
+    const copy = Object.fromEntries(fields.map(field => ['racetype.' + field, racetype[field]]));
+    await Promise.all([Race, RaceSeries].map(model => model.updateMany({ 'racetype._id': racetype._id }, { $set: copy })));
+}
 
 module.exports = function (app) {
 
@@ -68,6 +83,7 @@ module.exports = function (app) {
         racetype.isVariable = req.body.isVariable;
         racetype.hasAgeGradedInfo = req.body.hasAgeGradedInfo;
         await racetype.save();
+        await updateCopies(racetype);
 
         const results = await Result.find({ 'race.racetype._id': racetype._id });
         const update = function (result) {
@@ -91,7 +107,8 @@ module.exports = function (app) {
             const saved = await Promise.allSettled(results.slice(i, i + 100).map(update));
             failures.push(...saved.filter(outcome => outcome.status === 'rejected'));
         }
-        await service.invalidateSystemInfoCache();
+        // Browsers read the races again, and the server's caches are dropped
+        await bumpStamp('raceUpdate');
         if (failures.length > 0) {
             console.error('Race type saved, but not ' + failures.length + ' of its results:', failures[0].reason);
             return res.status(500).json({ error: 'The race type is saved, but not ' + failures.length + ' of its ' + results.length + ' results.' });

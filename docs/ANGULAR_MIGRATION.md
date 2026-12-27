@@ -42,7 +42,7 @@ the weather and the page for any other address.
 |---|---|
 | `accountRoutes`, `userRoutes`, `activityLogRoutes` | Login, sign-up and one's own account; the admins' accounts list; the activity log |
 | `memberRoutes`, `volunteerJobRoutes` | Members with their bio and photo; volunteer jobs |
-| `resultRoutes`, `raceRoutes`, `raceInfosRoutes`, `raceTypeRoutes` | Results; races; the race list with its results; distances |
+| `resultRoutes`, `raceRoutes`, `raceInfosRoutes`, `raceTypeRoutes` | Results; races; the race list with its results; distances (editing one also updates the copy in its races, race series and results) |
 | `statsRoutes`, `ageGradingRoutes`, `maintenanceRoutes` | Stats pages; age grading; what admins recalculate by address |
 | `extractRoutes` | The result extractor, its bookmarklet, the parkrun check |
 | `compRaceFormRoutes`, `teamApplicationRoutes`, `hostedPageRoutes` | Comp race forms; applications and their emails; hosted pages |

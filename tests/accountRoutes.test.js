@@ -74,7 +74,7 @@ function browser() {
     return async function (method, path, body) {
         const res = await fetch(base + path, {
             method, redirect: 'manual', headers: { 'content-type': 'application/json', cookie },
-            body: body && JSON.stringify(body), signal: AbortSignal.timeout(5000)
+            body: body && JSON.stringify(body), signal: AbortSignal.timeout(2000)
         });
         if (res.headers.get('set-cookie')) cookie = res.headers.get('set-cookie').split(';')[0];
         const text = await res.text();
@@ -313,5 +313,50 @@ describe('logging in by email', () => {
         siteEmail.sendEmail.mockResolvedValue({ status: 'failed' });
         expect((await ask(browser())).status).toBe(500);
         expect((await browser()('POST', '/api/forgot', { email: 'ana@example.com' })).status).toBe(500);
+    });
+});
+
+// The person gets an error to read, not a page that waits for ever
+describe('when the database fails', () => {
+    const down = () => Promise.reject(new Error('db down'));
+    const requests = [
+        ['POST', '/api/login', { email: 'ana@example.com', password: PASSWORD }],
+        ['POST', '/api/signup', { username: 'New', email: 'new@example.com', password: PASSWORD }],
+        ['POST', '/api/forgot', { email: 'ana@example.com' }],
+        ['GET', '/api/reset/abc', undefined],
+        ['POST', '/api/reset/abc', { password: 'A better one' }],
+        ['POST', '/api/login/magic', { email: 'ana@example.com' }],
+        ['POST', '/api/login/magic/abc', {}],
+        ['POST', '/api/login/magic-code', { email: 'ana@example.com', code: '042917' }]
+    ];
+    beforeEach(() => {
+        jest.spyOn(console, 'error').mockImplementation(() => {});
+        // The link /abc and the code 042917 are good
+        const crypto = require('crypto');
+        ana.magicLoginTokenHash = ana.resetPasswordToken = crypto.createHash('sha256').update('abc').digest('hex');
+        ana.magicLoginTokenExpires = ana.resetPasswordExpires = new Date(Date.now() + 60000);
+        ana.magicLoginCodeHash = loginCodes.hashCode(ana._id, '042917');
+    });
+
+    test.each(requests)('reading an account, %s %s answers with a 500', async (method, path, body) => {
+        User.findOne.mockImplementation(down);
+        const send = browser();
+        expect((await send(method, path, body)).status).toBe(500);
+        expect(await who(send)).toBe(null);
+        expect(emails).toHaveLength(0);
+    });
+
+    test.each(requests.filter(([method, path]) => method === 'POST' && path !== '/api/login'))(
+        'saving it, %s %s answers with a 500, and nobody is logged in or emailed', async (method, path, body) => {
+            User.prototype.save.mockImplementation(down);
+            const send = browser();
+            expect((await send(method, path, body)).status).toBe(500);
+            expect(await who(send)).toBe(null);
+            expect(emails).toHaveLength(0);
+        });
+
+    test('the date of the last login not being saved does not stop a login', async () => {
+        User.prototype.save.mockImplementation(down);
+        expect(await who(await loggedIn())).toBe('ana');
     });
 });

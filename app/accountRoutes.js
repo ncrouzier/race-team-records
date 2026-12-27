@@ -42,7 +42,8 @@ module.exports = function (app, passport) {
                     const nowdate = new Date();
                     user.lastLogin = nowdate;
                     user.lastActive = nowdate;
-                    user.save();
+                    // Only the dates: the login stands without them
+                    user.save().catch(function (err) { console.error('Error saving the last login:', err); });
                     res.status(200).send({
                         message: req.flash('loginMessage'),
                         user: req.user
@@ -225,10 +226,10 @@ module.exports = function (app, passport) {
             user.resetPasswordToken = hashedToken;
             user.resetPasswordExpires = Date.now() + 3600000; // 1 hour
 
-            user.save().then(function () {
+            return user.save().then(function () {
                 const resetUrl = process.env.SITE_URL + '/reset-password/' + token;
 
-                siteEmail.sendEmail({
+                return siteEmail.sendEmail({
                     kind: 'account.password_reset',
                     to: user.email,
                     subject: 'MCRRC Racing Team - Password Reset',
@@ -268,6 +269,7 @@ module.exports = function (app, passport) {
             }
             res.status(200).json({ message: 'Token is valid.' });
         }).catch(function (err) {
+            console.error('Error checking a reset link:', err);
             res.status(500).json({ message: 'An error occurred.' });
         });
     });
@@ -354,13 +356,13 @@ module.exports = function (app, passport) {
             user.magicLoginCodeHash = loginCodes.hashCode(user._id, code);
             user.magicLoginCodeAttempts = 0;
 
-            user.save().then(function () {
+            return user.save().then(function () {
                 let loginUrl = process.env.SITE_URL + '/magic-login/' + token;
                 if (returnTo) {
                     loginUrl += '?returnTo=' + encodeURIComponent(returnTo);
                 }
 
-                siteEmail.sendEmail({
+                return siteEmail.sendEmail({
                     kind: 'account.login_link',
                     to: user.email,
                     subject: 'MCRRC Racing Team - Your Login Link',
@@ -415,7 +417,7 @@ module.exports = function (app, passport) {
             user.lastLogin = nowdate;
             user.lastActive = nowdate;
 
-            user.save().then(function () {
+            return user.save().then(function () {
                 req.logIn(user, function (err) {
                     if (err) {
                         console.error('Error logging in via magic link:', err);

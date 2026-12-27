@@ -36,7 +36,8 @@ instead of staying blank (`#not-loaded`).
 
 `app/routes.js` still holds most of them, and is being split by area, one file
 at a time (`app/<area>Routes.js`). Moved so far: login, sign-up and one's own
-account, in `app/accountRoutes.js`.
+account (`app/accountRoutes.js`), the admins' accounts list (`app/userRoutes.js`)
+and the activity log (`app/activityLogRoutes.js`).
 
 - **Where a file is loaded matters.** `app/routes.js` starts with two `app.use`
   (the `X-...-Update` headers, the last active time) and ends with the page for
@@ -45,6 +46,11 @@ account, in `app/accountRoutes.js`.
 - **`tests/routeAccess.test.js` lists who may call every request.** A new
   request, or another guard, must be written there too.
 - Before moving an area, write tests of its requests and run them on the old code.
+  `tests/support/routes.js` starts the server's requests for a test, logged in as
+  whoever it says.
+- **A failing database must still be answered.** In a chain of `.then`, return every
+  promise, or its error is only logged and the page waits for ever. `async` with
+  `try`/`catch` is simpler.
 
 ### Decisions, and why
 

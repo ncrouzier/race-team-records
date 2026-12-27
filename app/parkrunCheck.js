@@ -11,7 +11,7 @@
 // The results of an earlier date are at .../results/2026-11-14/ (a 404 when
 // there was no event that day); they too are saved under the event's number.
 //
-// Fetching and saving are in app/routes.js (/api/parkrun-check); this module
+// Fetching and saving are in app/extractRoutes.js (/api/parkrun-check); this module
 // is the pure part, tested in tests/parkrunCheck.test.js.
 
 const cheerio = require('cheerio');

@@ -145,7 +145,7 @@ module.exports = {
     },
 
     // fn is called whenever the data changes (the system info cache is
-    // invalidated): app/routes.js rebuilds the race list ahead of time
+    // invalidated): app/raceInfosRoutes.js rebuilds the race list ahead of time
     onDataChange: function (fn) {
         dataChangeListeners.push(fn);
     },

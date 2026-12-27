@@ -5,7 +5,7 @@
 // covered by the nightly mongodump backup.
 var mongoose = require('mongoose');
 
-// Who may open a page. Checked on every request in app/routes.js (/pages/:slug).
+// Who may open a page. Checked on every request in app/hostedPageRoutes.js (/pages/:slug).
 var ACCESS_LEVELS = ['public', 'members', 'captains', 'admin'];
 
 var HostedPageSchema = new mongoose.Schema({
@@ -21,7 +21,7 @@ var HostedPageSchema = new mongoose.Schema({
     // visitor's session or the site's API). On: runs as part of the site.
     trusted: { type: Boolean, default: false },
     // A bar at the very top linking back to the site. Pages saved before
-    // this option existed have no value and show it (see app/routes.js).
+    // this option existed have no value and show it (see app/hostedPageRoutes.js).
     showBanner: { type: Boolean, default: true },
     filename: { type: String, default: '' },
     // Not selected by the admin list; only read when the page is served

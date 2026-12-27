@@ -1,7 +1,7 @@
 // Headers that tell browsers what not to allow, on every response.
 //
 // A route may replace any of them: photos and hosted pages have a stricter or
-// different Content-Security-Policy of their own (app/routes.js).
+// different Content-Security-Policy of their own (app/hostedPageRoutes.js).
 
 const HSTS_SECONDS = 180 * 24 * 60 * 60;
 

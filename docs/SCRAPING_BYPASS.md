@@ -5,7 +5,7 @@ often answer a server-side request with **403 Forbidden** no matter what headers
 are sent — `mcrrc.org` does this today. No User-Agent or `Sec-Fetch-*` fiddling
 gets around it; the block is at the edge, before the origin sees the request.
 
-`fetchPageHtml()` in `app/routes.js` tries, in order:
+`fetchPageHtml()` in `app/pageFetch.js` tries, in order:
 
 1. **Direct**, with a secret bypass header if one is configured for that host.
 2. **Through the proxy** (`PARKRUN_PROXY_URL`), which requests from a different

@@ -1,5 +1,5 @@
 // A parkrun results page, fetched for the parkrun check and the result
-// extractor (app/routes.js).
+// extractor (app/extractRoutes.js).
 //
 // parkrun turns most servers away, so the page is asked through the proxy
 // (PARKRUN_PROXY_URL) first, and directly when the proxy refuses or cannot be

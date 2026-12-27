@@ -1,4 +1,4 @@
-// Compressed copies of the race list (/api/raceinfos, app/routes.js). The
+// Compressed copies of the race list (/api/raceinfos, app/raceInfosRoutes.js). The
 // full list is several MB of JSON, so the route keeps it compressed and sends
 // the bytes as they are.
 //

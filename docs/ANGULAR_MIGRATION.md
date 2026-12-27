@@ -34,10 +34,22 @@ instead of staying blank (`#not-loaded`).
 
 ### The server's requests
 
-`app/routes.js` still holds most of them, and is being split by area, one file
-at a time (`app/<area>Routes.js`). Moved so far: login, sign-up and one's own
-account (`app/accountRoutes.js`), the admins' accounts list (`app/userRoutes.js`)
-and the activity log (`app/activityLogRoutes.js`).
+One file per area, `app/<area>Routes.js`, split out of `app/routes.js` in December
+2026. What is left there is what surrounds them: the setup, the contact message,
+the weather and the page for any other address.
+
+| File | What |
+|---|---|
+| `accountRoutes`, `userRoutes`, `activityLogRoutes` | Login, sign-up and one's own account; the admins' accounts list; the activity log |
+| `memberRoutes`, `volunteerJobRoutes` | Members with their bio and photo; volunteer jobs |
+| `resultRoutes`, `raceRoutes`, `raceInfosRoutes`, `raceTypeRoutes` | Results; races; the race list with its results; distances |
+| `statsRoutes`, `ageGradingRoutes`, `maintenanceRoutes` | Stats pages; age grading; what admins recalculate by address |
+| `extractRoutes` | The result extractor, its bookmarklet, the parkrun check |
+| `compRaceFormRoutes`, `teamApplicationRoutes`, `hostedPageRoutes` | Comp race forms; applications and their emails; hosted pages |
+| `raceSeriesRoutes`, `bannerRoutes`, `correctionRoutes`... | Loaded by `server.js`, before `routes.js` |
+
+What several of them use is next to them: `applicationRules`, `applicationEmails`,
+`socialPreviews` (what a shared link shows), `pageFetch`, `text`.
 
 - **Where a file is loaded matters.** `app/routes.js` starts with two `app.use`
   (the `X-...-Update` headers, the last active time) and ends with the page for
@@ -45,12 +57,15 @@ and the activity log (`app/activityLogRoutes.js`).
   The files `server.js` loads before it do without those two.
 - **`tests/routeAccess.test.js` lists who may call every request.** A new
   request, or another guard, must be written there too.
-- Before moving an area, write tests of its requests and run them on the old code.
-  `tests/support/routes.js` starts the server's requests for a test, logged in as
+- **Testing one:** `tests/support/routes.js` starts the server's requests for a test, logged in as
   whoever it says.
-- **A failing database must still be answered.** In a chain of `.then`, return every
-  promise, or its error is only logged and the page waits for ever. `async` with
-  `try`/`catch` is simpler.
+- **A failing database must still be answered,** and as a failure, not a 200. Write
+  the request as an `async` function: an error it throws is logged and answered 500
+  (`app/asyncErrors.js`). In a chain of `.then`, return the promise, or its error is
+  only logged and the page waits for ever. `tests/databaseDown.test.js` calls every
+  request without a database and checks this.
+- An id from an address may be anything: `mongoose.isValidObjectId` before `findById`,
+  then 404.
 
 ### Decisions, and why
 

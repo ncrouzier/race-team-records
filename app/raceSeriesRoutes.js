@@ -399,7 +399,7 @@ module.exports = function (app) {
 
         // The race itself when it already exists: by id from the race edit dialog,
         // otherwise the race these results will be saved against, found on the
-        // same fields the add-result endpoints match on (app/routes.js).
+        // same fields the add-result endpoints match on (app/resultRoutes.js).
         let existing = null;
         const byId = !!race._id && mongoose.isValidObjectId(race._id);
         if (byId || (race.racetype._id && race.location)) {
@@ -712,7 +712,7 @@ module.exports = function (app) {
     }));
 };
 
-// What a shared link to a series page previews (routes.js, socialMetaForPath):
+// What a shared link to a series page previews (app/socialPreviews.js):
 // the same summary and bests as the page, without the course ratings
 module.exports.seriesPreview = async function (id) {
     const found = await publicSeries(id);

@@ -1,5 +1,5 @@
 // A cache that holds only so many entries: past `max`, the one unused the
-// longest goes. For answers kept per URL (the race list, app/routes.js), where
+// longest goes. For answers kept per URL (the race list, app/raceInfosRoutes.js), where
 // anyone can make up new URLs. A key in `keep` is never dropped and does not
 // count: the entry everyone uses must survive a run of odd requests.
 

@@ -1,5 +1,5 @@
 // The filter that finds an existing race from a race's details, for the
-// routes that add or edit results and races (app/routes.js,
+// routes that add or edit results and races (app/resultRoutes.js, app/raceRoutes.js,
 // app/raceSeriesRoutes.js). A race's identity is its name, date, location,
 // race type, order in the day, multisport flag and distance name.
 //

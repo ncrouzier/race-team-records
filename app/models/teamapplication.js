@@ -22,7 +22,7 @@ const applicationRaceSchema = new mongoose.Schema({
 // An email that was sent to the applicant: its entry in the email log
 // (models/emaillog.js), which holds the email itself, and when and by whom.
 // The routes add the email's subject and body (HTML) back when they send an
-// application to the browser (withSentEmails in app/routes.js).
+// application to the browser (withSentEmails in app/teamApplicationRoutes.js).
 function sentEmailSchema() {
     return {
         emailLog: { type: mongoose.Schema.Types.ObjectId, ref: 'EmailLog' },

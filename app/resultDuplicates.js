@@ -3,7 +3,7 @@
 // anywhere else that bulk-saves, must not give everyone a second copy, so the
 // bulk save skips a result whose runners already have one in that race.
 //
-// Used by POST /api/results/bulk (app/routes.js); tested in
+// Used by POST /api/results/bulk (app/resultRoutes.js); tested in
 // tests/resultDuplicates.test.js.
 
 // The runners of a result, in any order, as one string: the same runners give

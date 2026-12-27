@@ -17,7 +17,7 @@ Author: **[Nicolas Crouzier](https://github.com/ncrouzier)**
 
 ### TODO/Improvement list
 Dist folder structure is not great will be reworked later.  
-Also routes files will be separated for clarity.
+`app/routes.js` is being split by area (see `docs/ANGULAR_MIGRATION.md`, "The server's requests").
 
 ##### GitHub
 https://github.com/ncrouzier/race-team-records

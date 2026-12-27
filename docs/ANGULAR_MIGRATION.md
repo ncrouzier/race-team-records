@@ -32,6 +32,20 @@ instead of staying blank (`#not-loaded`).
 | `ng/styles/` | The styles shared by several components, in Sass (`docs/STYLE_GUIDE.md`): `_tokens`, `_mixins`, a file per look (buttons, tables, tabs...) and per area, and in `vendor/` what came from libraries |
 | `angular.json`, `ng/tsconfig.json` | The build. Its `styles` list, in that order, makes `styles.css`. Output: `public/dist/ng/` (not in git) |
 
+### The server's requests
+
+`app/routes.js` still holds most of them, and is being split by area, one file
+at a time (`app/<area>Routes.js`). Moved so far: login, sign-up and one's own
+account, in `app/accountRoutes.js`.
+
+- **Where a file is loaded matters.** `app/routes.js` starts with two `app.use`
+  (the `X-...-Update` headers, the last active time) and ends with the page for
+  any other address. A file taken out of it is loaded by it, at the same place.
+  The files `server.js` loads before it do without those two.
+- **`tests/routeAccess.test.js` lists who may call every request.** A new
+  request, or another guard, must be written there too.
+- Before moving an area, write tests of its requests and run them on the old code.
+
 ### Decisions, and why
 
 - **Lists are kept in the browser** (IndexedDB) and shown at once, even out of

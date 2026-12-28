@@ -5,7 +5,7 @@
 // Refused, besides full addresses: "//host", and "/\host" or "/<tab>/host",
 // which browsers read as "//host".
 
-var returnPath = {
+const returnPath = {
     isSafe: function (path) {
         return typeof path === 'string' && /^\/(?!\/)[^\\\x00-\x1f\x7f]*$/.test(path);
     }

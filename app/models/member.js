@@ -1,10 +1,10 @@
-var mongoose = require('mongoose');
+const mongoose = require('mongoose');
 const bumpStamp = require('./stamp');
  const resultSchema = require('./result').schema
 
 
 // define the schema for our user model
-var memberSchema = mongoose.Schema({
+const memberSchema = mongoose.Schema({
     firstname: String,
     lastname: String,
     username:  String ,
@@ -94,7 +94,7 @@ memberSchema.pre('save', function() {
 
     //set memberStatus
     this.memberStatus = 'past';
-    var currentDate = Date.now();
+    const currentDate = Date.now();
     for (let i = 0; i < this.membershipDates.length; i++) {
       if (this.membershipDates[i].end === undefined || (currentDate > this.membershipDates[i].start && currentDate < this.membershipDates[i].end)){
            this.memberStatus = 'current';
@@ -120,7 +120,7 @@ memberSchema.pre('save', function() {
     // else (bio, photo, dates, achievements, a new member) only changes
     // member lists, so it stamps memberProfileUpdate and leaves the race
     // list, and every browser's copy of it, alone.
-    var raceDataChanged = !this.isNew && RACE_LIST_FIELDS.some(function (field) {
+    const raceDataChanged = !this.isNew && RACE_LIST_FIELDS.some(function (field) {
         return this.isModified(field);
     }, this);
     return raceDataChanged
@@ -128,7 +128,7 @@ memberSchema.pre('save', function() {
         : bumpStamp('memberProfileUpdate', currentDate, { quiet: true });
 });
 
-var RACE_LIST_FIELDS = ['firstname', 'lastname', 'username', 'sex', 'dateofbirth'];
+const RACE_LIST_FIELDS = ['firstname', 'lastname', 'username', 'sex', 'dateofbirth'];
 
 
 // create the model for users and expose it to our app

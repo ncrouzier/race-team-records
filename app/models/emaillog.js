@@ -2,14 +2,14 @@
 // Written by app/email.js, which every email goes through; read by the Email
 // Log page (app/emailLogRoutes.js) and by the pages that show an email they
 // sent (a team application's decision emails).
-var mongoose = require('mongoose');
+const mongoose = require('mongoose');
 
-var addressSchema = new mongoose.Schema({
+const addressSchema = new mongoose.Schema({
     name: String,
     address: String
 }, { _id: false });
 
-var emailLogSchema = new mongoose.Schema({
+const emailLogSchema = new mongoose.Schema({
     // What it is, from app/email.js KINDS: 'application.approval', ...
     kind: { type: String, required: true },
     // Who may read it: 'captain' (captains and admins) or 'admin'

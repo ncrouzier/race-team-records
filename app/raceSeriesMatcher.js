@@ -1,5 +1,5 @@
 // Decides which races are editions of the same race. Pure functions only: the
-// backfill migration and the race-creation hook both build on these.
+// race-creation hook (raceSeriesSync.js) builds on these.
 //
 // Deliberately no date-of-year check: races move (Boston was once in October).
 

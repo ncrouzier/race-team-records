@@ -6,14 +6,14 @@
  * Usage: node scripts/download-routes.js
  */
 
-var https = require('https');
-var fs = require('fs');
-var path = require('path');
+const https = require('https');
+const fs = require('fs');
+const path = require('path');
 
-var OUTPUT_DIR = path.join(__dirname, '..', 'public', 'data', 'routes');
+const OUTPUT_DIR = path.join(__dirname, '..', 'public', 'data', 'routes');
 
 // ---- Route definitions (same as ng/pages/stats/progress-map) ----
-var ROUTES = [
+const ROUTES = [
     {
         key: 'stateCapitals2',
         name: 'State Capitals + DC',
@@ -133,21 +133,21 @@ var ROUTES = [
 
 // ---- Haversine distance (miles) ----
 function haversineDistance(lat1, lon1, lat2, lon2) {
-    var R = 3958.8;
-    var dLat = (lat2 - lat1) * Math.PI / 180;
-    var dLon = (lon2 - lon1) * Math.PI / 180;
-    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    const R = 3958.8;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
         Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
         Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
 }
 
 // ---- Build cumulative distance array from GeoJSON coordinates ----
 function buildCumulativeDistances(coords) {
-    var cumulative = [0];
-    for (var i = 1; i < coords.length; i++) {
-        var d = haversineDistance(
+    const cumulative = [0];
+    for (let i = 1; i < coords.length; i++) {
+        const d = haversineDistance(
             coords[i - 1][1], coords[i - 1][0],
             coords[i][1], coords[i][0]
         );
@@ -160,7 +160,7 @@ function buildCumulativeDistances(coords) {
 function fetchJSON(url) {
     return new Promise(function (resolve, reject) {
         https.get(url, function (res) {
-            var data = '';
+            let data = '';
             res.on('data', function (chunk) { data += chunk; });
             res.on('end', function () {
                 try {
@@ -175,29 +175,29 @@ function fetchJSON(url) {
 
 // ---- Process a single route ----
 async function processRoute(routeConfig) {
-    var startPoint = routeConfig.start;
-    var allPoints = [startPoint].concat(routeConfig.waypoints);
-    var coordsStr = allPoints.map(function (p) {
+    const startPoint = routeConfig.start;
+    const allPoints = [startPoint].concat(routeConfig.waypoints);
+    const coordsStr = allPoints.map(function (p) {
         return p.lng + ',' + p.lat;
     }).join(';');
 
-    var params = 'source=first&roundtrip=false&geometries=geojson&overview=full';
+    let params = 'source=first&roundtrip=false&geometries=geojson&overview=full';
     if (routeConfig.loop) {
         params += '&destination=last';
     }
-    var url = 'https://router.project-osrm.org/trip/v1/driving/' + coordsStr + '?' + params;
+    const url = 'https://router.project-osrm.org/trip/v1/driving/' + coordsStr + '?' + params;
 
     console.log('  Fetching from OSRM...');
-    var response = await fetchJSON(url);
+    const response = await fetchJSON(url);
 
     if (response.code !== 'Ok') {
         throw new Error('OSRM error for ' + routeConfig.key + ': ' + response.code + ' - ' + (response.message || ''));
     }
 
-    var trip = response.trips[0];
+    const trip = response.trips[0];
 
     // OSRM waypoints are returned in input order, each with waypoint_index = visit position
-    var tripOrderMap = [];
+    const tripOrderMap = [];
     response.waypoints.forEach(function (wp, inputIdx) {
         tripOrderMap.push({
             tripPosition: wp.waypoint_index,
@@ -207,29 +207,29 @@ async function processRoute(routeConfig) {
     tripOrderMap.sort(function (a, b) {
         return a.tripPosition - b.tripPosition;
     });
-    var orderedStops = tripOrderMap.map(function (item) {
+    const orderedStops = tripOrderMap.map(function (item) {
         return item.point;
     });
 
     // Compute cumulative mile marker for each stop using leg distances
-    var stopMileMarkers = [0];
-    var legCumulative = 0;
-    for (var i = 0; i < trip.legs.length; i++) {
+    const stopMileMarkers = [0];
+    let legCumulative = 0;
+    for (let i = 0; i < trip.legs.length; i++) {
         legCumulative += trip.legs[i].distance * 0.000621371;
         stopMileMarkers.push(legCumulative);
     }
 
     // Attach mile markers to ordered stops
-    for (var j = 0; j < orderedStops.length; j++) {
+    for (let j = 0; j < orderedStops.length; j++) {
         orderedStops[j].mileMarker = stopMileMarkers[j];
     }
 
     // Round coordinates to 5 decimal places (~1m precision) to reduce file size
-    var roundedCoords = trip.geometry.coordinates.map(function (c) {
+    const roundedCoords = trip.geometry.coordinates.map(function (c) {
         return [Math.round(c[0] * 100000) / 100000, Math.round(c[1] * 100000) / 100000];
     });
 
-    var routeData = {
+    const routeData = {
         geometry: { type: trip.geometry.type, coordinates: roundedCoords },
         distanceMiles: Math.round(trip.distance * 0.000621371 * 100) / 100,
         orderedStops: orderedStops,
@@ -251,17 +251,17 @@ async function main() {
 
     console.log('Downloading ' + ROUTES.length + ' routes from OSRM...\n');
 
-    for (var i = 0; i < ROUTES.length; i++) {
-        var route = ROUTES[i];
+    for (let i = 0; i < ROUTES.length; i++) {
+        const route = ROUTES[i];
         console.log('[' + (i + 1) + '/' + ROUTES.length + '] ' + route.name + ' (' + route.key + ')');
 
         try {
-            var routeData = await processRoute(route);
-            var outputPath = path.join(OUTPUT_DIR, route.key + '.json');
+            const routeData = await processRoute(route);
+            const outputPath = path.join(OUTPUT_DIR, route.key + '.json');
             fs.writeFileSync(outputPath, JSON.stringify(routeData));
 
-            var coordCount = routeData.geometry.coordinates.length;
-            var fileSizeKB = (fs.statSync(outputPath).size / 1024).toFixed(0);
+            const coordCount = routeData.geometry.coordinates.length;
+            const fileSizeKB = (fs.statSync(outputPath).size / 1024).toFixed(0);
             console.log('  Saved: ' + fileSizeKB + ' KB, ' + coordCount + ' coordinates, ' +
                 routeData.distanceMiles.toFixed(0) + ' miles, ' +
                 routeData.orderedStops.length + ' stops');

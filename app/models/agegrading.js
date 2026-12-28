@@ -1,7 +1,7 @@
-var mongoose = require('mongoose');
+const mongoose = require('mongoose');
 
 // define the schema for our user model
-var agegradingSchema = mongoose.Schema({
+const agegradingSchema = mongoose.Schema({
     type: String,
     sex: String,
     age: Number,

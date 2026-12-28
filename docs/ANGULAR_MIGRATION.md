@@ -137,7 +137,7 @@ none of the site's router, menus or lists, so that the page loads quickly.
 | `npm run prod` | Builds everything and runs the site as in production |
 | `npm test` | Unit tests. Jest stays at 29 for now: Jest 30 brings packages with known security problems, and 30.5 cannot load `sanitize-html` (checked 2026-12-26) |
 | `npm run test:browser` | Browser tests, with pictures (`tests/browser/README.md`) |
-| `npm run lint` | Mistakes in the server's code, with anything it declares and never uses, and in the pages (below) |
+| `npm run lint` | Mistakes in the server's code, with anything it declares and never uses and any `var` (use `const`, or `let` if it changes), and in the pages (below) |
 
 ### What lint checks in the pages
 

@@ -10,9 +10,9 @@ if (!process.env.SESSION_SECRET) {
 
 // set up ======================================================================
 // get all the tools we need
-var express = require('express');
+const express = require('express');
 const compression = require('compression');
-var app = express();
+const app = express();
 
 // Says which software runs the site, to nobody's use but an attacker's
 app.disable('x-powered-by');
@@ -28,19 +28,19 @@ process.on('unhandledRejection', function (reason) {
     console.error('Unhandled promise rejection:', reason);
 });
 
-var port = process.env.PORT || 8090;
-var session = require('express-session');
+const port = process.env.PORT || 8090;
+const session = require('express-session');
 // connect-mongo 6 exports it by name (require() no longer returns it directly)
 const { MongoStore } = require('connect-mongo');
-var mongoose = require('mongoose');
-var passport = require('passport');
-var flash = require('connect-flash');
+const mongoose = require('mongoose');
+const passport = require('passport');
+const flash = require('connect-flash');
 
-var morgan = require('morgan');
+const morgan = require('morgan');
 
-var favicon = require('serve-favicon');
+const favicon = require('serve-favicon');
 
-var qs = require('querystring');
+const qs = require('querystring');
 
 const service = require('./app/service.js');
 const schedule = require('node-schedule');
@@ -89,7 +89,7 @@ app.use(compression({
 // database connection is down, so a container that is up but cannot reach
 // Mongo is not treated as healthy.
 app.get('/api/health', function (req, res) {
-    var connected = mongoose.connection.readyState === 1;
+    const connected = mongoose.connection.readyState === 1;
     res.status(connected ? 200 : 503).json({
         status: connected ? 'ok' : 'degraded',
         db: connected ? 'connected' : 'disconnected',
@@ -381,7 +381,7 @@ schedule.scheduleJob('* * * * *', async function () {
     }
 });
 
-var server = app.listen(port, function (err) {
+const server = app.listen(port, function (err) {
     // The port is taken, say: stop, rather than stay up and answer nobody
     if (err) throw err;
     console.log('Node app is running on port', port);

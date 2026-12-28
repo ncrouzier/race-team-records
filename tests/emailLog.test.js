@@ -1,5 +1,4 @@
 const { createEmailSender, KINDS, kindsFor, canRead, logQuery, redact, addresses } = require('../app/email');
-const { logEntry } = require('../migrations/move-application-emails-to-log');
 
 // A sender with a fake transport and model: what was sent, what was logged
 function setup(options) {
@@ -170,37 +169,6 @@ describe('helpers', () => {
     test('redact leaves text without secrets alone', () => {
         expect(redact('hello', [])).toBe('hello');
         expect(redact(undefined, ['x'])).toBeUndefined();
-    });
-});
-
-describe('moving applications\' saved emails into the log', () => {
-    const application = { _id: 'a1', firstname: 'Jane', lastname: 'Doe', email: 'jane@x.org' };
-
-    test('a saved email becomes a sent captains\' email, dated as sent', () => {
-        const entry = logEntry(Object.assign({}, application, {
-            approvalEmail: { subject: 'Welcome', body: '<p>Hi</p>', sentAt: new Date('2026-05-01T12:00:00Z'), sentByUsername: 'captainjane' }
-        }), 'approvalEmail');
-        expect(entry).toMatchObject({
-            kind: 'application.approval', audience: 'captain', status: 'sent', subject: 'Welcome', html: '<p>Hi</p>',
-            to: [{ name: 'Jane Doe', address: 'jane@x.org' }], sentBy: { username: 'captainjane' },
-            about: { type: 'teamapplication', id: 'a1', name: 'Jane Doe' }
-        });
-        expect(entry.createdAt.toISOString()).toBe('2026-05-01T12:00:00.000Z');
-    });
-
-    test('nothing to move: never sent, or already moved', () => {
-        expect(logEntry(application, 'approvalEmail')).toBeNull();
-        expect(logEntry(Object.assign({}, application, { signalEmail: { sentAt: null } }), 'signalEmail')).toBeNull();
-        expect(logEntry(Object.assign({}, application, {
-            rejectionEmail: { emailLog: 'log1', sentAt: new Date() }
-        }), 'rejectionEmail')).toBeNull();
-    });
-
-    test('the automatic confirmation is by the site', () => {
-        const entry = logEntry(Object.assign({}, application, {
-            confirmationEmail: { subject: 'Received', body: '<p>Thanks</p>', sentAt: new Date(), sentByUsername: 'system' }
-        }), 'confirmationEmail');
-        expect(entry).toMatchObject({ kind: 'application.confirmation', sentBy: { username: 'system' } });
     });
 });
 

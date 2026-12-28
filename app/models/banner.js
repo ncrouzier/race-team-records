@@ -1,7 +1,7 @@
 'use strict';
-var mongoose = require('mongoose');
+const mongoose = require('mongoose');
 
-var BannerSchema = new mongoose.Schema({
+const BannerSchema = new mongoose.Schema({
     filename: { type: String, required: true, unique: true },
     members:  [{ type: mongoose.Schema.Types.ObjectId, ref: 'Member' }],
     pinned:   { type: Boolean, default: false },

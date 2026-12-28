@@ -1,10 +1,10 @@
-var mongoose = require('mongoose');
+const mongoose = require('mongoose');
 const bumpStamp = require('./stamp');
 const racetypeSchema = require('./racetype').schema
 
 
 // define the schema for our user model
-var raceSchema = mongoose.Schema({
+const raceSchema = mongoose.Schema({
     racename: String,
     distanceName: String,
     racedate: Date,
@@ -40,7 +40,7 @@ var raceSchema = mongoose.Schema({
 
 // keep track of when results are updated and created
 raceSchema.pre('save', function() {
-    var date = Date.now();
+    const date = Date.now();
     if (this.isNew) {
         this.createdAt = date;
     }
@@ -71,7 +71,7 @@ raceSchema.post('save', function (doc) {
 
 //or deleted
 raceSchema.post('deleteOne', function(doc) {
-    var date = Date.now();
+    const date = Date.now();
     if (this.isNew) {
         this.createdAt = date;
     }

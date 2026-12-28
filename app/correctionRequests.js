@@ -11,14 +11,14 @@ module.exports = (function () {
     'use strict';
 
     // The longest text a member may send in any field, the note included
-    var MAX_TEXT = 500;
+    const MAX_TEXT = 500;
 
     // The race type surfaces (RacetypeCtrl)
-    var SURFACES = ['road', 'track', 'trail', 'ultra', 'other', 'multiple', 'pool', 'open water'];
+    const SURFACES = ['road', 'track', 'trail', 'ultra', 'other', 'multiple', 'pool', 'open water'];
 
     // Every field a member may suggest a value for, in the form's order.
     // number: compared as numbers (times in centiseconds, places)
-    var FIELDS = [
+    const FIELDS = [
         // Not the category: the site works it out from the runner's age
         { key: 'time', label: 'Time', number: true },
         { key: 'resultlink', label: 'Result link' },
@@ -53,7 +53,7 @@ module.exports = (function () {
         if (isNumber) {
             // Places and centiseconds are whole numbers; a stored time with a
             // rounding artefact (720399.9999) is the 720400 the form shows
-            var n = Number(value);
+            const n = Number(value);
             return isNaN(n) ? value : Math.round(n);
         }
         return typeof value === 'string' ? value : String(value);
@@ -62,15 +62,15 @@ module.exports = (function () {
     // A race date as the day it is stored for (UTC midnight)
     function day(date) {
         if (!date) return null;
-        var d = new Date(date);
+        const d = new Date(date);
         return isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
     }
 
     function formValues(result) {
-        var race = result.race || {};
-        var racetype = race.racetype || {};
-        var ranking = result.ranking || {};
-        var location = race.location || {};
+        const race = result.race || {};
+        const racetype = race.racetype || {};
+        const ranking = result.ranking || {};
+        const location = race.location || {};
         return {
             time: orNull(result.time),
             resultlink: orNull(result.resultlink),
@@ -101,23 +101,23 @@ module.exports = (function () {
     }
 
     function changesBetween(current, suggested) {
-        var changes = [];
+        const changes = [];
         FIELDS.forEach(function (field) {
-            var from = normal(current[field.key], field.number);
-            var to = normal(suggested[field.key], field.number);
+            const from = normal(current[field.key], field.number);
+            const to = normal(suggested[field.key], field.number);
             if (from !== to) {
                 changes.push({ field: field.key, label: field.label, from: from, to: to, raceWide: !!field.raceWide });
             }
         });
         // Legs: the same legs, matched by order; only their distance and time
         (current.legs || []).forEach(function (leg) {
-            var other = (suggested.legs || []).filter(function (l) { return l.order === leg.order; })[0];
+            const other = (suggested.legs || []).filter(function (l) { return l.order === leg.order; })[0];
             if (!other) return;
-            var parts = [{ key: 'time', number: true, label: 'time' }];
+            const parts = [{ key: 'time', number: true, label: 'time' }];
             if (!leg.isTransition) parts.push({ key: 'distance', label: 'distance' });
             parts.forEach(function (part) {
-                var from = normal(leg[part.key], part.number);
-                var to = normal(other[part.key], part.number);
+                const from = normal(leg[part.key], part.number);
+                const to = normal(other[part.key], part.number);
                 if (from !== to) {
                     changes.push({
                         field: 'leg.' + part.key, label: leg.legName + ' ' + part.label,
@@ -139,10 +139,10 @@ module.exports = (function () {
     // Values with a request's suggestions put back on them (reopening a
     // pending request)
     function applyChanges(values, changes) {
-        var result = JSON.parse(JSON.stringify(values));
+        const result = JSON.parse(JSON.stringify(values));
         (changes || []).forEach(function (change) {
             if (change.legOrder !== undefined && change.legOrder !== null) {
-                var leg = result.legs.filter(function (l) { return l.order === change.legOrder; })[0];
+                const leg = result.legs.filter(function (l) { return l.order === change.legOrder; })[0];
                 if (leg) leg[change.field.replace('leg.', '')] = change.to;
             } else {
                 result[change.field] = change.to;
@@ -160,14 +160,14 @@ module.exports = (function () {
     // it after their form opened. Unknown keys are ignored; legs merge by order,
     // distance and time only.
     function mergeSuggestion(current, partial) {
-        var merged = JSON.parse(JSON.stringify(current));
+        const merged = JSON.parse(JSON.stringify(current));
         partial = partial || {};
         FIELDS.forEach(function (field) {
             if (Object.prototype.hasOwnProperty.call(partial, field.key)) merged[field.key] = capped(partial[field.key]);
         });
         if (Array.isArray(partial.legs)) {
             partial.legs.forEach(function (sent) {
-                var leg = sent && merged.legs.filter(function (l) { return l.order === sent.order; })[0];
+                const leg = sent && merged.legs.filter(function (l) { return l.order === sent.order; })[0];
                 if (!leg) return;
                 if (Object.prototype.hasOwnProperty.call(sent, 'time')) leg.time = sent.time;
                 if (!leg.isTransition && Object.prototype.hasOwnProperty.call(sent, 'distance')) leg.distance = capped(sent.distance);
@@ -178,11 +178,11 @@ module.exports = (function () {
 
     // The part of the member's values to send: only the changes
     function changedValues(changes) {
-        var values = {};
+        const values = {};
         (changes || []).forEach(function (change) {
             if (change.legOrder !== undefined && change.legOrder !== null) {
                 values.legs = values.legs || [];
-                var leg = values.legs.filter(function (l) { return l.order === change.legOrder; })[0];
+                let leg = values.legs.filter(function (l) { return l.order === change.legOrder; })[0];
                 if (!leg) values.legs.push(leg = { order: change.legOrder });
                 leg[change.field.replace('leg.', '')] = change.to;
             } else {
@@ -198,11 +198,11 @@ module.exports = (function () {
 
     // Centiseconds as H:MM:SS or M:SS, with .cc only when there are any
     function formatTime(cs) {
-        var h = Math.floor(cs / 360000);
-        var m = Math.floor((cs % 360000) / 6000);
-        var s = Math.floor((cs % 6000) / 100);
-        var c = Math.round(cs % 100);
-        var text = h ? h + ':' + pad(m) + ':' + pad(s) : m + ':' + pad(s);
+        const h = Math.floor(cs / 360000);
+        const m = Math.floor((cs % 360000) / 6000);
+        const s = Math.floor((cs % 6000) / 100);
+        const c = Math.round(cs % 100);
+        const text = h ? h + ':' + pad(m) + ':' + pad(s) : m + ':' + pad(s);
         return c ? text + '.' + pad(c) : text;
     }
 
@@ -230,10 +230,10 @@ module.exports = (function () {
     function requestRole(user, result, openRequest) {
         if (!user) return 'none';
         if (user.role === 'admin') return 'admin';
-        var me = idOf(user.member);
+        const me = idOf(user.member);
         if (!me) return 'none';
         if (openRequest) {
-            var sender = openRequest.sender && openRequest.sender.member;
+            const sender = openRequest.sender && openRequest.sender.member;
             return idOf(sender) === me ? 'own-pending' : 'other-pending';
         }
         return 'can-send';
@@ -251,8 +251,8 @@ module.exports = (function () {
     // the `kind` edit ('result' or 'race'): yes while the other edit the
     // request needs has not been saved yet, so the first save does not close it
     function keepOpenDefault(request, kind) {
-        var kinds = editKinds(request.changes);
-        var other = kind === 'race' ? 'result' : 'race';
+        const kinds = editKinds(request.changes);
+        const other = kind === 'race' ? 'result' : 'race';
         return kinds.result && kinds.race && (request.savedKinds || []).indexOf(other) === -1;
     }
 
@@ -260,7 +260,7 @@ module.exports = (function () {
     // was closed meanwhile (another admin, or the member withdrew)
     function afterSave(request, kind, keepOpen, adminUser, now) {
         if (request.status !== 'open') return null;
-        var savedKinds = (request.savedKinds || []).slice();
+        const savedKinds = (request.savedKinds || []).slice();
         if (savedKinds.indexOf(kind) === -1) savedKinds.push(kind);
         if (keepOpen) return { savedKinds: savedKinds };
         return {

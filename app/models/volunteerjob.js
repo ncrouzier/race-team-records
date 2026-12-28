@@ -1,8 +1,8 @@
-var mongoose = require('mongoose');
+const mongoose = require('mongoose');
 const bumpStamp = require('./stamp');
 
 // define the schema for volunteer job model
-var volunteerJobSchema = mongoose.Schema({
+const volunteerJobSchema = mongoose.Schema({
     member: {
         _id: mongoose.Schema.Types.ObjectId,
         firstname: String,

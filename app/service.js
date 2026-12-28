@@ -63,7 +63,7 @@ let ageGradingCache = null;
 let globalQueryCount = 0;
 
 // Backend memory cache for system info
-var systemInfoCache = {
+const systemInfoCache = {
     data: null,
     lastUpdated: 0,
     cacheDuration: 60000 // 1 minute cache duration

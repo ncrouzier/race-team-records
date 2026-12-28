@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 // Mistakes in what runs without a build: the server, the scripts and the tests.
 const known = names => Object.fromEntries(names.split(' ').map(name => [name, 'readonly']));
 const node = 'process console Buffer global setTimeout clearTimeout setInterval clearInterval setImmediate URL URLSearchParams fetch AbortController AbortSignal TextDecoder TextEncoder Headers Response FormData Blob performance structuredClone';
-const rules = { 'no-undef': 'error', 'no-dupe-keys': 'error', 'no-unreachable': 'error', 'no-const-assign': 'error' };
+const rules = { 'no-undef': 'error', 'no-dupe-keys': 'error', 'no-unreachable': 'error', 'no-const-assign': 'error', 'no-var': 'error' };
 
 // The pages (ng/): the build checks their types; here, what Angular recommends,
 // what a keyboard or a screen reader needs, and promises nobody waits for.

@@ -3,12 +3,12 @@
 // served at /pages/<slug>. Kept in the database rather than on disk so it
 // needs no server folder, works the same locally and in production, and is
 // covered by the nightly mongodump backup.
-var mongoose = require('mongoose');
+const mongoose = require('mongoose');
 
 // Who may open a page. Checked on every request in app/hostedPageRoutes.js (/pages/:slug).
-var ACCESS_LEVELS = ['public', 'members', 'captains', 'admin'];
+const ACCESS_LEVELS = ['public', 'members', 'captains', 'admin'];
 
-var HostedPageSchema = new mongoose.Schema({
+const HostedPageSchema = new mongoose.Schema({
     // The address: /pages/<slug>
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     title: { type: String, required: true, trim: true },

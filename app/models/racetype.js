@@ -1,7 +1,7 @@
-var mongoose = require('mongoose');
+const mongoose = require('mongoose');
 
 // define the schema for our raceType model
-var racetypeSchema = mongoose.Schema({
+const racetypeSchema = mongoose.Schema({
     name: String,
     surface: String,
     meters: Number,

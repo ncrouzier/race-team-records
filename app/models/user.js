@@ -1,11 +1,11 @@
-var mongoose = require('mongoose');
-var bcrypt = require('bcryptjs');
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
 
 // Appearance of the celebrating runner on the age grade podium. Each field is
 // either the string 'random' — re-rolled on every visit — or a fixed value:
 // a hex colour, or an index into the hairstyle list. Stored per gender so the
 // men's and women's figures can be styled independently.
-var runnerStylePrefSchema = new mongoose.Schema({
+const runnerStylePrefSchema = new mongoose.Schema({
     hairStyle: mongoose.Schema.Types.Mixed,
     hair: String,
     skin: String,
@@ -19,7 +19,7 @@ const SECRETS = ['password', 'resetPasswordToken', 'resetPasswordExpires',
     'magicLoginTokenHash', 'magicLoginTokenExpires', 'magicLoginCodeHash', 'magicLoginCodeAttempts'];
 
 // define the schema for our user model
-var userSchema = mongoose.Schema({
+const userSchema = mongoose.Schema({
     email: String,
     password: String,
     role: String,
@@ -65,7 +65,7 @@ userSchema.pre('save', function () {
 
 // generating a hash (async — does not block the event loop)
 userSchema.methods.generateHash = async function (password) {
-    var salt = await bcrypt.genSalt(10);
+    const salt = await bcrypt.genSalt(10);
     return bcrypt.hash(password, salt);
 };
 

@@ -1,4 +1,4 @@
-var mongoose = require('mongoose');
+const mongoose = require('mongoose');
 const racetypeSchema = require('./racetype').schema;
 
 // The same race across editions (Cherry Blossom 10 Miler every April, Kensington
@@ -8,7 +8,7 @@ const racetypeSchema = require('./racetype').schema;
 // them.
 // A series is an MCRRC club race when every one of its races is marked as one
 // (Race.clubRace); it has no flag of its own.
-var raceSeriesSchema = mongoose.Schema({
+const raceSeriesSchema = mongoose.Schema({
     name: { type: String, required: true, trim: true },
     racetype: racetypeSchema,
     // A new race is suggested for this series when its name normalizes (see
@@ -42,7 +42,7 @@ raceSeriesSchema.index({ 'races.status': 1 });
 
 // Any change to any series moves SystemInfo.seriesUpdate, which tells browsers
 // their cached series index is stale. On every kind of write, so no route,
-// hook or script can forget it; a burst of writes (the backfill saves hundreds)
+// hook or script can forget it; a burst of writes (a script may save hundreds)
 // is one update. unref: a pending update never keeps a script alive, so a
 // script that writes series bumps it itself before it exits.
 let seriesChangePending = null;

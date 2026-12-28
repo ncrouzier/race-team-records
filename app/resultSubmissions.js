@@ -9,13 +9,13 @@ module.exports = (function () {
     'use strict';
 
     // The longest text accepted in a free-text field (remarks, highlight)
-    var MAX_TEXT = 1000;
+    const MAX_TEXT = 1000;
     // Names, distances, links
-    var MAX_SHORT = 300;
+    const MAX_SHORT = 300;
     // The result form's earliest date (ng/pages/results/forms/result-dialog.html)
-    var EARLIEST_DATE = '2013-01-01';
+    const EARLIEST_DATE = '2013-01-01';
 
-    var PLACES = [
+    const PLACES = [
         { rank: 'overallrank', total: 'overalltotal', label: 'Overall' },
         { rank: 'genderrank', total: 'gendertotal', label: 'Gender' },
         { rank: 'agerank', total: 'agetotal', label: 'Age group' }
@@ -24,15 +24,15 @@ module.exports = (function () {
     // "32:10", "1:25:00", "4:52.31" → centiseconds; null when it isn't a time.
     // Minutes and seconds past 59 are refused rather than read as something else.
     function parseTime(str) {
-        var m = /^\s*(?:(\d{1,3}):)?(\d{1,3}):(\d{1,2})(?:\.(\d{1,2}))?\s*$/.exec(String(str || ''));
+        const m = /^\s*(?:(\d{1,3}):)?(\d{1,3}):(\d{1,2})(?:\.(\d{1,2}))?\s*$/.exec(String(str || ''));
         if (!m) return null;
-        var hours = m[1] === undefined ? 0 : Number(m[1]);
-        var minutes = Number(m[2]);
-        var seconds = Number(m[3]);
+        const hours = m[1] === undefined ? 0 : Number(m[1]);
+        const minutes = Number(m[2]);
+        const seconds = Number(m[3]);
         if (seconds > 59 || (m[1] !== undefined && minutes > 59)) return null;
         // ".3" is three tenths, not three hundredths
-        var hundredths = m[4] === undefined ? 0 : Number(m[4].length === 1 ? m[4] + '0' : m[4]);
-        var cs = ((hours * 60 + minutes) * 60 + seconds) * 100 + hundredths;
+        const hundredths = m[4] === undefined ? 0 : Number(m[4].length === 1 ? m[4] + '0' : m[4]);
+        const cs = ((hours * 60 + minutes) * 60 + seconds) * 100 + hundredths;
         return cs > 0 ? cs : null;
     }
 
@@ -43,11 +43,11 @@ module.exports = (function () {
     // Centiseconds → "1:25:00", "32:10", "4:52.31"
     function formatTime(cs) {
         if (cs === null || cs === undefined || isNaN(cs)) return '';
-        var hours = Math.floor(cs / 360000);
-        var minutes = Math.floor((cs % 360000) / 6000);
-        var seconds = Math.floor((cs % 6000) / 100);
-        var hundredths = Math.round(cs % 100);
-        var text = (hours ? hours + ':' + pad(minutes) : String(minutes)) + ':' + pad(seconds);
+        const hours = Math.floor(cs / 360000);
+        const minutes = Math.floor((cs % 360000) / 6000);
+        const seconds = Math.floor((cs % 6000) / 100);
+        const hundredths = Math.round(cs % 100);
+        const text = (hours ? hours + ':' + pad(minutes) : String(minutes)) + ':' + pad(seconds);
         return hundredths ? text + '.' + pad(hundredths) : text;
     }
 
@@ -55,15 +55,15 @@ module.exports = (function () {
     // fill in from the seconds up, so 3210 reads 32:10 and 12500 reads 1:25:00.
     // Anything after a dot is the hundredths (track times).
     function formatTimeDigits(value) {
-        var text = String(value || '');
-        var dot = text.indexOf('.');
-        var whole = (dot === -1 ? text : text.slice(0, dot)).replace(/\D/g, '').slice(0, 6);
-        var fraction = dot === -1 ? null : text.slice(dot + 1).replace(/\D/g, '').slice(0, 2);
-        var formatted = whole;
+        const text = String(value || '');
+        const dot = text.indexOf('.');
+        const whole = (dot === -1 ? text : text.slice(0, dot)).replace(/\D/g, '').slice(0, 6);
+        const fraction = dot === -1 ? null : text.slice(dot + 1).replace(/\D/g, '').slice(0, 2);
+        let formatted = whole;
         if (whole.length > 2) {
-            var seconds = whole.slice(-2);
-            var minutes = whole.slice(-4, -2);
-            var hours = whole.slice(0, -4);
+            const seconds = whole.slice(-2);
+            const minutes = whole.slice(-4, -2);
+            const hours = whole.slice(0, -4);
             formatted = (hours ? hours + ':' + (minutes.length < 2 ? '0' + minutes : minutes) : minutes) + ':' + seconds;
         }
         return fraction === null ? formatted : formatted + '.' + fraction;
@@ -72,10 +72,10 @@ module.exports = (function () {
     // Runners paste "coolrunning.com/results/123" as often as full URLs. Accept
     // both, but only ever keep http(s): the admin page renders it as a link.
     function normalizeLink(value) {
-        var raw = String(value || '').trim();
+        const raw = String(value || '').trim();
         if (!raw) return { ok: true, url: '' };
-        var candidate = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : 'https://' + raw;
-        var parsed;
+        const candidate = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : 'https://' + raw;
+        let parsed;
         try {
             parsed = new URL(candidate);
         } catch (err) {
@@ -93,16 +93,16 @@ module.exports = (function () {
     // A place: a whole number from 1, or nothing
     function place(value) {
         if (value === null || value === undefined || String(value).trim() === '') return { ok: true, value: null };
-        var n = Number(String(value).trim());
+        const n = Number(String(value).trim());
         if (!Number.isInteger(n) || n < 1) return { ok: false };
         return { ok: true, value: n };
     }
 
     // 'YYYY-MM-DD' (as typed) → that day at UTC midnight, how race dates are stored
     function parseDay(value) {
-        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
         if (!m) return null;
-        var date = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+        const date = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
         return date.getUTCDate() === Number(m[3]) ? date : null;
     }
 
@@ -116,10 +116,10 @@ module.exports = (function () {
         options = options || {};
         function fail(field, error) { return { field: field, error: error }; }
 
-        var values = {};
+        const values = {};
 
-        var memberId = text(body.memberId, 50);
-        var runnerName = text(body.runnerName, MAX_SHORT);
+        const memberId = text(body.memberId, 50);
+        const runnerName = text(body.runnerName, MAX_SHORT);
         if (memberId) values.memberId = memberId;
         else if (runnerName) values.runnerName = runnerName;
         else return fail('runner', 'Please pick your name, or type it if you are not on the list.');
@@ -127,31 +127,31 @@ module.exports = (function () {
         values.racename = text(body.racename, MAX_SHORT);
         if (!values.racename) return fail('racename', 'Please enter the race name.');
         // Picked from the races on the site: the route checks it exists
-        var raceId = text(body.raceId, 50);
+        const raceId = text(body.raceId, 50);
         if (raceId) values.raceId = raceId;
 
         values.racedate = parseDay(body.racedate);
         if (!values.racedate) return fail('racedate', 'Please enter the race date.');
-        var latest = parseDay(options.today) || new Date();
+        const latest = parseDay(options.today) || new Date();
         // A day of slack for the runner's time zone
         if (values.racedate.getTime() > latest.getTime() + 86400000) return fail('racedate', 'The race date can\'t be in the future.');
         if (values.racedate < parseDay(EARLIEST_DATE)) return fail('racedate', 'Results go back to 2013 on this site.');
 
-        var country = text(body.country, 10).toUpperCase();
+        const country = text(body.country, 10).toUpperCase();
         if (!country || (options.countries && options.countries.indexOf(country) === -1)) {
             return fail('country', 'Please pick the country the race was in.');
         }
         values.location = { country: country, state: null };
         if (country === 'USA') {
-            var state = text(body.state, 10).toUpperCase();
+            const state = text(body.state, 10).toUpperCase();
             if (!state || (options.states && options.states.indexOf(state) === -1)) {
                 return fail('state', 'Please pick the state the race was in.');
             }
             values.location.state = state;
         }
 
-        var racetypeId = text(body.racetypeId, 50);
-        var distanceText = text(body.distanceText, MAX_SHORT);
+        const racetypeId = text(body.racetypeId, 50);
+        const distanceText = text(body.distanceText, MAX_SHORT);
         if (racetypeId && racetypeId !== 'other') values.racetypeId = racetypeId;
         else if (distanceText) values.distanceText = distanceText;
         else return fail('distance', racetypeId === 'other' ? 'Please describe the distance.' : 'Please pick the distance.');
@@ -161,10 +161,10 @@ module.exports = (function () {
         values.splits = text(body.splits, MAX_SHORT) || null;
 
         values.ranking = {};
-        for (var i = 0; i < PLACES.length; i++) {
-            var p = PLACES[i];
-            var rank = place(body[p.rank]);
-            var total = place(body[p.total]);
+        for (let i = 0; i < PLACES.length; i++) {
+            const p = PLACES[i];
+            const rank = place(body[p.rank]);
+            const total = place(body[p.total]);
             if (!rank.ok || !total.ok) return fail(p.rank, p.label + ' place: whole numbers only.');
             if (rank.value !== null && total.value !== null && rank.value > total.value) {
                 return fail(p.rank, p.label + ' place: your place can\'t be more than the number of finishers.');
@@ -177,13 +177,13 @@ module.exports = (function () {
         if (values.noResultLink) {
             values.resultlink = null;
         } else {
-            var link = normalizeLink(body.resultlink);
+            const link = normalizeLink(body.resultlink);
             if (!link.ok) return fail('resultlink', 'The results link doesn\'t look like a web address.');
             if (!link.url) return fail('resultlink', 'Please paste the link to the official results, or tick "No results online".');
             values.resultlink = link.url;
         }
 
-        var photo = normalizeLink(body.photoLink);
+        const photo = normalizeLink(body.photoLink);
         if (!photo.ok) return fail('photoLink', 'The photo gallery link doesn\'t look like a web address.');
         values.photoLink = photo.url || null;
 
@@ -198,9 +198,9 @@ module.exports = (function () {
     // from it, so the new result joins that race instead of making a near copy.
     // racetype is the stored snapshot: the form swaps in its own list's entry.
     function formValues(submission, race) {
-        var s = submission;
-        var time = s.time || 0;
-        var values = {
+        const s = submission;
+        const time = s.time || 0;
+        const values = {
             race: race ? {
                 racename: race.racename,
                 racedate: new Date(race.racedate),
@@ -228,7 +228,7 @@ module.exports = (function () {
             resultlink: s.resultlink || undefined,
             comments: s.comments || undefined
         };
-        var r = s.ranking || {};
+        const r = s.ranking || {};
         PLACES.forEach(function (p) {
             if (r[p.rank]) values.ranking[p.rank] = r[p.rank];
             if (r[p.total]) values.ranking[p.total] = r[p.total];
@@ -252,10 +252,10 @@ module.exports = (function () {
 
     // "3 / 125", "3", "of 125", or '' for one place on the admin page
     function placeText(ranking, which) {
-        var p = PLACES.filter(function (x) { return x.rank === which; })[0];
+        const p = PLACES.filter(function (x) { return x.rank === which; })[0];
         if (!p || !ranking) return '';
-        var rank = ranking[p.rank];
-        var total = ranking[p.total];
+        const rank = ranking[p.rank];
+        const total = ranking[p.total];
         if (rank && total) return rank + ' / ' + total;
         if (rank) return String(rank);
         if (total) return 'of ' + total;

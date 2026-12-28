@@ -59,7 +59,7 @@ const resultSchema = mongoose.Schema({
 
 // keep track of when results are updated and created
 resultSchema.pre('save', function() {
-    var date = Date.now();
+    const date = Date.now();
     if (this.isNew) {
         this.createdAt = date;
     }
@@ -72,7 +72,7 @@ resultSchema.pre('save', function() {
 
 //or deleted
 resultSchema.post('deleteOne', function(doc) {
-    var date = Date.now();
+    const date = Date.now();
     if (this.isNew) {
         this.createdAt = date;
     }
@@ -83,9 +83,9 @@ resultSchema.post('deleteOne', function(doc) {
 
 //check category of result after a save
 resultSchema.methods.updateCategory = function() {
-    var membersLength = this.members.length;
-    var isOpen = false;
-    for (var i = 0; i < membersLength; i++) {
+    const membersLength = this.members.length;
+    let isOpen = false;
+    for (let i = 0; i < membersLength; i++) {
         if (getAddDateToDate(this.race.racedate, -40, 0, 0) < this.members[i].dateofbirth) {
             isOpen = true;
             break;
@@ -104,7 +104,7 @@ resultSchema.methods.updateSystemInfo = function (name, date) {
 
 
 function getAddDateToDate(date, years, months, days) {
-    var resDate = new Date(date);
+    const resDate = new Date(date);
     resDate.setFullYear(resDate.getFullYear() + years, resDate.getMonth() + months, resDate.getDay() + days);
     return resDate;
 }

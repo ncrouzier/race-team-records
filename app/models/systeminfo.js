@@ -1,7 +1,7 @@
-var mongoose = require('mongoose');
+const mongoose = require('mongoose');
 
 // define the schema for our user model
-var systeminfoSchema = mongoose.Schema({
+const systeminfoSchema = mongoose.Schema({
     name: String,
     resultUpdate        : Date,
     raceUpdate        : Date,

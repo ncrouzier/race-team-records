@@ -15,6 +15,7 @@ const ResultSubmission = require('./models/resultsubmission');
 const raceLocations = require('../config/locations');
 const rules = require('./resultSubmissions');
 const { offTeam } = require('./resultChecks');
+const { isTimed, milesRun, milesText } = require('./timedRaces');
 
 const COUNTRY_CODES = raceLocations.countries.map(c => c.code);
 const STATE_CODES = raceLocations.states.map(s => s.code);
@@ -39,7 +40,7 @@ function notifyAdmin(submission) {
         rules.runnerName(submission) + (submission.member && submission.member._id ? '' : ' (not on the roster)') + ' submitted a result:',
         '',
         submission.racename + ' (' + where + '), ' + formatDay(submission.racedate),
-        rules.distanceLabel(submission) + ' in ' + rules.formatTime(submission.time)
+        rules.distanceLabel(submission) + rules.ranText(submission, submission.racetype)
     ];
     if (submission.splits) lines.push('Splits: ' + submission.splits);
     if (places.length) lines.push(places.join(', '));
@@ -65,7 +66,7 @@ async function existingResults(pairs) {
     if (!pairs.length) return {};
     const results = await Result.find({
         $or: pairs.map(p => ({ 'members._id': p.memberId, 'race.racedate': sameDay(p.racedate) }))
-    }).select('time members._id race._id race.racename race.racedate race.racetype.name race.distanceName').lean();
+    }).select('time miles members._id race._id race.racename race.racedate race.racetype.name race.racetype.duration race.distanceName').lean();
     const byKey = {};
     results.forEach(result => {
         result.members.forEach(m => {
@@ -75,7 +76,10 @@ async function existingResults(pairs) {
                 raceId: result.race._id,
                 racename: result.race.racename,
                 distance: result.race.distanceName || (result.race.racetype && result.race.racetype.name),
-                time: result.time
+                time: result.time,
+                // (at a timed race)
+                miles: milesRun(result, result.race.racetype) || undefined,
+                ran: rules.ranText(result, result.race.racetype)
             });
         });
     });
@@ -174,8 +178,11 @@ module.exports = function (app) {
         const [roster, racetypes, popularIds, races] = await Promise.all([
             rosters(req.user),
             // Variable race types (multisport, odd distances) need details the
-            // admin fills in: the runner picks "Other" and describes it
-            RaceType.find({ isVariable: { $ne: true } }).select('name surface meters miles').sort({ meters: 1 }).lean(),
+            // admin fills in: the runner picks "Other" and describes it. Not
+            // the timed races, whose results have a distance of their own.
+            RaceType.find({ $or: [{ isVariable: { $ne: true } }, { duration: { $gt: 0 } }] })
+                .select('name surface meters miles duration').sort({ meters: 1, duration: 1 }).lean()
+                .then(types => types.filter(rt => !isTimed(rt)).concat(types.filter(isTimed))),
             popularRacetypeIds(),
             Race.find({ racedate: { $gte: from, $lte: new Date(Date.now() + 86400000) } })
                 .select('racename racedate location racetype distanceName isMultisport').sort({ racedate: -1 }).lean()
@@ -214,7 +221,8 @@ module.exports = function (app) {
             Member.findById(memberId).select('firstname membershipDates').lean()
         ]);
         const results = (byKey[dayKey(memberId, date)] || []).map(r => ({
-            _id: r._id, raceId: r.raceId, racename: r.racename, distance: r.distance, time: rules.formatTime(r.time)
+            _id: r._id, raceId: r.raceId, racename: r.racename, distance: r.distance, time: rules.formatTime(r.time),
+            miles: r.miles ? milesText(r.miles) : undefined
         }));
         // Their result in the race they picked, if it is in already
         const raceId = mongoose.isValidObjectId(req.query.raceId) ? String(req.query.raceId) : null;
@@ -225,7 +233,10 @@ module.exports = function (app) {
 
     // Public: send one
     app.post('/api/result-submissions', route(async (req, res) => {
-        const { values, error, field } = rules.clean(req.body, { countries: COUNTRY_CODES, states: STATE_CODES });
+        // At a timed race the distance run is asked for, not the time
+        const typeId = req.body && req.body.racetypeId;
+        const rt = typeof typeId === 'string' && mongoose.isValidObjectId(typeId) ? await RaceType.findById(typeId).lean() : null;
+        const { values, error, field } = rules.clean(req.body, { countries: COUNTRY_CODES, states: STATE_CODES, racetype: rt });
         if (error) return res.status(400).json({ error, field });
 
         const submission = new ResultSubmission(values);
@@ -244,9 +255,8 @@ module.exports = function (app) {
             if (race) submission.race = { _id: race._id, racename: race.racename };
         }
         if (values.racetypeId) {
-            const rt = mongoose.isValidObjectId(values.racetypeId) && await RaceType.findById(values.racetypeId).lean();
             if (!rt) return res.status(400).json({ error: 'Please pick the distance.', field: 'distance' });
-            submission.racetype = { _id: rt._id, name: rt.name, surface: rt.surface, meters: rt.meters, miles: rt.miles, isVariable: !!rt.isVariable };
+            submission.racetype = { _id: rt._id, name: rt.name, surface: rt.surface, meters: rt.meters, miles: rt.miles, isVariable: !!rt.isVariable, duration: rt.duration || undefined };
         }
 
         // The same result sent twice (a double tap, a reload): say so
@@ -254,6 +264,7 @@ module.exports = function (app) {
             status: 'pending',
             racedate: submission.racedate,
             time: submission.time,
+            ...(submission.miles ? { miles: submission.miles } : {}),
             ...(submission.member && submission.member._id ? { 'member._id': submission.member._id } : { runnerName: submission.runnerName })
         }).lean();
         if (duplicate) return res.status(409).json({ error: 'This result was already sent. It is waiting for an admin to add it.' });
@@ -283,7 +294,8 @@ module.exports = function (app) {
                 racename: submission.racename,
                 racedate: submission.racedate,
                 distance: rules.distanceLabel(submission),
-                time: rules.formatTime(submission.time)
+                time: rules.formatTime(submission.time),
+                miles: submission.miles || undefined
             },
             ipAddress: req.ip
         });
@@ -319,6 +331,8 @@ module.exports = function (app) {
                 members: s.member && s.member._id ? [{ _id: s.member._id }] : [],
                 race: linked || { racename: s.racename, racedate: s.racedate, location: s.location, racetype: s.racetype && s.racetype._id ? s.racetype : null },
                 time: s.time,
+                miles: s.miles,
+                meters: s.meters,
                 ranking: s.ranking
             }, { isNew: true }).catch(err => {
                 console.error('Submission checks error:', err);

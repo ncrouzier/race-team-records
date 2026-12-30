@@ -739,7 +739,7 @@ test('result submissions: states', async ({ page, loginAs, problems, isMobile })
                 comments: 'First race back.', highlight: 'Won the raffle', splits: '3:10, 3:12', race: RACE_REF, sameDayRaces: [race, { ...race, _id: 'x', racename: 'Abroad', distanceName: '12 km', location: { country: 'France' } }],
                 checks: [{ level: 'danger', message: 'Much faster than usual' }, { level: 'warning', message: 'No age group' }] },
             { ...submission, _id: 'r2', member: undefined, runnerName: 'Pat Visitor', racetype: undefined, distanceText: 'about 7k', distance: 'about 7k', location: { country: 'France' } },
-            { ...submission, _id: 'r3', time: 512345, existingResults: [{ _id: RESULT, racename: 'Riverbend 5K', distance: '5k', time: 121500 }, { _id: 'y', racename: 'Relay', time: 60000 }] }
+            { ...submission, _id: 'r3', time: 512345, existingResults: [{ _id: RESULT, racename: 'Riverbend 5K', distance: '5k', time: 121500, ran: ' in 20:15' }, { _id: 'y', racename: 'Relay', time: 60000, ran: ' in 10:00' }] }
         ],
         done: [
             { ...submission, ...CLOSED, _id: 'r4', status: 'added', result: RESULT }, { ...submission, ...CLOSED, _id: 'r5', status: 'already' },

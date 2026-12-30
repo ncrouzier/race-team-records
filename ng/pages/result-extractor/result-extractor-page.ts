@@ -5,11 +5,12 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { DatePicker } from '../../shared/date-picker';
 import { Day, midnight, today } from '../../shared/days';
 import { Digits } from '../../shared/digits';
-import { FIELDS, Mapping, Places, Row, RowOptions, Runner, Suggestion, guessDistance, guessMapping, mapped, onTeam } from '../../shared/extraction';
+import { Mapping, Places, Row, RowOptions, Runner, Suggestion, fieldsOf, guessDistance, guessMapping, mapped, mappedFor, onTeam } from '../../shared/extraction';
 import { timeText } from '../../shared/format';
 import { PlaceSelect } from '../../shared/place-select';
 import { RaceTypeSelect } from '../../shared/race-type-select';
 import { RaceType, isOdd } from '../../shared/race-types';
+import { distanceFrom, isTimed, shortened } from '../../shared/timed';
 import { Tooltip } from '../../shared/tooltip';
 import { Api, Failure } from '../../site/api';
 import { onlyFor } from '../../site/only-for';
@@ -40,11 +41,14 @@ class Line {
         const { hours, minutes, seconds, centiseconds } = clockOf(found.time);
         this.form = new FormGroup({
             selected: tick(true),
+            miles: new FormControl(found.miles ? String(shortened(found.miles)) : '', { nonNullable: true }),
             clock: new FormGroup({ hours: number(hours), minutes: number(minutes), seconds: number(seconds), centiseconds: number(centiseconds) }),
             ranking: new FormGroup(Object.fromEntries(PLACE_KEYS.map(key => [key, number(found.ranking[key])])) as Record<typeof PLACE_KEYS[number], FormControl<number | null>>)
         });
     }
     get time(): number { return hundredthsIn(this.form.getRawValue().clock); }
+    // The distance run, at a timed race: as read, unless it was corrected
+    get distance() { const { miles } = this.form.controls; return distanceFrom({ miles: miles.dirty ? miles.value : this.found.miles }); }
     get ranking(): Places { return Object.fromEntries(Object.entries(this.form.getRawValue().ranking).filter(([, place]) => place)); }
 }
 
@@ -74,7 +78,7 @@ export class ResultExtractorPage {
     protected readonly firstRows = computed(() => this.table()!.rows.slice(0, FIRST_ROWS));
     protected readonly mapping = signal<Mapping>({});
     protected readonly hidden = signal<ReadonlySet<string>>(new Set());
-    protected readonly FIELDS = FIELDS;
+    protected readonly fields = computed(() => fieldsOf(this.timed()));
 
     protected readonly race = new FormGroup({
         racename: text(), racedate: new FormControl<Day | null>(null), racetype: new FormControl<RaceType | null>(null), distanceName: text(), meters: text(), miles: text(),
@@ -85,6 +89,7 @@ export class ResultExtractorPage {
     protected readonly values = computed(() => { this.changes(); return this.race.getRawValue(); });
     protected readonly date = computed(() => { const day = this.values().racedate; return day && midnight(day); });
     protected readonly missing = computed(() => missingFrom(this.values(), this.mapping()));
+    protected readonly timed = computed(() => isTimed(this.values().racetype));
     protected readonly odd = computed(() => isOdd(this.values().racetype));
     protected readonly QUICK_STATES = ['MD', 'DC', 'VA', 'PA', 'DE'];
 
@@ -105,7 +110,7 @@ export class ResultExtractorPage {
     // ---- The results found ----
 
     protected readonly lines = signal<readonly Line[]>([]);
-    private processedMapping: Mapping | null = null;
+    private processed: { mapping: Mapping; duration?: number | null } | null = null;
     protected readonly saving = signal(0);
     protected readonly timeText = timeText;
     protected readonly places = [['overallrank', 'overalltotal'], ['genderrank', 'gendertotal'], ['agerank', 'agetotal']] as const;
@@ -119,7 +124,7 @@ export class ResultExtractorPage {
 
     constructor() {
         onlyFor(['admin']);
-        const { country, state, meters, miles, noResultLink, resultlink } = this.race.controls;
+        const { country, state, meters, miles, noResultLink, resultlink, racetype } = this.race.controls;
         country.valueChanges.subscribe(code => {
             if (code === 'USA') state.enable();
             else state.reset({ value: null, disabled: true });
@@ -132,15 +137,21 @@ export class ResultExtractorPage {
             else resultlink.enable();
         });
 
+        // A timed race has the distances in one of the columns
+        racetype.valueChanges.subscribe(type => {
+            const table = this.table();
+            if (table) this.mapping.update(mapping => mappedFor(isTimed(type), mapping, table.headers, table.rows));
+        });
+
         // The results appear once nothing is missing, and go when something is.
         // A change to the race keeps them, with what was corrected in them: only
-        // the columns decide which there are.
+        // the columns decide which there are (and how long a timed race lasts).
         effect(() => {
             const ready = !!this.table() && !this.missing().length, mapping = this.mapping();
-            this.values();
+            const duration = this.values().racetype?.duration;
             untracked(() => {
                 if (!ready) this.lines.set([]);
-                else if (!this.lines().length || mapping !== this.processedMapping) this.process();
+                else if (!this.lines().length || mapping !== this.processed?.mapping || duration !== this.processed?.duration) this.process();
             });
         });
 
@@ -264,9 +275,9 @@ export class ResultExtractorPage {
     // ---- The results ----
 
     protected process(): void {
-        const { rows, options } = this.table()!, day = this.race.controls.racedate.value;
-        this.processedMapping = this.mapping();
-        this.lines.set(day ? teamIn(rows, this.mapping(), this.everyone(), day, options).map(found => new Line(found)) : []);
+        const { rows, options } = this.table()!, { racedate: day, racetype } = this.race.getRawValue();
+        this.processed = { mapping: this.mapping(), duration: racetype?.duration };
+        this.lines.set(day ? teamIn(rows, this.mapping(), this.everyone(), day, { ...options, duration: racetype?.duration }).map(found => new Line(found)) : []);
     }
 
     protected select(selected: boolean): void { this.lines().forEach(({ form }) => form.controls.selected.setValue(selected)); }
@@ -274,8 +285,10 @@ export class ResultExtractorPage {
 
     protected async save(): Promise<void> {
         const { resultlink, noResultLink, isRecordEligible } = this.values(), race = raceSent(this.values());
-        const results = this.lines().filter(({ form }) => form.controls.selected.value)
-            .map(({ found, time, ranking }) => ({ members: [found.member], time, ranking, race, resultlink: resultlink.trim(), isRecordEligible }));
+        const selected = this.lines().filter(({ form }) => form.controls.selected.value), without = this.timed() && selected.find(({ distance }) => !distance);
+        if (without) return this.site.notify(false, 'Enter how far ' + without.found.member.firstname + ' ' + without.found.member.lastname + ' ran');
+        const results = selected
+            .map(({ found, time, distance, ranking }) => ({ members: [found.member], time, ...this.timed() ? distance : {}, ranking, race, resultlink: resultlink.trim(), isRecordEligible }));
         if (!results.length) return this.site.notify(false, 'Please select at least one result to save');
         if (!noResultLink && !resultlink.trim()) return this.site.notify(false, LINK_NEEDED);
         this.saving.set(results.length);

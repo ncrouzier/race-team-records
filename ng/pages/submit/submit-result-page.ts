@@ -5,6 +5,7 @@ import resultSubmissions from '../../../app/resultSubmissions.js';
 import { Day, today } from '../../shared/days';
 import { Dialogs } from '../../shared/dialogs';
 import { placesOf } from '../../shared/flags';
+import { distanceFrom, durationText, isTimed, shortened } from '../../shared/timed';
 import { Api, Failure } from '../../site/api';
 import { SITE, USER } from '../../site/site';
 import { SiteLink } from '../../site/site-link';
@@ -14,7 +15,7 @@ import { DistancePicker } from './distance-picker';
 import { RacePicker } from './race-picker';
 import { RunnerPicker } from './runner-picker';
 import { showFirstError, toTop } from './sending';
-import { Distance, Listed, NOBODY, OTHER, ResultRules, Runner, SiteRace, anyOf, dayLabel, firstNameOf, remember, resultErrors, resultSent, startingRunner } from './submit';
+import { Distance, Listed, NOBODY, OTHER, ResultRules, Runner, SiteRace, TimedRun, anyOf, dayLabel, firstNameOf, remember, resultErrors, resultSent, startingRunner } from './submit';
 
 interface FormData {
     members: Listed[]; pastMembers?: Listed[]; myMemberId?: string; races?: SiteRace[];
@@ -28,7 +29,7 @@ const rules: ResultRules = resultSubmissions;
 const text = (value = '') => new FormControl(value, { nonNullable: true });
 const place = () => new FormControl<number | null>(null);
 // The message that goes when a field changes, where it is not the field's own
-const MESSAGE: Record<string, string> = { racetypeId: 'distance', distanceText: 'distance' };
+const MESSAGE: Record<string, string> = { racetypeId: 'distance', distanceText: 'distance', km: 'miles' };
 
 // Members report a race result; an admin adds it from the Result Submissions
 // page
@@ -52,7 +53,7 @@ export class SubmitResultPage {
 
     protected readonly runner = signal<Runner>(NOBODY);
     protected readonly form = new FormGroup({
-        racename: text(), racedate: text(), country: text('USA'), state: text('MD'), racetypeId: text(), distanceText: text(), time: text(), splits: text(),
+        racename: text(), racedate: text(), country: text('USA'), state: text('MD'), racetypeId: text(), distanceText: text(), miles: text(), km: text(), time: text(), splits: text(),
         ranking: new FormGroup<Record<string, FormControl<number | null>>>(Object.fromEntries(rules.PLACES.flatMap(({ rank, total }) => [[rank, place()], [total, place()]]))),
         resultlink: text(), noResultLink: new FormControl(false, { nonNullable: true }), photoLink: text(), comments: text(), highlight: text()
     });
@@ -69,6 +70,14 @@ export class SubmitResultPage {
 
     private readonly changes = toSignal(this.form.valueChanges);
     protected readonly values = computed(() => { this.changes(); return this.form.getRawValue(); });
+    // Of a timed race, the distance run is asked for (as typed: the field of the
+    // other unit is rounded)
+    private readonly ran = signal<TimedRun['ran']>(null);
+    protected readonly timed = computed<TimedRun | null>(() => {
+        const type = this.data()?.racetypes.find(({ _id }) => _id === this.values().racetypeId);
+        return isTimed(type) ? { duration: type!.duration!, ran: this.ran() } : null;
+    });
+    protected readonly durationText = durationText;
     protected readonly isToday = computed(() => this.values().racedate === today());
     protected readonly dayLabel = dayLabel;
 
@@ -121,6 +130,13 @@ export class SubmitResultPage {
         void this.check();
     }
 
+    protected ranTyped(typed: 'miles' | 'km'): void {
+        const { miles, km } = this.form.controls, ran = distanceFrom(typed === 'miles' ? { miles: miles.value } : { meters: Number(km.value) * 1000 });
+        this.ran.set(ran);
+        if (typed === 'miles') km.setValue(ran ? String(shortened(ran.meters / 1000)) : '');
+        else miles.setValue(ran ? String(shortened(ran.miles)) : '');
+    }
+
     protected setToday(): void { this.form.controls.racedate.setValue(today()); }
 
     protected setDistance(id: string): void {
@@ -155,7 +171,7 @@ export class SubmitResultPage {
 
     protected async submit(): Promise<void> {
         this.error.set('');
-        this.errors.set(resultErrors(this.runner(), this.values(), rules, today(), this.data()!.earliestDate));
+        this.errors.set(resultErrors(this.runner(), this.values(), rules, today(), this.data()!.earliestDate, this.timed()));
         if (anyOf(this.errors())) return showFirstError(this.injector);
         // (the button spins while the check runs, as while sending)
         this.submitting.set(true);
@@ -173,6 +189,7 @@ export class SubmitResultPage {
     protected another(): void {
         const { country, state } = this.values();
         this.form.reset({ country, state });
+        this.ran.set(null);
         this.race.set(null);
         this.errors.set({});
         this.existing.set(NOTHING);
@@ -214,10 +231,10 @@ export class SubmitResultPage {
 
     private async send(): Promise<void> {
         try {
-            await this.api.post('result-submissions', resultSent(this.runner(), this.values(), this.race()?._id ?? ''));
+            await this.api.post('result-submissions', resultSent(this.runner(), this.values(), this.race()?._id ?? '', this.timed()));
             remember(this.runner());
             this.submitted.set(true);
-            this.site.track('result_submit', { distance: this.values().racetypeId === OTHER ? 'other' : 'listed', on_roster: !this.runner().notListed });
+            this.site.track('result_submit', { distance: this.values().racetypeId === OTHER ? 'other' : this.timed() ? 'timed' : 'listed', on_roster: !this.runner().notListed });
             toTop();
         } catch (failure) {
             const { field, error } = ((failure as Failure).data ?? {}) as { field?: string; error?: string };

@@ -128,7 +128,7 @@
                                     <th class="rx-col-map" [class.is-hidden]="hidden().has(header)">
                                         <select #field class="form-control form-control-sm" [class.is-mapped]="mapping()[header]" [attr.aria-label]="header + ' holds'" (change)="map(header, field.value)">
                                             <option value="" [selected]="!mapping()[header]">??</option>
-                                            @for (one of FIELDS; track one.value) {<option [value]="one.value" [selected]="mapping()[header] === one.value">{{ one.label }}</option>}
+                                            @for (one of fields(); track one.value) {<option [value]="one.value" [selected]="mapping()[header] === one.value">{{ one.label }}</option>}
                                         </select>
                                     </th>
                                 }
@@ -278,6 +278,7 @@
                             <tr>
                                 <th>Select</th>
                                 <th>Name</th>
+                                @if (timed()) {<th>Miles</th>}
                                 <th>Time</th>
                                 <th>Time details</th>
                                 <th>Overall</th>
@@ -300,6 +301,7 @@
                                             </span>
                                         }
                                     </td>
+                                    @if (timed()) {<td><input type="text" inputmode="decimal" class="rx-num" formControlName="miles" [attr.aria-label]="'Miles, ' + name"></td>}
                                     <td><span class="resultTime">{{ timeText(line.time) }}</span></td>
                                     <td class="nowrap">
                                         <span class="rx-time" formGroupName="clock">

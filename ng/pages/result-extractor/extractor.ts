@@ -1,6 +1,7 @@
 import { Day, dayOf, midnight } from '../../shared/days';
 import { Mapping, Parsed, Places, Row, RowOptions, Runner, doubts, memberNamed, nameIn, onTeam, parsed } from '../../shared/extraction';
 import { RaceType, isOdd } from '../../shared/race-types';
+import { isTimed } from '../../shared/timed';
 
 // From a results page to the team's results in it: what the server read, the
 // race the admin describes, and what is saved
@@ -38,6 +39,7 @@ const FETCHED: Record<string, string> = {
     'parkrun-proxy': 'from parkrun through the proxy',
     'parkrun-direct': 'from parkrun directly (the proxy was unavailable)',
     'athlinks-api': 'from the Athlinks API',
+    'ultrasignup-api': 'from UltraSignup',
     'athlinks-bookmarklet': 'from the bookmark\'s copy of the Athlinks race',
     'runsignup-bookmarklet': 'from the bookmark\'s copy of the RunSignUp results',
     'page-bookmarklet': 'from the bookmark\'s copy of the page',
@@ -94,8 +96,9 @@ export const LINK_NEEDED = 'Please enter the result web link, or tick "No result
 export function missingFrom(race: RaceForm, mapping: Mapping): string[] {
     const mapped = new Set(Object.values(mapping));
     const named = mapped.has('name') || (mapped.has('firstname') && mapped.has('lastname'));
+    const timed = isTimed(race.racetype), result = timed ? mapped.has('miles') || mapped.has('km') : mapped.has('time');
     return [
-        named && mapped.has('time') ? '' : 'Name and Time fields are required',
+        named && result ? '' : timed ? 'Name and Miles (or Kilometers) run fields are required' : 'Name and Time fields are required',
         race.racetype ? '' : 'Please select a race type',
         race.racename.trim() ? '' : 'Please select a race Name',
         race.racedate ? '' : 'Please select a race Date',
@@ -120,7 +123,8 @@ export function raceSent({ racename, racedate, racetype, distanceName, meters, m
 
 // ---- The team in it ----
 
-export interface Found<M extends Runner> { member: M; time: number; ranking: Places; suspicious: string[] }
+// miles: at a timed race
+export interface Found<M extends Runner> { member: M; time: number; miles?: number; ranking: Places; suspicious: string[] }
 
 // The name is matched first, and the rest of a row worked out only for members:
 // a race of 17,000 runners has a few dozen
@@ -130,7 +134,7 @@ export function teamIn<M extends Runner>(rows: readonly Row[], mapping: Mapping,
         const name = nameIn(row, mapping), member = name && memberNamed(name, then);
         const result: Parsed | null = member ? parsed(row, mapping, rows, options) : null;
         // A namesake? Shown, and the admin decides
-        return member && result ? [{ member, time: Math.round(result.time), ranking: result.ranking, suspicious: doubts(member, row, mapping, midnight(day)) }] : [];
+        return member && result ? [{ member, time: Math.round(result.time), ...result.miles ? { miles: result.miles } : {}, ranking: result.ranking, suspicious: doubts(member, row, mapping, midnight(day)) }] : [];
     });
 }
 

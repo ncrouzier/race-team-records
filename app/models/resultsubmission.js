@@ -33,11 +33,16 @@ const resultSubmissionSchema = new mongoose.Schema({
         surface: String,
         meters: Number,
         miles: Number,
-        isVariable: Boolean
+        isVariable: Boolean,
+        // Of a timed race (app/timedRaces.js)
+        duration: Number
     },
     distanceText: String,
     // Centiseconds, like Result.time
     time: { type: Number, required: true },
+    // The distance run, at a timed race
+    miles: Number,
+    meters: Number,
     // Multisport splits, as typed ("swim 33:00, T1 1:30, …")
     splits: String,
     ranking: {

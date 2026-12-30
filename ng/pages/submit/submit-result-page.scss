@@ -53,6 +53,16 @@
         font-variant-numeric: tabular-nums;
     }
 
+    // How far, at a timed race: "[88.5] miles, or [142.4] km"
+    .srf-far {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr auto;
+        align-items: center;
+        gap: 8px;
+        color: $slate;
+        font-size: 13px;
+    }
+
     // Places: "Overall  [3] of [400]" rows
     .srf-places {
         display: grid;

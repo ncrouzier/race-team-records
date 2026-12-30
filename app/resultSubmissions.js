@@ -5,6 +5,8 @@
 // Shared: the server requires it (app/resultSubmissionRoutes.js) and the pages
 // import it (ng/pages/result-submissions), so the admin's form is filled in by
 // the same rules the tests check.
+const { isTimed, milesText, distanceFrom } = require('./timedRaces');
+
 module.exports = (function () {
     'use strict';
 
@@ -110,7 +112,8 @@ module.exports = (function () {
     // { error, field }. The member and race type ids are checked against the
     // database by the route; the codes against the lists given.
     // options: { today: 'YYYY-MM-DD' (the runner's own day, so a race run this
-    // evening west of here is not "in the future"), countries, states }
+    // evening west of here is not "in the future"), countries, states,
+    // racetype: the one picked, if any }
     function clean(body, options) {
         body = body || {};
         options = options || {};
@@ -156,8 +159,19 @@ module.exports = (function () {
         else if (distanceText) values.distanceText = distanceText;
         else return fail('distance', racetypeId === 'other' ? 'Please describe the distance.' : 'Please pick the distance.');
 
-        values.time = parseTime(body.time);
-        if (!values.time) return fail('time', 'Please enter your finish time, e.g. 32:10 or 1:25:00 (minutes and seconds under 60).');
+        if (isTimed(options.racetype)) {
+            // The distance is the result; the time is the race's, unless they
+            // stopped before the end
+            const distance = distanceFrom(body), { duration } = options.racetype;
+            if (!distance) return fail('miles', 'Please enter how far you ran, in miles or kilometers.');
+            Object.assign(values, distance);
+            values.time = text(body.time, 20) ? parseTime(body.time) : duration;
+            if (!values.time) return fail('time', 'Please enter a time like 2:45:00, or leave it empty if you ran to the end.');
+            if (values.time > duration) return fail('time', 'The race lasts ' + formatTime(duration) + ': your time can\'t be longer.');
+        } else {
+            values.time = parseTime(body.time);
+            if (!values.time) return fail('time', 'Please enter your finish time, e.g. 32:10 or 1:25:00 (minutes and seconds under 60).');
+        }
         values.splits = text(body.splits, MAX_SHORT) || null;
 
         values.ranking = {};
@@ -224,6 +238,9 @@ module.exports = (function () {
                 seconds: Math.floor((time % 6000) / 100),
                 centiseconds: Math.round(time % 100)
             },
+            // The distance run, at a timed race
+            miles: s.miles || undefined,
+            meters: s.meters || undefined,
             ranking: {},
             resultlink: s.resultlink || undefined,
             comments: s.comments || undefined
@@ -248,6 +265,14 @@ module.exports = (function () {
             return submission.racetype.name + (submission.racetype.surface ? ' (' + submission.racetype.surface + ')' : '');
         }
         return submission.distanceText || '';
+    }
+
+    // After a race and its distance: " in 32:10", or ": 88.5 mi" at a timed race
+    // (": 88.5 mi in 22:10:00" for who stopped before the end)
+    function ranText(result, racetype) {
+        const time = ' in ' + formatTime(result.time);
+        if (!isTimed(racetype) || !(result.miles > 0)) return time;
+        return ': ' + milesText(result.miles) + (result.time < racetype.duration ? time : '');
     }
 
     // "3 / 125", "3", "of 125", or '' for one place on the admin page
@@ -276,6 +301,7 @@ module.exports = (function () {
         formValues: formValues,
         runnerName: runnerName,
         distanceLabel: distanceLabel,
+        ranText: ranText,
         placeText: placeText
     };
 }());

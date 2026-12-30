@@ -37,6 +37,9 @@ export const orderTime = (result: Run, type: Type): number =>
 export const raceDistance = ({ racetype, distanceName }: { racetype: Type; distanceName?: string }): string =>
     (racetype.isVariable && !isTimed(racetype) ? distanceName : racetype.name) ?? '';
 
+// To a meter or so, for a field
+export const shortened = (length: number): number => Number(length.toFixed(3));
+
 const HOUR = 360000, DAY = 24 * HOUR;
 // "24 hours", "6 days", "1:30:00"
 export function durationText(duration: number): string {

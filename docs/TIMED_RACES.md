@@ -15,6 +15,15 @@ change it only for someone who stopped before the end.
 distance the race had, and its results list has a *Miles* column to correct them. Its series, if it was one of odd
 distances, becomes a series of that duration: edit its other races the same way, or they show as another distance.
 
+**A result sent by its runner.** The *Submit a result* page lists the timed races with the other distances, and asks how
+far they ran instead of their time. On the Result Submissions page, *Create result* fills in the form with it.
+
+**A whole race, with the Result Extractor.** Load the results page and pick the timed race type (it is suggested when the
+title says "24 hour" or "3hrs"): the column with the distances is found, as miles unless the page says kilometers. Look
+at the numbers: UltraSignup never says which it is, and 135 miles in 24 hours are kilometers. Change it above that column
+to *Kilometers run*. An UltraSignup address works as it is. *Retrieve results from a link*, in the race form, reads
+distances too.
+
 **A race with no set duration**, such as a backyard ultra, stays an odd distance.
 
 ## Rules
@@ -39,7 +48,10 @@ worked out again.
 | `miles` and `meters` of a result, only at a timed race | `app/models/result.js` |
 | The rules, for the server and the pages | `app/timedRaces.js` |
 | The same for the pages, with the texts | `ng/shared/timed.ts` |
-| Tests | `tests/timedRaces.test.js`, "timed races" in `tests/browser/behaviour.spec.js` |
+| What a runner sends | `clean` and `ranText` in `app/resultSubmissions.js`, `ng/pages/submit/` |
+| Distances in a results page | `mappedFor` and `parsed` in `ng/shared/extraction.ts` |
+| UltraSignup's results | `app/ultrasignup.js` |
+| Tests | `tests/timedRaces.test.js`, `tests/ultrasignup.test.js`, "timed races" in `tests/browser/behaviour.spec.js` |
 
 - A timed type is also `isVariable`: what leaves out odd distances (age grades, records by age) leaves these out too.
   Where results are ranked, ask `comparable(racetype)` instead: a set distance or a timed race.
@@ -53,7 +65,7 @@ worked out again.
 - Show a result with `resultText(result, racetype)`, never `timeText(result.time)`, and a race's distance with
   `raceDistance(race)`.
 - Editing a race copies it onto its results (`app/raceRoutes.js`) without touching their distances.
-
-## Not done yet
-
-Results submitted by members, and the results extractor.
+- Reading a results page, a row of a timed race needs a distance, not a time. A time given is kept when it is shorter
+  than the race ("23:41" is hours and minutes when nobody runs that fast); else it is the race's.
+- UltraSignup's feed has the distance in the field of the time. Its age groups are given with the sex added, since places
+  are counted in them.

@@ -177,7 +177,7 @@
                             <thead>
                                 <tr>
                                     <th>Runner</th>
-                                    <th>Time</th>
+                                    <th>{{ timed() ? 'Distance' : 'Time' }}</th>
                                     <th>Rankings from link</th>
                                     <th>Add</th>
                                 </tr>
@@ -186,7 +186,7 @@
                                 @for (addition of additions(); track addition) {
                                     <tr class="change-adds">
                                         <td>{{ addition.name }}</td>
-                                        <td><strong>{{ timeText(addition.time) }}</strong></td>
+                                        <td><strong>{{ addition.miles ? milesText(addition.miles) : timeText(addition.time) }}</strong></td>
                                         <td class="text-muted">{{ addition.places }}</td>
                                         <td><input #box type="checkbox" [checked]="addition.add" (change)="addition.add = box.checked" [attr.aria-label]="'Add ' + addition.name"></td>
                                     </tr>

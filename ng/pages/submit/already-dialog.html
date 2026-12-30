@@ -21,7 +21,7 @@
     @if (list().length) {
         <ul class="srf-already-list">
             @for (one of list(); track one._id) {
-                <li><a [href]="'/results/' + one._id" target="_blank">{{ one.racename }}</a>{{ one.distance ? ', ' + one.distance : '' }} in <strong>{{ one.time }}</strong></li>
+                <li><a [href]="'/results/' + one._id" target="_blank">{{ one.racename }}</a>{{ one.distance ? ', ' + one.distance : '' }}{{ one.miles ? ': ' : ' in ' }}<strong>{{ one.miles || one.time }}</strong></li>
             }
         </ul>
     }

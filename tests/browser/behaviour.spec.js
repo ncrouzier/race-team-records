@@ -477,7 +477,8 @@ test.describe('lists', () => {
         const bars = page.locator('.rd-distribution-container canvas, .rd-chart-container canvas, canvas').last();
         await bars.scrollIntoViewIfNeeded();
         await click(bars, steps(30), [0.85, 0.75, 0.65]);
-        await expect(page).toHaveURL(/\/individualresults\?.*distance=/);
+        // (the list then writes the distance its own way)
+        await expect(page).toHaveURL(/\/individualresults\?.*(distance|types)=5k/);
         await expect(page).toHaveURL(/eligible=1/);
     });
 
@@ -2890,7 +2891,7 @@ test.describe('timed races', () => {
         await loginAs('admin');
         const get = async url => (await page.request.get(url)).json(), called = ({ racename }) => racename === 'Browser Day Run';
         const [type] = [await (await page.request.post('/api/racetypes', { data: { name: '24 hours', surface: 'trail', isVariable: true, hasAgeGradedInfo: false, duration: 8640000 } })).json()];
-        const members = await get('/api/members'), [woman, other] = members.filter(({ sex, memberStatus }) => sex === 'Female' && memberStatus === 'current');
+        const members = await get('/api/members'), [woman, other] = members.filter(({ sex, memberStatus, username }) => sex === 'Female' && memberStatus === 'current' && username !== 'robinashdown');
         for (const [day, member, miles] of [['2027-06-10', woman, 80], ['2027-06-12', woman, 88.5], ['2027-06-12', other, 71]]) {
             const race = { racename: 'Browser Day Run', racedate: day + 'T00:00:00.000Z', racetype: type, location: { country: 'USA', state: 'MD' } };
             expect((await page.request.post('/api/results', { data: { race, members: [member], miles, ranking: {}, isRecordEligible: true, customOptions: [] } })).ok()).toBe(true);
@@ -2919,7 +2920,8 @@ test.describe('timed races', () => {
             await open(page, '/');
             await expect(page.locator('.feed-item', { hasText: 'Browser Day Run' }).first()).toContainText('88.5 mi', { timeout: 3000 });
         }).toPass();
-        await open(page, '/stats/year-in-review/2027');
+        // (a year stays the same for five minutes once opened: the team's and Robin's were, by the tests above)
+        await open(page, '/members/' + woman.username + '/year-in-review/2027');
         await expect(page.locator('.yir-rows li', { hasText: 'Browser Day Run' }).first()).toContainText(/8(0|8.5) mi/);
 
         // How long it lasts taken away: an odd distance has no bests and no records
@@ -2984,5 +2986,111 @@ test.describe('timed races', () => {
 
         for (const { results } of (await get('/api/raceinfos')).filter(called)) expect((await page.request.delete('/api/results/' + results[0]._id)).ok()).toBe(true);
         expect((await page.request.delete('/api/racetypes/' + timed._id)).ok()).toBe(true);
+    });
+
+    test('a runner submits one, and an admin adds it', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        const type = await (await page.request.post('/api/racetypes', { data: { name: '24 hours', surface: 'trail', isVariable: true, hasAgeGradedInfo: false, duration: 8640000 } })).json();
+        await open(page, '/submit-result');
+        const change = page.getByRole('button', { name: 'Change' });
+        await expect(change.or(page.locator('#runner-search'))).toBeVisible();
+        if (await change.count()) await change.click();
+        await page.locator('#runner-search').fill('rob ash');
+        await page.locator('#runner-search').press('Enter');
+        await page.locator('#racename').fill('Browser Night Run');
+        await page.locator('#racedate').fill('2027-06-09');
+        await expect(page.locator('#miles')).toHaveCount(0);
+        await page.locator('#distance').click();
+        await page.locator('.srf-dist-search').fill('24h');
+        await page.locator('.srf-dist-search').press('Enter');
+        await page.getByLabel('No results online').check();
+        await page.getByRole('button', { name: 'Submit Result' }).click();
+        await expect(page.locator('.has-error', { has: page.locator('#miles') })).toContainText('how far you ran');
+        await page.getByLabel('Kilometers').fill('100');
+        await expect(page.locator('#miles')).toHaveValue('62.137');
+        await page.locator('#miles').fill('62.5');
+        await expect(page.getByLabel('Kilometers')).toHaveValue('100.584');
+        await page.locator('#time').fill('241000');
+        await page.getByRole('button', { name: 'Submit Result' }).click();
+        await expect(page.locator('.has-error', { has: page.locator('#time') })).toContainText('The race lasts 24 hours');
+        await page.locator('#time').fill('');
+        const sent = page.waitForRequest(request => request.method() === 'POST' && request.url().endsWith('/api/result-submissions'));
+        await page.getByRole('button', { name: 'Submit Result' }).click();
+        const anyway = dialog(page).getByRole('button', { name: 'Send anyway' });
+        await expect(anyway.or(page.locator('.srf-success'))).toBeVisible();
+        if (await anyway.count()) await anyway.click();
+        expect((await sent).postDataJSON()).toMatchObject({ racetypeId: type._id, miles: 62.5, time: '' });
+        await expect(page.locator('.srf-success')).toBeVisible();
+
+        await open(page, '/result-submissions');
+        const card = page.locator('.crq-card', { hasText: 'Browser Night Run' }), form = dialog(page);
+        await expect(card).toContainText(/Distance run\s*62.5 mi/);
+        await expect(card.locator('.crq-change-label', { hasText: 'Time' })).toHaveCount(0);
+        await card.getByRole('button', { name: 'Create result' }).click();
+        await expect(form.locator('[name=milesRun]')).toHaveValue('62.5');
+        await expect(form.locator('[name=hours]')).toHaveValue('24');
+        await expect(form.getByRole('button', { name: 'Save result' })).toBeEnabled();
+        await save(page);
+        await expect(card).toHaveCount(0);
+        const race = await infos(page, 'Browser Night Run');
+        expect(race).toMatchObject({ racetype: { name: '24 hours' }, results: [{ miles: 62.5, time: 8640000 }] });
+
+        // What the page says to someone who sends it again
+        const [{ _id: member }] = race.results[0].members;
+        const { results } = await (await page.request.get('/api/result-submissions/check', { params: { memberId: member, racedate: '2027-06-09' } })).json();
+        expect(results).toMatchObject([{ distance: '24 hours', miles: '62.5 mi' }]);
+
+        expect((await page.request.delete('/api/results/' + race.results[0]._id)).ok()).toBe(true);
+        expect((await page.request.delete('/api/racetypes/' + type._id)).ok()).toBe(true);
+    });
+
+    test('the extractor reads the distances, and the race form finds one that differs', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        const type = await (await page.request.post('/api/racetypes', { data: { name: '3 hours', surface: 'trail', isVariable: true, hasAgeGradedInfo: false, duration: 1080000 } })).json();
+        const row = (Place, Name, Distance) => ({ Place, Name, Distance, Gender: 'M' });
+        const headers = ['Place', 'Name', 'Distance', 'Gender'], data = [row('1', 'Someone Else', '21.4'), row('2', 'Marco Bellweather', '20.25'), row('3', 'Robin Ashdown', '18.5'), row('', 'Tess Calloway', '')];
+        await page.route('**/api/extract-table', route => route.fulfill({ json: {
+            success: true, fetchedVia: 'ultrasignup-api', source: 'ultrasignup', pageTitle: '2027 Browser Lap Run 3hrs', raceDay: '2027-06-08', location: { country: 'USA', state: 'MD' }, resultUrl: 'https://ultrasignup.com/results_event.aspx?did=1', headers, data
+        } }));
+        await open(page, '/tools/result-extractor');
+        await page.locator('#urlInput').fill('https://ultrasignup.com/results_event.aspx?did=1');
+        await page.getByRole('button', { name: 'Load Table' }).click();
+        const holds = page.getByLabel('Distance holds');
+        await expect(holds).toHaveValue('');
+        await expect(page.locator('.rx-suggest-btn')).toHaveCount(1);
+        await page.locator('.rx-suggest-btn').click();
+        await expect(holds).toHaveValue('miles');
+        const lines = page.locator('.rx-results-table tbody tr'), miles = name => page.getByLabel('Miles, ' + name);
+        await expect(lines).toHaveCount(2);
+        await expect(miles('Marco Bellweather')).toHaveValue('20.25');
+        // In kilometers, it turns out; and back
+        await holds.selectOption({ label: 'Kilometers run' });
+        await expect(miles('Marco Bellweather')).toHaveValue('12.583');
+        await holds.selectOption({ label: 'Miles run' });
+        await miles('Robin Ashdown').fill('');
+        await page.getByRole('button', { name: /Save Selected/ }).click();
+        await expect(lines).toHaveCount(2);
+        await miles('Robin Ashdown').fill('18.75');
+        await page.getByRole('button', { name: /Save Selected/ }).click();
+        await expect(lines).toHaveCount(0);
+        const race = await infos(page, 'Browser Lap Run 3hrs');
+        expect(race.results.map(({ miles, time }) => [miles, time])).toEqual([[20.25, 1080000], [18.75, 1080000]]);
+
+        await open(page, '/races/' + race._id);
+        await page.getByLabel('Edit race details').click();
+        const form = dialog(page);
+        await form.getByRole('heading', { name: /Results/ }).click();
+        await form.getByLabel('Retrieve results from a link').fill('https://ultrasignup.com/results_event.aspx?did=1');
+        await form.getByLabel('Retrieve results from a link').press('Enter');
+        const change = form.locator('.change-overwrites', { hasText: 'Robin Ashdown' });
+        await expect(change).toContainText(/Miles run\s*18.75 mi\s*18.5 mi/);
+        await change.getByRole('checkbox').check();
+        await form.getByRole('button', { name: /Apply/ }).click();
+        await form.getByRole('button', { name: 'Save changes' }).click();
+        await expect(form).toHaveCount(0);
+        expect((await infos(page, 'Browser Lap Run 3hrs')).results.map(({ miles }) => miles)).toEqual([20.25, 18.5]);
+
+        for (const { _id } of race.results) expect((await page.request.delete('/api/results/' + _id)).ok()).toBe(true);
+        expect((await page.request.delete('/api/racetypes/' + type._id)).ok()).toBe(true);
     });
 });

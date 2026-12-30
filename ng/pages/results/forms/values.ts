@@ -129,8 +129,6 @@ export const editing = (result: StoredResult): ResultDraft => ({
 export const distanceOf = (draft: Pick<ResultDraft, '_id' | 'miles' | 'meters' | 'race'>): Distance | null =>
     distanceFrom(draft) ?? (draft._id ? distanceFrom(draft.race.racetype ?? {}) : null);
 export interface Distance { miles: number; meters: number }
-// To a meter or so
-export const shortened = (length: number): number => Number(length.toFixed(3));
 
 // Someone else's in the same race: the same page of results, and size of field
 export const likeAnother = ({ race, resultlink, ranking, legs, isRecordEligible }: StoredResult): ResultDraft => ({

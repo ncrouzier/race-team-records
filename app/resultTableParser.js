@@ -31,6 +31,11 @@ const HEADER_SIGNALS = [
 // h:mm:ss, mm:ss, with optional decimals — the strongest hint a row is a result
 const TIME_PATTERN = /^\s*\d{1,2}:\d{2}(:\d{2})?([.,]\d+)?\s*$/;
 
+// A timed race (3 hours, 24 hours) may give no time at all, only how far each
+// one ran, under a heading that says so
+const DISTANCE_HEADER = /\b(miles?|mileage|distance|km|kms|kilomet(er|re)s?)\b/i;
+const DISTANCE_PATTERN = /^\s*\d{1,3}([.,]\d+)?\s*(mi|miles?|km?|kms)?\s*$/i;
+
 // Table headers scraped from the wild are routinely blank or repeated. Rows are
 // keyed by header name, so dropping blanks while still indexing cells
 // positionally would shift every later column onto the wrong header. Keep every
@@ -81,7 +86,7 @@ function scoreCandidate(headers, rows) {
     let rowsWithTime = 0;
     sample.forEach(function (row) {
         const hasTime = Object.keys(row).some(function (key) {
-            return TIME_PATTERN.test(String(row[key]));
+            return TIME_PATTERN.test(String(row[key])) || (DISTANCE_HEADER.test(key) && DISTANCE_PATTERN.test(String(row[key])));
         });
         if (hasTime) rowsWithTime++;
     });

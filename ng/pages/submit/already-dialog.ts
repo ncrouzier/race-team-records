@@ -5,7 +5,8 @@ import { SiteLink } from '../../site/site-link';
 import { CorrectionStatus } from '../corrections/correction-form';
 import { OffTeam } from './submit';
 
-export interface OnSite { _id: string; racename: string; distance?: string; time: string }
+// miles: "88.5 mi", at a timed race
+export interface OnSite { _id: string; racename: string; distance?: string; time: string; miles?: string }
 // What the site has of theirs that day: any result; the one in the race they
 // picked; how many sent already, waiting for an admin
 export interface Existing { results: OnSite[]; inRace: OnSite[]; pending: number; offTeam?: OffTeam }

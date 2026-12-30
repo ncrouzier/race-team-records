@@ -54,7 +54,7 @@ export class RequestAbove {
                 {{ one.createdAt | date:'MMM d, y' }}
             </div>
             <div class="rsb-reference-line">
-                {{ one.racename }} · {{ one.racedate | date:'MMM d, y':'UTC' }} · {{ rules.distanceLabel(one) }} · <strong>{{ rules.formatTime(one.time) }}</strong>
+                {{ one.racename }} · {{ one.racedate | date:'MMM d, y':'UTC' }} · {{ rules.distanceLabel(one) }}{{ one.miles ? '' : ' · ' }}<strong>{{ one.miles ? rules.ranText(one, one.racetype) : rules.formatTime(one.time) }}</strong>
                 @if (one.splits) {<span> · splits: {{ one.splits }}</span>}
             </div>
             @if (from().race; as race) {

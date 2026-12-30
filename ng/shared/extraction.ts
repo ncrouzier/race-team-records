@@ -1,10 +1,14 @@
 import { RaceType } from './race-types';
+import { durationText, isTimed } from './timed';
 
 // What a results page says, row by row: which column holds what, a runner's
 // time and places, whose result it is, and how long the race was. For the race
 // form and the Result extractor.
 
 export type Row = Record<string, unknown>;
+const MILE = 1609.344;
+// Three minutes, in hundredths of a second
+const FASTEST_MILE = 18000;
 // By heading; null for a column to ignore
 export type Mapping = Record<string, string | null>;
 
@@ -19,10 +23,13 @@ export const FIELDS = [
     { value: 'gender', label: 'Gender/Sex' },
     { value: 'ageGroup', label: 'Age/Division Group' }
 ];
+// Of a timed race: how far each one ran. Two, as few sites say which it is.
+const TIMED_FIELDS = [{ value: 'miles', label: 'Miles run' }, { value: 'km', label: 'Kilometers run' }];
+export const fieldsOf = (timed: boolean) => timed ? [...TIMED_FIELDS, ...FIELDS] : FIELDS;
 
 // Those no other column has
-export const fieldsFor = (mapping: Mapping, header: string) =>
-    FIELDS.filter(({ value }) => !Object.entries(mapping).some(([other, field]) => other !== header && field === value));
+export const fieldsFor = (mapping: Mapping, header: string, timed = false) =>
+    fieldsOf(timed).filter(({ value }) => !Object.entries(mapping).some(([other, field]) => other !== header && field === value));
 
 // A field is in one column: giving it to this one takes it from the other
 export function mapped(mapping: Mapping, header: string, field: string | null): Mapping {
@@ -61,6 +68,10 @@ const SITES: { of: (url: string) => boolean; rules: Rule[] }[] = [
     { of: url => url.includes('mikatiming') || url.includes('athlinks.com'), rules: [
         ['name', is('name')], ['time', is('time')], ['place', is('place')], ['gender', is('gender')], ['genderRank', is('gender place')],
         ['ageRank', is('division place')], ['ageGroup', is('age group')]
+    ] },
+    // app/ultrasignup.js
+    { of: url => url.includes('ultrasignup.com'), rules: [
+        ['name', is('name')], ['time', is('time')], ['place', is('place')], ['gender', is('gender')], ['genderRank', is('gender place')], ['ageGroup', is('age group')]
     ] }
 ];
 
@@ -97,9 +108,55 @@ export function guessMapping(url: string, headers: readonly string[], generic = 
     return mapping;
 }
 
-// ---- A row: whose, their time and places ----
-
 const textOf = (row: Row, column: string | undefined): string => String((column && row[column]) || '');
+
+// ---- A timed race: the column with the distance run ----
+
+// "88.5", "142,4 km", "57.34 mi"; not "24 hours", nor "5:12"
+function distanceIn(text: string): { length: number; unit: 'miles' | 'km' | null } | null {
+    const match = /^\s*(\d+(?:[.,]\d+)?)\s*(?:(mi|miles?)|(k|kms?|kilomet(?:er|re)s?))?\.?\s*$/i.exec(text), length = match ? parseFloat(match[1].replace(',', '.')) : 0;
+    return length > 0 ? { length, unit: match![2] ? 'miles' : match![3] ? 'km' : null } : null;
+}
+
+const KM = /\b(km|kms|kilomet(er|re)s?)\b/i, MILES = /\b(miles?|mileage)\b/i, DISTANCE = /\b(distance|dist)\b/i, NOT_RUN = /pace|speed|split|rank|place|\bper\b|\/|mph|kph/i;
+
+// The race became a timed one, or no longer is: the column with the distances
+// is found, or let go. Some sites have them under "Time".
+export function mappedFor(timed: boolean, mapping: Mapping, headers: readonly string[], rows: readonly Row[]): Mapping {
+    const had = headers.filter(header => mapping[header] === 'miles' || mapping[header] === 'km');
+    if (!timed) return had.reduce((now, header) => mapped(now, header, /time/i.test(header) && !columnFor(now, 'time') ? 'time' : null), mapping);
+    if (had.length) return mapping;
+    const sample = rows.slice(0, 50);
+    const isDistance = (header: string) => {
+        const written = sample.map(row => textOf(row, header).trim()).filter(Boolean);
+        return written.length > 0 && written.filter(text => distanceIn(text)).length > written.length / 2;
+    };
+    const named = headers.filter(header => !NOT_RUN.test(header)), column = [MILES, DISTANCE, KM].map(pattern => named.find(header => pattern.test(header) && isDistance(header))).find(Boolean)
+        ?? headers.find(header => (mapping[header] === 'time' || (!mapping[header] && /time/i.test(header))) && isDistance(header));
+    if (!column) return mapping;
+    const inKm = KM.test(column) || (!MILES.test(column) && sample.some(row => distanceIn(textOf(row, column))?.unit === 'km'));
+    return mapped(mapping, column, inKm ? 'km' : 'miles');
+}
+
+// In miles; null for a row without one. What the row says goes before the column.
+function milesIn(row: Row, mapping: Mapping): number | null {
+    for (const field of ['miles', 'km'] as const) {
+        const found = distanceIn(textOf(row, columnFor(mapping, field)));
+        if (found) return (found.unit ?? field) === 'km' ? found.length * 1000 / MILE : found.length;
+    }
+    return null;
+}
+
+// How long they ran: some races write when the last lap ended, others nothing,
+// or the clock when the results came in
+function timeWithin(duration: number, written: string, miles: number): number {
+    const time = hundredthsOf(written), tooFast = time < miles * FASTEST_MILE;
+    // "23:41" is hours and minutes there, when nobody runs that fast
+    const read = tooFast && time * 60 >= miles * FASTEST_MILE ? time * 60 : tooFast ? 0 : time;
+    return read > 0 ? Math.min(read, duration) : duration;
+}
+
+// ---- A row: whose, their time and places ----
 
 // "21:04", "1:02:03.4", "PB 21:04" in hundredths; 0 for "DNF"
 export function hundredthsOf(text: unknown): number {
@@ -149,13 +206,16 @@ function finishers(table: readonly Row[], column: string): number {
 
 export interface Name { firstname: string; lastname: string }
 export interface Places { agerank?: number; agetotal?: number; genderrank?: number; gendertotal?: number; overallrank?: number; overalltotal?: number }
-export interface Parsed extends Name { time: number; ranking: Places }
+// miles: the distance run, at a timed race
+export interface Parsed extends Name { time: number; miles?: number; ranking: Places }
 export interface RowOptions {
     // parkrun writes "21:04PB", and the sex as "Male12"
     stripPersonalBest?: boolean; stripDigitsFromGender?: boolean;
     // false: only some of the field is in the table (the mika:timing bookmark's
     // copy), so a place or a total is never counted in it
     wholeField?: boolean;
+    // Of a timed race: a row needs a distance, not a time
+    duration?: number | null;
 }
 
 export function nameIn(row: Row, mapping: Mapping): Name | null {
@@ -168,11 +228,12 @@ export function nameIn(row: Row, mapping: Mapping): Name | null {
     return firstname && lastname ? { firstname: firstname.trim(), lastname: lastname.trim() } : null;
 }
 
-// Null without a name or a time
+// Null without a name, or without a time (a distance, at a timed race)
 export function parsed(row: Row, mapping: Mapping, table: readonly Row[], options: RowOptions = {}): Parsed | null {
     const name = nameIn(row, mapping), written = textOf(row, columnFor(mapping, 'time')).trim();
-    if (!name || !written) return null;
-    const time = hundredthsOf(options.stripPersonalBest ? written.split('PB')[0] : written);
+    const { duration } = options, miles = duration ? milesIn(row, mapping) : null;
+    if (!name || !(duration ? miles : written)) return null;
+    const time = duration ? timeWithin(duration, written, miles!) : hundredthsOf(options.stripPersonalBest ? written.split('PB')[0] : written);
     if (!(time > 0)) return null;
 
     const wholeField = options.wholeField !== false;
@@ -187,7 +248,7 @@ export function parsed(row: Row, mapping: Mapping, table: readonly Row[], option
     const column = columnFor(mapping, 'place'), overall = placeIn(textOf(row, column));
     const total = overall.total ?? (column && wholeField ? finishers(table, column) || undefined : undefined);
     const ranking: Places = { genderrank: gender.rank, gendertotal: gender.total, agerank: age.rank, agetotal: age.total, overallrank: overall.rank, overalltotal: total };
-    return { ...name, time, ranking: Object.fromEntries(Object.entries(ranking).filter(([, value]) => value !== undefined)) };
+    return { ...name, time, ...miles ? { miles } : {}, ranking: Object.fromEntries(Object.entries(ranking).filter(([, value]) => value !== undefined)) };
 }
 
 // ---- Whose result it is ----
@@ -281,7 +342,6 @@ export function doubts(member: Runner, row: Row, mapping: Mapping, day: string |
 
 // ---- How long the race was ----
 
-const MILE = 1609.344;
 const NUMBERS: Record<string, number> = {
     one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
     ten: 10, eleven: 11, twelve: 12, thirteen: 13, fifteen: 15, twenty: 20, fifty: 50, hundred: 100
@@ -301,6 +361,13 @@ function distancesIn(text: string): number[] {
         ...all(/(\d{2,5})\s*m(?![a-z])/g, m => parseFloat(m[1]))
     ];
     return found.filter((meters, i) => meters >= 50 && meters <= 400000 && found.indexOf(meters) === i);
+}
+
+// The durations written in a text, in hundredths of a second: "24 Hour", "3hrs",
+// "6 days"
+function durationsIn(text: string): number[] {
+    const t = text.toLowerCase().replace(/%20|[-_+/]/g, ' ').replace(new RegExp('\\b(' + Object.keys(NUMBERS).join('|') + ')\\b', 'g'), word => String(NUMBERS[word]));
+    return Array.from(t.matchAll(/(\d+(?:\.\d+)?)\s*(?:(h|hrs?|hours?)|days?)(?![a-z])/g), match => Math.round(parseFloat(match[1]) * (match[2] ? 360000 : 8640000)));
 }
 
 // From time ÷ pace over the rows: the median
@@ -364,5 +431,8 @@ export function guessDistance<T extends RaceType>(types: readonly T[], page: Pag
         }
     }
     for (const one of written) for (const type of near(one, EXACT)) add(type, 'page title or link');
+    // Timed races, the last named first: "6-12-24 Hour 6hrs"
+    const durations = durationsIn(text + ' ' + (page.distance ?? '')).reverse();
+    for (const one of durations) for (const type of bySurface(types.filter(type => isTimed(type) && type.duration === one))) add(type, 'page title or link: ' + durationText(one));
     return suggestions.slice(0, 8);
 }

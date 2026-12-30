@@ -219,3 +219,101 @@ describe('in the pages', () => {
         expect(distanceOf(nextOne({ recall: key => key === 'race' ? before : null }))).toBeNull();
     });
 });
+
+describe('sent by the runner', () => {
+    const rules = require('../app/resultSubmissions');
+    const submit = load('pages/submit/submit.ts');
+    const form = { memberId: 'a', racename: 'Oak 24', racedate: '2027-05-01', country: 'FRA', racetypeId: 't24', noResultLink: true };
+    const clean = more => rules.clean({ ...form, ...more }, { today: '2027-06-01', racetype: DAY_RACE });
+
+    test('the distance is the result, and the time the race\'s', () => {
+        expect(clean({ miles: 88.5 }).values).toMatchObject({ miles: 88.5, time: 24 * HOUR });
+        expect(clean({ meters: 100000 }).values.miles).toBeCloseTo(62.137, 3);
+        expect(clean({ miles: 60, time: '22:10:00' }).values.time).toBe(22 * HOUR + 60000);
+    });
+    test('what is wrong with it, said by the page as by the server', () => {
+        expect([clean({}), clean({ miles: 0 }), clean({ miles: 60, time: '1:75' }), clean({ miles: 60, time: '24:00:01' })].map(({ field }) => field)).toEqual(['miles', 'miles', 'time', 'time']);
+        const wrong = (time, ran) => { const { miles, time: late } = submit.resultErrors({}, { ...form, ranking: {}, resultlink: '', photoLink: '', distanceText: '', time }, rules, '2027-06-01', '2013-01-01', { duration: 24 * HOUR, ran }); return [!!miles, !!late]; };
+        const ran = { miles: 60, meters: 96560.64 };
+        expect([wrong('', null), wrong('', ran), wrong('1:75', ran), wrong('24:00:01', ran), wrong('22:10:00', ran)]).toEqual([[true, false], [false, false], [false, true], [false, true], [false, false]]);
+    });
+    test('at any other race, a distance sent is not kept', () => {
+        const { values } = rules.clean({ ...form, miles: 60, time: '20:00' }, { today: '2027-06-01', racetype: FIVE_K });
+        expect(values.time).toBe(120000);
+        expect(values.miles).toBeUndefined();
+    });
+    test('in words, and in the admin\'s form', () => {
+        expect(rules.ranText({ miles: 88.5, time: 24 * HOUR }, DAY_RACE)).toBe(': 88.5 mi');
+        expect(rules.ranText({ miles: 60, time: 22 * HOUR }, DAY_RACE)).toBe(': 60 mi in 22:00:00');
+        expect(rules.ranText({ miles: 3.1, time: 120000 }, FIVE_K)).toBe(' in 20:00');
+        expect(rules.formValues({ racename: 'Oak 24', racedate: '2027-05-01', racetype: DAY_RACE, miles: 60, meters: 96560.64, time: 22 * HOUR }, null)).toMatchObject({ miles: 60, meters: 96560.64 });
+    });
+});
+
+describe('read from a results page', () => {
+    const { mappedFor, parsed, fieldsFor, guessDistance } = load('shared/extraction.ts');
+    const { proposalsFor } = load('pages/results/forms/proposals.ts');
+    const { missingFrom, teamIn } = load('pages/result-extractor/extractor.ts');
+    const rows = (headers, ...lines) => lines.map(line => Object.fromEntries(headers.map((header, i) => [header, line[i]])));
+    const found = (headers, ...lines) => { const table = rows(headers, ...lines); return mappedFor(true, { Time: 'time' }, headers, table); };
+
+    test('the column with the distances', () => {
+        expect(found(['Name', 'Laps', 'Miles', 'Time'], ['Ann', '20', '88.5', '23:50:00']).Miles).toBe('miles');
+        expect(found(['Name', 'Total Distance'], ['Ann', '88.5'])['Total Distance']).toBe('miles');
+        expect(found(['Name', 'Distance'], ['Ann', '142.4 km']).Distance).toBe('km');
+        expect(found(['Name', 'Km', 'Miles'], ['Ann', '142.4', '88.5'])).toMatchObject({ Miles: 'miles' });
+        expect(found(['Name', 'Distance (km)'], ['Ann', '142,4'])['Distance (km)']).toBe('km');
+        // Not the event's name, nor a pace
+        expect(found(['Name', 'Distance', 'Min/Mile'], ['Ann', '24 Hour', '9:10'])).toEqual({ Time: 'time' });
+        // Under "Time", as some have it
+        const had = found(['Name', 'Time'], ['Ann', '15.39'], ['Bea', '5.1']);
+        expect(had.Time).toBe('miles');
+        expect(mappedFor(false, had, ['Name', 'Time'], [])).toEqual({ Time: 'time' });
+        expect(found(['Name', 'Time'], ['Ann', '2:59:10'])).toEqual({ Time: 'time' });
+        expect(fieldsFor({}, 'x').some(({ value }) => value === 'miles')).toBe(false);
+    });
+
+    test('a row: the distance, and a time that can be theirs', () => {
+        const read = (miles, time, mapping = { Name: 'name', D: 'miles', Time: 'time' }) => { const row = { Name: 'Ann Fox', D: miles, Time: time }; const got = parsed(row, mapping, [row], { duration: 24 * HOUR }); return got && [Number(got.miles.toFixed(2)), got.time]; };
+        expect(read('88.5', '')).toEqual([88.5, 24 * HOUR]);
+        expect(read('88.5', '22:10:00')).toEqual([88.5, 22 * HOUR + 60000]);
+        expect(read('88.5', '24:03:00')).toEqual([88.5, 24 * HOUR]);
+        // Hours and minutes
+        expect(read('88.5', '23:41')).toEqual([88.5, 23 * HOUR + 41 * 6000]);
+        expect(read('100', '', { Name: 'name', D: 'km' })).toEqual([62.14, 24 * HOUR]);
+        expect(read('100 mi', '', { Name: 'name', D: 'km' })).toEqual([100, 24 * HOUR]);
+        for (const none of ['', '0', 'DNS']) expect(read(none, '20:00:00')).toBeNull();
+    });
+
+    test('the team in it, once the race type and the column are known', () => {
+        const member = { ...ann, membershipDates: [{ start: '2020-01-01T00:00:00.000Z' }] };
+        expect(teamIn([{ Name: 'Ann Fox', D: '88.5' }], { Name: 'name', D: 'miles' }, [member], '2025-05-01', { duration: 24 * HOUR })).toMatchObject([{ miles: 88.5, time: 24 * HOUR }]);
+        const race = { racename: 'Oak', racedate: '2025-05-01', racetype: DAY_RACE, country: 'FRA', noResultLink: true, resultlink: '' };
+        expect(missingFrom(race, { Name: 'name', D: 'km' })).toEqual([]);
+        expect(missingFrom(race, { Name: 'name', D: 'time' })).toHaveLength(1);
+    });
+
+    test('against the results of the race: the distance, not how long it lasts', () => {
+        const table = [{ Name: 'Ann Fox', D: '142.43' }, { Name: 'Ross Hill', D: '100' }], mapping = { Name: 'name', D: 'km' };
+        const compare = miles => proposalsFor(table, mapping, { duration: 24 * HOUR }, [ann, ross], [{ members: [ann], time: 20 * HOUR, miles, ranking: {} }]);
+        expect(compare(88.5).proposals).toEqual([]);
+        expect(compare(80).proposals[0].changes).toMatchObject([{ key: 'miles', current: 80, wasEmpty: false, apply: false }]);
+        expect(compare(88.5).additions).toMatchObject([{ member: ross, time: 24 * HOUR, miles: expect.closeTo(62.137, 2), places: '' }]);
+    });
+
+    test('its race type, suggested from the title', () => {
+        const type = (hours, surface) => ({ _id: hours + surface, name: hours + ' hours', surface, isVariable: true, duration: hours * HOUR });
+        const named = pageTitle => guessDistance([type(6, 'road'), type(24, 'road'), type(24, 'trail'), type(144, 'road'), FIVE_K], { pageTitle, headers: [], rows: [], mapping: {} }).map(({ racetype }) => racetype._id);
+        expect(named('Oak Trail 24 Hour')).toEqual(['24trail', '24road']);
+        expect(named('Cow Run 6-12-24 Hour 6hrs')).toEqual(['6road', '24road', '24trail']);
+        expect(named('Six Days in the Dome')).toEqual(['144road']);
+        expect(named('2027 Lakeside 5K')).toEqual(['t5']);
+    });
+
+    test('a table with distances and no times is one of results', () => {
+        const { parseResultsTableFromHtml } = require('../app/resultTableParser');
+        const row = cells => '<tr>' + cells.map(cell => '<td>' + cell + '</td>').join('') + '</tr>';
+        const { headers, data } = parseResultsTableFromHtml('<table>' + row(['Place', 'Name', 'Miles']) + [1, 2, 3, 4].map(n => row([n, 'Runner Number' + n, 90 - n + '.25'])).join('') + '</table>');
+        expect([headers, data.length, data[0].Miles]).toEqual([['Place', 'Name', 'Miles'], 4, '89.25']);
+    });
+});

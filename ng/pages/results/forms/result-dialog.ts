@@ -10,7 +10,7 @@ import { MemberSelect } from '../../../shared/member-select';
 import { Member, membersToPick } from '../../../shared/members';
 import { RaceType } from '../../../shared/race-types';
 import { SearchSelect } from '../../../shared/search-select';
-import { distanceFrom, isTimed } from '../../../shared/timed';
+import { distanceFrom, isTimed, shortened } from '../../../shared/timed';
 import { Api, reason } from '../../../site/api';
 import { SITE } from '../../../site/site';
 import { ClubFlag } from './club-flag';
@@ -20,7 +20,7 @@ import { SeriesChoice, SeriesPicker } from './series-picker';
 import { OpenRequest, OpenSubmission, RequestAbove, SubmissionAbove } from './shown-above';
 import {
     Clock, Distance, Extra, KEPT, Leg, NO_CLOCK, RaceDraft, ResultDraft, TRIATHLON, clockOf, distanceOf, extraFrom, extraValues, hasPlaces, hundredthsIn, keepForNext, nothingYet,
-    raceFrom, raceOfResult, raceValues, shortened, unlessSame
+    raceFrom, raceOfResult, raceValues, unlessSame
 } from './values';
 
 const FOCUS_MS = 400;

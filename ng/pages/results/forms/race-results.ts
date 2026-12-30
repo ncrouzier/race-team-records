@@ -3,15 +3,15 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, si
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Day, midnight } from '../../../shared/days';
 import { Digits } from '../../../shared/digits';
-import { Mapping, Places, Row, RowOptions, Runner, fieldsFor, guessMapping, mapped, onTeam } from '../../../shared/extraction';
+import { Mapping, Places, Row, RowOptions, Runner, fieldsFor, guessMapping, mapped, mappedFor, onTeam } from '../../../shared/extraction';
 import { Ranking, timeText } from '../../../shared/format';
 import { RaceType } from '../../../shared/race-types';
-import { bestFirst, distanceFrom, isTimed } from '../../../shared/timed';
+import { bestFirst, distanceFrom, isTimed, milesText, shortened } from '../../../shared/timed';
 import { Tooltip } from '../../../shared/tooltip';
 import { Api } from '../../../site/api';
 import { SITE } from '../../../site/site';
 import { Addition, Change, Proposal, proposalsFor } from './proposals';
-import { Clock, NO_CLOCK, clockOf, hundredthsIn, shortened, unlessSame } from './values';
+import { Clock, NO_CLOCK, clockOf, hundredthsIn, unlessSame } from './values';
 
 interface Stored {
     // None until it is saved
@@ -114,6 +114,7 @@ export class RaceResults implements OnInit {
     protected readonly additions = signal<Addition<Runner>[]>([]);
 
     protected readonly timeText = timeText;
+    protected readonly milesText = milesText;
     protected readonly some = some;
     protected readonly places: { rank: keyof Ranking; total: keyof Ranking }[] =
         [{ rank: 'agerank', total: 'agetotal' }, { rank: 'genderrank', total: 'gendertotal' }, { rank: 'overallrank', total: 'overalltotal' }];
@@ -176,7 +177,7 @@ export class RaceResults implements OnInit {
         const isParkrun = url.includes('parkrun.') || source === 'parkrun';
         this.tables.set(tables);
         this.table.set({
-            headers, rows: data, mapping: guessMapping(isParkrun ? 'parkrun.' : url, headers, true),
+            headers, rows: data, mapping: mappedFor(this.timed(), guessMapping(isParkrun ? 'parkrun.' : url, headers, true), headers, data),
             options: { stripPersonalBest: isParkrun, stripDigitsFromGender: isParkrun }
         });
         this.compare();
@@ -186,7 +187,7 @@ export class RaceResults implements OnInit {
         this.site.notify(true, 'Nothing matched — check the column mapping below');
     }
 
-    protected fieldsFor(header: string) { return fieldsFor(this.table()!.mapping, header); }
+    protected fieldsFor(header: string) { return fieldsFor(this.table()!.mapping, header, this.timed()); }
     protected example(header: string): unknown { return this.table()!.rows.find(row => row[header])?.[header] ?? ''; }
     protected map(header: string, field: string): void {
         this.table.update(table => table && { ...table, mapping: mapped(table.mapping, header, field || null) });
@@ -195,7 +196,7 @@ export class RaceResults implements OnInit {
 
     private compare(): void {
         const { rows, mapping, options } = this.table()!, known = this.lines().map(line => ({ ...line.now, line }));
-        const { proposals, additions } = proposalsFor(rows, mapping, options, this.teamThen().length ? this.teamThen() : this.everyone(), known);
+        const { proposals, additions } = proposalsFor(rows, mapping, { ...options, duration: this.racetype()?.duration }, this.teamThen().length ? this.teamThen() : this.everyone(), known);
         this.proposals.set(proposals.map(({ result, ...proposal }) => ({ ...proposal, result: result.line })));
         this.additions.set(additions);
     }
@@ -204,7 +205,7 @@ export class RaceResults implements OnInit {
 
     protected edits(): number { return this.proposals().reduce((count, { changes }) => count + changes.filter(({ apply }) => apply).length, 0); }
     protected news(): number { return this.additions().filter(({ add }) => add).length; }
-    protected valueText({ key }: Change, value: number | null | undefined): string { return key === 'time' ? timeText(value ?? 0) : String(value); }
+    protected valueText({ key }: Change, value: number | null | undefined): string { return key === 'time' ? timeText(value ?? 0) : key === 'miles' ? milesText(value ?? 0) : String(value); }
 
     protected tickAll(tick: boolean): void {
         for (const { changes } of this.proposals()) for (const change of changes) change.apply = tick;
@@ -216,12 +217,12 @@ export class RaceResults implements OnInit {
         const resultlink = this.url().trim(), edits = this.edits(), news = this.news();
         const changed = new Map(this.proposals().map(({ result: line, changes }): [Line, Line] => {
             const now = line.now, ticked = Object.fromEntries(changes.filter(({ apply }) => apply).map(({ key, scraped }) => [key, scraped]));
-            const { time = now.time, ...places } = ticked;
+            const { time = now.time, miles, ...places } = ticked;
             // The page it came from, for the next admin to check
-            return [line, new Line({ ...now, time, ranking: Object.keys(places).length ? { ...now.ranking, ...places } : now.ranking, resultlink: now.resultlink || resultlink || now.resultlink })];
+            return [line, new Line({ ...now, time, ...distanceFrom({ miles }), ranking: Object.keys(places).length ? { ...now.ranking, ...places } : now.ranking, resultlink: now.resultlink || resultlink || now.resultlink })];
         }));
         if (edits || news) this.applied = true;
-        const added = this.additions().filter(({ add }) => add).map(({ member, time, ranking }) => new Line({ members: [member], time, ranking: { ...ranking }, resultlink }));
+        const added = this.additions().filter(({ add }) => add).map(({ member, time, miles, ranking }) => new Line({ members: [member], time, ...distanceFrom({ miles }), ranking: { ...ranking }, resultlink }));
         const lines = [...this.lines().map(line => changed.get(line) ?? line), ...added];
         this.lines.set(news ? this.byTime(lines) : lines);
         this.proposals.set([]);

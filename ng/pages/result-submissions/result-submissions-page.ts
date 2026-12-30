@@ -6,6 +6,7 @@ import { onlyFor } from '../../site/only-for';
 import { SITE } from '../../site/site';
 import { SiteLink } from '../../site/site-link';
 import { ResultForms } from '../results/forms/result-forms';
+import { isTimed, milesRun, milesText } from '../../shared/timed';
 import { ResultSubmission, SameDayRace, rules } from './result-submission';
 
 type Tab = 'pending' | 'done';
@@ -66,6 +67,11 @@ export class ResultSubmissionsPage {
             return next;
         });
     }
+
+    // "88.5 mi", at a timed race
+    protected milesOf({ miles, racetype }: ResultSubmission): string { const ran = milesRun({ miles }, racetype ?? {}); return ran ? milesText(ran) : ''; }
+    // (a time of its own: they stopped before the end)
+    protected timeShown({ time, racetype }: ResultSubmission): boolean { return !isTimed(racetype) || time < racetype!.duration!; }
 
     // Null when none was given
     protected placesOf({ ranking }: ResultSubmission): { label: string; text: string }[] | null {

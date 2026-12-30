@@ -72,13 +72,21 @@
                     <table class="crq-changes rsb-details">
                         <tbody>
                             <tr>
-                                <td class="crq-change-label">Distance</td>
+                                <td class="crq-change-label">{{ milesOf(s) ? 'Duration' : 'Distance' }}</td>
                                 <td>{{ rules.distanceLabel(s) }}@if (!s.racetype?._id) {<span class="site-tag site-tag-info rsb-tag">pick the race type</span>}</td>
                             </tr>
-                            <tr>
-                                <td class="crq-change-label">Time</td>
-                                <td><strong class="rsb-time">{{ rules.formatTime(s.time) }}</strong>@if (s.splits) {<span class="rsb-splits">{{ s.splits }}</span>}</td>
-                            </tr>
+                            @if (milesOf(s); as ran) {
+                                <tr>
+                                    <td class="crq-change-label">Distance run</td>
+                                    <td><strong class="rsb-time">{{ ran }}</strong></td>
+                                </tr>
+                            }
+                            @if (timeShown(s)) {
+                                <tr>
+                                    <td class="crq-change-label">Time</td>
+                                    <td><strong class="rsb-time">{{ rules.formatTime(s.time) }}</strong>@if (s.splits) {<span class="rsb-splits">{{ s.splits }}</span>}</td>
+                                </tr>
+                            }
                             @if (placesOf(s); as places) {
                                 <tr>
                                     <td class="crq-change-label">Places</td>
@@ -129,8 +137,7 @@
                                 <i class="fa fa-exclamation-triangle"></i>
                                 Already on the site for {{ s.member?.firstname }} that day:
                                 @for (r of s.existingResults; track r._id) {<span>
-                                    <a siteLink [href]="'/results/' + r._id">{{ r.racename }}@if (r.distance) {<span>, {{ r.distance }}</span>}</a>
-                                    in {{ rules.formatTime(r.time) }}{{ $last ? '' : ';' }}</span>}
+                                    <a siteLink [href]="'/results/' + r._id">{{ r.racename }}@if (r.distance) {<span>, {{ r.distance }}</span>}</a>{{ r.ran }}{{ $last ? '' : ';' }}</span>}
                             </div>
                         }
                         @if (s.sameDayRaces?.length && dismissing() !== s._id) {

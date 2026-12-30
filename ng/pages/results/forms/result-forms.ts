@@ -10,7 +10,7 @@ import type { OpenRequest, OpenSubmission } from './shown-above';
 import { ResultDraft, StoredResult, clockOf, editing, likeAnother, nextOne } from './values';
 
 // The rules for the form (app/resultSubmissions.js)
-interface FormValues { race: ResultDraft['race'] & { racedate: Date }; ranking: ResultDraft['ranking']; resultlink?: string; comments?: string }
+interface FormValues { race: ResultDraft['race'] & { racedate: Date }; ranking: ResultDraft['ranking']; resultlink?: string; comments?: string; miles?: number; meters?: number }
 const submitted = ({ submission, race }: OpenSubmission) =>
     (resultSubmissions as { formValues(submission: object, race: object | null): FormValues }).formValues(submission, race);
 

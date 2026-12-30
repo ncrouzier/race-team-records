@@ -23,10 +23,12 @@ export interface ResultSubmission {
     location?: Place;
     // When it was picked from the site's races
     race?: { _id?: string } | null;
-    racetype?: { _id?: string } | null;
+    racetype?: { _id?: string; duration?: number | null } | null;
     // As the runner wrote it, when it is none of the race types
     distanceText?: string;
     time: number;
+    // The distance run, at a timed race
+    miles?: number | null; meters?: number | null;
     splits?: string;
     ranking?: Record<string, number | null>;
     resultlink?: string;
@@ -44,7 +46,7 @@ export interface ResultSubmission {
     // What the result form will warn about (app/resultChecks.js)
     checks?: { level: string; message: string }[];
     // What the site already has that day, of that member's and of anyone's
-    existingResults?: { _id: string; racename: string; distance?: string; time: number }[];
+    existingResults?: { _id: string; racename: string; distance?: string; ran: string }[];
     sameDayRaces?: SameDayRace[];
 }
 
@@ -55,6 +57,8 @@ interface Rules {
     distanceLabel(submission: ResultSubmission): string;
     // "35:54", from hundredths
     formatTime(time: number): string;
+    // " in 35:54", ": 88.5 mi" at a timed race
+    ranText(result: { time: number; miles?: number | null }, racetype: ResultSubmission['racetype']): string;
     // "3 / 125"
     placeText(ranking: ResultSubmission['ranking'], rank: string): string;
 }

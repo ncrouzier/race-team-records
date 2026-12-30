@@ -4,6 +4,7 @@
 const service = require('./service');
 const runsignup = require('./runsignup');
 const athlinks = require('./athlinks');
+const ultrasignup = require('./ultrasignup');
 const axios = require('axios');
 const parkrunCheck = require('./parkrunCheck');
 const { parkrunMetadata } = parkrunCheck;
@@ -276,6 +277,16 @@ module.exports = function (app) {
                     truncated: rsu.truncated,
                     total: rsu.total
                 });
+            } else if (ultrasignup.parseUrl(url)) {
+                // Its results feed, and the day and state from the page
+                // (app/ultrasignup.js)
+                const found = await ultrasignup.fetchUltraSignup(url, axios.get, { 'User-Agent': SCRAPE_USER_AGENT });
+                res.json(Object.assign({
+                    success: true,
+                    // How the page was fetched, shown to the admin
+                    fetchedVia: 'ultrasignup-api',
+                    source: 'ultrasignup'
+                }, found));
             } else if (url.includes('parkrun.')) {
                 // Through the proxy, else directly (fetchParkrunPage), and read
                 // the way the parkrun check reads it: parkrunMetadata for the

@@ -1,4 +1,5 @@
 import { Day } from '../../shared/days';
+import { durationText } from '../../shared/timed';
 
 // What the two pages members send from have in common (/submit-result and
 // /submit-volunteer), and the rules of each. The server says the same things.
@@ -79,7 +80,8 @@ export function dayLabel(day: Day | null): string {
 
 // ---- A result's distance ----
 
-export interface Distance { _id: string; name: string; surface: string }
+// duration: of a timed race, where the result is the distance run
+export interface Distance { _id: string; name: string; surface: string; duration?: number | null }
 // A heading, or an option numbered (n) in order for the arrow keys
 export type DistanceRow = { key: string; label: string; id?: undefined; n?: undefined } | { key: string; label: string; id: string; n: number; surface?: string };
 // The runner describes it instead
@@ -142,9 +144,20 @@ export interface ResultValues {
     ranking: Record<string, number | null>;
 }
 
+// At a timed race: how long it lasts, and how far they ran
+export interface TimedRun { duration: number; ran: { miles: number; meters: number } | null }
+
+function timeError(typed: string, timed: TimedRun | null, rules: ResultRules): string {
+    const time = rules.parseTime(typed);
+    if (!timed) return time ? '' : 'Please enter your finish time, e.g. 35:54 or 1:25:00 (minutes and seconds under 60).';
+    if (!typed.trim()) return '';
+    if (!time) return 'Please enter a time like 2:45:00, or leave it empty if you ran to the end.';
+    return time > timed.duration ? 'The race lasts ' + durationText(timed.duration) + ': your time can\'t be longer.' : '';
+}
+
 const isPlace = (value: number | null) => value === null || (Number.isInteger(value) && value >= 1);
 
-export function resultErrors(runner: Runner, values: ResultValues, rules: ResultRules, today: Day, earliest: Day): Record<string, string> {
+export function resultErrors(runner: Runner, values: ResultValues, rules: ResultRules, today: Day, earliest: Day, timed: TimedRun | null = null): Record<string, string> {
     const { racetypeId, ranking } = values, link = rules.normalizeLink(values.resultlink);
     const places = rules.PLACES.map(({ rank, total }) => [rank,
         !isPlace(ranking[rank]) || !isPlace(ranking[total]) ? 'Whole numbers only.' :
@@ -156,7 +169,8 @@ export function resultErrors(runner: Runner, values: ResultValues, rules: Result
         country: '',
         state: values.country === 'USA' && !values.state ? 'Please pick the state the race was in.' : '',
         distance: !racetypeId ? 'Please pick the distance.' : racetypeId === OTHER && !values.distanceText.trim() ? 'Please describe the distance.' : '',
-        time: rules.parseTime(values.time) ? '' : 'Please enter your finish time, e.g. 35:54 or 1:25:00 (minutes and seconds under 60).',
+        miles: timed && !timed.ran ? 'Please enter how far you ran, in miles or kilometers.' : '',
+        time: timeError(values.time, timed, rules),
         ...Object.fromEntries(places),
         resultlink: values.noResultLink ? '' : !link.ok ? 'That doesn\'t look like a web address.' : link.url ? '' : 'Please paste the link to the official results, or tick "No results online".',
         photoLink: rules.normalizeLink(values.photoLink).ok ? '' : 'That doesn\'t look like a web address.'
@@ -164,13 +178,13 @@ export function resultErrors(runner: Runner, values: ResultValues, rules: Result
 }
 
 // What the server takes. raceId: the race picked from the list, or ''
-export function resultSent(runner: Runner, values: ResultValues, raceId: string): object {
+export function resultSent(runner: Runner, values: ResultValues, raceId: string, timed: TimedRun | null = null): object {
     const { ranking, country, state, racetypeId, noResultLink, time, racedate } = values, other = racetypeId === OTHER;
     return {
         ...whoSent(runner), racename: values.racename.trim(), raceId, racedate, country, state: country === 'USA' ? state : '',
         racetypeId, distanceText: other ? values.distanceText.trim() : '', splits: other ? values.splits.trim() : '', time,
         resultlink: noResultLink ? '' : values.resultlink.trim(), noResultLink, photoLink: values.photoLink.trim(),
-        comments: values.comments.trim(), highlight: values.highlight.trim(), ...ranking
+        comments: values.comments.trim(), highlight: values.highlight.trim(), ...timed?.ran, ...ranking
     };
 }
 

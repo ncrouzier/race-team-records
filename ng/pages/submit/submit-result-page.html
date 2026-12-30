@@ -92,11 +92,33 @@
                             <p class="form-text">Not in the list? Pick <strong>Other</strong> and describe it.</p>
                             @if (wrong['distance'] && is.racetypeId !== OTHER) {<div class="srf-field-error">{{ wrong['distance'] }}</div>}
                         </div>
+                        <!-- A timed race: the distance is the result -->
+                        @if (timed()) {
+                            <div class="col-md-6 form-group" [class.has-error]="wrong['miles']">
+                                <label class="srf-label" for="miles">How far did you run? <span class="srf-required">*</span></label>
+                                <div class="srf-far">
+                                    <input type="text" class="form-control srf-time" id="miles" formControlName="miles" (input)="ranTyped('miles')" inputmode="decimal" autocomplete="off" maxlength="12">
+                                    <span>miles, or</span>
+                                    <input type="text" class="form-control srf-time" formControlName="km" aria-label="Kilometers" (input)="ranTyped('km')" inputmode="decimal" autocomplete="off" maxlength="12">
+                                    <span>km</span>
+                                </div>
+                                <p class="form-text">As in the official results. Fill in one, the other follows.</p>
+                                @if (wrong['miles']) {<div class="srf-field-error">{{ wrong['miles'] }}</div>}
+                            </div>
+                        }
                         <div class="col-md-6 form-group" [class.has-error]="wrong['time']">
-                            <label class="srf-label" for="time">Finish time <span class="srf-required">*</span></label>
+                            @if (timed(); as timed) {
+                                <label class="srf-label" for="time">Time, if you stopped early <span class="srf-optional">optional</span></label>
+                            } @else {
+                                <label class="srf-label" for="time">Finish time <span class="srf-required">*</span></label>
+                            }
                             <input type="text" class="form-control srf-time" id="time" formControlName="time"
-                                placeholder="e.g. 35:54" inputmode="decimal" autocomplete="off" maxlength="12">
-                            <p class="form-text">Net (chip) time. Type the digits: <strong>3554</strong> becomes 35:54.</p>
+                                [placeholder]="timed() ? 'e.g. 2:45:00' : 'e.g. 35:54'" inputmode="decimal" autocomplete="off" maxlength="12">
+                            @if (timed(); as timed) {
+                                <p class="form-text">Leave it empty if you ran for the whole {{ durationText(timed.duration) }}.</p>
+                            } @else {
+                                <p class="form-text">Net (chip) time. Type the digits: <strong>3554</strong> becomes 35:54.</p>
+                            }
                             @if (wrong['time']) {<div class="srf-field-error">{{ wrong['time'] }}</div>}
                         </div>
                     </div>
@@ -137,7 +159,7 @@
                                 <strong>This result is already on the site:</strong>
                                 @for (one of there.inRace; track one._id) {
                                     <span class="srf-existing">
-                                        <a [href]="'/results/' + one._id" target="_blank">{{ one.racename }}{{ one.distance ? ', ' + one.distance : '' }} in {{ one.time }}</a>
+                                        <a [href]="'/results/' + one._id" target="_blank">{{ one.racename }}{{ one.distance ? ', ' + one.distance : '' }}{{ one.miles ? ': ' + one.miles : ' in ' + one.time }}</a>
                                     </span>
                                 }
                                 No need to send it again.
@@ -162,7 +184,7 @@
                                 <div>
                                     We already have a result for you on this day:
                                     @for (one of there.results; track one._id) {
-                                        <strong class="srf-existing">{{ one.racename }}{{ one.distance ? ', ' + one.distance : '' }} in {{ one.time }}</strong>
+                                        <strong class="srf-existing">{{ one.racename }}{{ one.distance ? ', ' + one.distance : '' }}{{ one.miles ? ': ' + one.miles : ' in ' + one.time }}</strong>
                                     }
                                     If that's this race, there's no need to send it again.
                                 </div>

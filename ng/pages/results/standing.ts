@@ -1,7 +1,8 @@
-import { Ranking, gapText, ordinalSuffix } from '../../shared/format';
+import { Ranking, gapText, ordinalSuffix, timeText } from '../../shared/format';
 import { Member } from '../../shared/members';
 import { Result } from '../../shared/result';
 import { resultsPath } from '../../shared/results-lists';
+import { isTimed, milesText } from '../../shared/timed';
 
 // What the page of one result works out from GET /api/results/:id/detail
 // (app/resultStanding.js, app/memberRaceCounts.js)
@@ -11,14 +12,17 @@ export interface Stats {
     distanceLabel: string; sex: string; year: number;
     personal: Standing; teamAllTime: Standing; teamYear: Standing; teamGender: Standing; teamGenderYear: Standing;
     teamAgeGroup: Standing & { age: number } | null;
-    previousBest: { _id: string; time: number; racename: string; racedate: string; improvement: number } | null;
+    // improvement: in time, or in miles at a timed race
+    previousBest: { _id: string; time: number; miles?: number; racename: string; racedate: string; improvement: number } | null;
 }
 interface Bucket { start: number; end: number | null; count: number; overflow?: boolean }
 export interface Distribution { buckets: Bucket[]; markIndex: number; markTime: number; rank: number; total: number }
 export type Population = 'member' | 'gender' | 'all';
 interface Count { n: number; of: number }
 export interface Edition {
-    resultId: string; racename: string; racedate: string; time: number; agegrade?: number | null; best?: boolean; current?: boolean; offDistance?: boolean;
+    resultId: string; racename: string; racedate: string; time: number; agegrade?: number | null;
+    // At a timed race only
+    miles?: number; best?: boolean; current?: boolean; offDistance?: boolean;
 }
 type Runner = Pick<Member, '_id' | 'firstname' | 'lastname' | 'username'>;
 export interface MemberCounts {
@@ -68,7 +72,7 @@ export interface StandingRow { rank: string; text: string; aside: string; path: 
 const tieText = (tied: number): string => 'tied with ' + tied + ' other' + (tied === 1 ? '' : 's');
 
 // Each opens the list it was ranked in, where the result is at that place:
-// same distance, only results that count for standings, fastest first
+// same distance, only results that count for standings, best first
 export function standingsOf(result: Result, stats: Stats): StandingRow[] {
     const { distanceLabel: distance, year } = stats, woman = stats.sex === 'Female', sex = woman ? 'f' : 'm';
     const list = (filters: object) => resultsPath({ ...sameRaces(result), highlight: result._id, ...filters });
@@ -77,7 +81,7 @@ export function standingsOf(result: Result, stats: Stats): StandingRow[] {
         aside: '(' + standing.total + ' results' + (standing.tied ? ', ' + tieText(standing.tied) : '') + ')', ...more
     });
     const { personal, teamAllTime, teamGender, teamGenderYear, teamYear, teamAgeGroup: aged } = stats;
-    const own = row(personal, personal.total > 1 ? 'fastest ' + distance + ' of their ' + personal.total + ' with the team' : 'and only ' + distance + ' with the team',
+    const own = row(personal, personal.total > 1 ? (isTimed(result.race.racetype) ? 'farthest ' : 'fastest ') + distance + ' of their ' + personal.total + ' with the team' : 'and only ' + distance + ' with the team',
         { runner: result.members[0].username }, { aside: personal.tied ? '(' + tieText(personal.tied) + ')' : '' });
     const agedText = distance + ' by a ' + (woman ? 'woman' : 'man') + ' aged ' + aged?.age + ' on the team', agedList = { sex, age: aged?.age };
     return [
@@ -94,6 +98,12 @@ export function standingsOf(result: Result, stats: Stats): StandingRow[] {
         ...aged?.total === 1 ? [row(aged, agedText, agedList, { rank: 'only', aside: '', secondary: true })] : [],
         ...woman ? [row(teamAllTime, 'best ' + distance + ' in team history, all members', {}, { secondary: true })] : []
     ];
+}
+
+// "0:12 faster than", "2.5 mi short of"
+export function againstBest({ improvement, miles }: NonNullable<Stats['previousBest']>): string {
+    const gap = Math.abs(improvement), better = improvement > 0;
+    return miles ? milesText(gap) + (better ? ' farther than' : ' short of') : timeText(gap) + (better ? ' faster than' : ' off');
 }
 
 const sameRaces = ({ race: { racetype } }: Result) =>
@@ -141,9 +151,15 @@ export function barPath({ result, stats }: Times, population: Population, { buck
 
 // ---- The same race through the years ----
 
+// gap: behind the best, in time, or in miles at a timed race
 export interface Run extends Edition { year: number; bar?: number; gap?: number }
 export interface Year { year: number; runs: Run[]; top: Run | null; agegrade: number | null; current: Run | null; best: boolean }
 export interface Years { member: Runner; series: { _id: string; name: string }; runs: Run[]; years: Year[] | null }
+
+export const behindText = ({ gap, miles }: Run): string => miles ? '−' + milesText(gap!) : '+' + timeText(gap!);
+
+// The lower the better: the time, or the miles not run at a timed race
+const markOf = ({ time, miles }: Edition): number => miles ? -miles : time;
 
 // For someone who ran it more than once. The bars go from a stub for the
 // slowest time to full for the best, so that a few minutes show; none for a run
@@ -152,13 +168,14 @@ export function throughTheYears(memberCounts: readonly MemberCounts[]): Years | 
     if (memberCounts.length !== 1) return null;
     const [{ member, counts: { series } }] = memberCounts;
     if (!series?.editions || series.editions.length < 2) return null;
-    const same = series.editions.filter(({ offDistance, time }) => !offDistance && time > 0);
-    const best = [...series.editions].reverse().find(edition => edition.best)?.time ?? 0;
-    const slowest = same.length ? Math.max(...same.map(({ time }) => time)) : 0;
+    const best = [...series.editions].reverse().find(edition => edition.best), timed = !!best?.miles;
+    const compared = ({ offDistance, time, miles }: Edition) => !offDistance && (timed ? !!miles : time > 0);
+    const same = series.editions.filter(compared), top = best ? markOf(best) : 0;
+    const slowest = same.length ? Math.max(...same.map(markOf)) : 0;
     const runs = series.editions.map((edition): Run => {
         const run = { ...edition, year: new Date(edition.racedate).getUTCFullYear() };
-        if (!best || !(edition.time > 0) || edition.offDistance) return run;
-        return { ...run, gap: edition.time - best, bar: slowest > best ? Math.round(15 + 85 * (slowest - edition.time) / (slowest - best)) : 100 };
+        if (!best || !compared(edition)) return run;
+        return { ...run, gap: markOf(edition) - top, bar: slowest > top ? Math.round(15 + 85 * (slowest - markOf(edition)) / (slowest - top)) : 100 };
     }).reverse();
     return { member, series, runs, years: byYear(runs) };
 }
@@ -172,7 +189,7 @@ function byYear(runs: readonly Run[]): Year[] | null {
     return [...years].map(([year, runs]) => ({
         year, runs, best: runs.some(({ best }) => best), current: runs.find(({ current }) => current) ?? null,
         // (the first of equals: they come latest first)
-        top: runs.filter(({ offDistance, time }) => !offDistance && time > 0).reduce<Run | null>((top, run) => !top || run.time <= top.time ? run : top, null),
+        top: runs.filter(({ offDistance, time }) => !offDistance && time > 0).reduce<Run | null>((top, run) => !top || markOf(run) <= markOf(top) ? run : top, null),
         agegrade: runs.reduce<number | null>((best, { agegrade }) => agegrade && agegrade > (best ?? 0) ? agegrade : best, null)
     }));
 }

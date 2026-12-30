@@ -25,7 +25,7 @@
                             @case ('record') {<span>
                                 <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: m.members }" />
                                 set the team's {{ m.recordName }} record,
-                                <span class="time">{{ timeText(m.result!.time) }}</span>, at
+                                <span class="time">{{ performanceText(m.result!) }}</span>, at
                                 <a siteLink [href]="'/results/' + m.result!._id">{{ m.race.racename }}</a>@if (m.record!.stillStands) {<span>, and it still stands</span>}!
                             </span>}
                             @case ('win') {<span>
@@ -69,7 +69,7 @@
                             @case ('record') {<span>
                                 <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: m.members }" />
                                 set the team's {{ m.recordName }} record,
-                                <a class="time" siteLink [href]="'/results/' + m.result!._id">{{ timeText(m.result!.time) }}</a>@if (m.record!.stillStands) {<span>, and it still stands</span>}
+                                <a class="time" siteLink [href]="'/results/' + m.result!._id">{{ performanceText(m.result!) }}</a>@if (m.record!.stillStands) {<span>, and it still stands</span>}
                             </span>}
                             @case ('win') {<span>
                                 <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: m.members }" />

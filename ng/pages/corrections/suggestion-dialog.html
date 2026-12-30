@@ -77,6 +77,13 @@
             <label>Time</label>
             <ng-container [ngTemplateOutlet]="clock" [ngTemplateOutletContext]="{ time: form.controls.time, key: 'time' }" />
         </div>
+        @if (timed()) {
+            <div class="col-md-6 form-group">
+                <label for="crqMiles">Miles run</label>
+                <input type="number" min="0.01" step="any" id="crqMiles" class="form-control form-control-sm" formControlName="miles" [class.crq-changed]="changed().has('miles')">
+                <ng-container [ngTemplateOutlet]="before" [ngTemplateOutletContext]="{ $implicit: 'miles' }" />
+            </div>
+        }
         <div class="col-md-12 form-group">
             <label for="crqLink">Result link</label>
             <input type="text" id="crqLink" class="form-control form-control-sm" formControlName="resultlink" [maxlength]="MAX" [class.crq-changed]="changed().has('resultlink')">

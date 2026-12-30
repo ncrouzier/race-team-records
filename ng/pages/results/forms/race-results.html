@@ -219,6 +219,7 @@
                             <tr>
                                 <th>Name</th>
                                 <th>Time</th>
+                                @if (timed()) {<th>Miles</th>}
                                 <th>Time Details</th>
                                 <th>Age</th>
                                 <th>Gender</th>
@@ -237,6 +238,7 @@
                                         }
                                     </td>
                                     <td><span class="resultTime">{{ timeText(line.time) }}</span></td>
+                                    @if (timed()) {<td><input type="text" inputmode="decimal" formControlName="miles" name="milesRun" aria-label="Miles" class="form-inline input-md text-start" style="width: 60px;"></td>}
                                     <td class="agegradeCell customtime nowrap">
                                         <div class="line-numbers" style="width: 100px;" formGroupName="clock">
                                             @for (part of clockParts; track part.name) {<input type="number" min="0" style="width: 29px;" appDigits [max]="part.max" [formControlName]="part.name" class="text-start" placeholder="0" [attr.aria-label]="part.name">{{ part.after }}}

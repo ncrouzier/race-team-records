@@ -289,18 +289,18 @@
                                             <td class="pc-hide">{{ shared().length - $index }}</td>
                                             <td class="pc-detail">{{ dayOf(one.race.racedate) }}</td>
                                             <td class="pc-main"><a class="hoverhand" siteLink href="/races/{{ one.race._id }}" (click)="track('h2h_race')">{{ one.race.racename }}</a></td>
-                                            <td class="pc-detail">{{ one.race.distanceName || one.race.racetype.name }}</td>
+                                            <td class="pc-detail">{{ isTimed(one.race.racetype) ? one.race.racetype.name : one.race.distanceName || one.race.racetype.name }}</td>
                                             @for (run of [one.first, one.second]; track $index) {
                                                 <td class="pc-line member-{{ $index + 1 }}-color" [attr.data-label]="($index ? second : first).firstname">
                                                     <div>
                                                         @if (byAgeGrade()) {<strong class="time">{{ run.agegrade | number:'1.1-1' }}%</strong><br><small>{{ timeText(run.time) }}</small>}
-                                                        @else {<strong class="time">{{ timeText(run.time) }}</strong><br>@if (run.agegrade) {<small>({{ run.agegrade | number:'1.1-1' }}%)</small>}}
+                                                        @else {<strong class="time">{{ resultText(run, one.race.racetype) }}</strong><br>@if (run.agegrade) {<small>({{ run.agegrade | number:'1.1-1' }}%)</small>}}
                                                     </div>
                                                 </td>
                                             }
                                             <td class="pc-detail" [attr.data-label]="byAgeGrade() ? 'Diff' : 'Margin'">
                                                 @if (one.winner === 'tie') {<span>-</span>}
-                                                @else {<span class="time" [class.ranking-tiebreaker]="!one.margin" [appTooltip]="tiebreak(one)">{{ byAgeGrade() ? (one.margin | number:'1.1-1') + '%' : timeText(one.margin) }}</span>}
+                                                @else {<span class="time" [class.ranking-tiebreaker]="!one.margin" [appTooltip]="tiebreak(one)">{{ byAgeGrade() ? (one.margin | number:'1.1-1') + '%' : marginText(one) }}</span>}
                                             </td>
                                             <td class="pc-side"><ng-container [ngTemplateOutlet]="winner" [ngTemplateOutletContext]="{ side: one.winner === 'first' ? 0 : one.winner === 'second' ? 1 : null, first, second }" /></td>
                                         </tr>

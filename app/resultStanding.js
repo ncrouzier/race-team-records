@@ -2,11 +2,14 @@
 // age), in the runner's own history (rank, previous best), and where it falls
 // among the team's times at that distance (histograms). Everything the result
 // page shows beyond the result itself, from one list: every record-eligible
-// solo result with a time at the same race type.
+// solo result with a time at the same race type. At a timed race, how its
+// distance stands (app/timedRaces.js).
 //
 // Shared: the pages import it too (ng/site/data/result-detail.ts), so the result
 // page can work from the race list kept in the browser with the same code as the
 // server.
+const { isTimed, bestFirst, comparable, hasMark } = require('./timedRaces');
+
 module.exports = (function () {
     'use strict';
 
@@ -127,11 +130,11 @@ module.exports = (function () {
         };
     }
 
-    // `result`: { _id, time, members, isRecordEligible, category }. `race`: its
-    // race, { racedate, racetype: { name, surface, isVariable }, isMultisport }.
-    // `sameDistance`: every record-eligible result with one runner and a time
-    // at that race type, this one included, as { _id, time, memberId, sex, dob,
-    // racedate, racename }.
+    // `result`: { _id, time, miles, members, isRecordEligible, category }. `race`:
+    // its race, { racedate, racetype: { name, surface, isVariable, duration },
+    // isMultisport }. `sameDistance`: every record-eligible result with one
+    // runner and a time at that race type, this one included, as { _id, time,
+    // miles, memberId, sex, dob, racedate, racename }.
     function resultStanding({ result, race, sameDistance }) {
         const none = { stats: null, distributions: null, defaultDistribution: 'all' };
 
@@ -139,17 +142,23 @@ module.exports = (function () {
         // distance — relay/multisport entries and results flagged as not
         // record eligible have nothing comparable to rank against.
         //
-        // Neither do the variable race types: "Odd road distance", the
+        // Neither do the variable race types, but the timed ones: "Odd road distance", the
         // other Odd types, and Swim/Cycling name no distance of their own,
         // so two results sharing that type are not the same race length
         // and ranking one against the other would be meaningless.
         const members = result.members || [];
         const isSolo = members.length === 1 && !race.isMultisport;
-        const comparable = isSolo &&
+        const type = race.racetype;
+        const ranked = isSolo &&
             result.isRecordEligible === true &&
-            result.time > 0 &&
-            !(race.racetype && race.racetype.isVariable === true);
-        if (!comparable) return none;
+            hasMark(result, type) &&
+            comparable(type);
+        if (!ranked) return none;
+        const timed = isTimed(type);
+        if (timed) sameDistance = sameDistance.filter(r => hasMark(r, type));
+        const order = bestFirst(type);
+        const better = r => order(r, result) < 0;
+        const equal = r => order(r, result) === 0;
 
         const member = members[0];
         const memberId = String(member._id);
@@ -164,9 +173,9 @@ module.exports = (function () {
         const rankAgainst = function (keep) {
             const scope = sameDistance.filter(keep);
             return {
-                rank: scope.filter(r => r.time < result.time).length + 1,
+                rank: scope.filter(better).length + 1,
                 total: scope.length,
-                tied: Math.max(0, scope.filter(r => r.time === result.time).length - 1)
+                tied: Math.max(0, scope.filter(equal).length - 1)
             };
         };
 
@@ -183,9 +192,9 @@ module.exports = (function () {
             const peers = sameDistance.filter(r => sameSex(r) && r.dob && ageAtDate(r.dob, r.racedate) === age);
             teamAgeGroup = {
                 age: age,
-                rank: peers.filter(r => r.time < result.time).length + 1,
+                rank: peers.filter(better).length + 1,
                 total: peers.length,
-                tied: Math.max(0, peers.filter(r => r.time === result.time).length - 1)
+                tied: Math.max(0, peers.filter(equal).length - 1)
             };
         }
 
@@ -195,13 +204,14 @@ module.exports = (function () {
         const raceDay = new Date(race.racedate).getTime();
         const previousBest = sameDistance
             .filter(r => mine(r) && String(r._id) !== String(result._id) && new Date(r.racedate).getTime() < raceDay)
-            .sort((a, b) => a.time - b.time || new Date(a.racedate) - new Date(b.racedate) ||
+            .sort((a, b) => order(a, b) || new Date(a.racedate) - new Date(b.racedate) ||
                 String(a._id).localeCompare(String(b._id)))[0];
 
         // Each histogram is built from exactly the population its rank is
         // counted against, so the chart and the "Nth best" line can never
-        // disagree.
+        // disagree. (The bars are times: none for a timed race.)
         const distributionFor = function (keep, standing) {
+            if (timed) return null;
             const times = sameDistance.filter(keep).map(r => r.time).sort((a, b) => a - b);
             const dist = buildTimeDistribution(times, result.time);
             return dist ? Object.assign(dist, { rank: standing.rank }) : null;
@@ -209,7 +219,7 @@ module.exports = (function () {
 
         return {
             stats: {
-                // Always the race type's own name — variable types never reach
+                // Always the race type's own name — odd distances never reach
                 // here, so there is no distanceName to fall back on
                 distanceLabel: race.racetype.name,
                 surface: race.racetype.surface,
@@ -227,9 +237,11 @@ module.exports = (function () {
                     // Lets the sentence link to that result's own page
                     _id: previousBest._id,
                     time: previousBest.time,
+                    ...(timed ? { miles: previousBest.miles } : {}),
                     racename: previousBest.racename,
                     racedate: previousBest.racedate,
-                    improvement: previousBest.time - result.time
+                    // In time, or in miles at a timed race
+                    improvement: timed ? result.miles - previousBest.miles : previousBest.time - result.time
                 } : null
             },
             distributions: {

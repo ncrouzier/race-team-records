@@ -6,6 +6,8 @@ import type { Change, CorrectionRequest } from './correction';
 interface Leg { order: number; legName: string; isTransition: boolean; distance: string | null; time: number | null }
 export interface Values {
     racename: string | null; racedate: string | null; country: string | null; state: string | null; distance: string | null; surface: string | null;
+    // Only when the race is a timed one (../../shared/timed.ts)
+    miles?: number | null;
     time: number | null; resultlink: string | null; comments: string | null; legs: Leg[];
     overallrank: number | null; overalltotal: number | null; genderrank: number | null; gendertotal: number | null; agerank: number | null; agetotal: number | null;
 }

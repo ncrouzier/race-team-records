@@ -6,10 +6,21 @@ const raceSeriesSync = require('./raceSeriesSync');
 const { raceMatchFilter } = require('./raceMatch');
 const resultDuplicates = require('./resultDuplicates');
 const { resultStanding } = require('./resultStanding');
+const { isTimed, distanceFrom } = require('./timedRaces');
 const Member = require('./models/member');
 const Result = require('./models/result');
 const Race = require('./models/race');
 const RaceSeries = require('./models/raceseries');
+
+// The time and the distance to save, of a result sent for a race: at a timed
+// one, its own distance, and the race's duration when it has no time of its
+// own. Null when that distance is missing.
+function performance(data, racetype) {
+    if (!isTimed(racetype)) return { time: data.time, miles: undefined, meters: undefined };
+    const distance = distanceFrom(data);
+    return distance && { time: data.time || racetype.duration, ...distance };
+}
+const NO_DISTANCE = 'Give the distance run: this race goes by time.';
 
 module.exports = function (app) {
 
@@ -42,6 +53,8 @@ module.exports = function (app) {
             if (filters.racetype) {
                 const racetype = filters.racetype;
                 query = query.where('race.racetype._id').equals(racetype._id);
+                // A timed race's records: a distance run, by a runner alone
+                if (isTimed(racetype)) query = query.where('miles').gt(0).where('members.1').exists(false);
             }
             if (filters.mode && limit) {
                 if (filters.mode === 'All') {
@@ -114,9 +127,9 @@ module.exports = function (app) {
                 time: { $gt: 0 },
                 'race.racetype._id': result.race.racetype._id,
                 $expr: { $eq: [{ $size: '$members' }, 1] }
-            }).select('time members._id members.sex members.dateofbirth race.racedate race.racename').lean())
+            }).select('time miles members._id members.sex members.dateofbirth race.racedate race.racename').lean())
                 .map(r => ({
-                    _id: r._id, time: r.time, memberId: r.members[0]._id, sex: r.members[0].sex,
+                    _id: r._id, time: r.time, miles: r.miles, memberId: r.members[0]._id, sex: r.members[0].sex,
                     dob: r.members[0].dateofbirth, racedate: r.race.racedate, racename: r.race.racename
                 }));
             const response = Object.assign({ result: result },
@@ -138,7 +151,7 @@ module.exports = function (app) {
             response.memberCounts = [];
             for (const m of result.members) {
                 const history = await Result.find({ 'members._id': m._id },
-                    'time agegrade race._id race.racename race.racedate race.order race.racetype race.isMultisport').lean();
+                    'time miles agegrade race._id race.racename race.racedate race.order race.racetype race.isMultisport').lean();
                 const counts = memberRaceCounts({ result: result, history: history, series: series });
                 if (counts) {
                     response.memberCounts.push({
@@ -187,6 +200,8 @@ module.exports = function (app) {
         try {
             const members = await resultMembers(req.body.members);
             if (!members) return res.status(400).json({ error: 'Pick a team member for every runner.' });
+            const run = performance(req.body, req.body.race.racetype);
+            if (!run) return res.status(400).json({ error: NO_DISTANCE });
 
             const ag = await service.getAgeGrading(members[0].sex.toLowerCase(),
                 service.calculateAge(req.body.race.racedate, members[0].dateofbirth),
@@ -224,7 +239,7 @@ module.exports = function (app) {
             const result = await Result.create({
                 race: race,
                 members: members,
-                time: req.body.time,
+                ...run,
                 legs: req.body.legs,
                 ranking: req.body.ranking,
                 comments: req.body.comments,
@@ -282,11 +297,15 @@ module.exports = function (app) {
                     // Runners taken off a result need their stats updated too
                     existingResult.members.forEach(m => previousMemberIds.add(String(m._id)));
 
+                    // At a timed race: the distance, when it was sent
+                    const distance = isTimed(existingResult.race && existingResult.race.racetype) && distanceFrom(resultData);
+
                     // Update the result with new data
                     const updatedResult = await Result.findByIdAndUpdate(
                         resultData._id,
                         {
                             time: resultData.time,
+                            ...distance,
                             ranking: resultData.ranking,
                             members: resultData.members,
                             legs: resultData.legs,
@@ -360,6 +379,8 @@ module.exports = function (app) {
         try {
             const members = await resultMembers(req.body.members);
             if (!members) return res.status(400).json({ error: 'Pick a team member for every runner.' });
+            const run = performance(req.body, req.body.race.racetype);
+            if (!run) return res.status(400).json({ error: NO_DISTANCE });
 
             const ag = await service.getAgeGrading(members[0].sex.toLowerCase(),
                 service.calculateAge(req.body.race.racedate, members[0].dateofbirth),
@@ -416,7 +437,7 @@ module.exports = function (app) {
 
                 result.race = r;
                 result.members = members;
-                result.time = req.body.time;
+                Object.assign(result, run);
                 result.legs = req.body.legs;
                 result.ranking = req.body.ranking;
                 result.comments = req.body.comments;
@@ -455,7 +476,7 @@ module.exports = function (app) {
                 result.race = race;
 
                 result.members = members;
-                result.time = req.body.time;
+                Object.assign(result, run);
                 result.legs = req.body.legs;
                 result.ranking = req.body.ranking;
                 result.comments = req.body.comments;
@@ -598,7 +619,7 @@ module.exports = function (app) {
                     const result = await Result.create({
                         race: raceToUse,
                         members: members,
-                        time: resultData.time,
+                        ...performance(resultData, raceToUse.racetype) || { time: resultData.time || raceToUse.racetype.duration },
                         legs: resultData.legs || [],
                         ranking: resultData.ranking || {},
                         comments: resultData.comments || '',

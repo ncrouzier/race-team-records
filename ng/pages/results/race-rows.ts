@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { Dialogs } from '../../shared/dialogs';
-import { placesHtml, timeText } from '../../shared/format';
+import { placesHtml } from '../../shared/format';
 import { HoverLit } from '../../shared/hover-lit';
 import { LegsDialog } from '../../shared/legs-dialog';
 import { ownMemberId } from '../../shared/members';
@@ -11,6 +11,7 @@ import { sportsOf } from '../../shared/result';
 import { RaceIcons, ResultIcons } from '../../shared/result-icons';
 import { ResultNames } from '../../shared/result-names';
 import { ResultPace } from '../../shared/result-pace';
+import { isTimed, raceDistance, resultText } from '../../shared/timed';
 import { Tooltip } from '../../shared/tooltip';
 import { Api } from '../../site/api';
 import { SITE, USER } from '../../site/site';
@@ -60,11 +61,13 @@ export class RaceRows {
     protected readonly rows = computed(() => this.paging.rows().map(race => ({
         race, open: this.opened().has(race._id), won: wonAt(race),
         sports: race.racetype.name === 'Multisport' ? sportsOf(race, race.results[0]?.legs) : null,
-        results: this.opened().has(race._id) ? shownOf(race.results, null, this.resultSorts()[race._id] ?? null) : [],
+        results: this.opened().has(race._id) ? shownOf(race.results, null, this.resultSorts()[race._id] ?? null, race.racetype) : [],
         ticked: race.results.filter(({ _id }) => this.ticked().has(_id))
     })));
 
-    protected readonly timeText = timeText;
+    protected readonly resultText = resultText;
+    protected readonly raceDistance = raceDistance;
+    protected readonly isTimed = isTimed;
     protected readonly placesHtml = placesHtml;
     protected readonly namesCut = NAMES_CUT;
 

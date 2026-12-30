@@ -12,7 +12,7 @@ const Result = require('./models/result');
 const service = require('./service');
 const { buildIndex, memberRecords, equivalents, ageAt } = require('./memberRecords');
 
-const RESULT_FIELDS = 'time category isRecordEligible agegrade achievements ' +
+const RESULT_FIELDS = 'time miles category isRecordEligible agegrade achievements ' +
     'members._id members.firstname members.lastname members.username members.sex members.dateofbirth ' +
     'race._id race.racename race.racedate race.order race.isMultisport race.racetype';
 

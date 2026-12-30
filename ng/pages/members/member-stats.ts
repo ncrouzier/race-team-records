@@ -141,14 +141,18 @@ export function longTimeText(hundredths: number): string {
 
 export const SURFACES = ['road', 'track', 'trail', 'ultra'];
 
+const NO_LENGTH = 1e9;
 export interface PersonalBest {
     name: string;
     surface: string;
-    distance: number;
+    // None at a timed race, which has the miles run
+    distance?: number | null;
     time: number;
+    miles?: number;
     result: { _id?: string; race: Pick<Race, '_id' | 'racename' | 'racedate'> };
 }
 
+// Shortest first, then the timed races
 export function bestsOn(bests: readonly PersonalBest[] | undefined, surface: string): PersonalBest[] {
-    return (bests ?? []).filter(best => best.surface === surface).sort((a, b) => a.distance - b.distance);
+    return (bests ?? []).filter(best => best.surface === surface).sort((a, b) => (a.distance || NO_LENGTH) - (b.distance || NO_LENGTH) || a.time - b.time);
 }

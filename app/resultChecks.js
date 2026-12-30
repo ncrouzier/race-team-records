@@ -6,6 +6,8 @@
 // the race's other results, its other editions...) in app/resultCheckRoutes.js
 // and pass it in as `context`.
 
+const { isTimed, milesText } = require('./timedRaces');
+
 const MILE = 1609.344;
 const DAY = 86400000;
 
@@ -204,8 +206,9 @@ function checkResult(result, context) {
     const race = result.race || {};
     const members = ctx.members || [];
     const time = num(result.time);
+    const timed = isTimed(race.racetype);
     const ranking = result.ranking || {};
-    const meters = raceMeters(race);
+    const meters = timed ? num(result.meters) : raceMeters(race);
     const surface = race.racetype && race.racetype.surface;
     const multisport = !!race.isMultisport || surface === 'multiple';
     const now = ctx.now ? new Date(ctx.now) : new Date();
@@ -224,8 +227,18 @@ function checkResult(result, context) {
         }
     }
 
-    // 2. Much faster than the runner's best at this distance
-    if (solo && time && !multisport) {
+    // 2. Much faster than the runner's best at this distance, or farther at a
+    // timed race
+    if (solo && timed && num(result.miles)) {
+        const best = ctx.bests && ctx.bests[id(members[0])];
+        const margin = PB_MARGIN[surface] || PB_MARGIN.default;
+        if (best && best.miles && num(result.miles) > best.miles * (1 + margin)) {
+            const pct = Math.round((num(result.miles) / best.miles - 1) * 100);
+            add('farther-than-best', pct + '% farther than ' + firstName(members[0]) + '\'s best in ' + race.racetype.name + ' (' +
+                milesText(best.miles) + ', ' + best.racename + ', ' + formatDay(best.racedate) + '). Miles, or kilometers?');
+        }
+    }
+    if (solo && time && !multisport && !timed) {
         const best = ctx.bests && ctx.bests[id(members[0])];
         const margin = PB_MARGIN[surface] || PB_MARGIN.default;
         if (best && best.time && time < best.time * (1 - margin)) {
@@ -242,8 +255,13 @@ function checkResult(result, context) {
         if (ag === null || ag === undefined || variable || surface === 'trail' || surface === 'ultra') {
             const pace = (time / 100) / (meters / MILE);
             if (pace < PACE_FAST) add('pace-fast', 'Pace ' + formatPace(pace) + ': too fast for this distance. Check the time and the distance.');
-            else if (pace > PACE_SLOW) add('pace-slow', 'Pace ' + formatPace(pace) + ': very slow for a race. Check the time and the distance.');
+            // (nobody runs for all of 24 hours)
+            else if (pace > PACE_SLOW && !timed) add('pace-slow', 'Pace ' + formatPace(pace) + ': very slow for a race. Check the time and the distance.');
         }
+    }
+
+    if (timed && time > race.racetype.duration) {
+        add('over-duration', 'The time ' + formatTime(time) + ' is longer than the race (' + formatTime(race.racetype.duration) + ').');
     }
 
     // 4. Multisport legs that do not add up to the total

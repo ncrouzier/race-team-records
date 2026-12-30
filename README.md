@@ -11,6 +11,8 @@ Author: **[Nicolas Crouzier](https://github.com/ncrouzier)**
 * [Mongoose](http://mongoosejs.com)
 * [Bootstrap](http://getbootstrap.com)
 
+How races that go by time (24 hours...) work: [docs/TIMED_RACES.md](docs/TIMED_RACES.md)
+
 ## Live Demo
 [MCRRC Race Team](https://raceteam.mcrrc.org/)
 

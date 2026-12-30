@@ -1,5 +1,6 @@
 import { nameOf, Member } from '../../shared/members';
-import { Achievement, Race, Result } from '../../shared/result';
+import { Achievement, Race, RaceType, Result } from '../../shared/result';
+import { bestFirst, isTimed } from '../../shared/timed';
 
 // What a race's page works out from the results of its runners
 
@@ -11,18 +12,23 @@ export const sexOf = ({ members }: Pick<Entry, 'members'>): string => members?.[
 
 // ---- The figures ----
 
+// What a race is run for: its time, or its miles at a timed race. Null without one.
+const markOf = (type?: RaceType) => ({ time, miles }: Entry): number | null => (isTimed(type) ? miles : time) || null;
+
+// average: a time, or miles at a timed race
 export interface Figures { man: Entry | null; woman: Entry | null; graded: Entry | null; average: number | null }
 
-export function figuresOf(results: readonly Entry[]): Figures {
-    const timed = results.filter(({ time }) => time);
+export function figuresOf(results: readonly Entry[], type?: RaceType): Figures {
+    const mark = markOf(type), run = results.filter(mark), better = bestFirst(type);
     // (the first of equals)
-    const fastest = (sex: string) => timed.filter(result => sexOf(result) === sex)
-        .reduce<Entry | null>((best, result) => !best || result.time < best.time ? result : best, null);
+    const best = (sex: string) => run.filter(result => sexOf(result) === sex)
+        .reduce<Entry | null>((best, result) => !best || better(result, best) < 0 ? result : best, null);
+    const average = run.reduce((sum, result) => sum + mark(result)!, 0) / run.length;
     return {
-        man: fastest('Male'), woman: fastest('Female'),
+        man: best('Male'), woman: best('Female'),
         graded: results.reduce<Entry | null>((best, result) => (result.agegrade || 0) > (best?.agegrade || 0) ? result : best, null),
         // To the second: hundredths of an average say nothing
-        average: timed.length ? Math.round(timed.reduce((sum, { time }) => sum + time, 0) / timed.length / 100) * 100 : null
+        average: !run.length ? null : isTimed(type) ? average : Math.round(average / 100) * 100
     };
 }
 
@@ -61,14 +67,15 @@ export const sortOn = (sort: Sort | null, by: Column): Sort => {
     return { by, up: now.by === by ? !now.up : by !== 'agegrade' };
 };
 
-export function shownOf(results: readonly Entry[], sex: string | null, sort: Sort | null): Entry[] {
+export function shownOf(results: readonly Entry[], sex: string | null, sort: Sort | null, type?: RaceType): Entry[] {
     const shown = results.filter(({ members }) => !sex || members?.some(member => member.sex === sex));
     if (!sort) return shown;
-    // (over one distance, by pace is by time)
-    const { up } = sort, by = sort.by === 'agegrade' ? 'agegrade' : 'time';
+    // (over one distance, by pace is by time; and in one time, by distance)
+    const { up } = sort, farthest = isTimed(type) ? -1 : 1;
+    const of = (result: Entry) => sort.by === 'agegrade' ? result.agegrade : type && isTimed(type) ? markOf(type)(result) : result.time;
+    const ways = (up ? 1 : -1) * (sort.by === 'agegrade' ? 1 : farthest);
     // Without one, last whichever way
-    return shown.sort((a, b) => Number(a[by] == null) - Number(b[by] == null) ||
-        (a[by] == null ? 0 : (a[by]! - b[by]!) * (up ? 1 : -1)));
+    return shown.sort((a, b) => Number(of(a) == null) - Number(of(b) == null) || (of(a) == null ? 0 : (of(a)! - of(b)!) * ways));
 }
 
 // ---- What the team earned ----
@@ -125,22 +132,23 @@ export function earnedBy(achievements: readonly Achievement[] | null | undefined
     });
 }
 
-// ---- The finish times on one line ----
+// ---- The finish times, or distances, on one line ----
 
 export interface Dot { x: number; y: number; result: Entry }
 
 // Those that would overlap go one above the other
-export function dotsOf(results: readonly Entry[]): Dot[] {
-    const timed = results.filter(({ time }) => time > 0).sort((a, b) => a.time - b.time);
-    if (timed.length < 2) return [];
-    const span = timed[timed.length - 1].time - timed[0].time;
+export function dotsOf(results: readonly Entry[], type?: RaceType): Dot[] {
+    const mark = markOf(type);
+    const run = results.flatMap(result => { const x = mark(result); return x && x > 0 ? { x, result } : []; }).sort((a, b) => a.x - b.x);
+    if (run.length < 2) return [];
+    const span = run[run.length - 1].x - run[0].x;
     const room = span > 0 ? span / 30 : Infinity;
     const last: number[] = [];
-    return timed.map(result => {
-        let level = last.findIndex(time => result.time - time >= room);
+    return run.map(({ x, result }) => {
+        let level = last.findIndex(before => x - before >= room);
         if (level === -1) level = last.length;
-        last[level] = result.time;
-        return { x: result.time, y: level, result };
+        last[level] = x;
+        return { x, y: level, result };
     });
 }
 

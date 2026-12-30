@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const service = require('./service');
 const raceSeriesSync = require('./raceSeriesSync');
 const { raceMatchFilter } = require('./raceMatch');
+const { isTimed, distanceFrom } = require('./timedRaces');
 const Member = require('./models/member');
 const Result = require('./models/result');
 const Race = require('./models/race');
@@ -145,9 +146,18 @@ module.exports = function (app) {
             const resultBulkOperations = [];
             const ageGradeResults = [];
 
+            // Now a timed race: each result keeps its own distance, and starts
+            // from the race's when it has none ("Odd distance" until now)
+            const timedValues = result => {
+                if (!isTimed(updatedRace.racetype)) return {};
+                const distance = result.miles > 0 ? null : distanceFrom(oldRace.racetype);
+                return { ...distance, time: result.time || updatedRace.racetype.duration, agegrade: null };
+            };
+
             for (const result of results) {
                 // Check if age grade needs recalculation
                 if (result.members.length === 1 &&
+                    !isTimed(updatedRace.racetype) &&
                     !updatedRace.isMultisport &&
                     result.isRecordEligible &&
                     result.time !== 0) {
@@ -162,7 +172,7 @@ module.exports = function (app) {
                     resultBulkOperations.push({
                         updateOne: {
                             filter: { _id: result._id },
-                            update: { $set: { race: raceToUse } }
+                            update: { $set: { race: raceToUse, ...timedValues(result) } }
                         }
                     });
                 }

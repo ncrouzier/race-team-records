@@ -7,6 +7,8 @@
 // Shared: the server requires it (app/correctionRoutes.js) and the member's form
 // imports it (ng/pages/corrections), so it highlights exactly the changes the
 // server will record.
+const { isTimed } = require('./timedRaces');
+
 module.exports = (function () {
     'use strict';
 
@@ -21,6 +23,8 @@ module.exports = (function () {
     const FIELDS = [
         // Not the category: the site works it out from the runner's age
         { key: 'time', label: 'Time', number: true },
+        // The distance run: only the results of timed races have one
+        { key: 'miles', label: 'Miles run', number: true, digits: 2, optional: true },
         { key: 'resultlink', label: 'Result link' },
         { key: 'comments', label: 'Comments' },
         { key: 'overallrank', label: 'Overall place', number: true },
@@ -44,7 +48,7 @@ module.exports = (function () {
 
     // What two values are compared as: text trimmed, empty as nothing,
     // numbers as numbers
-    function normal(value, isNumber) {
+    function normal(value, isNumber, digits) {
         if (value === undefined || value === null) return null;
         if (typeof value === 'string') {
             value = value.trim();
@@ -52,9 +56,10 @@ module.exports = (function () {
         }
         if (isNumber) {
             // Places and centiseconds are whole numbers; a stored time with a
-            // rounding artefact (720399.9999) is the 720400 the form shows
+            // rounding artefact (720399.9999) is the 720400 the form shows.
+            // Miles go to the hundredth.
             const n = Number(value);
-            return isNaN(n) ? value : Math.round(n);
+            return isNaN(n) ? value : Number(n.toFixed(digits || 0));
         }
         return typeof value === 'string' ? value : String(value);
     }
@@ -71,7 +76,8 @@ module.exports = (function () {
         const racetype = race.racetype || {};
         const ranking = result.ranking || {};
         const location = race.location || {};
-        return {
+        const timed = isTimed(racetype);
+        return Object.assign({
             time: orNull(result.time),
             resultlink: orNull(result.resultlink),
             comments: orNull(result.comments),
@@ -85,7 +91,7 @@ module.exports = (function () {
             racedate: day(race.racedate),
             country: orNull(location.country),
             state: orNull(location.state),
-            distance: orNull(racetype.isVariable && race.distanceName ? race.distanceName : racetype.name),
+            distance: orNull(racetype.isVariable && race.distanceName && !timed ? race.distanceName : racetype.name),
             surface: orNull(racetype.surface),
             legs: (result.legs || []).slice().sort(function (a, b) { return a.order - b.order; }).map(function (leg) {
                 return {
@@ -97,14 +103,15 @@ module.exports = (function () {
                     time: orNull(leg.time)
                 };
             })
-        };
+        }, timed ? { miles: orNull(result.miles) } : {});
     }
 
     function changesBetween(current, suggested) {
         const changes = [];
         FIELDS.forEach(function (field) {
-            const from = normal(current[field.key], field.number);
-            const to = normal(suggested[field.key], field.number);
+            if (field.optional && !(field.key in current)) return;
+            const from = normal(current[field.key], field.number, field.digits);
+            const to = normal(suggested[field.key], field.number, field.digits);
             if (from !== to) {
                 changes.push({ field: field.key, label: field.label, from: from, to: to, raceWide: !!field.raceWide });
             }

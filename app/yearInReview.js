@@ -5,6 +5,7 @@
 // (app/yearInReviewImage.js) show. Times are in centiseconds, as stored.
 
 const raceLocations = require('../config/locations');
+const { isTimed, milesRun, bestFirst } = require('./timedRaces');
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const FIRST_YEAR = 2013; // the team's first season
@@ -47,7 +48,7 @@ function resultMiles(result) {
 // "5k (road)", or the race's own name for a variable distance
 function distanceName(race) {
     const type = (race && race.racetype) || {};
-    if (type.isVariable && race.distanceName) return race.distanceName;
+    if (type.isVariable && !isTimed(type) && race.distanceName) return race.distanceName;
     return type.name ? type.name + (type.surface ? ' (' + type.surface + ')' : '') : '';
 }
 
@@ -57,6 +58,12 @@ function placeOf(race) {
     if (loc.state) return { kind: 'state', name: loc.state };
     if (loc.country) return { kind: 'country', name: loc.country };
     return null;
+}
+
+// Its time, and the distance run at a timed race
+function performance(result) {
+    const miles = milesRun(result, result.race && result.race.racetype);
+    return miles ? { time: result.time, miles } : { time: result.time };
 }
 
 function raceRef(result) {
@@ -201,7 +208,8 @@ function raceChoices(results) {
                 if (rank >= 1 && (!total || rank <= total)) places[kind] = { rank, total: total || null };
             });
         if (Object.keys(places).length) {
-            choices.push(Object.assign(raceRef(r), { distance: distanceName(r.race), time: r.time, places }));
+            choices.push(Object.assign(raceRef(r), { distance: distanceName(r.race), time: r.time, places },
+                milesRun(r, r.race.racetype) ? { miles: r.miles } : {}));
         }
     });
     return choices;
@@ -486,19 +494,19 @@ function memberYear(data) {
         }
     });
 
-    // Personal bests set: the fastest at each distance that year
+    // Personal bests set: the fastest at each distance that year (the farthest at a timed race)
     const pbs = new Map();
     results.forEach(r => {
         if (!achievementsFor(r, 'pb', memberId).length) return;
         const key = distanceName(r.race);
         const prev = pbs.get(key);
-        if (!prev || r.time < prev.time) pbs.set(key, Object.assign(raceRef(r), { distance: key, time: r.time }));
+        if (!prev || bestFirst(r.race.racetype)(r, prev) < 0) pbs.set(key, Object.assign(raceRef(r), { distance: key }, performance(r)));
     });
 
     const teamRecords = [];
     results.forEach(r => {
         achievementsFor(r, 'teamRecord', null).forEach(a => {
-            teamRecords.push(Object.assign(raceRef(r), { text: a.text, time: r.time, distance: distanceName(r.race) }));
+            teamRecords.push(Object.assign(raceRef(r), { text: a.text, ...performance(r), distance: distanceName(r.race) }));
         });
     });
 
@@ -654,7 +662,7 @@ function teamYear(data) {
 
         pbCount += (r.achievements || []).filter(a => a.name === 'pb').length;
         achievementsFor(r, 'teamRecord', null).forEach(a => {
-            teamRecords.push(Object.assign(raceRef(r), { text: a.text, time: r.time, distance: distanceName(r.race),
+            teamRecords.push(Object.assign(raceRef(r), { text: a.text, ...performance(r), distance: distanceName(r.race),
                 names: (r.members || []).map(x => fullName(x).trim()).join(', ') }));
         });
 

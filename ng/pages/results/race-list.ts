@@ -1,6 +1,7 @@
 import { countryFlag, countryName, stateFlag, stateName } from '../../shared/flags';
 import { ordinalSuffix } from '../../shared/format';
 import { Member, nameOf } from '../../shared/members';
+import { isTimed } from '../../shared/timed';
 import { PanelFilters, Params, Read, Tag, TypeOption, Options, ageGradeText, ageOfResult, ageText, atDistance, countOf, dayText, inPlaces, isLimited, isMissing, listOf, monthName, noFilters, panelParams, readPanel, wholeOf, within, without } from './filters';
 import { RaceWithResults } from './race';
 
@@ -58,6 +59,10 @@ function isFound({ racename, location, racetype, results }: RaceWithResults, sea
         results.some(({ members }) => members.some(({ firstname, lastname, username }) => has(firstname) || has(lastname) || has(username)));
 }
 
+// Its length; of a timed race, the farthest anyone ran
+const longest = ({ racetype, results }: RaceWithResults): number =>
+    isTimed(racetype) ? Math.max(0, ...results.map(({ miles }) => miles || 0)) : racetype.miles;
+
 // Those ages and age grades leave some results of a race out, and the race with its last one
 export function matching(races: readonly RaceWithResults[], filters: RaceFilters, search: string): RaceWithResults[] {
     const term = search.toLowerCase(), types = new Set(filters.types.map(({ _id }) => _id));
@@ -67,7 +72,7 @@ export function matching(races: readonly RaceWithResults[], filters: RaceFilters
         return (!term || isFound(race, term)) &&
             (!from || date >= from) && (!to || date <= to) &&
             (!day || Number(date.slice(5, 7)) === day.month && Number(date.slice(8)) === day.date) &&
-            atDistance(race.racetype.miles, filters.distance) && (!types.size || types.has(race.racetype._id)) && inPlaces(race.location, filters) &&
+            atDistance(longest(race), filters.distance) && (!types.size || types.has(race.racetype._id)) && inPlaces(race.location, filters) &&
             // Every one of them ran it, placed as wanted overall or in their gender
             filters.members.every(({ _id, ranking }) => race.results.some(result => result.members.some(member => member._id === _id) &&
                 (!ranking || isRanked(result.ranking?.overallrank, ranking) || isRanked(result.ranking?.genderrank, ranking)))) &&
@@ -90,7 +95,7 @@ const compared = <T extends string | number>(a: T | null | undefined, b: T | nul
 // Up: from the oldest, the longest, the most runners
 const ORDERS: Record<RaceColumn, Compare> = {
     racedate: (a, b) => compared(a.racedate, b.racedate) || compared(a.order, b.order) || compared(a.racename, b.racename),
-    distance: (a, b) => compared(b.racetype.miles, a.racetype.miles),
+    distance: (a, b) => compared(longest(b), longest(a)),
     participation: (a, b) => b.results.length - a.results.length
 };
 

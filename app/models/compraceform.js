@@ -8,6 +8,8 @@ const compRaceFormResponseSchema = new mongoose.Schema({
     recentResult: {
         _id: { type: mongoose.Schema.Types.ObjectId, required: false },
         time: Number,
+        // At a timed race
+        miles: Number,
         agegrade: Number,
         isManual: { type: Boolean, default: false },
         race: {

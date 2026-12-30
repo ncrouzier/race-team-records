@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, u
 import { stateFlag } from '../../shared/flags';
 import { timeText } from '../../shared/format';
 import { Pages, Paging } from '../../shared/paging';
+import { milesText, performanceText } from '../../shared/timed';
 import { Tooltip } from '../../shared/tooltip';
 import { Settled, Track } from '../../shared/track';
 import { SITE, USER } from '../../site/site';
@@ -48,6 +49,8 @@ export class SeriesPage {
     private readonly searches = new Settled();
 
     protected readonly timeText = timeText;
+    protected readonly milesText = milesText;
+    protected readonly performanceText = performanceText;
     protected readonly yearsText = yearsText;
     protected readonly namesOf = namesOf;
     protected readonly signed = signed;
@@ -107,6 +110,7 @@ export class SeriesPage {
     }
 
     // Someone who ran an edition more than once: what their other runs were
+    protected best({ summary }: Series['stats']): string { return summary.timed ? 'farthest' : 'fastest'; }
     protected otherRuns({ runs, otherTimes = [] }: Run): string {
         return 'Ran it ' + runs + ' times; the best is shown' + (otherTimes.length ? '. Also: ' + otherTimes.map(timeText).join(', ') : '');
     }

@@ -103,12 +103,12 @@ describe('icons and paces of a result', () => {
 });
 
 describe('member records', () => {
-    const { ageGridOf, allHeld, comparedWith, formerOf, gapText, groupsOf } = load('pages/members/records.ts');
+    const { ageGridOf, allHeld, comparedWith, formerOf, behindRecord, groupsOf } = load('pages/members/records.ts');
     const runner = username => ({ firstname: username, lastname: 'R', username });
     const team = (racetypeName, date, more) => ({ racetypeName, surface: 'road', meters: 5000, categories: ['Open'], standingIn: [], beatenBy: {}, result: { race: { racedate: day(date) } }, ...more });
 
     test('gaps and what is compared', () => {
-        expect([gapText(7200), gapText(449), gapText(366000)]).toEqual(['1:12', '0:04', '1:01:00']);
+        expect([7200, 449, 366000].map(gap => behindRecord({ record: {}, gap }))).toEqual(['+1:12', '+0:04', '+1:01:00']);
         expect(comparedWith({ member: { sex: 'Male' }, records: { masters: false, age: null } })).toBe('the team record for men');
         expect(comparedWith({ member: { sex: 'Female' }, records: { masters: true, age: 52 } }))
             .toBe('the team record for women, the masters record and the record for age 52 (their best at that age)');

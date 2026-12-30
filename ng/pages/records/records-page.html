@@ -28,7 +28,7 @@
             <span title="Allow a member to appear multiple times in the records">Sort by:</span>
             <br>
             <div class="btn-group">
-                <label class="btn-record btn btn-primary" [class.active]="choices().sortMode === 'time'" (click)="choose({ sortMode: 'time' })">Time</label>
+                <label class="btn-record btn btn-primary" [class.active]="choices().sortMode === 'time'" (click)="choose({ sortMode: 'time' })">{{ timed() ? 'Distance' : 'Time' }}</label>
                 <label class="btn-record btn btn-primary" [class.active]="choices().sortMode === '-agegrade'" [attr.disabled]="graded() ? null : 'disabled'"
                     (click)="graded() && choose({ sortMode: '-agegrade' })">Age graded</label>
             </div>
@@ -67,7 +67,7 @@
                             <span class="listheader hoverhand" title="Pace">PACE</span>
                         </div>
                         <div class="{{ admin() ? 'col-md-2' : 'col-md-3' }}" style="text-align: left;">
-                            <span class="listheader hoverhand" title="Net Time">NET TIME</span>
+                            <span class="listheader hoverhand" [title]="timed() ? 'Distance run' : 'Net Time'">{{ timed() ? 'DISTANCE' : 'NET TIME' }}</span>
                         </div>
                         @if (admin()) {
                             <div class="col-md-1">
@@ -99,7 +99,7 @@
                         </div>
                         <div class="rc-time {{ admin() ? 'col-md-2' : 'col-md-3' }}" style=" text-align: left;">
                             <!-- On a phone each on a line of its own, the pace between -->
-                            <span class="rc-timeline"><span class="resultTime">{{ timeText(row.result.time) }}</span>@if (row.gap) { <span class="timediff">+{{ gapToAbove(row.gap) }}</span>}</span>
+                            <span class="rc-timeline"><span class="resultTime">{{ resultText(row.result, row.result.race.racetype) }}</span>@if (row.gap) { <span class="timediff">{{ gapShown(row) }}</span>}</span>
                             <span class="rc-links">@if (row.result.resultlink) {<a [href]="row.result.resultlink" target="_blank" (click)="$event.stopPropagation()"><i class="fa fa-link" title="view result"></i></a> }
                                 @if (hasPlaces(row.result)) {<i class="fa fa-list-ol red hoverhand" [appTooltip]="{ html: placesHtml(row.result.ranking) }" [side]="placesSide" tap="rank" (click)="$event.stopPropagation()"></i>}</span>
                         </div>

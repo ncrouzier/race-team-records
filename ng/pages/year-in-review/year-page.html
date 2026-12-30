@@ -76,7 +76,7 @@
                                     }
                                     @if (pickedPlace() && pickedRace(); as race) {
                                         <li><span class="yir-emoji">🏁</span>
-                                            <span>Best race: <strong>{{ pickedPlace() }}</strong> at <a siteLink href="/results/{{ race.resultId }}">{{ race.racename }}</a> in {{ timeText(race.time) }}
+                                            <span>Best race: <strong>{{ pickedPlace() }}</strong> at <a siteLink href="/results/{{ race.resultId }}">{{ race.racename }}</a> in {{ performanceText(race) }}
                                                 <span class="yir-muted">({{ race.racedate | date:'MMM d':'UTC' }})</span></span></li>
                                     }
                                     @if (y.fun.fastestPace; as fastest) {
@@ -118,7 +118,7 @@
                                         }
                                         @for (record of mine.teamRecords; track $index) {
                                             <li class="yir-highlight-red"><span class="yir-emoji">🔥</span>
-                                                <span>{{ record.text }} <a siteLink href="/results/{{ record.resultId }}">{{ timeText(record.time) }}</a>
+                                                <span>{{ record.text }} <a siteLink href="/results/{{ record.resultId }}">{{ performanceText(record) }}</a>
                                                     <span class="yir-muted">at {{ record.racename }}, {{ record.racedate | date:'MMM d':'UTC' }}</span></span></li>
                                         }
                                         @if (mine.ranking.wins; as wins) {
@@ -154,7 +154,7 @@
                                         @for (best of mine.pbs; track $index) {
                                             <li>
                                                 <span class="yir-row-main">{{ best.distance }} <span class="yir-muted">{{ best.racename }}, {{ best.racedate | date:'MMM d':'UTC' }}</span></span>
-                                                <a class="yir-row-value" siteLink href="/results/{{ best.resultId }}">{{ timeText(best.time) }}</a>
+                                                <a class="yir-row-value" siteLink href="/results/{{ best.resultId }}">{{ performanceText(best) }}</a>
                                             </li>
                                         }
                                     </ul>
@@ -190,7 +190,7 @@
                                         @for (record of y.teamRecords; track $index) {
                                             <li>
                                                 <span class="yir-row-main">{{ recordText(record.text) }} <span class="yir-muted">{{ record.racedate | date:'MMM d':'UTC' }} · {{ record.names }}, {{ record.racename }}</span></span>
-                                                <a class="yir-row-value" siteLink href="/results/{{ record.resultId }}">{{ timeText(record.time) }}</a>
+                                                <a class="yir-row-value" siteLink href="/results/{{ record.resultId }}">{{ performanceText(record) }}</a>
                                             </li>
                                         }
                                     </ul>

@@ -9,4 +9,5 @@ declare module '*/app/correctionRequests.js' { const shared: any; export default
 declare module '*/app/memberRaceCounts.js' { const shared: any; export default shared; }
 declare module '*/app/raceSeriesStats.js' { const shared: any; export default shared; }
 declare module '*/app/resultStanding.js' { const shared: any; export default shared; }
+declare module '*/app/timedRaces.js' { const shared: any; export default shared; }
 declare module '*/app/resultSubmissions.js' { const shared: any; export default shared; }

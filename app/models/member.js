@@ -62,6 +62,7 @@ const memberSchema = mongoose.Schema({
         surface: String,
         distance: Number,
         time: Number,
+        miles: Number, // the distance run, at a timed race only
         source: String
     }],
     // The year's requirements so far (service.updateTeamRequirementStats):

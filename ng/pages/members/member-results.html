@@ -68,7 +68,7 @@
                         @else {<result-pace [result]="result" [race]="result.race" />}
                     </div>
                     <div class="rr-time {{ admin() ? 'col-md-1' : 'col-md-2' }}" style="text-align: center;">
-                        <span class="resultTime">{{ timeText(result.time) }}</span>
+                        <span class="resultTime">{{ resultText(result, result.race.racetype) }}</span>
                         @if (result.resultlink !== undefined && result.resultlink !== '') {<a [href]="result.resultlink" target="_blank" (click)="$event.stopPropagation()"><i class="fa fa-link" title="view result"></i></a>}
                     </div>
 

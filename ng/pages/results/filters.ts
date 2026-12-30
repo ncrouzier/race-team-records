@@ -1,6 +1,7 @@
 import { Day, parseDay, parts } from '../../shared/days';
 import { countryName, stateName } from '../../shared/flags';
 import { Member, ageAt } from '../../shared/members';
+import { isTimed } from '../../shared/timed';
 import { Entry, RaceWithResults } from './race';
 
 // The Advanced Filters, the same above the results by race and by result:
@@ -81,7 +82,7 @@ export function optionsOf(races: readonly RaceWithResults[]): Options {
         if (racetype?._id) {
             const { _id, name, surface, miles, isVariable } = racetype;
             types.set(_id, { _id, name, surface, miles, isVariable, count: (types.get(_id)?.count ?? 0) + 1 });
-            distance = Math.max(distance, miles || 0);
+            distance = Math.max(distance, miles || 0, ...isTimed(racetype) ? (results ?? []).map(result => result.miles || 0) : []);
         }
         add(countries, location?.country);
         add(states, location?.state);

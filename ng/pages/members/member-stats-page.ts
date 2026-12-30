@@ -2,12 +2,12 @@ import { DecimalPipe, NgTemplateOutlet, formatDate, formatNumber } from '@angula
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { DistancePie, Slice } from '../../shared/distance-pie';
 import { countryFlag, countryName, stateFlag, stateName } from '../../shared/flags';
-import { timeText } from '../../shared/format';
 import { Pages, Paging } from '../../shared/paging';
 import { CalendarDay, raceCalendar } from '../../shared/race-calendar';
 import { RaceCalendarPanel } from '../../shared/race-calendar-panel';
 import { Race, Result } from '../../shared/result';
 import { racesPath, resultsPath } from '../../shared/results-lists';
+import { performanceText } from '../../shared/timed';
 import { Tooltip } from '../../shared/tooltip';
 import { SITE, USER } from '../../site/site';
 import { SiteLink } from '../../site/site-link';
@@ -87,7 +87,7 @@ export class MemberStatsPage {
     protected readonly teammates = new Paging(computed(() => teammatesOf(this.races() ?? [], this.member()?._id ?? '')), PER_PAGE);
     protected readonly calendar = computed(() => raceCalendar((this.results() ?? []).map(({ race }) => ({ date: race.racedate, count: 1, name: race.racename })), null));
 
-    protected readonly timeText = timeText;
+    protected readonly performanceText = performanceText;
     protected readonly longTimeText = longTimeText;
     protected readonly levelOf = levelOf;
     protected readonly describe = describe;

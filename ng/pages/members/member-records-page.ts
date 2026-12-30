@@ -2,13 +2,14 @@ import { DatePipe, DecimalPipe, NgTemplateOutlet, formatDate } from '@angular/co
 import { ChangeDetectionStrategy, Component, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { timeText } from '../../shared/format';
 import { nameOf } from '../../shared/members';
+import { performanceText } from '../../shared/timed';
 import { Tooltip } from '../../shared/tooltip';
 import { Api } from '../../site/api';
 import { SITE, USER, USER_KNOWN } from '../../site/site';
 import { SiteLink } from '../../site/site-link';
 import { memberOfPage } from './member';
 import { MemberHeader, MemberTabs } from './member-header';
-import { Distance, MemberRecords, ageGridOf, allHeld, comparedWith, formerOf, gapText, groupsOf, teamNames } from './records';
+import { Distance, MemberRecords, ageGridOf, allHeld, behindRecord, bestCompared, comparedWith, formerOf, groupsOf, teamNames } from './records';
 
 // The records a member holds, and how close they are to the team's
 @Component({
@@ -43,7 +44,9 @@ export class MemberRecordsPage {
     protected readonly nameOf = nameOf;
     protected readonly comparedWith = comparedWith;
     protected readonly allHeld = allHeld;
-    protected readonly gapText = gapText;
+    protected readonly behindRecord = behindRecord;
+    protected readonly bestCompared = bestCompared;
+    protected readonly performanceText = performanceText;
     protected readonly teamNames = teamNames;
 
     constructor() {

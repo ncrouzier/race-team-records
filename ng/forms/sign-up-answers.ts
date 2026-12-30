@@ -1,4 +1,5 @@
 import { clockText } from '../pages/comp-race-forms/responses';
+import { milesText } from '../shared/timed';
 import { timeOf } from './typed';
 
 // What a member answers on a race's sign-up form, apart from its look (sign-up.ts)
@@ -7,6 +8,8 @@ import { timeOf } from './typed';
 export interface RecentResult {
     _id?: string;
     time: number;
+    // At a timed race
+    miles?: number;
     agegrade?: number | null;
     race?: { racename: string; racedate?: string | null } | null;
     // Typed by the member instead of picked
@@ -69,12 +72,15 @@ export function payloadOf({ picked, racename, racedate, time, projected, comment
     };
 }
 
+const markText = ({ time, miles }: RecentResult): string => miles ? milesText(miles) : clockText(time);
+
 // "Fern 10K (Apr 4, 2027, 40:10, 71.20%)"
-export function resultLabel({ race, time, agegrade }: RecentResult): string {
+export function resultLabel(result: RecentResult): string {
+    const { race, agegrade } = result;
     const day = race?.racedate && new Date(race.racedate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
-    return (race?.racename ?? 'Unknown race') + ' (' + [day, clockText(time), agegrade && gradeText(agegrade)].filter(Boolean).join(', ') + ')';
+    return (race?.racename ?? 'Unknown race') + ' (' + [day, markText(result), agegrade && gradeText(agegrade)].filter(Boolean).join(', ') + ')';
 }
 
 // "Fern 10K — (40:10, 71.20%)"
-export const sentLabel = ({ race, time, agegrade }: RecentResult): string =>
-    (race?.racename ?? '') + ' — (' + clockText(time) + (agegrade ? ', ' + gradeText(agegrade) : '') + ')';
+export const sentLabel = (result: RecentResult): string =>
+    (result.race?.racename ?? '') + ' — (' + markText(result) + (result.agegrade ? ', ' + gradeText(result.agegrade) : '') + ')';

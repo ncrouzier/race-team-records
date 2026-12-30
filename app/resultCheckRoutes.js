@@ -11,6 +11,7 @@ const Result = require('./models/result');
 const RaceSeries = require('./models/raceseries');
 const { raceMatchFilter } = require('./raceMatch');
 const { checkResult } = require('./resultChecks');
+const { isTimed } = require('./timedRaces');
 
 function escapeRegex(text) {
     return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -76,7 +77,7 @@ async function editionsFor(race, seriesChoice) {
 
 /**
  * Runs the checks on a result as the form would save it.
- * result: { race, members: [{ _id }], time, ranking, legs }
+ * result: { race, members: [{ _id }], time, miles and meters (timed races), ranking, legs }
  * options: { resultId (when editing), isNew, seriesChoice (the form's series pick) }
  */
 async function checksFor(result, options) {
@@ -89,6 +90,7 @@ async function checksFor(result, options) {
         ? await Member.find({ _id: { $in: memberIds } }, 'firstname lastname sex dateofbirth membershipDates').lean()
         : [];
     const time = Number(result.time) || 0;
+    const timed = isTimed(race.racetype);
     const notThis = resultId ? { _id: { $ne: resultId } } : {};
 
     // The race it would be saved to, if it exists
@@ -109,11 +111,11 @@ async function checksFor(result, options) {
             ? Promise.all(members.map(m => Result.findOne(Object.assign({
                 'members._id': m._id, 'members.1': { $exists: false },
                 'race.racetype._id': new mongoose.Types.ObjectId(String(race.racetype._id)),
-                time: { $gt: 0 }
-            }, notThis), 'time race.racename race.racedate').sort({ time: 1 }).lean())).then(list => {
+                [timed ? 'miles' : 'time']: { $gt: 0 }
+            }, notThis), 'time miles race.racename race.racedate').sort(timed ? { miles: -1 } : { time: 1 }).lean())).then(list => {
                 const byId = {};
                 members.forEach((m, i) => {
-                    if (list[i]) byId[String(m._id)] = { time: list[i].time, racename: list[i].race.racename, racedate: list[i].race.racedate };
+                    if (list[i]) byId[String(m._id)] = { time: list[i].time, miles: list[i].miles, racename: list[i].race.racename, racedate: list[i].race.racedate };
                 });
                 return byId;
             })

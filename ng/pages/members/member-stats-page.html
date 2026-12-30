@@ -189,7 +189,7 @@
                                                                         @for (best of one.bests; track $index) {
                                                                             <div class="pb-item">
                                                                                 <div class="pb-name"><a class="hoverhandandunderline" siteLink [href]="bestPath(best)" [appTooltip]="bestTip(best)" (click)="track('personal_bests')">{{ best.name }}</a></div>
-                                                                                <a class="pb-time hoverhand" siteLink [href]="bestPath(best)" title="Open this result" (click)="track('personal_bests')">{{ timeText(best.time) }}</a>
+                                                                                <a class="pb-time hoverhand" siteLink [href]="bestPath(best)" title="Open this result" (click)="track('personal_bests')">{{ performanceText(best) }}</a>
                                                                             </div>
                                                                         }
                                                                     </div>

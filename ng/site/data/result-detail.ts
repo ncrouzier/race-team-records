@@ -41,7 +41,7 @@ export class ResultDetail {
         const sameDistance = races.filter(other => other['racetype'] && other['racetype']._id === type).flatMap(other => (other['results'] || [])
             .filter((r: Row) => r['isRecordEligible'] === true && r['time'] > 0 && r['members']?.length === 1)
             .map((r: Row) => ({
-                _id: r['_id'], time: r['time'], memberId: r['members'][0]._id, sex: r['members'][0].sex,
+                _id: r['_id'], time: r['time'], miles: r['miles'], memberId: r['members'][0]._id, sex: r['members'][0].sex,
                 dob: r['members'][0].dateofbirth, racedate: other['racedate'], racename: other['racename']
             })));
         const memberCounts = await this.series.memberCounts(result);

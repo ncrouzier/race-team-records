@@ -10,6 +10,7 @@ import { MemberSelect } from '../../../shared/member-select';
 import { Member, membersToPick } from '../../../shared/members';
 import { RaceType } from '../../../shared/race-types';
 import { SearchSelect } from '../../../shared/search-select';
+import { distanceFrom, isTimed } from '../../../shared/timed';
 import { Api, reason } from '../../../site/api';
 import { SITE } from '../../../site/site';
 import { ClubFlag } from './club-flag';
@@ -18,8 +19,8 @@ import { RaceFields, raceForm } from './race-fields';
 import { SeriesChoice, SeriesPicker } from './series-picker';
 import { OpenRequest, OpenSubmission, RequestAbove, SubmissionAbove } from './shown-above';
 import {
-    Clock, Extra, KEPT, Leg, NO_CLOCK, RaceDraft, ResultDraft, TRIATHLON, clockOf, extraFrom, extraValues, hasPlaces, hundredthsIn, keepForNext, nothingYet,
-    raceFrom, raceOfResult, raceValues, unlessSame
+    Clock, Distance, Extra, KEPT, Leg, NO_CLOCK, RaceDraft, ResultDraft, TRIATHLON, clockOf, distanceOf, extraFrom, extraValues, hasPlaces, hundredthsIn, keepForNext, nothingYet,
+    raceFrom, raceOfResult, raceValues, shortened, unlessSame
 } from './values';
 
 const FOCUS_MS = 400;
@@ -63,6 +64,12 @@ const optionForm = (option: Partial<Extra>) => {
 };
 const memberField = (member: Member | null) => new FormControl<Member | null>(member, Validators.required);
 
+// A timed race has the distance each one ran
+function distanceGiven(group: AbstractControl): ValidationErrors | null {
+    const { race, distance } = (group as FormGroup).getRawValue() as { race: RaceDraft; distance: { miles: unknown } };
+    return isTimed(race.racetype) && !distanceFrom(distance) ? { distance: true } : null;
+}
+
 // Adds a result, or edits one: closes with it once it is saved. Before that,
 // the server looks for obvious mistakes (app/resultChecks.js): warnings, which
 // "Save anyway" passes over.
@@ -86,12 +93,13 @@ export class ResultDialog implements DialogContent<SavedResult>, OnInit {
         race: raceForm(),
         members: new FormArray<FormControl<Member | null>>([]),
         clock: clockForm(NO_CLOCK),
+        distance: new FormGroup({ miles: new FormControl<string | number | null>(null), km: new FormControl<string | number | null>(null) }),
         ranking: new FormGroup({ agerank: number(), agetotal: number(), genderrank: number(), gendertotal: number(), overallrank: number(), overalltotal: number() }),
         legs: new FormArray<LegForm>([]),
         comments: text(), resultlink: text(),
         isRecordEligible: new FormControl(true, { nonNullable: true }),
         customOptions: new FormArray<ReturnType<typeof optionForm>>([])
-    });
+    }, distanceGiven);
     protected readonly types = signal<readonly RaceType[]>([]);
     protected readonly members = signal<readonly Member[]>([]);
     protected readonly places = PLACES;
@@ -106,17 +114,21 @@ export class ResultDialog implements DialogContent<SavedResult>, OnInit {
 
     // What is edited is sent with what the form does not show of it
     private before: ResultDraft = nothingYet();
+    // As stored, or from the field typed in: the other is rounded
+    private distance: Distance | null = null;
+    private lasts: number | null = null;
     private readonly changes = toSignal(this.form.valueChanges);
     protected readonly race = computed<RaceDraft>(() => {
         this.changes();
         return raceOfResult(raceFrom(this.form.controls.race.getRawValue(), this.before.race));
     });
+    protected readonly timed = computed(() => { this.changes(); return isTimed(this.form.controls.race.controls.racetype.value); });
     private readonly toCheck = computed(() => {
         this.changes();
-        const { time, ranking, legs, members } = this.result();
+        const { time, miles, meters, ranking, legs, members } = this.result();
         return {
             resultId: this.edit() ? this.before._id : null, seriesChoice: this.seriesChoice(),
-            result: { race: this.race(), members: members.map(({ _id }) => ({ _id })), time, ranking, legs }
+            result: { race: this.race(), members: members.map(({ _id }) => ({ _id })), time, miles, meters, ranking, legs }
         };
     });
     // Changed since the warnings were given
@@ -130,6 +142,7 @@ export class ResultDialog implements DialogContent<SavedResult>, OnInit {
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
 
     ngOnInit(): void {
+        this.form.controls.race.controls.racetype.valueChanges.subscribe(() => this.startClock());
         this.fill(this.from());
         this.more.set(this.from().isRecordEligible === false || !!this.from().customOptions.length);
         void this.loadLists();
@@ -143,6 +156,8 @@ export class ResultDialog implements DialogContent<SavedResult>, OnInit {
         controls.race.reset(raceValues(draft.race));
         this.list(controls.members, draft.members.map(memberField));
         controls.clock.reset(draft.time);
+        this.startClock();
+        this.showDistance(distanceOf(draft));
         controls.ranking.reset(draft.ranking);
         this.list(controls.legs, (draft.legs ?? []).map(legForm));
         this.lockLegs();
@@ -175,6 +190,26 @@ export class ResultDialog implements DialogContent<SavedResult>, OnInit {
             meters.setValue(listed.meters ?? null);
             miles.setValue(listed.miles ?? null);
         }, failed);
+    }
+
+    // ---- Timed races ----
+
+    // The time is how long the race lasts, unless another was typed
+    private startClock(): void {
+        const type = this.form.controls.race.controls.racetype.value, lasts = isTimed(type) ? type!.duration! : null, { clock } = this.form.controls;
+        const time = hundredthsIn(clock.getRawValue());
+        if (lasts && !time || lasts !== this.lasts && time === this.lasts) clock.reset(lasts ? clockOf(lasts) : NO_CLOCK);
+        this.lasts = lasts;
+    }
+    private showDistance(distance: Distance | null): void {
+        this.distance = distance;
+        this.form.controls.distance.reset({ miles: distance && shortened(distance.miles), km: distance && shortened(distance.meters / 1000) });
+    }
+    protected runTyped(typed: 'miles' | 'km'): void {
+        const { miles, km } = this.form.controls.distance.controls;
+        this.distance = typed === 'miles' ? distanceFrom({ miles: miles.value }) : distanceFrom({ meters: Number(km.value) * 1000 });
+        if (typed === 'miles') km.setValue(this.distance && shortened(this.distance.meters / 1000));
+        else miles.setValue(this.distance && shortened(this.distance.miles));
     }
 
     // ---- Several sports ----
@@ -219,12 +254,13 @@ export class ResultDialog implements DialogContent<SavedResult>, OnInit {
 
     private result() {
         const { clock, ranking, legs, members, comments, resultlink, isRecordEligible, customOptions } = this.form.getRawValue();
-        const before = this.before, several = this.form.controls.race.controls.isMultisport.value;
+        const before = this.before, { isMultisport: { value: several }, racetype } = this.form.controls.race.controls, timed = isTimed(racetype.value);
         const places = Object.fromEntries(Object.entries(ranking).map(([place, value]) => [place, unlessSame(value, before.ranking[place as keyof Ranking], null)]));
         return {
             ...before,
             members: members.filter(member => !!member),
             time: hundredthsIn(clock),
+            miles: timed ? this.distance?.miles : undefined, meters: timed ? this.distance?.meters : undefined,
             // None at all: nothing kept of it
             ranking: hasPlaces(places) ? { ...before.ranking, ...places } as Ranking : this.edit() ? undefined : {},
             legs: several ? legs.map(({ clock: legClock, ...leg }, order) => ({ ...withoutBlanks(leg), order, time: hundredthsIn(legClock) })) : before.legs?.length ? null : before.legs,
@@ -269,6 +305,8 @@ export class ResultDialog implements DialogContent<SavedResult>, OnInit {
         const { members, clock, ranking, comments } = this.form.controls;
         this.list(members, [memberField(null)]);
         clock.reset(NO_CLOCK);
+        this.startClock();
+        this.showDistance(null);
         ranking.patchValue({ agerank: null, genderrank: null, overallrank: null });
         comments.reset('');
         this.checked.set(null);

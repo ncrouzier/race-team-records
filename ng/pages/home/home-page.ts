@@ -1,8 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
-import { ordinalSuffix, timeText } from '../../shared/format';
+import { ordinalSuffix } from '../../shared/format';
 import { MemberAvatar } from '../../shared/member-avatar';
 import { Paging } from '../../shared/paging';
+import { isTimed, performanceText, resultText } from '../../shared/timed';
 import { Tooltip } from '../../shared/tooltip';
 import { Track } from '../../shared/track';
 import { Api } from '../../site/api';
@@ -49,7 +50,9 @@ export class HomePage {
     protected readonly latest = signal<Latest | null | undefined>(undefined);
     protected readonly check = signal<Check | null>(null);
 
-    protected readonly timeText = timeText;
+    protected readonly performanceText = performanceText;
+    protected readonly isTimed = isTimed;
+    protected readonly resultText = resultText;
     protected readonly ordinalSuffix = ordinalSuffix;
     protected readonly describe = describe;
 

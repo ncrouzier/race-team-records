@@ -1,7 +1,7 @@
 import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { addDays, makeDay, today } from '../../shared/days';
-import { timeText } from '../../shared/format';
+import { performanceText } from '../../shared/timed';
 import { MemberAvatar } from '../../shared/member-avatar';
 import { Api } from '../../site/api';
 import { USER } from '../../site/site';
@@ -25,7 +25,7 @@ export class OnThisDay {
     protected readonly date = signal(today());
     protected readonly day = signal<Day | null>(null);
     protected readonly open = signal(false);
-    protected readonly timeText = timeText;
+    protected readonly performanceText = performanceText;
 
     constructor() { void this.load(); }
 

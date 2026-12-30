@@ -42,6 +42,19 @@
                     }
                 </ng-container>
             </div>
+            @if (timed()) {
+                <div class="row distance-run" formGroupName="distance">
+                    <div class="col-lg-3 col-6">
+                        <label class="text-start" for="resultMiles">Miles run</label>
+                        <input type="text" inputmode="decimal" id="resultMiles" name="milesRun" formControlName="miles" (input)="runTyped('miles')" class="form-control input-md text-start">
+                    </div>
+                    <div class="col-lg-3 col-6">
+                        <label class="text-start" for="resultKm">or kilometers</label>
+                        <input type="text" inputmode="decimal" id="resultKm" name="kmRun" formControlName="km" (input)="runTyped('km')" class="form-control input-md text-start">
+                    </div>
+                    <div class="col-lg-6"><small class="text-muted">A timed race: the result is the distance. Change the time only if they stopped before the end.</small></div>
+                </div>
+            }
             <div class="row" formGroupName="ranking">
                 @for (place of places; track place.rank) {
                     <div class="col-lg-4">

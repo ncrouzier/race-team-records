@@ -9,6 +9,8 @@
 //                 a fixed distance (not a variable one, not multisport). Open
 //                 is everyone; Masters only the results run as a master. Per
 //                 race type and sex, as app/achievementUpdates.js tags them.
+//                 A timed race ("24 hours") has them too, the farthest being
+//                 the best (app/timedRaces.js).
 //   relays        results with more than one runner at a fixed distance, per
 //                 race type, category and the sex of the first runner listed
 //                 (as achievementUpdates.js files them: a mixed team goes
@@ -16,10 +18,12 @@
 //                 the surfaces.
 //   age records   the fastest time at each single age on race day, per
 //                 surface, sex and distance name (ng/pages/records/record-grid.ts, the
-//                 Records by Age page).
+//                 Records by Age page). None for timed races.
 //
 // buildIndex(results) does the team-wide part once (the route keeps it until
 // the results change); memberRecords(index, member, options) is then quick.
+
+const { isTimed, milesRun, bestFirst, comparable, hasMark } = require('./timedRaces');
 
 const SURFACES = ['road', 'track', 'ultra', 'trail'];
 const MASTERS_AGE = 40;
@@ -42,11 +46,12 @@ function ageAt(birthday, date) {
     return Math.max(0, age);
 }
 
-// A fixed distance on one of the record surfaces, one runner, a time
+// A fixed distance (or time) on one of the record surfaces, one runner, a
+// time (or distance)
 function countable(r) {
     const type = r.race && r.race.racetype;
-    return !!(type && type._id && !type.isVariable && !r.race.isMultisport && SURFACES.indexOf(type.surface) !== -1 &&
-        r.members && r.members.length === 1 && r.time > 0);
+    return !!(type && type._id && comparable(type) && !r.race.isMultisport && SURFACES.indexOf(type.surface) !== -1 &&
+        r.members && r.members.length === 1 && hasMark(r, type));
 }
 
 // A relay: a fixed distance, more than one runner, a time
@@ -69,9 +74,9 @@ function ageKey(surface, sex, age, name) {
     return surface + '|' + sex + '|' + age + '|' + name;
 }
 
-function keepFaster(map, key, r) {
+function keepBetter(map, key, r) {
     const held = map.get(key);
-    if (!held || r.time < held.time) map.set(key, r);
+    if (!held || bestFirst(r.race.racetype)(r, held) < 0) map.set(key, r);
 }
 
 function buildIndex(results) {
@@ -99,8 +104,8 @@ function buildIndex(results) {
         // Relays: the team records only, filed under the first runner's sex
         if (relay(r) && r.isRecordEligible === true && r.category && r.members[0].sex) {
             const id = r.race.racetype._id;
-            keepFaster(teamBest, teamKey(id, 'Open', r.members[0].sex), r);
-            if (r.category === 'Master') keepFaster(teamBest, teamKey(id, 'Master', r.members[0].sex), r);
+            keepBetter(teamBest, teamKey(id, 'Open', r.members[0].sex), r);
+            if (r.category === 'Master') keepBetter(teamBest, teamKey(id, 'Master', r.members[0].sex), r);
         }
         if (!countable(r)) continue;
         const m = r.members[0];
@@ -112,11 +117,11 @@ function buildIndex(results) {
         counted.set(String(type._id), entry);
         typeCounts.set(typeKey, counted);
         if (r.isRecordEligible === true && r.category && m.sex) {
-            keepFaster(teamBest, teamKey(type._id, 'Open', m.sex), r);
-            if (r.category === 'Master') keepFaster(teamBest, teamKey(type._id, 'Master', m.sex), r);
+            keepBetter(teamBest, teamKey(type._id, 'Open', m.sex), r);
+            if (r.category === 'Master') keepBetter(teamBest, teamKey(type._id, 'Master', m.sex), r);
         }
-        if (r.isRecordEligible !== false && m.dateofbirth && m.sex) {
-            keepFaster(ageBest, ageKey(type.surface, m.sex, ageAt(m.dateofbirth, r.race.racedate), type.name), r);
+        if (r.isRecordEligible !== false && m.dateofbirth && m.sex && !isTimed(type)) {
+            keepBetter(ageBest, ageKey(type.surface, m.sex, ageAt(m.dateofbirth, r.race.racedate), type.name), r);
         }
     }
     const mainTypes = MAIN_DISTANCES.map(([surface, name]) => {
@@ -137,6 +142,8 @@ function resultOut(r) {
         race: { _id: r.race._id, racename: r.race.racename, racedate: r.race.racedate },
         member: person(r.members[0])
     };
+    const miles = milesRun(r, r.race.racetype);
+    if (miles) out.miles = miles;
     // A relay: the whole team
     if (r.members.length > 1) out.team = r.members.map(person);
     return out;
@@ -146,10 +153,27 @@ function runs(r, memberId) {
     return (r.members || []).some(m => String(m._id) === String(memberId));
 }
 
+function typeOut(type) {
+    const out = { _id: type._id, name: type.name, surface: type.surface, meters: type.meters };
+    if (isTimed(type)) out.duration = type.duration;
+    return out;
+}
+
 // How a time compares with a record: the gap (centiseconds), the gap as a
-// share of the record, and the record over the time (100 when it is held)
+// share of the record, and the record over the time (100 when it is held).
+// At a timed race the same of the distances, the gap in miles.
 function against(record, mine, memberId) {
     if (!record) return null;
+    if (isTimed(record.race.racetype)) {
+        const short = Math.max(0, record.miles - mine.miles);
+        return {
+            record: resultOut(record),
+            held: runs(record, memberId),
+            gap: short,
+            percent: Math.round(short / record.miles * 1000) / 10,
+            closeness: Math.min(100, Math.round(mine.miles / record.miles * 1000) / 10)
+        };
+    }
     const gap = mine.time - record.time;
     return {
         record: resultOut(record),
@@ -195,16 +219,16 @@ function memberRecords(index, member, results, options) {
     const bestAtAge = new Map();
     for (const r of mine) {
         const id = String(r.race.racetype._id);
-        keepFaster(best, id, r);
-        if (r.category === 'Master') keepFaster(bestAsMaster, id, r);
-        if (age !== null && member.dateofbirth && ageAt(member.dateofbirth, r.race.racedate) === age) keepFaster(bestAtAge, id, r);
+        keepBetter(best, id, r);
+        if (r.category === 'Master') keepBetter(bestAsMaster, id, r);
+        if (age !== null && member.dateofbirth && ageAt(member.dateofbirth, r.race.racedate) === age) keepBetter(bestAtAge, id, r);
     }
 
     const distances = [];
     for (const [id, pr] of best) {
         const type = pr.race.racetype;
         const row = {
-            racetype: { _id: type._id, name: type.name, surface: type.surface, meters: type.meters },
+            racetype: typeOut(type),
             best: resultOut(pr),
             team: against(index.teamBest.get(teamKey(id, 'Open', member.sex)), pr, member._id),
             // Masters: for a master today (open/masters is shown on every member
@@ -231,7 +255,7 @@ function memberRecords(index, member, results, options) {
         const record = index.teamBest.get(teamKey(id, 'Open', member.sex));
         if (!record) continue;
         const row = {
-            racetype: { _id: type._id, name: type.name, surface: type.surface, meters: type.meters },
+            racetype: typeOut(type),
             best: null,
             notRaced: true,
             team: { record: resultOut(record), held: false, notYet: true },
@@ -251,8 +275,8 @@ function memberRecords(index, member, results, options) {
     const relayBestMaster = new Map();
     for (const r of results.filter(relay).filter(r => r.isRecordEligible === true && r.members[0].sex).sort(chronological)) {
         const key = String(r.race.racetype._id) + '|' + r.members[0].sex;
-        keepFaster(relayBest, key, r);
-        if (r.category === 'Master') keepFaster(relayBestMaster, key, r);
+        keepBetter(relayBest, key, r);
+        if (r.category === 'Master') keepBetter(relayBestMaster, key, r);
     }
     const relays = [];
     for (const [key, pr] of relayBest) {
@@ -260,7 +284,7 @@ function memberRecords(index, member, results, options) {
         const sex = key.split('|')[1];
         const asMaster = relayBestMaster.get(key);
         const row = {
-            racetype: { _id: type._id, name: type.name, surface: type.surface, meters: type.meters },
+            racetype: typeOut(type),
             relay: true,
             mixed: sex !== member.sex,
             best: resultOut(pr),
@@ -273,9 +297,11 @@ function memberRecords(index, member, results, options) {
     }
 
     // Shortest distance first; at the same distance, road, track, ultra, trail
-    // (to the meter: race types of the same distance differ in the decimals)
+    // (to the meter: race types of the same distance differ in the decimals).
+    // Then the timed races, shortest first
     const meters = d => Math.round(d.racetype.meters || 0);
-    distances.sort((a, b) => meters(a) - meters(b) ||
+    const duration = d => d.racetype.duration || 0;
+    distances.sort((a, b) => duration(a) - duration(b) || meters(a) - meters(b) ||
         SURFACES.indexOf(a.racetype.surface) - SURFACES.indexOf(b.racetype.surface));
     relays.sort((a, b) => meters(a) - meters(b) || (a.mixed - b.mixed));
     distances.push(...relays);
@@ -296,7 +322,7 @@ function memberRecords(index, member, results, options) {
                 standing: standingIn.length > 0,
                 // In each category it no longer stands in, the record that beat it
                 beatenBy: beatenBy(index, a.value, categories.filter(c => standingIn.indexOf(c) === -1), r),
-                result: { _id: r._id, time: r.time, race: { _id: r.race._id, racename: r.race.racename, racedate: r.race.racedate } }
+                result: { _id: r._id, time: r.time, ...(milesRun(r, type) ? { miles: r.miles } : {}), race: { _id: r.race._id, racename: r.race.racename, racedate: r.race.racedate } }
             });
         }
     }

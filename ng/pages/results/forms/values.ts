@@ -2,6 +2,7 @@ import { Day, dayOf, midnight, today } from '../../../shared/days';
 import { Ranking } from '../../../shared/format';
 import { Member } from '../../../shared/members';
 import { RaceType } from '../../../shared/race-types';
+import { distanceFrom, isTimed } from '../../../shared/timed';
 
 // What the result and race forms start from, and what they send
 
@@ -51,15 +52,16 @@ export const raceValues = (race: RaceDraft): RaceValues => ({
 
 // before: the race the form started from
 export function raceFrom<R extends RaceDraft>(values: RaceValues, before: R): R {
-    const { racetype, meters, miles } = values;
+    const { racetype, meters, miles } = values, timed = isTimed(racetype);
     return {
         ...before,
         racename: values.racename.trim(),
         // (some have a time of day)
         racedate: values.racedate === dayOf(before.racedate) ? before.racedate : values.racedate ? midnight(values.racedate) : undefined,
         order: unlessSame(values.order, before.order, null),
-        racetype: racetype?.isVariable ? { ...racetype, meters, miles } : racetype,
-        distanceName: unlessSame(values.distanceName.trim(), before.distanceName, ''),
+        // (at a timed race, each result has its distance)
+        racetype: racetype?.isVariable ? { ...racetype, meters: timed ? null : meters, miles: timed ? null : miles } : racetype,
+        distanceName: unlessSame(timed ? '' : values.distanceName.trim(), before.distanceName, ''),
         location: { ...before.location, country: values.country, state: unlessSame(values.state, before.location?.state, null) },
         isMultisport: unlessSame(values.isMultisport, before.isMultisport, false) ?? undefined,
         clubRace: unlessSame(values.clubRace, before.clubRace, false) ?? undefined
@@ -102,6 +104,9 @@ export interface ResultDraft {
     race: RaceDraft;
     members: (Member | null)[];
     time: Clock;
+    // Its own distance, at a timed race
+    miles?: number | null;
+    meters?: number | null;
     ranking: Ranking;
     // Null when it is one sport
     legs: Leg[] | null;
@@ -119,6 +124,13 @@ export const editing = (result: StoredResult): ResultDraft => ({
     // (the options are saved anew, without their ids)
     customOptions: (result.customOptions ?? []).map(({ _id, ...option }) => option)
 });
+
+// The distance the form starts from. A result whose race becomes a timed one has the race's.
+export const distanceOf = (draft: Pick<ResultDraft, '_id' | 'miles' | 'meters' | 'race'>): Distance | null =>
+    distanceFrom(draft) ?? (draft._id ? distanceFrom(draft.race.racetype ?? {}) : null);
+export interface Distance { miles: number; meters: number }
+// To a meter or so
+export const shortened = (length: number): number => Number(length.toFixed(3));
 
 // Someone else's in the same race: the same page of results, and size of field
 export const likeAnother = ({ race, resultlink, ranking, legs, isRecordEligible }: StoredResult): ResultDraft => ({
@@ -169,7 +181,7 @@ export function raceOfResult(race: RaceDraft): RaceDraft {
     return {
         ...race, isMultisport: !!isMultisport,
         // Of the distance type, when that says it all
-        distanceName: !isMultisport && racetype?.isVariable === false ? undefined : race.distanceName,
+        distanceName: !isMultisport && (racetype?.isVariable === false || isTimed(racetype)) ? undefined : race.distanceName,
         racetype: racetype?.surface === 'multiple' ? { ...racetype, meters: 0, miles: 0 } : racetype
     };
 }

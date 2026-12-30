@@ -1,10 +1,13 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Dialogs } from '../../shared/dialogs';
+import { durationText } from '../../shared/timed';
 import { Api } from '../../site/api';
 import { SITE, USER } from '../../site/site';
 import { RaceType, RaceTypeFields } from './race-type';
 import { RaceTypeDialog } from './race-type-dialog';
+
+const DIALOG = { size: null, className: 'race-type-window' };
 
 @Component({
     selector: 'app-race-types-page',
@@ -43,12 +46,13 @@ export class RaceTypesPage {
         });
     }
 
+    protected readonly durationText = durationText;
     protected surfaceClass(surface: string | undefined): string {
         return surface ? 'surface-' + surface.toLowerCase().replace(/\s+/g, '-') : '';
     }
 
     protected async add(): Promise<void> {
-        const fields = await this.dialogs.open<RaceTypeFields, RaceTypeDialog>(RaceTypeDialog);
+        const fields = await this.dialogs.open<RaceTypeFields, RaceTypeDialog>(RaceTypeDialog, {}, DIALOG);
         if (!fields) return;
         try {
             const created = await this.api.post<RaceType>('racetypes', fields);
@@ -59,7 +63,7 @@ export class RaceTypesPage {
     }
 
     protected async edit(raceType: RaceType): Promise<void> {
-        const fields = await this.dialogs.open<RaceTypeFields, RaceTypeDialog>(RaceTypeDialog, { raceType });
+        const fields = await this.dialogs.open<RaceTypeFields, RaceTypeDialog>(RaceTypeDialog, { raceType }, DIALOG);
         if (!fields) return;
         try {
             await this.api.put('racetypes/' + raceType._id, fields);

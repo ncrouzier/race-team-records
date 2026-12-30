@@ -21,6 +21,7 @@
 // quick for any date.
 
 const { parkrunName } = require('./raceSeriesMatcher');
+const { milesRun } = require('./timedRaces');
 
 const TURNOUT_MIN = 10;
 const AGBEST_MIN = 80;
@@ -29,8 +30,8 @@ const PER_KIND = 5;
 const KINDS = ['record', 'win', 'first', 'turnout', 'agbest'];
 
 // The result fields the index needs, for Result.find().select()
-const RESULT_FIELDS = 'time ranking agegrade achievements members._id members.firstname members.lastname members.username ' +
-    'members.sex race._id race.racename race.racedate race.order race.distanceName';
+const RESULT_FIELDS = 'time miles ranking agegrade achievements members._id members.firstname members.lastname members.username ' +
+    'members.sex race._id race.racename race.racedate race.order race.distanceName race.racetype.duration';
 
 function dayKey(date) {
     return new Date(date).toISOString().slice(0, 10);
@@ -123,7 +124,8 @@ function moment(type, r, year, extra) {
         year: new Date(r.race.racedate).getUTCFullYear(),
         yearsAgo: year - new Date(r.race.racedate).getUTCFullYear(),
         race: { _id: r.race._id, racename: r.race.racename, racedate: r.race.racedate, distanceName: r.race.distanceName },
-        result: { _id: r._id, time: r.time, agegrade: r.agegrade, ranking: r.ranking },
+        result: Object.assign({ _id: r._id, time: r.time, agegrade: r.agegrade, ranking: r.ranking },
+            milesRun(r, r.race.racetype) ? { miles: r.miles } : {}),
         members: r.members.map(memberOut)
     }, extra);
 }

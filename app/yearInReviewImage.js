@@ -6,6 +6,7 @@
 const path = require('path');
 const sharp = require('sharp');
 const profileThumbnails = require('./profileThumbnails');
+const { milesText } = require('./timedRaces');
 
 const SIZE = 1080;
 const LOGO = path.join(__dirname, '..', 'public', 'images', 'mcrrc_logo_256.png');
@@ -249,7 +250,7 @@ function svgFor(y, withPhoto, mosaic, backdrop) {
     let raceBox = '';
     if (race) {
         const ry = after;
-        const time = race.time ? clock(race.time) : '';
+        const time = race.miles ? milesText(race.miles) : race.time ? clock(race.time) : '';
         const nameWidth = 880 - (time ? time.length * 34 + 30 : 0);
         raceBox = `<rect x="60" y="${ry}" width="960" height="128" rx="22" fill="#f06c0c" fill-opacity="0.22" stroke="#f06c0c" stroke-opacity="0.6" stroke-width="2"/>` +
             `<text x="92" y="${ry + 40}" font-size="21" font-weight="700" fill="#f6a35c" letter-spacing="1.5">BEST RACE</text>` +

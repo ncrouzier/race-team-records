@@ -1,6 +1,7 @@
 import { DatePipe, DecimalPipe, NgTemplateOutlet, formatDate } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { timeText } from '../../shared/format';
+import { performanceText } from '../../shared/timed';
 import { MemberAvatar } from '../../shared/member-avatar';
 import { nameOf } from '../../shared/members';
 import { Api, Failure } from '../../site/api';
@@ -71,6 +72,7 @@ export class YearPage {
     protected readonly icons = STAT_ICONS;
     protected readonly placeKinds = PLACES;
     protected readonly timeText = timeText;
+    protected readonly performanceText = performanceText;
     protected readonly hoursText = hoursText;
     protected readonly perMile = perMile;
     protected readonly joinedText = joinedText;

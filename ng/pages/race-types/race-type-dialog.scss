@@ -1,0 +1,54 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.site-modal.race-type-modal {
+    // One line high, and the same for what is not a field: the surface list, the buttons
+    .form-group > label,
+    .rtd-label {
+        display: block;
+        margin-bottom: 5px;
+        @include site-label;
+    }
+
+    .rtd-kinds {
+        display: flex;
+        gap: 6px;
+
+        .mcrrc-btn {
+            flex: 1;
+        }
+    }
+
+    // What the kind chosen asks for, in a light box under the buttons
+    .rtd-details {
+        margin-top: 10px;
+        padding: 14px 16px;
+        background: $brand-primary-very-light;
+        border: 1px solid rgba($brand-primary, 0.18);
+        border-radius: 10px;
+
+        p {
+            margin: 0 0 12px;
+            color: $slate-dark;
+            font-size: 13px;
+        }
+
+        > :last-child {
+            margin-bottom: 0;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        .checkbox {
+            margin: 6px 0 0;
+        }
+    }
+
+    @media #{$phone} {
+        .rtd-kinds {
+            flex-direction: column;
+        }
+    }
+}

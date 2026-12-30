@@ -135,10 +135,11 @@ describe('a result', () => {
 });
 
 describe('the records', () => {
+    const race = { racetype: { name: '5k' } };
     test('equals share a place, and the next one is after them', () => {
-        const rows = ranked([{ time: 100 }, { time: 100 }, { time: 350 }], 'time');
+        const rows = ranked([{ time: 100, race }, { time: 100, race }, { time: 350, race }], 'time');
         expect(rows.map(({ label, tied, gap }) => [label, tied, gap])).toEqual([['T1', true, null], ['T1', true, null], ['3', false, 250]]);
-        expect(ranked([{ time: 200, agegrade: 80 }, { time: 100, agegrade: 75 }], '-agegrade').map(({ label, gap }) => [label, gap])).toEqual([['1', null], ['2', null]]);
+        expect(ranked([{ time: 200, agegrade: 80, race }, { time: 100, agegrade: 75, race }], '-agegrade').map(({ label, gap }) => [label, gap])).toEqual([['1', null], ['2', null]]);
     });
 
     test('the gap to the one above', () => {

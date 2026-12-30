@@ -7,6 +7,7 @@ const Race = require('./models/race');
 const RaceSeries = require('./models/raceseries');
 const RaceType = require('./models/racetype');
 const Result = require('./models/result');
+const { isTimed, distanceFrom } = require('./timedRaces');
 
 // The copies kept by the races and the race series. Together: a race whose
 // distance has another name than its series' counts as run at another distance.
@@ -17,8 +18,14 @@ async function updateCopies(racetype) {
     // A variable one has no length of its own: each race keeps its own
     if (!racetype.isVariable) fields.push('meters', 'miles');
     const copy = Object.fromEntries(fields.map(field => ['racetype.' + field, racetype[field]]));
-    await Promise.all([Race, RaceSeries].map(model => model.updateMany({ 'racetype._id': racetype._id }, { $set: copy })));
+    const timed = isTimed(racetype);
+    if (timed) copy['racetype.duration'] = racetype.duration;
+    const change = { $set: copy, $unset: timed ? { 'racetype.meters': 1, 'racetype.miles': 1 } : { 'racetype.duration': 1 } };
+    await Promise.all([Race, RaceSeries].map(model => model.updateMany({ 'racetype._id': racetype._id }, change)));
 }
+
+// Only what has no length has a duration
+const durationOf = ({ isVariable, duration }) => isVariable && duration > 0 ? Number(duration) : undefined;
 
 module.exports = function (app) {
 
@@ -62,6 +69,7 @@ module.exports = function (app) {
                 meters: req.body.meters,
                 miles: req.body.miles,
                 isVariable: req.body.isVariable,
+                duration: durationOf(req.body),
                 hasAgeGradedInfo: req.body.hasAgeGradedInfo
             });
             await service.invalidateSystemInfoCache();
@@ -72,30 +80,44 @@ module.exports = function (app) {
         }
     });
 
+    // The bests and team records of a timed race type depend on more than its
+    // results: worked out again when it was one, or is one now
+    async function recountTimed(racetype, results) {
+        const members = new Map(results.flatMap(result => result.members).map(member => [String(member._id), member._id]));
+        if (members.size) await service.updateMemberStatsBulk([...members.values()]);
+        await service.updateAllTeamRecordAchievements([racetype._id]);
+        if (results.length) await bumpStamp('resultUpdate');
+    }
+
     //update a racetype
     app.put('/api/racetypes/:racetype_id', service.isAdminLoggedIn, async function (req, res) {
         const racetype = await RaceType.findById(req.params.racetype_id);
         if (!racetype) return res.status(404).json({ error: 'Race type not found' });
+        const wasTimed = isTimed(racetype);
         racetype.name = req.body.name;
         racetype.surface = req.body.surface;
         racetype.meters = req.body.meters;
         racetype.miles = req.body.miles;
         racetype.isVariable = req.body.isVariable;
+        racetype.duration = durationOf(req.body);
         racetype.hasAgeGradedInfo = req.body.hasAgeGradedInfo;
         await racetype.save();
         await updateCopies(racetype);
 
         const results = await Result.find({ 'race.racetype._id': racetype._id });
         const update = function (result) {
+            // Now a timed race: the distance goes from the race to the result
+            if (isTimed(racetype) && !(result.miles > 0)) Object.assign(result, distanceFrom(result.race.racetype));
             // A variable one has no length of its own: each result keeps its own
             const length = req.body.isVariable ? result.race.racetype : req.body;
             result.race.racetype = {
                 _id: result.race.racetype._id,
                 name: req.body.name,
                 surface: req.body.surface,
-                meters: length.meters,
-                miles: length.miles,
+                meters: isTimed(racetype) ? undefined : length.meters,
+                miles: isTimed(racetype) ? undefined : length.miles,
                 isVariable: req.body.isVariable,
+                duration: racetype.duration,
                 hasAgeGradedInfo: req.body.hasAgeGradedInfo
             };
             return result.save();
@@ -107,6 +129,7 @@ module.exports = function (app) {
             const saved = await Promise.allSettled(results.slice(i, i + 100).map(update));
             failures.push(...saved.filter(outcome => outcome.status === 'rejected'));
         }
+        if (wasTimed || isTimed(racetype)) await recountTimed(racetype, results);
         // Browsers read the races again, and the server's caches are dropped
         await bumpStamp('raceUpdate');
         if (failures.length > 0) {

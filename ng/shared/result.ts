@@ -3,7 +3,7 @@ import { Member } from './members';
 
 // The races and results as every list of them has them (/api/raceinfos)
 
-export interface RaceType { _id: string; name: string; surface: string; meters: number; miles: number; isVariable?: boolean }
+export interface RaceType { _id: string; name: string; surface: string; meters: number; miles: number; isVariable?: boolean; duration?: number | null }
 // An icon or a word an admin gave a race or a result
 export interface CustomOption { name: string; text?: string; value: string; width?: string; height?: string }
 export interface Achievement { name: string; text: string; value?: { raceCount?: number; state?: string; country?: string; locationName?: string } }
@@ -40,6 +40,7 @@ export interface Result {
     category?: string;
     // Counts for the records and the standings
     isRecordEligible?: boolean;
+    // Its race's, or its own at a timed race (timed.ts)
     miles?: number;
     legs?: Leg[];
     achievements?: Achievement[];

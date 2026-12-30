@@ -71,7 +71,7 @@
                     @if (!result.race.isMultisport) {
                         <span class="rd-meta-item">
                             <i class="fa fa-road"></i>
-                            <span>{{ result.race.racetype.isVariable ? result.race.distanceName : result.race.racetype.name }}</span>
+                            <span>{{ raceDistance(result.race) }}</span>
                             <span class="{{ surfaceClass(result) }}">({{ result.race.racetype.surface }})</span>
                         </span>
                     } @else {
@@ -111,10 +111,16 @@
 
             <div class="rd-hero-figures">
                 <div class="rd-figure">
-                    <div class="rd-figure-value">{{ timeText(result.time) }}</div>
-                    <div class="rd-figure-label">Net time</div>
+                    <div class="rd-figure-value">{{ resultText(result, result.race.racetype) }}</div>
+                    <div class="rd-figure-label">{{ timed() && result.miles ? 'Distance' : 'Net time' }}</div>
                 </div>
-                @if (!result.race.isMultisport) {
+                @if (timed() && result.miles) {
+                    <div class="rd-figure">
+                        <div class="rd-figure-value">{{ timeText(result.time) }}</div>
+                        <div class="rd-figure-label">Time</div>
+                    </div>
+                }
+                @if (paced()) {
                     <div class="rd-figure">
                         <div class="rd-figure-value">{{ pace().value }}</div>
                         <div class="rd-figure-label">{{ pace().unit }}</div>
@@ -205,7 +211,7 @@
         <div class="row">
 
             <!-- The whole row when there are no standings beside it -->
-            <div class="{{ result.race.racetype.isVariable ? 'col-lg-12' : 'col-lg-6' }}">
+            <div class="{{ comparable(result.race.racetype) ? 'col-lg-6' : 'col-lg-12' }}">
                 <div class="card rd-panel">
                     <div class="card-header">Placement in the field</div>
                     <div class="card-body">
@@ -237,10 +243,10 @@
 
             <!-- Races of no set length ("Odd road distance") cannot be ranked
                  against each other: no panel at all -->
-            @if (!result.race.racetype.isVariable) {
+            @if (comparable(result.race.racetype)) {
                 <div class="col-lg-6">
                     <div class="card rd-panel">
-                        <div class="card-header">How this time stands</div>
+                        <div class="card-header">How this {{ timed() ? 'distance' : 'time' }} stands</div>
                         <div class="card-body">
                             @if (stats(); as stats) {
                                 <div>
@@ -259,10 +265,10 @@
                                     </ul>
                                     <div class="rd-prevbest">
                                         @if (stats.previousBest; as before) {
-                                            @if (before.improvement > 0) {<span class="rd-improved"><i class="fa fa-caret-up"></i> {{ timeText(before.improvement) }} faster than </span>}
-                                            @else {<span class="rd-slower"><i class="fa fa-caret-down"></i> {{ timeText(-before.improvement) }} off </span>}
+                                            @if (before.improvement > 0) {<span class="rd-improved"><i class="fa fa-caret-up"></i> {{ againstBest(before) }} </span>}
+                                            @else {<span class="rd-slower"><i class="fa fa-caret-down"></i> {{ againstBest(before) }} </span>}
                                             their previous best of
-                                            <a siteLink [href]="'/results/' + before._id" title="Open that result">{{ timeText(before.time) }}
+                                            <a siteLink [href]="'/results/' + before._id" title="Open that result">{{ performanceText(before) }}
                                                 at {{ before.racename }}</a>
                                             ({{ before.racedate | date:'MMM yyyy':'UTC' }}).
                                         } @else {
@@ -326,10 +332,10 @@
                                 [class.rd-years-best]="y.best">
                                 <span class="rd-years-year">{{ y.year }}</span>
                                 <span class="rd-years-bar">@if (y.top?.bar; as bar) {<span [style.width.%]="bar"></span>}</span>
-                                <span class="rd-years-time">{{ y.top ? timeText(y.top.time) : '–' }}</span>
+                                <span class="rd-years-time">{{ y.top ? performanceText(y.top) : '–' }}</span>
                                 <span class="rd-years-gap">
                                     @if (y.best) {<span class="rd-years-tag">Best</span>}
-                                    @else if (y.top?.gap; as gap) {<span>+{{ timeText(gap) }}</span>}
+                                    @else if (y.top?.gap) {<span>{{ behindText(y.top!) }}</span>}
                                 </span>
                                 <span class="rd-years-ag">{{ y.agegrade ? (y.agegrade | number:'1.1-1') + '%' : '' }}</span>
                                 <span class="rd-years-count">{{ y.runs.length }} run{{ y.runs.length === 1 ? '' : 's' }}
@@ -360,10 +366,10 @@
                 @else {<span [title]="run.racename">{{ when }}</span>}
             </span>
             <span class="rd-years-bar">@if (run.bar) {<span [style.width.%]="run.bar"></span>}</span>
-            <span class="rd-years-time">{{ run.time ? timeText(run.time) : '–' }}</span>
+            <span class="rd-years-time">{{ run.time ? performanceText(run) : '–' }}</span>
             <span class="rd-years-gap">
                 @if (run.best) {<span class="rd-years-tag">Best</span>}
-                @else if (run.gap) {<span>+{{ timeText(run.gap) }}</span>}
+                @else if (run.gap) {<span>{{ behindText(run) }}</span>}
                 @if (run.offDistance) {<span class="rd-years-note" appTooltip="Run at another distance that year">other distance</span>}
             </span>
             <span class="rd-years-ag">{{ run.agegrade ? (run.agegrade | number:'1.1-1') + '%' : '' }}</span>

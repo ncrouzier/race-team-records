@@ -7,6 +7,7 @@ import { ageAt } from '../../shared/members';
 import { Ordinal } from '../../shared/ordinal';
 import { Leg, Result, sportsOf } from '../../shared/result';
 import { RaceIcons, ResultIcons } from '../../shared/result-icons';
+import { comparable, isTimed, lengthRun, performanceText, raceDistance, resultText } from '../../shared/timed';
 import { Tooltip } from '../../shared/tooltip';
 import { Api } from '../../site/api';
 import { SITE, USER } from '../../site/site';
@@ -15,7 +16,7 @@ import { CorrectionForm, CorrectionStatus } from '../corrections/correction-form
 import { ResultForms } from './forms/result-forms';
 import { earnedBy, namesOf } from './race';
 import {
-    Detail, Equivalents, Population, barPath, distanceName, fasterThan, place, placementsOf, populationsOf, standingsOf, throughTheYears, timesTexts, versus
+    againstBest, behindText, Detail, Equivalents, Population, barPath, distanceName, fasterThan, place, placementsOf, populationsOf, standingsOf, throughTheYears, timesTexts, versus
 } from './standing';
 import { timesChart } from './times-chart';
 
@@ -68,7 +69,15 @@ export class ResultPage {
     protected readonly texts = computed(() => timesTexts(this.detail()!, this.population()));
     protected readonly chart = computed(() => this.times() && timesChart(this.times()!, this.texts().axis, bar => this.openBar(bar)));
 
+    protected readonly timed = computed(() => isTimed(this.result()?.race.racetype));
+    protected readonly paced = computed(() => !this.result()!.race.isMultisport && !(this.timed() && !this.result()!.miles));
     protected readonly timeText = timeText;
+    protected readonly resultText = resultText;
+    protected readonly performanceText = performanceText;
+    protected readonly raceDistance = raceDistance;
+    protected readonly behindText = behindText;
+    protected readonly againstBest = againstBest;
+    protected readonly comparable = comparable;
     protected readonly namesOf = namesOf;
     protected readonly ageAt = ageAt;
     protected readonly place = place;
@@ -153,8 +162,9 @@ export class ResultPage {
     }
 }
 
-function paceOf({ time, race: { racetype: { name, miles, meters } } }: Result): { value: string | number; unit: string } {
+function paceOf(result: Result): { value: string | number; unit: string } {
+    const { time, race: { racetype } } = result, { name, miles, meters } = racetype;
     if (name === 'Swim') return { value: swimPaceText(time, meters), unit: '/100m' };
     if (name === 'Cycling') return { value: bikeSpeed(time, miles), unit: 'mph' };
-    return { value: paceText(time, miles), unit: 'min/mi' };
+    return { value: paceText(time, lengthRun(result, racetype)), unit: 'min/mi' };
 }

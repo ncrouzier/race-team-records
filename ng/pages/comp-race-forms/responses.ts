@@ -5,7 +5,7 @@ export interface Response {
     _id: string;
     member?: { firstname: string; lastname: string; username: string; sex?: string; membershipDates?: { start?: string }[] } | null;
     user?: { username: string; email?: string } | null;
-    recentResult?: { race?: { _id?: string; racename: string; racedate?: string }; time?: number | null; agegrade?: number | null } | null;
+    recentResult?: { race?: { _id?: string; racename: string; racedate?: string }; time?: number | null; miles?: number; agegrade?: number | null } | null;
     projectedTimeCentiseconds?: number | null;
     projectedAgeGrade?: number | null;
     actualResult?: { time?: number | null; agegrade?: number | null } | null;

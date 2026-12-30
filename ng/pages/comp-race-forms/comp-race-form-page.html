@@ -399,7 +399,7 @@
                                 @if (!r.recentResult) {<span class="text-muted">—</span>}
                             </td>
                             <td class="text-center crf-td-num pc-detail" data-label="Time">
-                                @if (r.recentResult) {<span class="time">{{ clockText(r.recentResult.time)
+                                @if (r.recentResult) {<span class="time">{{ r.recentResult.miles ? milesText(r.recentResult.miles) : clockText(r.recentResult.time)
                                     }}</span>}
                                 @if (!r.recentResult) {<span class="text-muted">—</span>}
                             </td>

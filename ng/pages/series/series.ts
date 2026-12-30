@@ -7,31 +7,32 @@ export interface SeriesRow {
     _id: string; name: string; clubRace: boolean; racetype: string; editions: number; results: number; firstYear: number; lastYear: number;
 }
 
-export interface Solo { member: Person; time: number; agegrade: number; date: string; resultId: string }
-export interface Team { members: Person[]; time: number; date: string; resultId: string }
-interface Fastest { time: number; member: Person }
+// Everywhere here, miles: at a timed race, where the farthest is the best
+export interface Solo { member: Person; time: number; miles?: number; agegrade: number; date: string; resultId: string }
+export interface Team { members: Person[]; time: number; miles?: number; date: string; resultId: string }
+interface Fastest { time: number; miles?: number; member: Person }
 export interface Edition {
-    race: { _id: string; racename: string; racedate: string; distanceName?: string; clubRace: boolean; racetype: { name: string; isVariable?: boolean } | null };
+    race: { _id: string; racename: string; racedate: string; distanceName?: string; clubRace: boolean; racetype: { name: string; isVariable?: boolean; duration?: number } | null };
     offDistance: boolean; results: number;
-    fastestMan: Fastest | null; fastestWoman: Fastest | null; fastest: { time: number; team: boolean; members: Person[] } | null;
+    fastestMan: Fastest | null; fastestWoman: Fastest | null; fastest: { time: number; miles?: number; team: boolean; members: Person[] } | null;
 }
 export interface Place {
     overallrank?: number; overalltotal?: number; genderrank?: number; gendertotal?: number; agerank?: number; agetotal?: number;
 }
 export interface Run {
     date: string; racename: string; resultId: string; team: boolean; teammates: Person[]; runs?: number; otherTimes?: number[];
-    offDistance: boolean; distance: string; time: number; bestTime: boolean; behindBest: number; pace: number | null;
+    offDistance: boolean; distance: string; time: number; miles?: number; bestTime: boolean; behindBest: number; milesBehind?: number; pace: number | null;
     agegrade?: number; bestAgeGrade: boolean; place: Place | null;
 }
 export interface SeriesMember {
-    member: Person; count: number; firstYear: number; lastYear: number; best: { time: number; team: boolean } | null; bestAgeGrade: number | null; history: Run[];
+    member: Person; count: number; firstYear: number; lastYear: number; best: { time: number; miles?: number; team: boolean } | null; bestAgeGrade: number | null; history: Run[];
 }
 interface Difference { diff: number; results: number; members: number }
 export interface Series {
     _id: string; name: string; clubRace: boolean; location?: string | null; racetype: { name: string; surface?: string } | null;
     stats: {
         summary: {
-            editions: number; results: number; runners: number; genderPodiums: number; teamSeries: boolean; hasAgeGrades: boolean;
+            editions: number; results: number; runners: number; genderPodiums: number; teamSeries: boolean; hasAgeGrades: boolean; timed?: boolean;
             firstYear: number; lastYear: number;
         };
         bests: { men: Solo[]; women: Solo[]; teams: Team[]; ageGrade: Solo[] };
@@ -69,7 +70,7 @@ export const MEMBER_ORDERS: Record<MemberColumn, Order<SeriesMember>> = {
     name: { desc: false, value: lastFirst },
     count: { desc: true, value: row => row.count },
     years: { desc: true, value: row => row.lastYear * 10000 + row.firstYear },
-    best: { desc: false, value: row => row.best ? row.best.time : null },
+    best: { desc: false, value: row => !row.best ? null : row.best.miles ? -row.best.miles : row.best.time },
     ageGrade: { desc: true, value: row => row.bestAgeGrade || null }
 };
 
@@ -130,11 +131,11 @@ export interface BestList { title: string; solo: Solo[]; teams: Team[] | null; a
 // A relay series has a list of teams, and none of runners on their own; a
 // distance with no age grading, no list of age grades
 export function bestListsOf({ bests, summary }: Series['stats']): BestList[] {
-    const lists: BestList[] = [];
+    const lists: BestList[] = [], best = summary.timed ? 'Farthest' : 'Fastest';
     if (bests.men.length || bests.women.length || !bests.teams.length) {
-        lists.push({ title: 'Fastest men', solo: bests.men, teams: null, ageGrade: false }, { title: 'Fastest women', solo: bests.women, teams: null, ageGrade: false });
+        lists.push({ title: best + ' men', solo: bests.men, teams: null, ageGrade: false }, { title: best + ' women', solo: bests.women, teams: null, ageGrade: false });
     }
-    if (bests.teams.length) lists.push({ title: 'Fastest teams', solo: [], teams: bests.teams, ageGrade: false });
+    if (bests.teams.length) lists.push({ title: best + ' teams', solo: [], teams: bests.teams, ageGrade: false });
     if (summary.hasAgeGrades) lists.push({ title: 'Best age grades', solo: bests.ageGrade, teams: null, ageGrade: true });
     return lists;
 }

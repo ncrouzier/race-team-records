@@ -1,4 +1,5 @@
 import { Day, dayOf } from '../../shared/days';
+import { isTimed, milesRun, milesText, lengthRun, resultText } from '../../shared/timed';
 import { Ranking, ordinalSuffix, paceText, placesText, timeText } from '../../shared/format';
 
 // The team's results between two dates, in three forms: a document for an LLM
@@ -34,7 +35,7 @@ export interface ReportRace {
     _id: string;
     racename: string;
     racedate: string;
-    racetype: { name: string; surface?: string; miles?: number };
+    racetype: { name: string; surface?: string; miles?: number; duration?: number | null };
     distanceName?: string;
     location?: { country?: string; state?: string };
     isMultisport?: boolean;
@@ -64,6 +65,8 @@ const AG_LEVELS = [
 
 const ABOUT = 'Race results of the MCRRC Racing Team (Montgomery County Road Runners Club, Maryland, USA) for the period below, exported from the team records site to write a team highlights summary. Races are newest first. Use only what is here; do not invent times, placings or names.';
 
+// Only in a report with one of these
+const TIMED_RACES = 'A race such as "24 hours" goes by distance: distanceRun is the result, the farthest is the best, and time is how long they were running.';
 const DEFINITIONS = {
     time: 'Finish time, h:mm:ss (hundredths when recorded). timeSeconds is the same in seconds.',
     placing: 'rank out of total finishers in the whole race (overall), the runner\'s gender, and their age group. Missing when the race did not publish it.',
@@ -152,7 +155,9 @@ export function llmReport(races: ReportRace[], notes: Note[], period: { from: Da
             }
 
             const time = timeText(result.time), resultUrl = SITE_URL + '/results/' + result._id;
-            const where = { runner: runnersOf(result), race: race.racename, date, time, resultUrl };
+            // (JSON leaves out what is undefined)
+            const run = milesRun(result, racetype), distanceRun = run ? milesText(run) : undefined;
+            const where = { runner: runnersOf(result), race: race.racename, date, time, distanceRun, resultUrl };
             for (const [placing, rank, of] of [['overall', places.overallrank, places.overalltotal], ['gender', places.genderrank, places.gendertotal],
                 ['age group', places.agerank, places.agetotal]] as const) {
                 if (rank && rank <= 3) highlights.podiums.push({ placing, rank, of: of || null, ...where } as { resultUrl: string });
@@ -166,7 +171,6 @@ export function llmReport(races: ReportRace[], notes: Note[], period: { from: Da
             if (insAndOutsNote) highlights.runnerNotes.push({ note: insAndOutsNote, ...where });
             if (result.agegrade) graded.push({ ageGradePercent: result.agegrade, level: levelOf(result.agegrade), distance: racetype?.name, ...where } as { ageGradePercent: number });
 
-            // (JSON leaves out what is undefined)
             return {
                 runners: result.members.map(member => ({
                     name: fullName(member),
@@ -177,8 +181,9 @@ export function llmReport(races: ReportRace[], notes: Note[], period: { from: Da
                 isTeamOrRelayResult: shared,
                 category: result.category || null,
                 time,
+                distanceRun,
                 timeSeconds: Math.round(result.time) / 100,
-                pacePerMile: miles && !race.isMultisport ? paceText(result.time, racetype.miles!) : null,
+                pacePerMile: miles && !race.isMultisport ? paceText(result.time, run ?? racetype.miles!) : null,
                 miles,
                 milesPerRunner: miles && shared ? round2(miles / result.members.length) : undefined,
                 placing: {
@@ -202,7 +207,7 @@ export function llmReport(races: ReportRace[], notes: Note[], period: { from: Da
             name: race.racename,
             date,
             location,
-            distance: race.distanceName || racetype?.name || null,
+            distance: !isTimed(racetype) && race.distanceName || racetype?.name || null,
             miles: racetype?.miles ? round2(racetype.miles) : null,
             surface: racetype?.surface,
             isMultisport: !!race.isMultisport,
@@ -244,7 +249,7 @@ export function llmReport(races: ReportRace[], notes: Note[], period: { from: Da
             teamRecords: highlights.teamRecords.length,
             locations: [...locations]
         },
-        definitions: DEFINITIONS,
+        definitions: races.some(({ racetype }) => isTimed(racetype)) ? { ...DEFINITIONS, timedRaces: TIMED_RACES } : DEFINITIONS,
         highlights,
         runnersInPeriod,
         races: raceEntries
@@ -256,7 +261,7 @@ export function llmReport(races: ReportRace[], notes: Note[], period: { from: Da
 export function textReport(races: ReportRace[]): string {
     return races.map(race => race.racename + ' -- ' + dayOf(race.racedate) + '\n' + race.results.map(result => {
         const places = result.ranking && placesText(result.ranking);
-        return runnersOf(result) + ' ' + timeText(result.time) + (places ? ' (' + places + ')' : '') + '\n';
+        return runnersOf(result) + ' ' + resultText(result, race.racetype) + (places ? ' (' + places + ')' : '') + '\n';
     }).join('') + '\n').join('');
 }
 
@@ -274,12 +279,12 @@ function placeCell(rank?: number | null, total?: number | null): string {
 export function htmlReport(races: ReportRace[], between = ''): string {
     return '<table style="width:400px;border:1px;border-collapse: collapse;color:#646464;">' + races.map(race =>
         '<thead><tr style="color: #FA4D19; font-size: 18px;border-bottom-width: 1px;border-bottom-style: dashed;"><th style="text-align:center;" colspan="5">' + escapeHtml(race.racename) + ' - ' + dayOf(race.racedate) +
-        '</th></tr><tr style="color: #19c6fa; font-weight:bold"><th style="text-align:center;border-bottom: 1px solid #E6E6E6;font-size: 16px;" rowspan="2">Racer</th><th style="text-align:center;font-size: 14px;" colspan="3">Finish Place</th><th style="text-align:center;border-bottom: 1px solid #E6E6E6;font-size: 16px;" rowspan="2">Time</th></tr><tr style="border-bottom: 1px solid #E6E6E6;" ><th style="text-align:center;font-weight:normal;font-size:12px;">Age</th><th style="text-align:center;font-weight:normal;font-size:12px;">Gender</th><th style="text-align:center;font-weight:normal;font-size:12px;">Overall</th></tr></thead>' +
+        '</th></tr><tr style="color: #19c6fa; font-weight:bold"><th style="text-align:center;border-bottom: 1px solid #E6E6E6;font-size: 16px;" rowspan="2">Racer</th><th style="text-align:center;font-size: 14px;" colspan="3">Finish Place</th><th style="text-align:center;border-bottom: 1px solid #E6E6E6;font-size: 16px;" rowspan="2">' + (isTimed(race.racetype) ? 'Distance' : 'Time') + '</th></tr><tr style="border-bottom: 1px solid #E6E6E6;" ><th style="text-align:center;font-weight:normal;font-size:12px;">Age</th><th style="text-align:center;font-weight:normal;font-size:12px;">Gender</th><th style="text-align:center;font-weight:normal;font-size:12px;">Overall</th></tr></thead>' +
         race.results.map(result => {
             const { agerank, agetotal, genderrank, gendertotal, overallrank, overalltotal } = result.ranking ?? {};
             return '<tr><td style="font-weight:bold;">' + escapeHtml(runnersOf(result)) + '</td>' +
                 placeCell(agerank, agetotal) + placeCell(genderrank, gendertotal) + placeCell(overallrank, overalltotal) +
-                '<td style="text-align: center;"><span style="cursor:pointer;" title="pace: ' + paceText(result.time, race.racetype.miles!) + '">' + timeText(result.time) + '</span></td></tr>';
+                '<td style="text-align: center;"><span style="cursor:pointer;" title="pace: ' + paceText(result.time, lengthRun(result, race.racetype)) + '">' + resultText(result, race.racetype) + '</span></td></tr>';
         }).join('')
     ).join(between) + '</table><span style="color:#646464;font-size:12px;">See all results from the MCRRC racing team at <a href="http://raceteam.mcrrc.org" target="_blank">raceteam.mcrrc.org</a></span>';
 }

@@ -18,7 +18,7 @@
                                         <span class="member-results-count">{{ count() }} distance{{ count() === 1 ? '' : 's' }}</span>
                                     </div>
                                     <p class="member-records-intro">
-                                        {{ data.member.firstname }}'s best time at each distance, against {{ comparedWith(data) }}.
+                                        {{ data.member.firstname }}'s {{ bestCompared(data.records.distances) }}, against {{ comparedWith(data) }}.
                                     </p>
                                     <!-- Surface filter, when they've raced on more than one -->
                                     @if (groups().length > 1) {
@@ -63,7 +63,7 @@
                                                             <td class="pc-side member-records-best">
                                                                 @if (d.best; as best) {
                                                                     <span class="member-records-bestlabel">Best </span>
-                                                                    <a class="time" siteLink [href]="'/results/' + best._id" [title]="bestTitle(d)">{{ timeText(best.time) }}</a>
+                                                                    <a class="time" siteLink [href]="'/results/' + best._id" [title]="bestTitle(d)">{{ performanceText(best) }}</a>
                                                                 } @else {<span class="member-records-notraced">Not raced yet</span>}
                                                             </td>
                                                             <td class="pc-detail mr-k-team" data-label="Team"><span><ng-container [ngTemplateOutlet]="compared" [ngTemplateOutletContext]="{ $implicit: d.team, d }" /></span></td>
@@ -178,7 +178,7 @@
                                                                     <span class="member-records-kindtext">{{ r.kind }}</span>
                                                                 </td>
                                                                 <td class="pc-side">
-                                                                    <a class="time" siteLink [href]="'/results/' + r.result._id">{{ timeText(r.result.time) }}</a>
+                                                                    <a class="time" siteLink [href]="'/results/' + r.result._id">{{ performanceText(r.result) }}</a>
                                                                 </td>
                                                                 <td class="pc-detail member-records-setat">
                                                                     {{ r.result.race.racename }} <span class="member-records-when">{{ r.result.race.racedate | date:'MMM y':'UTC' }}</span>
@@ -222,16 +222,16 @@
     @else {
         <span class="member-records-cmp">
             <span class="member-records-cmp-top">
-                <a class="time" siteLink [href]="'/results/' + c.record._id">{{ timeText(c.record.time) }}</a>
+                <a class="time" siteLink [href]="'/results/' + c.record._id">{{ performanceText(c.record) }}</a>
                 <a class="member-records-who" siteLink [href]="'/members/' + c.record.member.username">{{ nameOf(c.record.member) }}</a>
                 @if (c.record.team) {<span class="member-records-who" [appTooltip]="teamNames(c.record.team)"> +{{ c.record.team.length - 1 }}</span>}
             </span>
             <span class="member-records-bar"><span [style.width.%]="c.closeness"></span></span>
-            <span class="member-records-gap">+{{ gapText(c.gap) }} &middot; {{ c.percent | number:'1.1-1' }}% off</span>
+            <span class="member-records-gap">{{ behindRecord(c) }} &middot; {{ c.percent | number:'1.1-1' }}% off</span>
         </span>
     }
 </ng-template>
 <ng-template #holder let-record>
-    <a class="time" siteLink [href]="'/results/' + record._id">{{ timeText(record.time) }}</a>
+    <a class="time" siteLink [href]="'/results/' + record._id">{{ performanceText(record) }}</a>
     <a class="member-records-who" siteLink [href]="'/members/' + record.member.username">{{ nameOf(record.member) }}</a>
 </ng-template>

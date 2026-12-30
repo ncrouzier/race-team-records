@@ -49,13 +49,13 @@
                         </div>
                         <div class="col-md-2 rl-dist" style="text-align: center;">
                             @if (row.sports; as sports) {<div><span>@for (sport of sports; track $index) {<span class="hoverhand" [title]="sport.title">{{ sport.icon }}</span>}</span></div>}
-                            @else {<div>{{ row.race.racetype.isVariable ? row.race.distanceName : row.race.racetype.name }}</div>}
+                            @else {<div>{{ raceDistance(row.race) }}</div>}
                         </div>
                         <div class="col-md-1 rl-count" style="text-align: center;">
                             {{ row.race.results.length }}<span class="rl-phone-only"> {{ row.race.results.length === 1 ? 'racer' : 'racers' }}</span>
                         </div>
                         <div class="rl-time col-md-2" style="text-align: center;">
-                            <span class="resultTime">{{ row.race.results.length ? timeText(row.race.results[0].time) : '' }}</span>
+                            <span class="resultTime">{{ row.race.results.length ? resultText(row.race.results[0], row.race.racetype) : '' }}</span>
                         </div>
                         <div class="col-md-2 rl-ach" style="text-align: center;">
                             <span>@for (won of row.won; track won.tip) {@if (won.flag) {<img class="achievement-flag" [src]="won.flag" alt="Location flag" [appTooltip]="won.tip" tap="race_achievement" [delay]="100">} @else if (won.icon) {<i [class]="won.icon" [appTooltip]="won.tip" tap="race_achievement" [delay]="100"></i>} @else {<span [appTooltip]="won.tip" tap="race_achievement" [delay]="100">{{ won.emoji }}</span>}}</span>
@@ -95,7 +95,7 @@
                                             <i class="hoverhand agesort fa fa-star" title="Sort by age grading" (click)="sortResults(row.race, 'agegrade')"></i>
                                         </div>
                                         <div class="rr-time" [class]="admin() ? 'col-md-2' : 'col-md-4'" style="text-align: center;">
-                                            <span class="listheader hoverhand" title="Sort by net time" (click)="sortResults(row.race, 'time')">NET TIME</span>
+                                            <span class="listheader hoverhand" [title]="isTimed(row.race.racetype) ? 'Sort by distance' : 'Sort by net time'" (click)="sortResults(row.race, 'time')">{{ isTimed(row.race.racetype) ? 'DISTANCE' : 'NET TIME' }}</span>
                                         </div>
                                         @if (admin()) {
                                             <div class="col-md-2 rr-admin" style="text-align: center;">
@@ -129,7 +129,7 @@
                                             @else {<result-pace [result]="result" [race]="row.race" />}
                                         </div>
                                         <div class="rr-time" [class]="admin() ? 'col-md-2' : 'col-md-4'" style="text-align: center;">
-                                            <span class="resultTime">{{ timeText(result.time) }}</span>
+                                            <span class="resultTime">{{ resultText(result, row.race.racetype) }}</span>
                                             @if (result.resultlink) { <a [href]="result.resultlink" target="_blank" (click)="$event.stopPropagation()">
                                                 <i class="fa fa-link hoverhand" title="view result"></i>
                                             </a>}

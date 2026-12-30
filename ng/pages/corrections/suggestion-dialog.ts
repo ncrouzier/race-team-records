@@ -39,10 +39,12 @@ export class SuggestionDialog implements DialogContent<Outcome>, OnInit {
     ] as const;
 
     protected readonly form = new FormGroup({
-        racename: text(), racedate: text(), country: text(), state: text(), distance: text(), surface: text(), resultlink: text(), comments: text(), time: clockForm(),
+        racename: text(), racedate: text(), country: text(), state: text(), distance: text(), surface: text(), resultlink: text(), comments: text(), miles: number(0.01), time: clockForm(),
         overallrank: number(1), overalltotal: number(1), genderrank: number(1), gendertotal: number(1), agerank: number(1), agetotal: number(1),
         legs: new FormArray<ReturnType<typeof legForm>>([])
     });
+    // The distance they ran, which only the results of timed races have
+    protected readonly timed = computed(() => 'miles' in this.status().values);
     protected readonly note = new FormControl('', { nonNullable: true });
 
     private readonly typed = toSignal(this.form.valueChanges);
@@ -112,9 +114,9 @@ export class SuggestionDialog implements DialogContent<Outcome>, OnInit {
     }
 
     private suggested(): Values {
-        const { time, legs, ...values } = this.form.getRawValue(), before = this.status().values;
+        const { time, legs, miles, ...values } = this.form.getRawValue(), before = this.status().values;
         return {
-            ...values, time: timeFrom(time), surface: values.surface,
+            ...values, ...this.timed() ? { miles } : {}, time: timeFrom(time), surface: values.surface,
             legs: legs.map((leg, i) => ({ ...before.legs[i], distance: leg.distance, time: timeFrom(leg.time) }))
         };
     }

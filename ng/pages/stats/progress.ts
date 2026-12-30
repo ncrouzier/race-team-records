@@ -1,5 +1,6 @@
 import { Leg, Race, Result } from '../../shared/result';
 import { Member, nameOf } from '../../shared/members';
+import { isTimed } from '../../shared/timed';
 import { yearOf } from '../members/figures';
 
 // The team's miles of a year, laid end to end along a route across the country
@@ -104,7 +105,7 @@ function distanceText(race: Race): string {
         const runs = (first?.legs ?? []).filter(({ legType, distanceName }) => legType === 'run' && distanceName);
         return runs.length > 1 ? 'various' : runs[0]?.distanceName ?? 'run';
     }
-    if (race.racetype.isVariable) return race.distanceName || (first?.miles || 0).toFixed(1) + ' mi';
+    if (race.racetype.isVariable && !isTimed(race.racetype)) return race.distanceName || (first?.miles || 0).toFixed(1) + ' mi';
     return race.racetype.name || '';
 }
 

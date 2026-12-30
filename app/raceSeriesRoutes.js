@@ -127,7 +127,7 @@ function raceRow(race) {
         _id: race._id,
         racename: race.racename,
         racedate: race.racedate,
-        racetype: race.racetype ? { name: race.racetype.name, isVariable: race.racetype.isVariable } : null,
+        racetype: race.racetype ? { name: race.racetype.name, isVariable: race.racetype.isVariable, duration: race.racetype.duration } : null,
         location: locationLabel(race),
         clubRace: !!race.clubRace
     };
@@ -151,7 +151,8 @@ function publicRace(race) {
         distanceName: race.distanceName,
         isMultisport: race.isMultisport,
         racetype: race.racetype ? {
-            name: race.racetype.name, surface: race.racetype.surface, isVariable: race.racetype.isVariable, miles: race.racetype.miles
+            name: race.racetype.name, surface: race.racetype.surface, isVariable: race.racetype.isVariable, miles: race.racetype.miles,
+            duration: race.racetype.duration
         } : null,
         location: race.location ? { country: race.location.country, state: race.location.state } : null,
         clubRace: !!race.clubRace
@@ -169,7 +170,7 @@ async function publicSeries(id) {
         'racename racedate racetype location distanceName isMultisport clubRace').lean();
     const offDistance = new Set(series.races.filter(l => l.offDistance).map(l => String(l.race)));
     const editions = races.map(r => ({ race: publicRace(r), offDistance: offDistance.has(String(r._id)) }));
-    const results = await Result.find({ 'race._id': { $in: ids } }, 'race._id members time agegrade ranking').lean();
+    const results = await Result.find({ 'race._id': { $in: ids } }, 'race._id members time miles agegrade ranking').lean();
     return { series, ids, races, editions, results };
 }
 
@@ -263,7 +264,7 @@ module.exports = function (app) {
                 .map(l => ({ raceId: l.race, year: yearOf.get(String(l.race)), offDistance: !!l.offDistance }))
         }));
         const results = await Result.find({},
-            'race._id race.racetype.name race.racetype.surface members._id members.firstname members.lastname members.username members.sex agegrade time').lean();
+            'race._id race.racetype.name race.racetype.surface race.racetype.duration members._id members.firstname members.lastname members.username members.sex agegrade time miles').lean();
         res.json(teamSeriesStats({ seriesList, results }));
     }));
 

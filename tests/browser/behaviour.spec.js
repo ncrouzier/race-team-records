@@ -922,8 +922,8 @@ test.describe('Angular pages', () => {
         await choose(dialog(page).locator('[name=surface]'), 'open water');
         const add = dialog(page).getByRole('button', { name: 'Add Race Type' });
         await expect(add).toBeDisabled();
-        await dialog(page).getByRole('button', { name: 'false' }).last().click();
-        await expect(dialog(page).locator('input[name=meters]')).toBeHidden();
+        await dialog(page).getByRole('button', { name: 'Distance varies' }).click();
+        await expect(dialog(page).locator('input[name=meters]')).toHaveCount(0);
         await add.click();
         const row = rows(page).filter({ hasText: 'Any distance' });
         await expect(row).toContainText('varies');
@@ -984,7 +984,7 @@ test.describe('Angular pages', () => {
         await page.route('**/api/racetypes**', route => route.request().method() === 'GET' ? route.fallback() : route.fulfill({ status: 500, body: '{}' }));
         await page.getByTitle('Edit race type').first().click();
         await dialog(page).locator('input[name=racetypename]').fill('Not saved');
-        await dialog(page).getByRole('button', { name: 'Edit Race Type' }).click();
+        await dialog(page).getByRole('button', { name: 'Save changes' }).click();
         await expect(page.getByText('Error while saving race type.')).toBeVisible();
         await page.getByTitle('Remove race type').first().click();
         await answer(page, 'Yes');
@@ -1185,7 +1185,7 @@ test.describe('changes', () => {
         // Straight away, without a reload
         await row.getByTitle('Edit race type').click();
         await dialog(page).locator('input[name=racetypename]').fill('12k hilly');
-        await dialog(page).getByRole('button', { name: 'Edit Race Type' }).click();
+        await dialog(page).getByRole('button', { name: 'Save changes' }).click();
         await expect(page.locator('tr', { hasText: '12k hilly' })).toHaveCount(1);
         await page.locator('tr', { hasText: '12k hilly' }).getByTitle('Remove race type').click();
         await answer(page, 'Yes');
@@ -2794,3 +2794,195 @@ test.describe('the forms with pages of their own', () => {
     });
 });
 
+// Races that go by time, where the distance run is the result (app/timedRaces.js)
+test.describe('timed races', () => {
+    const save = async (page, button = 'Save result') => {
+        const form = dialog(page), anyway = form.getByRole('button', { name: 'Save anyway' });
+        await form.getByRole('button', { name: button }).click();
+        await expect.poll(async () => await form.count() === 0 || await anyway.isVisible()).toBe(true);
+        if (await form.count()) await anyway.click();
+        await expect(form).toHaveCount(0);
+    };
+    const infos = async (page, name) => (await (await page.request.get('/api/raceinfos')).json()).find(({ racename }) => racename === name);
+    const typesNamed = async (page, name) => (await (await page.request.get('/api/racetypes')).json()).filter(type => type.name === name);
+
+    test('a type, its results by distance, and their race edited', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        await open(page, '/racetypes');
+        await page.getByRole('button', { name: 'Add Race Type' }).click();
+        const form = dialog(page);
+        await form.locator('input[name=racetypename]').fill('3 hours');
+        await choose(form.locator('[name=surface]'), 'trail');
+        await form.getByRole('button', { name: 'Timed race' }).click();
+        // How long, or it is no timed race
+        await expect(form.getByRole('button', { name: 'Add race type' })).toBeDisabled();
+        await form.locator('input[name=hours]').fill('3');
+        await form.getByRole('button', { name: 'Add Race Type' }).click();
+        await expect(page.locator('.rt-table tbody tr', { hasText: '3 hours' })).toContainText('distance run in 3 hours');
+        expect(await typesNamed(page, '3 hours')).toMatchObject([{ isVariable: true, duration: 1080000 }]);
+
+        // The time is the race's; the distance is asked for, in miles or km
+        await open(page, '/results');
+        await page.getByTitle('Add a result', { exact: true }).click();
+        await form.locator('input[name=racename]').fill('Browser Timed Run');
+        await form.locator('input[aria-label="Race date"]').fill('2027-06-12');
+        await form.locator('input[name=racename]').click();
+        await expect(form.locator('[name=milesRun]')).toHaveCount(0);
+        await choose(form.locator('[name=racetype]'), '3 hours');
+        await expect(form.locator('[name=hours]')).toHaveValue('3');
+        await form.getByRole('button', { name: 'MD', exact: true }).click();
+        await choose(form.locator('[name=member_0]'), 'Ashdown');
+        await expect(form.getByRole('button', { name: 'Save result' })).toBeDisabled();
+        await form.locator('[name=kmRun]').fill('30');
+        await expect(form.locator('[name=milesRun]')).toHaveValue('18.641');
+        await form.locator('[name=milesRun]').fill('18.5');
+        await expect(form.locator('[name=kmRun]')).toHaveValue('29.773');
+        // Another type: no distance to give, and no time of a race it is not
+        await choose(form.locator('[name=racetype]'), '5k');
+        await expect(form.locator('[name=milesRun]')).toHaveCount(0);
+        await expect(form.locator('[name=hours]')).toHaveValue('');
+        await choose(form.locator('[name=racetype]'), '3 hours');
+        await expect(form.locator('[name=hours]')).toHaveValue('3');
+        await save(page);
+        const race = await infos(page, 'Browser Timed Run');
+        expect(race).toMatchObject({ racetype: { name: '3 hours', duration: 1080000 }, results: [{ time: 1080000, miles: 18.5 }] });
+
+        // The race: a second one, who ran farther, comes first
+        await open(page, '/races/' + race._id);
+        await page.getByLabel('Add a result to this race').click();
+        await choose(form.locator('[name=member_0]'), 'Bellweather');
+        await form.locator('[name=milesRun]').fill('21.25');
+        await save(page);
+        const rows = page.locator('.rd-clickable-row');
+        await expect(rows).toHaveCount(2);
+        await expect(rows.first()).toContainText('21.25 mi');
+        await expect(rows.last()).toContainText('18.5 mi');
+        await expect(page.locator('body')).toContainText('farthest man');
+        await expect(page.locator('body')).toContainText('19.88 mi');
+
+        // The race edited: each keeps its distance, but the one changed there
+        await page.getByLabel('Edit race details').click();
+        await form.locator('input[name=racename]').fill('Browser Timed Run 3H');
+        await form.getByText('Results', { exact: false }).first().click();
+        const lines = form.locator('.results-table tbody tr');
+        await expect(lines).toHaveCount(2);
+        await expect(lines.first().locator('[name=milesRun]')).toHaveValue('21.25');
+        await lines.last().locator('[name=milesRun]').fill('19');
+        await form.getByRole('button', { name: /Save/ }).click();
+        await expect(form).toHaveCount(0);
+        expect((await infos(page, 'Browser Timed Run 3H')).results.map(({ miles }) => miles)).toEqual([21.25, 19]);
+
+        // The result, its list, and the runner's own
+        await rows.last().click();
+        await expect(page.locator('.rd-figure').first()).toContainText(/19 mi\s*Distance/);
+        // (the tests' clock starts again with each page, so the list may show its last copy once)
+        await expect(async () => {
+            await open(page, '/results');
+            await expect(page.locator('.resultlistrow', { hasText: 'Browser Timed Run 3H' }).first()).toContainText('3 hours', { timeout: 3000 });
+        }).toPass();
+        await expect(page.locator('.resultlistrow', { hasText: 'Browser Timed Run 3H' }).first()).toContainText('21.25 mi');
+
+        for (const { _id } of (await infos(page, 'Browser Timed Run 3H')).results) expect((await page.request.delete('/api/results/' + _id)).ok()).toBe(true);
+        for (const { _id } of await typesNamed(page, '3 hours')) expect((await page.request.delete('/api/racetypes/' + _id)).ok()).toBe(true);
+    });
+
+    test('bests and team records by distance, on every page that has them', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        const get = async url => (await page.request.get(url)).json(), called = ({ racename }) => racename === 'Browser Day Run';
+        const [type] = [await (await page.request.post('/api/racetypes', { data: { name: '24 hours', surface: 'trail', isVariable: true, hasAgeGradedInfo: false, duration: 8640000 } })).json()];
+        const members = await get('/api/members'), [woman, other] = members.filter(({ sex, memberStatus }) => sex === 'Female' && memberStatus === 'current');
+        for (const [day, member, miles] of [['2027-06-10', woman, 80], ['2027-06-12', woman, 88.5], ['2027-06-12', other, 71]]) {
+            const race = { racename: 'Browser Day Run', racedate: day + 'T00:00:00.000Z', racetype: type, location: { country: 'USA', state: 'MD' } };
+            expect((await page.request.post('/api/results', { data: { race, members: [member], miles, ranking: {}, isRecordEligible: true, customOptions: [] } })).ok()).toBe(true);
+        }
+        const results = (await get('/api/raceinfos')).filter(called).flatMap(({ results }) => results), best = results.find(({ miles }) => miles === 88.5);
+        expect(best.achievements.map(({ name }) => name)).toEqual(expect.arrayContaining(['pb', 'teamRecord']));
+
+        await open(page, '/records');
+        await choose(page.locator('.records-racetype-select'), '24 hours');
+        const rows = page.locator('.resultlistrow');
+        await expect(rows).toHaveCount(3);
+        await expect(rows.nth(0)).toContainText('88.5 mi');
+        await expect(rows.nth(1)).toContainText(/80 mi\s*−8.5 mi/);
+        await expect(rows.nth(2)).toContainText(/71 mi\s*−9 mi/);
+
+        await open(page, '/results/' + best._id);
+        await expect(page.locator('body')).toContainText('How this distance stands');
+        await expect(page.locator('.rd-standings li').first()).toContainText('farthest 24 hours of their 2 with the team');
+        await expect(page.locator('.rd-prevbest')).toContainText('8.5 mi farther than their previous best of 80 mi');
+        await open(page, '/members/' + other.username + '/records');
+        await expect(page.locator('.member-records-table tr', { hasText: '24 hours' })).toContainText(/71 mi[\s\S]*88.5 mi[\s\S]*−17.5 mi · 19.8% off/);
+        await open(page, '/members/' + woman.username + '/stats');
+        await page.locator('a.nav-link', { hasText: /^trail$/ }).click();
+        await expect(page.locator('.pb-item:visible', { hasText: '24 hours' })).toContainText('88.5 mi');
+        await expect(async () => {
+            await open(page, '/');
+            await expect(page.locator('.feed-item', { hasText: 'Browser Day Run' }).first()).toContainText('88.5 mi', { timeout: 3000 });
+        }).toPass();
+        await open(page, '/stats/year-in-review/2027');
+        await expect(page.locator('.yir-rows li', { hasText: 'Browser Day Run' }).first()).toContainText(/8(0|8.5) mi/);
+
+        // How long it lasts taken away: an odd distance has no bests and no records
+        expect((await page.request.put('/api/racetypes/' + type._id, { data: { ...type, duration: null } })).ok()).toBe(true);
+        const after = await get('/api/results/' + best._id);
+        expect(after.achievements.filter(({ name }) => ['pb', 'teamRecord'].includes(name))).toEqual([]);
+        expect((await get('/api/members/' + woman._id)).personalBests.filter(({ name }) => name === '24 hours')).toEqual([]);
+
+        for (const { _id } of results) expect((await page.request.delete('/api/results/' + _id)).ok()).toBe(true);
+        expect((await page.request.delete('/api/racetypes/' + type._id)).ok()).toBe(true);
+    });
+
+    test('an odd distance that becomes a timed race: its results start from the race\'s', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        const type = (await typesNamed(page, 'Odd trail distance'))[0], member = (await (await page.request.get('/api/members')).json())[0];
+        const sent = {
+            race: { racename: 'Browser Farm Run', racedate: '2027-06-05T00:00:00.000Z', racetype: { ...type, meters: 24140.16, miles: 15 }, distanceName: '15 miles', location: { country: 'USA', state: 'MD' } },
+            members: [member], time: 1080000, ranking: {}, isRecordEligible: true, customOptions: []
+        };
+        expect((await page.request.post('/api/results', { data: sent })).ok()).toBe(true);
+        expect((await page.request.post('/api/racetypes', { data: { name: '3 hours', surface: 'trail', isVariable: true, hasAgeGradedInfo: false, duration: 1080000 } })).ok()).toBe(true);
+        const race = await infos(page, 'Browser Farm Run'), form = dialog(page);
+
+        await open(page, '/races/' + race._id);
+        await expect(page.locator('body')).toContainText('15 miles');
+        await page.getByLabel('Edit race details').click();
+        await choose(form.locator('[name=racetype]'), '3 hours');
+        await form.getByRole('button', { name: /Save/ }).click();
+        await expect(form).toHaveCount(0);
+        await open(page, '/races/' + race._id);
+        await expect(page.locator('.rd-clickable-row')).toContainText('15 mi');
+        await expect(page.locator('body')).not.toContainText('15 miles');
+        const after = await infos(page, 'Browser Farm Run');
+        expect(after).toMatchObject({ racetype: { name: '3 hours' }, results: [{ miles: 15, time: 1080000 }] });
+
+        expect((await page.request.delete('/api/results/' + after.results[0]._id)).ok()).toBe(true);
+        for (const { _id } of await typesNamed(page, '3 hours')) expect((await page.request.delete('/api/racetypes/' + _id)).ok()).toBe(true);
+    });
+
+    test('a series of odd distances goes by time once its races do', async ({ page, loginAs }) => {
+        await loginAs('admin');
+        const get = async url => (await page.request.get(url)).json(), called = ({ racename }) => racename === 'Browser Farm Series';
+        const type = (await typesNamed(page, 'Odd trail distance'))[0], member = (await get('/api/members'))[0];
+        for (const [year, miles] of [[2026, 14], [2027, 16]]) {
+            const race = { racename: 'Browser Farm Series', racedate: year + '-05-01T00:00:00.000Z', racetype: { ...type, meters: miles * 1609.344, miles }, distanceName: miles + ' miles', location: { country: 'USA', state: 'MD' } };
+            expect((await page.request.post('/api/results', { data: { race, members: [member], time: 1080000, ranking: {}, isRecordEligible: true, customOptions: [] } })).ok()).toBe(true);
+        }
+        const suggested = async () => { const answer = await get('/api/race-series'); return (answer.series || answer).find(({ name }) => name === 'Browser Farm Series'); };
+        await expect.poll(async () => !!await suggested()).toBe(true);
+        const { _id } = await suggested();
+        expect((await page.request.post('/api/race-series/' + _id + '/confirm', { data: { all: true } })).ok()).toBe(true);
+
+        expect((await page.request.post('/api/racetypes', { data: { name: '3 hours', surface: 'trail', isVariable: true, hasAgeGradedInfo: false, duration: 1080000 } })).ok()).toBe(true);
+        const [timed] = await typesNamed(page, '3 hours'), races = (await get('/api/raceinfos')).filter(called);
+        const now = async () => { const { racetype, stats } = await get('/api/series/' + _id); return [racetype.name, stats.editions.map(e => !!e.offDistance), stats.bests.men.concat(stats.bests.women).map(({ miles }) => miles)]; };
+        const change = async ({ _id: id }) => expect((await page.request.put('/api/races/' + id, { data: { ...await get('/api/races/' + id), racetype: timed, distanceName: '' } })).ok()).toBe(true);
+        // One is not enough: the other is still another distance
+        await change(races.find(({ racedate }) => racedate.startsWith('2026')));
+        await expect.poll(now).toEqual(['3 hours', [true, false], [14]]);
+        await change(races.find(({ racedate }) => racedate.startsWith('2027')));
+        await expect.poll(now).toEqual(['3 hours', [false, false], [16]]);
+
+        for (const { results } of (await get('/api/raceinfos')).filter(called)) expect((await page.request.delete('/api/results/' + results[0]._id)).ok()).toBe(true);
+        expect((await page.request.delete('/api/racetypes/' + timed._id)).ok()).toBe(true);
+    });
+});

@@ -5,6 +5,7 @@ const service = require('./service');
 const siteEmail = require('./email');
 const { socialFor } = require('./socialPreviews');
 const { centisToString } = require('./text');
+const { milesRun, milesText } = require('./timedRaces');
 const { CompRaceForm, CompRaceFormResponse } = require('./models/compraceform');
 const RaceType = require('./models/racetype');
 const Member = require('./models/member');
@@ -51,7 +52,7 @@ module.exports = function (app) {
 
             const results = await Result.find({ 'members._id': member._id, isRecordEligible: true, 'race.racedate': { $gte: lookbackStart } })
                 .sort({ 'race.racedate': -1 })
-                .select('time agegrade race.racename race.racedate race.racetype')
+                .select('time miles agegrade race.racename race.racedate race.racetype')
                 .lean();
 
             const recentCount = results.length;
@@ -306,7 +307,8 @@ module.exports = function (app) {
             : '') : '(no race set)';
 
         const recentLine = response.recentResult
-            ? (response.recentResult.race ? response.recentResult.race.racename + ' — ' : '') + centisToString(response.recentResult.time)
+            ? (response.recentResult.race ? response.recentResult.race.racename + ' — ' : '')
+            + (response.recentResult.miles ? milesText(response.recentResult.miles) : centisToString(response.recentResult.time))
             + (response.recentResult.agegrade != null ? ' (AG: ' + Number(response.recentResult.agegrade).toFixed(1) + '%)' : '')
             : 'No recent result provided';
 
@@ -348,6 +350,7 @@ module.exports = function (app) {
                 recentResultSnapshot = {
                     _id: result._id,
                     time: result.time,
+                    miles: milesRun(result, result.race && result.race.racetype) || undefined,
                     agegrade: result.agegrade,
                     isManual: false,
                     race: {

@@ -2,6 +2,7 @@
 // functions from documents to the writes to make (app/service.js runs the
 // queries and the writes). Kept apart so they can be tested without a
 // database (tests/achievementUpdates.test.js).
+const { isTimed, milesRun, bestFirst, hasMark } = require('./timedRaces');
 
 function getSurfaceText(surface) {
     const surfaceMap = new Map([
@@ -18,7 +19,7 @@ function getSurfaceText(surface) {
 
 function teamRecordsEqual(existing, expected) {
     if (existing.length !== expected.length) return false;
-    const key = a => `${a.value && a.value.category}|${a.value && a.value.sex}|${a.value && a.value.time}|${a.text}`;
+    const key = a => `${a.value && a.value.category}|${a.value && a.value.sex}|${a.value && a.value.time}|${a.value && a.value.miles}|${a.text}`;
     const existingKeys = existing.map(key).sort();
     const expectedKeys = expected.map(key).sort();
     for (let i = 0; i < existingKeys.length; i++) {
@@ -39,6 +40,8 @@ function teamRecordsEqual(existing, expected) {
  * record when its minimum time is strictly faster than the previous best,
  * and every result in that group at that min time gets the achievement.
  * Ties against a previously-set record on a later date are not tagged.
+ * At a timed race, the best is the farthest instead of the fastest
+ * (app/timedRaces.js), and only a runner alone can hold a record.
  *
  * results: every eligible result of the race types concerned, sorted by
  * race date then order (buckets never span race types, so a subset of race
@@ -76,7 +79,9 @@ function teamRecordOps(results, excludedRaceTypeIds) {
         if (!result.category) continue;
         const sex = result.members[0].sex;
         if (!sex) continue;
-        if (typeof result.time !== 'number' || result.time <= 0) continue;
+        const type = result.race.racetype;
+        if (typeof result.time !== 'number' || !hasMark(result, type)) continue;
+        if (isTimed(type) && result.members.length > 1) continue;
         if (!result.race.racedate) continue;
 
         const dateKey = new Date(result.race.racedate).toISOString().slice(0, 10);
@@ -86,8 +91,8 @@ function teamRecordOps(results, excludedRaceTypeIds) {
         }
     }
 
-    // Walk each bucket chronologically; tag all results at the new min
-    // when a date-group strictly improves on the previous best. Keyed
+    // Walk each bucket chronologically; tag all results at the date's best
+    // when it strictly improves on the previous best. Keyed
     // by (resultId, recordCategory) so a single result can hold both an
     // Open and a Master teamRecord achievement.
     // expectedByResultId: Map<resultId, Map<recordCategory, achievement>>
@@ -99,14 +104,13 @@ function teamRecordOps(results, excludedRaceTypeIds) {
         const dateKeys = bucketDateOrder.get(bucketKey);
         for (const dateKey of dateKeys) {
             const dateGroup = dateMap.get(dateKey);
-            let minTime = Infinity;
-            for (const r of dateGroup) {
-                if (r.time < minTime) minTime = r.time;
-            }
-            if (previousBest === undefined || minTime < previousBest) {
-                previousBest = minTime;
+            const order = bestFirst(dateGroup[0].race.racetype);
+            const best = dateGroup.reduce((top, r) => order(r, top) < 0 ? r : top);
+            if (previousBest === undefined || order(best, previousBest) < 0) {
+                previousBest = best;
                 for (const r of dateGroup) {
-                    if (r.time !== minTime) continue;
+                    if (order(r, best) !== 0) continue;
+                    const miles = milesRun(r, r.race.racetype);
                     const idStr = r._id.toString();
                     const sex = r.members[0].sex;
                     const achievement = {
@@ -114,6 +118,7 @@ function teamRecordOps(results, excludedRaceTypeIds) {
                         text: `New team record: ${r.race.racetype.name} (${getSurfaceText(r.race.racetype.surface)}) : ${recordCategory} ${sex}!`,
                         value: {
                             time: r.time,
+                            ...(miles ? { miles } : {}),
                             racetypeId: r.race.racetype._id,
                             racetypeName: r.race.racetype.name,
                             surface: r.race.racetype.surface,
@@ -154,6 +159,7 @@ function teamRecordOps(results, excludedRaceTypeIds) {
                 text: `New team record: ${openAch.value.racetypeName} (${getSurfaceText(openAch.value.surface)}) : Open and Master ${sex}!`,
                 value: {
                     time: openAch.value.time,
+                    ...(openAch.value.miles ? { miles: openAch.value.miles } : {}),
                     racetypeId: openAch.value.racetypeId,
                     racetypeName: openAch.value.racetypeName,
                     surface: openAch.value.surface,

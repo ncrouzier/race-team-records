@@ -16,7 +16,8 @@ export function reviewYear(now: Date): number | null {
 
 // ---- Achievements ----
 
-interface Value { time?: number; raceCount?: number; agegrade?: number; category?: string; categories?: string[]; sex?: string }
+// miles: the distance run, at a timed race only
+interface Value { time?: number; miles?: number; raceCount?: number; agegrade?: number; category?: string; categories?: string[]; sex?: string }
 export interface Feat { kind: 'pb' | 'racecount' | 'agegrade' | 'teamrecord'; value: Value; category: string }
 export interface Achieved { race: RaceWithResults; result: Entry; member: Member; feats: Feat[]; badge: { icon: string; name: string; label: string } }
 

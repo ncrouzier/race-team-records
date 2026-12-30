@@ -65,7 +65,9 @@ describe('PUT /api/racetypes/:id', () => {
     test('its races and series follow, and browsers read the races again', async () => {
         stub(0);
         await site.send('PUT', '/api/racetypes/' + typeId, fields);
-        const call = [{ 'racetype._id': typeId }, { $set: Object.fromEntries(Object.entries(fields).map(([key, value]) => ['racetype.' + key, value])) }];
+        const call = [{ 'racetype._id': typeId }, {
+            $set: Object.fromEntries(Object.entries(fields).map(([key, value]) => ['racetype.' + key, value])), $unset: { 'racetype.duration': 1 }
+        }];
         expect(copied()).toEqual([[call], [call]]);
         expect(SystemInfo.updateOne).toHaveBeenCalledWith({ name: 'mcrrc' }, { $set: { raceUpdate: expect.any(Date) } });
     });

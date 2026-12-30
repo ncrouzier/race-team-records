@@ -1,16 +1,18 @@
 import { gapText } from '../../shared/format';
+import { milesText } from '../../shared/timed';
 // A member's records, as GET /api/members/:member/records gives them
 // (app/memberRecords.js), arranged for their page
 
 export interface Runner { firstname: string; lastname: string; username: string }
 interface RaceRef { racename: string; racedate: string }
-interface ResultRef { _id: string; time: number; race: RaceRef; team?: Runner[] | null }
-export interface RecordRef { _id: string; time: number; member: Runner; team?: Runner[] | null }
+// miles: the distance run, at a timed race only
+interface ResultRef { _id: string; time: number; miles?: number; race: RaceRef; team?: Runner[] | null }
+export interface RecordRef { _id: string; time: number; miles?: number; member: Runner; team?: Runner[] | null }
 
 export interface Comparison { held?: boolean; notYet?: boolean; record: RecordRef; gap: number; percent: number; closeness: number }
 
 export interface Distance {
-    racetype: { _id: string; name: string; surface: string };
+    racetype: { _id: string; name: string; surface: string; duration?: number };
     relay?: boolean;
     mixed?: boolean;
     notRaced?: boolean;
@@ -44,6 +46,7 @@ export interface MemberRecords {
 // Relays last, a group of their own
 const SURFACES = ['road', 'track', 'trail', 'ultra'];
 const GROUPS = [...SURFACES, 'relay'];
+const NO_LENGTH = 1e9;
 const listed = (texts: readonly string[]) => texts.length > 1 ? texts.slice(0, -1).join(', ') + ' and ' + texts[texts.length - 1] : texts[0];
 
 // ---- Their best against the records ----
@@ -54,6 +57,10 @@ export function groupsOf(distances: readonly Distance[]): DistanceGroup[] {
     return GROUPS.map(surface => ({ surface, distances: distances.filter(one => (one.relay ? 'relay' : one.racetype.surface) === surface) }))
         .filter(group => group.distances.length);
 }
+
+// What is compared: "best time at each distance", or with timed races "best result at each distance and duration"
+export const bestCompared = (distances: readonly Distance[]): string =>
+    distances.some(({ racetype }) => racetype.duration) ? 'best result at each distance and duration' : 'best time at each distance';
 
 // "the team record for women, the masters record and the record for age 52 (their best at that age)"
 export function comparedWith({ member, records }: MemberRecords): string {
@@ -70,7 +77,8 @@ export function allHeld({ team, masters, age }: Distance, records: MemberRecords
     return compared.every(([, one]) => one?.held) ? listed(compared.map(([name]) => name)) : null;
 }
 
-export { gapText };
+// "+0:12", or "−2.5 mi" at a timed race
+export const behindRecord = ({ record, gap }: Comparison): string => record.miles ? '−' + milesText(gap) : '+' + gapText(gap);
 
 // A relay team: "Ann A, Bea B"
 export const teamNames = (team: readonly Runner[] | null | undefined): string => (team ?? []).map(({ firstname, lastname }) => firstname + ' ' + lastname).join(', ');
@@ -94,9 +102,9 @@ export function formerOf(teamRecords: readonly TeamRecord[]): Former {
         since: years.length ? Math.min(...years) : null,
         groups: GROUPS.map(surface => ({
             surface,
-            // By distance, each one's newest first
+            // By distance (timed races last), each one's newest first
             records: former.filter(record => (record.relay ? 'relay' : record.surface || 'road') === surface)
-                .sort((a, b) => Math.round(a.meters ?? 0) - Math.round(b.meters ?? 0) || String(a.racetypeName).localeCompare(String(b.racetypeName)) ||
+                .sort((a, b) => Math.round(a.meters ?? NO_LENGTH) - Math.round(b.meters ?? NO_LENGTH) || String(a.racetypeName).localeCompare(String(b.racetypeName)) ||
                     new Date(b.result.race.racedate).getTime() - new Date(a.result.race.racedate).getTime())
                 .map((record, i, all) => ({
                     ...record,

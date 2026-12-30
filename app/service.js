@@ -9,6 +9,7 @@ const VolunteerJob = require('./models/volunteerjob');
 const ActivityLog = require('./models/activitylog');
 const { teamRecordOps, locationOps, getSurfaceText } = require('./achievementUpdates');
 const teamRequirements = require('../config/teamRequirements');
+const { isTimed, milesRun, bestFirst, hasMark } = require('./timedRaces');
 
 // Called when the data changes (onDataChange)
 const dataChangeListeners = [];
@@ -631,10 +632,23 @@ module.exports = {
             }
 
             // OPTIMIZATION: Pre-calculate valid PB conditions
+            // (a timed race's best is the farthest: app/timedRaces.js)
+            const type = result.race.racetype;
+            const miles = milesRun(result, type);
             const isValidPB = result.isRecordEligible &&
                 result.members.length === 1 &&
-                pbDistancesSet.has(result.race.racetype.name) &&
-                pbSurfacesSet.has(result.race.racetype.surface);
+                (isTimed(type) ? hasMark(result, type) : pbDistancesSet.has(type.name)) &&
+                pbSurfacesSet.has(type.surface);
+            const pbValue = () => ({ time: result.time, ...(miles ? { miles } : {}), memberId: new mongoose.Types.ObjectId(member._id) });
+            const newBest = () => ({
+                result: result,
+                name: type.name,
+                surface: type.surface,
+                distance: type.meters,
+                time: result.time,
+                ...(miles ? { miles } : {}),
+                source: "computed"
+            });
 
             // Handle personal bests
             if (isValidPB) {
@@ -642,45 +656,30 @@ module.exports = {
                 const existingPB = pbMap.get(pbKey);
 
                 if (existingPB) {
+                    const order = bestFirst(type)(result, existingPB);
                     // If strictly better, update the member's PB reference
-                    if (result.time < existingPB.time) {
-                        const newPB = {
-                            result: result,
-                            name: result.race.racetype.name,
-                            surface: result.race.racetype.surface,
-                            distance: result.race.racetype.meters,
-                            time: result.time,
-                            source: "computed"
-                        };
-                        pbMap.set(pbKey, newPB);
+                    if (order < 0) {
+                        pbMap.set(pbKey, newBest());
                         resultAchievements.push({
                             name: "pb",
                             text: member.firstname + "'s new " + result.race.racetype.name + " (" + getSurfaceText(result.race.racetype.surface) + ") personal best with the team!",
-                            value: { time: result.time, memberId: new mongoose.Types.ObjectId(member._id) }
+                            value: pbValue()
                         });
-                    } else if (result.time === existingPB.time) {
+                    } else if (order === 0) {
                         // Tie: keep previous PB achievement and also add PB achievement to this result
                         resultAchievements.push({
                             name: "pb",
                             text: member.firstname + "'s new " + result.race.racetype.name + " (" + getSurfaceText(result.race.racetype.surface) + ") personal best with the team!",
-                            value: { time: result.time, memberId: new mongoose.Types.ObjectId(member._id) }
+                            value: pbValue()
                         });
                     }
                 } else {
                     // Create new PB
-                    const newPB = {
-                        result: result,
-                        name: result.race.racetype.name,
-                        surface: result.race.racetype.surface,
-                        distance: result.race.racetype.meters,
-                        time: result.time,
-                        source: "computed"
-                    };
-                    pbMap.set(pbKey, newPB);
+                    pbMap.set(pbKey, newBest());
                     resultAchievements.push({
                         name: "pb",
                         text: member.firstname + "'s new " + result.race.racetype.name + " (" + getSurfaceText(result.race.racetype.surface) + ") personal best with the team!",
-                        value: { time: result.time, memberId: new mongoose.Types.ObjectId(member._id) }
+                        value: pbValue()
                     });
                 }
             }
@@ -1273,7 +1272,8 @@ module.exports = {
      * record when its minimum time is strictly faster than the previous best,
      * and every result in that group at that min time gets the achievement.
      * Ties against a previously-set record on a later date are not tagged.
-     * Excluded: variable-distance racetypes, Swim/Cycling/Multisport racetypes,
+     * At a timed race the best is the farthest (app/timedRaces.js).
+     * Excluded: other variable-distance racetypes, Swim/Cycling/Multisport racetypes,
      * multisport races, non-record-eligible results, and multi-member results.
      */
     // racetypeIds: only the race types a change touched (a result's, and
@@ -1285,7 +1285,8 @@ module.exports = {
             // Identify excluded racetypes (variable-distance + non-running)
             const excludedRaceTypes = await RaceType.find({
                 $or: [
-                    { isVariable: true },
+                    // (but the timed ones)
+                    { isVariable: true, duration: { $not: { $gt: 0 } } },
                     { name: 'Swim' },
                     { name: 'Cycling' },
                     { name: 'Multisport' }
@@ -1306,7 +1307,7 @@ module.exports = {
                 filter['race.racetype._id'] = { $in: ids };
             }
             const results = await Result.find(filter)
-                .select('time category members.sex race.racedate race.order race.racetype achievements')
+                .select('time miles category members.sex race.racedate race.order race.racetype achievements')
                 .sort('race.racedate race.order')
                 .lean();
 

@@ -2,6 +2,7 @@
 // race-creation hook (raceSeriesSync.js) builds on these.
 //
 // Deliberately no date-of-year check: races move (Boston was once in October).
+const { isTimed } = require('./timedRaces');
 
 // "Cherry Blossom 10 (9.39) Miler 2015" and "Cherry Blossom 10 Miler" both become
 // "cherry blossom 10 mile". Distance words are kept: they are what tells
@@ -49,8 +50,9 @@ function locationLabel(key) {
     return state || country;
 }
 
+// ("3 hours" is the same race every year, like a set distance)
 function isVariableDistance(race) {
-    return !!(race.racetype && race.racetype.isVariable);
+    return !!(race.racetype && race.racetype.isVariable) && !isTimed(race.racetype);
 }
 
 function seriesNameFor(races) {

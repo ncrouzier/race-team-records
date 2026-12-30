@@ -7,6 +7,9 @@ const raceSchema = require('./race').schema
 // define the schema for our user model
 const resultSchema = mongoose.Schema({
     time: Number,
+    // The distance run, at a timed race only (app/timedRaces.js)
+    miles: Number,
+    meters: Number,
     ranking: {
         agerank: Number,
         agetotal: Number,

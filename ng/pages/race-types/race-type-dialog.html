@@ -1,62 +1,91 @@
-<div class="modal-header">
-    <h3 class="modal-title">{{ raceType() ? 'Edit Race Type' : 'Add Race Type' }}</h3>
-</div>
-<div class="modal-body">
-    <form [formGroup]="form">
+<div class="site-modal race-type-modal">
+    <div class="modal-header site-modal-header">
+        <div>
+            <h3 class="modal-title">{{ raceType() ? 'Edit race type' : 'Add race type' }}</h3>
+            <p class="site-modal-subtitle">{{ raceType() ? raceType()!.name + ' (' + raceType()!.surface + ')' : 'A distance or a duration, on one surface' }}</p>
+        </div>
+    </div>
+    <div class="modal-body" style="overflow: visible;">
+        <form [formGroup]="form">
+            <div class="row">
+                <div class="col-md-7">
+                    <div class="form-group" [class.has-error]="wrong(form.controls.name)">
+                        <label for="raceTypeName">Name</label>
+                        <input type="text" id="raceTypeName" name="racetypename" class="form-control" formControlName="name" placeholder="5k, 24 hours..." autocomplete="off" required>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="form-group" [class.has-error]="wrong(form.controls.surface)">
+                        <strong class="rtd-label">Surface</strong>
+                        <app-search-select name="surface" formControlName="surface" [options]="surfaces" keepAll
+                            placeholder="Select a surface" label="Surface" style="width: 100%;" />
+                    </div>
+                </div>
+            </div>
 
-        <div class="row">
-            <div class="col-lg-5">
-                <div class="form-group" [class.has-error]="wrong(form.controls.name)">
-                    <label class="text-start" for="raceTypeName">Race type name:</label>
-                    <input type="text" id="raceTypeName" name="racetypename" class="form-control input-md text-start" formControlName="name" required>
-                </div>
+            <strong class="rtd-label" id="raceTypeKind">Kind of race</strong>
+            <div class="rtd-kinds" role="group" aria-labelledby="raceTypeKind">
+                @for (one of kinds; track one.kind) {
+                    <button type="button" class="mcrrc-btn" [class.is-on]="kind() === one.kind" [attr.aria-pressed]="kind() === one.kind" (click)="choose(one.kind)">
+                        <i class="fa {{ one.icon }}"></i> {{ one.text }}
+                    </button>
+                }
             </div>
-            <div class="col-lg-5">
-                <div class="form-group" [class.has-error]="wrong(form.controls.surface)">
-                    <label class="text-start">Surface:</label>
-                    <br>
-                    <app-search-select name="surface" formControlName="surface" [options]="surfaces" keepAll
-                        placeholder="Select a surface" label="Surface" style="min-width: 300px;" />
-                </div>
+
+            <div class="rtd-details">
+                @switch (kind()) {
+                    @case ('fixed') {
+                        <p>Every race has the same length, and the fastest is the best.</p>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-group" [class.has-error]="wrong(form.controls.meters)">
+                                    <label for="raceTypeMeters">Meters</label>
+                                    <input type="text" inputmode="decimal" id="raceTypeMeters" name="meters" class="form-control" formControlName="meters" autocomplete="off" (input)="metersChanged()">
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-group" [class.has-error]="wrong(form.controls.miles)">
+                                    <label for="raceTypeMiles">Miles</label>
+                                    <input type="text" inputmode="decimal" id="raceTypeMiles" name="miles" class="form-control" formControlName="miles" autocomplete="off" (input)="milesChanged()">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="checkbox">
+                            <label><input type="checkbox" #convert [checked]="autoConvert" (change)="autoConvert = convert.checked"> Fill in one from the other</label>
+                        </div>
+                        <div class="checkbox">
+                            <label><input type="checkbox" name="agegraded" formControlName="hasAgeGradedInfo"> Age graded: the age grading standards have this distance</label>
+                        </div>
+                    }
+                    @case ('timed') {
+                        <p>Everyone runs for the same time: a result is the distance run, and the farthest is the best.</p>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label for="raceTypeHours">Hours</label>
+                                    <input type="text" id="raceTypeHours" name="hours" inputmode="numeric" appDigits class="form-control" formControlName="hours" placeholder="0" autocomplete="off">
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label for="raceTypeMinutes">Minutes</label>
+                                    <input type="text" id="raceTypeMinutes" name="minutes" inputmode="numeric" appDigits [max]="59" class="form-control" formControlName="minutes" placeholder="0" autocomplete="off">
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    @case ('varies') {
+                        <p>Each race has a length of its own, given with the race. These have no records and no personal bests.</p>
+                    }
+                }
             </div>
-            <div class="col-lg-2">
-                <label class="text-start">Age Graded?</label><br>
-                <button type="button" class="btn btn-primary" [class.active]="form.controls.hasAgeGradedInfo.value"
-                    [attr.aria-pressed]="form.controls.hasAgeGradedInfo.value" (click)="toggle(form.controls.hasAgeGradedInfo)">
-                    {{ form.controls.hasAgeGradedInfo.value }}
-                </button>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-lg-12">
-                <label class="text-start">Variable Distance?</label><br>
-                <button type="button" class="btn btn-primary" [class.active]="form.controls.isVariable.value"
-                    [attr.aria-pressed]="form.controls.isVariable.value" (click)="toggle(form.controls.isVariable)">
-                    {{ form.controls.isVariable.value }}
-                </button>
-            </div>
-        </div>
-        <div class="row" [hidden]="form.controls.isVariable.value">
-            <div class="col-lg-5">
-                <div class="form-group" [class.has-error]="wrong(form.controls.meters)">
-                    <label class="text-start" for="raceTypeMeters">Distance in meters:</label>
-                    <input type="text" id="raceTypeMeters" name="meters" class="form-control input-md text-start" formControlName="meters" (input)="metersChanged()">
-                </div>
-            </div>
-            <div class="col-lg-1 text-center">
-                <label for="raceTypeConvert"><small>Auto convert</small></label>
-                <input type="checkbox" id="raceTypeConvert" #convert [checked]="autoConvert" (change)="autoConvert = convert.checked">
-            </div>
-            <div class="col-lg-5">
-                <div class="form-group" [class.has-error]="wrong(form.controls.miles)">
-                    <label class="text-start" for="raceTypeMiles">Distance in miles:</label>
-                    <input type="text" id="raceTypeMiles" name="miles" class="form-control input-md text-start" formControlName="miles" (input)="milesChanged()">
-                </div>
-            </div>
-        </div>
-    </form>
-</div>
-<div class="modal-footer">
-    <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">{{ raceType() ? 'Edit Race Type' : 'Add Race Type' }}</button>
-    <button type="button" class="btn btn-danger" (click)="close()">Cancel</button>
+        </form>
+    </div>
+    <div class="modal-footer site-modal-footer">
+        <button type="button" class="mcrrc-btn" (click)="close()">Cancel</button>
+        <span class="site-modal-footer-spacer"></span>
+        <button type="button" class="member-primary-btn" [disabled]="form.invalid" (click)="save()">
+            <i class="fa {{ raceType() ? 'fa-check' : 'fa-plus' }}"></i> {{ raceType() ? 'Save changes' : 'Add race type' }}
+        </button>
+    </div>
 </div>

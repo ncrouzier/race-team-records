@@ -1,5 +1,6 @@
 import { Ranking, paceText, placesHtml, timeText } from '../../shared/format';
 import { nameOf } from '../../shared/members';
+import { isTimed, lengthRun, orderTime, raceDistance, resultText } from '../../shared/timed';
 import { Options, PanelFilters, Params, PickedMember, Read, Tag, ageGradeText, ageOfResult, ageText, atDistance, dayText, inPlaces, isLimited, isMissing, listOf, noFilters, panelParams, readPanel, typeKey, wholeOf, within, without } from './filters';
 import { RaceWithResults } from './race';
 
@@ -13,7 +14,8 @@ export interface RowRace {
 }
 export interface Row {
     _id: string; race: RowRace; runners: PickedMember[]; names: string; sexes: (string | undefined)[];
-    age: number | null; time: number; timeText: string; pace: number | null; paceText: string; agegrade: number | null;
+    // miles: the race's, or their own at a timed race. order: what sorts it by time.
+    age: number | null; time: number; timeText: string; miles: number; order: number; pace: number | null; paceText: string; agegrade: number | null;
     ranking: Ranking; place: number | null; placeOf: number | null; places: string;
     category: string; eligible: boolean; best: boolean; record: boolean; bestAgeGrade: boolean;
     // All one can search for, in small letters
@@ -24,7 +26,7 @@ function rowRace({ _id, racename, racedate, racetype, location, isMultisport, di
     const date = racedate.slice(0, 10);
     return {
         _id, name: racename || '', date, year: date.slice(0, 4), month: String(Number(date.slice(5, 7))), day: String(Number(date.slice(8))),
-        type: typeKey(racetype), surface: racetype.surface || '', distance: isMultisport ? 'Multisport' : distanceName || racetype.name || '',
+        type: typeKey(racetype), surface: racetype.surface || '', distance: isMultisport ? 'Multisport' : isTimed(racetype) ? raceDistance({ racetype }) : distanceName || racetype.name || '',
         place: location.state || location.country || '', miles: racetype.miles, variable: !!racetype.isVariable, location, club: !!clubRace
     };
 }
@@ -33,7 +35,7 @@ function rowsOfRace(race: RaceWithResults): Row[] {
     const about = rowRace(race);
     return race.results.filter(({ members }) => members?.length).map(result => {
         const { members, time, achievements } = result, ranking = result.ranking ?? {};
-        const names = members.map(nameOf).join(', '), miles = result.miles || race.racetype.miles;
+        const names = members.map(nameOf).join(', '), timed = isTimed(race.racetype), miles = timed ? lengthRun(result, race.racetype) : result.miles || race.racetype.miles;
         const paced = !race.isMultisport && time && miles;
         // A woman's place among women, when it is known
         const among = members.length === 1 && /^f/i.test(members[0].sex ?? '') && ranking.genderrank;
@@ -41,7 +43,8 @@ function rowsOfRace(race: RaceWithResults): Row[] {
         return {
             _id: result._id, race: about, names, sexes: members.map(({ sex }) => sex),
             runners: members.map(({ _id, firstname, lastname, username }) => ({ _id, firstname, lastname, username })),
-            age: ageOfResult(result, race.racedate), time, timeText: time ? timeText(time) : '',
+            age: ageOfResult(result, race.racedate), time, timeText: time ? resultText(result, race.racetype) : '',
+            miles: timed ? miles : race.racetype.miles, order: orderTime(result, race.racetype),
             pace: paced ? Math.ceil(time / 100) / miles : null, paceText: paced ? paceText(time, miles) : '',
             agegrade: result.agegrade || null, ranking, places: placesHtml(ranking),
             place: (among ? ranking.genderrank : ranking.overallrank) || null, placeOf: (among ? ranking.gendertotal : ranking.overalltotal) || null,
@@ -66,7 +69,7 @@ export type RowColumn = 'date' | 'time' | 'pace' | 'agegrade' | 'place' | 'age' 
 export interface RowSort { by: RowColumn; down: boolean }
 // down: which way first: the newest, the fastest, the best age grade...
 const COLUMNS: Record<RowColumn, { of: (row: Row) => string | number | null; down?: true }> = {
-    date: { of: ({ race }) => race.date, down: true }, time: { of: ({ time }) => time || null }, pace: { of: ({ pace }) => pace },
+    date: { of: ({ race }) => race.date, down: true }, time: { of: ({ order }) => order || null }, pace: { of: ({ pace }) => pace },
     agegrade: { of: ({ agegrade }) => agegrade, down: true }, place: { of: ({ place }) => place }, age: { of: ({ age }) => age },
     name: { of: ({ names }) => names.toLowerCase() }, race: { of: ({ race }) => race.name.toLowerCase() }
 };
@@ -113,7 +116,7 @@ export function matchingRows(rows: readonly Row[], filters: RowFilters, search: 
     const graded = isLimited(f.ageGrade), aged = isLimited(f.age);
     return rows.filter(row => {
         const { race } = row;
-        return (!f.from || race.date >= f.from) && (!f.to || race.date <= f.to) && atDistance(race.miles, f.distance) &&
+        return (!f.from || race.date >= f.from) && (!f.to || race.date <= f.to) && atDistance(row.miles, f.distance) &&
             (!types.size || types.has(race.type)) && inPlaces(race.location, f) &&
             // (by any of them: by race, they must all have been there)
             (!members.size || row.runners.some(({ _id }) => members.has(_id))) &&

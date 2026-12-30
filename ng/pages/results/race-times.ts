@@ -1,7 +1,8 @@
 import { paceText, timeText } from '../../shared/format';
+import { isTimed, lengthRun, milesText, resultText } from '../../shared/timed';
 import { Dot, Entry, RaceWithResults, dotsOf, namesOf, sexOf, topOf } from './race';
 
-// The chart of a race's finish times (Chart.js): a dot for each runner, with
+// The chart of a race's finish times, or distances at a timed race (Chart.js): a dot for each runner, with
 // their photo or initials
 
 const GROUPS = [
@@ -27,7 +28,7 @@ function circle(ctx: CanvasRenderingContext2D, x: number, y: number, radius: num
 
 // photoOf: where a member's small photo is, if they have one
 export function raceTimesChart(race: RaceWithResults, photoOf: (memberId: string) => PromiseLike<string | null>, open: (result: Entry) => void): object | null {
-    const dots = dotsOf(race.results);
+    const dots = dotsOf(race.results, race.racetype), timed = isTimed(race.racetype);
     if (!dots.length) return null;
 
     let drawing: Drawing | null = null;
@@ -46,7 +47,8 @@ export function raceTimesChart(race: RaceWithResults, photoOf: (memberId: string
 
     // Ends at the times run, on whole tens of seconds, or the team would be in
     // the middle of a mostly empty line
-    const fastest = dots[0].x, slowest = dots[dots.length - 1].x, pad = Math.max((slowest - fastest) * 0.04, 1000);
+    // (or on whole miles)
+    const first = dots[0].x, last = dots[dots.length - 1].x, unit = timed ? 1 : 1000, pad = Math.max((last - first) * 0.04, unit);
     const groups = GROUPS.map(({ sex, label, color }) => ({
         label, data: dots.filter(({ result }) => sexOf(result) === sex), backgroundColor: color, borderColor: '#fff', borderWidth: 1.5, pointRadius: 10, pointHoverRadius: 12
     })).filter(({ data }) => data.length);
@@ -101,20 +103,20 @@ export function raceTimesChart(race: RaceWithResults, photoOf: (memberId: string
                     displayColors: false,
                     callbacks: {
                         title: ([{ raw }]: Hovered[]) => namesOf(raw.result.members),
-                        label: ({ raw: { result: { time, agegrade, ranking } } }: Hovered) => [
-                            timeText(time),
-                            ...race.isMultisport ? [] : [paceText(time, race.racetype.miles) + ' min/mi'],
-                            ...agegrade ? ['Age grade ' + agegrade + '%'] : [],
-                            ...ranking?.overallrank ? [ranking.overallrank + ' of ' + ranking.overalltotal + ' overall'] : []
+                        label: ({ raw: { result } }: Hovered) => [
+                            resultText(result, race.racetype),
+                            ...race.isMultisport ? [] : [paceText(result.time, lengthRun(result, race.racetype)) + ' min/mi'],
+                            ...result.agegrade ? ['Age grade ' + result.agegrade + '%'] : [],
+                            ...result.ranking?.overallrank ? [result.ranking.overallrank + ' of ' + result.ranking.overalltotal + ' overall'] : []
                         ]
                     }
                 }
             },
             scales: {
                 x: {
-                    type: 'linear', min: Math.floor((fastest - pad) / 1000) * 1000, max: Math.ceil((slowest + pad) / 1000) * 1000,
-                    title: { display: true, text: 'Finish time' },
-                    ticks: { autoSkip: true, maxTicksLimit: 10, callback: (value: number) => timeText(Math.round(value / 100) * 100) },
+                    type: 'linear', min: Math.max(0, Math.floor((first - pad) / unit) * unit), max: Math.ceil((last + pad) / unit) * unit,
+                    title: { display: true, text: timed ? 'Distance' : 'Finish time' },
+                    ticks: { autoSkip: true, maxTicksLimit: 10, includeBounds: !timed, callback: (value: number) => timed ? milesText(value) : timeText(Math.round(value / 100) * 100) },
                     grid: { color: '#f0f0f0' }, border: { color: '#f0f0f0' }
                 },
                 y: { display: false, min: -0.6, max: topOf(dots) + 0.6 }

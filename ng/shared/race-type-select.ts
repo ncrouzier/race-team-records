@@ -4,6 +4,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Highlight } from './highlight';
 import { RaceType } from './race-types';
 import { SearchSelect } from './search-select';
+import { durationText } from './timed';
 
 // Picks a race type, by its name or surface
 //   <app-race-type-select [control]="form.controls.racetype" [types]="types()" />
@@ -18,7 +19,8 @@ import { SearchSelect } from './search-select';
             <ng-template #row let-type let-term="term">
                 <div [class]="ROWS.includes(type.surface) ? type.surface + 'surface' : ''">
                     <div><app-highlight [text]="type.name" [term]="term" /> <span [class]="surfaceClass(type)">(<app-highlight [text]="type.surface" [term]="term" />)</span></div>
-                    @if (type.isVariable) {<span><small>Specify distance for each race result</small></span>}
+                    @if (type.duration) {<span><small>Distance run in {{ durationText(type.duration) }}, for each result</small></span>}
+                    @else if (type.isVariable) {<span><small>Specify distance for each race result</small></span>}
                     @else {
                         <span>
                             <small>length in meters: {{ type.meters | number }} m</small>
@@ -41,6 +43,7 @@ export class RaceTypeSelect {
     readonly picked = output<RaceType>();
 
     protected readonly ROWS = ['track', 'trail', 'road', 'ultra', 'other'];
+    protected readonly durationText = durationText;
     protected readonly nameOf = (type: RaceType) => type.name;
     protected readonly idOf = (type: RaceType) => type._id;
     protected readonly matches = (type: RaceType, term: string) => [type.name, type.surface].some(text => text.toLowerCase().includes(term));

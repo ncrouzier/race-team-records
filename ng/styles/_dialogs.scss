@@ -324,8 +324,9 @@
     max-width: calc(100vw - 24px) !important;
 }
 
-// ---- Add / edit user pop-ups (Users page) ----
-.modal.user-modal-window .modal-dialog {
+// ---- Add / edit user, race type pop-ups ----
+.modal.user-modal-window .modal-dialog,
+.modal.race-type-window .modal-dialog {
     width: 720px !important;
     max-width: calc(100vw - 24px) !important;
 }

@@ -2,7 +2,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Dialogs } from '../../shared/dialogs';
-import { placesHtml, timeText } from '../../shared/format';
+import { placesHtml } from '../../shared/format';
 import { Highlight } from '../../shared/highlight';
 import { keep, recall } from '../../shared/kept';
 import { ownMemberId } from '../../shared/members';
@@ -12,11 +12,12 @@ import { ResultIcons } from '../../shared/result-icons';
 import { ResultNames } from '../../shared/result-names';
 import { ResultPace } from '../../shared/result-pace';
 import { SearchSelect } from '../../shared/search-select';
+import { comparable, isTimed, resultText } from '../../shared/timed';
 import { Tooltip } from '../../shared/tooltip';
 import { Api } from '../../site/api';
 import { SITE, USER, USER_KNOWN } from '../../site/site';
 import { ResultForms } from '../results/forms/result-forms';
-import { Order, Ranked, gapToAbove, ranked } from './record-list';
+import { Order, Ranked, gapShown, ranked, sortSent } from './record-list';
 
 // The size "All" is for admins, to check the data: a couple of thousand
 // results, shown a page at a time
@@ -53,6 +54,8 @@ export class RecordsPage {
     protected readonly sizes = computed<Size[]>(() => this.admin() ? [...SIZES, 'All'] : SIZES);
     protected readonly type = new FormControl<RaceType | null>(this.choices().racetype || null);
     protected readonly size = new FormControl<Size>(this.choices().limit, { nonNullable: true });
+    // The best is the farthest
+    protected readonly timed = computed(() => isTimed(this.choices().racetype || null));
     protected readonly graded = computed(() => !!(this.choices().racetype || null)?.hasAgeGradedInfo);
 
     private readonly results = signal<Result[]>([]);
@@ -66,8 +69,8 @@ export class RecordsPage {
     private asked = 0;
 
     protected readonly sexes = [{ value: 'Male', text: 'Men' }, { value: 'Female', text: 'Women' }, { value: '.*', text: 'Both' }] as const;
-    protected readonly timeText = timeText;
-    protected readonly gapToAbove = gapToAbove;
+    protected readonly resultText = resultText;
+    protected readonly gapShown = gapShown;
     protected readonly placesHtml = placesHtml;
     protected readonly placesSide = NO_HOVER ? 'left' : 'top';
     protected readonly typeText = ({ name, surface }: RaceType) => name + ' ' + surface;
@@ -149,7 +152,7 @@ export class RecordsPage {
         try {
             // One more than shown, to see a tie on the last place
             const results = await this.api.get<Result[]>('results', {
-                filters: { sex, category, mode, racetype }, limit: limit === 'All' ? undefined : Number(limit) + 1, sort: sortMode
+                filters: { sex, category, mode, racetype }, limit: limit === 'All' ? undefined : Number(limit) + 1, sort: sortSent(sortMode, racetype)
             });
             // (the answer to an earlier choice can come last)
             if (asked !== this.asked) return;
@@ -162,7 +165,9 @@ export class RecordsPage {
 
     private async loadTypes(): Promise<void> {
         try {
-            this.types.set(await this.api.get<RaceType[]>('racetypes', { sort: 'meters', isVariable: 'false' }));
+            // By distance, then the timed races: no records for odd distances
+            const types = (await this.api.get<RaceType[]>('racetypes', { sort: 'meters' })).filter(comparable);
+            this.types.set(types.sort((a, b) => (a.duration ?? 0) - (b.duration ?? 0)));
         } catch {
             this.site.notify(false, 'The race types could not be loaded.');
         }

@@ -22,7 +22,7 @@ function publicRace(race: Row): Row {
     return {
         _id: race['_id'], racename: race['racename'], racedate: race['racedate'],
         distanceName: race['distanceName'], isMultisport: race['isMultisport'],
-        racetype: type ? { name: type.name, surface: type.surface, isVariable: type.isVariable, miles: type.miles } : null,
+        racetype: type ? { name: type.name, surface: type.surface, isVariable: type.isVariable, miles: type.miles, duration: type.duration } : null,
         location: location ? { country: location.country, state: location.state } : null,
         clubRace: !!race['clubRace']
     };
@@ -30,10 +30,10 @@ function publicRace(race: Row): Row {
 
 // A race's results as the shared stats read them: with their race and its distance on each
 function resultsOf(race: Row): Row[] {
-    const { name, surface } = race['racetype'] || {};
+    const { name, surface, duration } = race['racetype'] || {};
     return (race['results'] || []).map((r: Row) => ({
-        _id: r['_id'], time: r['time'], agegrade: r['agegrade'], ranking: r['ranking'], members: r['members'] || [],
-        race: { _id: race['_id'], racetype: { name, surface } }
+        _id: r['_id'], time: r['time'], miles: r['miles'], agegrade: r['agegrade'], ranking: r['ranking'], members: r['members'] || [],
+        race: { _id: race['_id'], racetype: { name, surface, duration } }
     }));
 }
 
@@ -171,7 +171,7 @@ export class SeriesData {
             return (result['members'] || []).map(({ _id, firstname, lastname, username }: Row) => {
                 const history = races.flatMap(({ _id: raceId, racename, racedate, order, racetype, isMultisport, results }) => (results || [])
                     .filter((r: Row) => (r['members'] || []).some((member: Row) => member['_id'] === _id))
-                    .map((r: Row) => ({ _id: r['_id'], time: r['time'], agegrade: r['agegrade'], race: { _id: raceId, racename, racedate, order, racetype, isMultisport } })));
+                    .map((r: Row) => ({ _id: r['_id'], time: r['time'], miles: r['miles'], agegrade: r['agegrade'], race: { _id: raceId, racename, racedate, order, racetype, isMultisport } })));
                 const counts = memberRaceCounts.memberRaceCounts({ result, history, series });
                 return counts && { member: { _id, firstname, lastname, username }, counts };
             }).filter(Boolean);

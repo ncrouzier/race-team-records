@@ -9,7 +9,7 @@ export interface Moment {
     type: Kind; year: number; yearsAgo: number;
     race: { _id: string; racename: string };
     // Neither for a turnout, which has teammates instead
-    result?: { _id: string; time: number; agegrade?: number | null; ranking?: { overallrank?: number | null; overalltotal?: number | null; genderrank?: number | null; gendertotal?: number | null } };
+    result?: { _id: string; time: number; miles?: number; agegrade?: number | null; ranking?: { overallrank?: number | null; overalltotal?: number | null; genderrank?: number | null; gendertotal?: number | null } };
     members?: Person[];
     teammates?: number;
     record?: { racetypeName: string; categories: string[]; sex: string; stillStands: boolean };

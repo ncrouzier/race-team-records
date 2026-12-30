@@ -8,6 +8,7 @@
 
 const mongoose = require('mongoose');
 const RaceSeries = require('./models/raceseries');
+const { isTimed } = require('./timedRaces');
 const { seriesKey, proposeSeries, describeSeries, findSeriesForRace } = require('./raceSeriesMatcher');
 
 const RACE_FIELDS = 'racename racedate racetype location';
@@ -27,6 +28,20 @@ function Race() {
 function isOffDistance(race, series) {
     return !!(series.racetype && series.racetype.name && race.racetype &&
         race.racetype.name !== series.racetype.name);
+}
+
+// A series of odd distances whose race becomes a timed one ("Odd trail distance"
+// to "3 hours", app/timedRaces.js) becomes a series of these: its other editions
+// are of another distance only until they are edited too.
+async function becomeTimed(series, race) {
+    const type = series.racetype;
+    if (!isTimed(race.racetype) || !type || !type.isVariable || isTimed(type)) return;
+    series.racetype = race.racetype;
+    const races = await Race().find({ _id: { $in: series.races.map(l => l.race) } }, 'racetype').lean();
+    series.races.forEach(link => {
+        const other = races.find(r => link.race.equals(r._id));
+        if (other) link.offDistance = isOffDistance(other, series);
+    });
 }
 
 // A series left with nothing an admin has looked at and fewer than two races
@@ -103,6 +118,7 @@ async function changed(raceId) {
         if (link.status === 'confirmed') {
             const race = await Race().findById(raceId, 'racetype').lean();
             if (race) {
+                await becomeTimed(series, race);
                 link.offDistance = isOffDistance(race, series);
                 await series.save();
             }
@@ -135,6 +151,7 @@ async function replaced(oldId, newId) {
     const link = series.races.find(l => l.race.equals(oldId));
     if (!link) return;
     link.race = newId;
+    await becomeTimed(series, race);
     link.offDistance = isOffDistance(race, series);
     await series.save();
     await dropHollowSeries();

@@ -43,7 +43,7 @@
                         </a>
                         <div class="feed-meta">{{ latest.race.racedate | date:'mediumDate':'UTC' }}</div>
                         <div class="dashboard-stat-line">
-                            Time: <span class="time">{{ timeText(latest.result.time) }}</span>
+                            {{ isTimed(latest.race.racetype) ? 'Distance' : 'Time' }}: <span class="time">{{ resultText(latest.result, latest.race.racetype) }}</span>
                             @if (latest.result.agegrade) {<span> &middot; AG: <b>{{ latest.result.agegrade }}%</b></span>}
                         </div>
                     </div>
@@ -173,10 +173,10 @@
                                     <b><a siteLink [href]="'/members/' + one.member.username">{{ one.member.firstname }}&nbsp;{{ one.member.lastname }}</a></b>
                                     @if (one.badge.name === 'feed-icon-multi') {<span> had multiple achievements at </span>}
                                     @else {@let feat = one.feats[0];@switch (feat.kind) {
-                                        @case ('pb') {<span> achieved a new {{ one.race.racetype.name }} ({{ one.race.racetype.surface }}) PR of <span class="time">{{ timeText(feat.value.time!) }}</span> with the team at </span>}
+                                        @case ('pb') {<span> achieved a new {{ one.race.racetype.name }} ({{ one.race.racetype.surface }}) PR of <span class="time">{{ performanceText(feat.value) }}</span> with the team at </span>}
                                         @case ('racecount') {<span> ran their {{ feat.value.raceCount }}{{ ordinalSuffix(feat.value.raceCount!) }} race with the team at </span>}
                                         @case ('agegrade') {<span> achieved a new age grade performance best of {{ feat.value.agegrade }}% at </span>}
-                                        @case ('teamrecord') {<span> set a new {{ feat.category }} {{ feat.value.sex }} team record of <span class="time">{{ timeText(feat.value.time!) }}</span> for {{ one.race.racetype.name }} ({{ one.race.racetype.surface }}) at </span>}
+                                        @case ('teamrecord') {<span> set a new {{ feat.category }} {{ feat.value.sex }} team record of <span class="time">{{ performanceText(feat.value) }}</span> for {{ one.race.racetype.name }} ({{ one.race.racetype.surface }}) at </span>}
                                     }}<b><a siteLink [href]="'/results/' + one.result._id" title="Open this result" track="stats_drilldown" [trackParams]="{ panel: 'home_achievements' }">{{ one.race.racename }}</a></b>{{ one.badge.name === 'feed-icon-multi' ? ':' : one.feats[0].kind === 'agegrade' ? '.' : '!' }}
                                 </div>
                                 @if (one.badge.name === 'feed-icon-multi') {
@@ -184,10 +184,10 @@
                                     @for (feat of one.feats; track $index) {
                                     <li>
                                         @switch (feat.kind) {
-                                            @case ('pb') {<span>🧨 New {{ one.race.racetype.name }} ({{ one.race.racetype.surface }}) PR of <span class="time bold">{{ timeText(feat.value.time!) }}</span>.</span>}
+                                            @case ('pb') {<span>🧨 New {{ one.race.racetype.name }} ({{ one.race.racetype.surface }}) PR of <span class="time bold">{{ performanceText(feat.value) }}</span>.</span>}
                                             @case ('racecount') {<span><i class="fa fa-hashtag"></i> {{ feat.value.raceCount }}{{ ordinalSuffix(feat.value.raceCount!) }} race with the team. </span>}
                                             @case ('agegrade') {<span>🎖️ New age grade best of <span class="bold">{{ feat.value.agegrade }}%</span>.</span>}
-                                            @case ('teamrecord') {<span>🔥 New {{ feat.category }} {{ feat.value.sex }} team record of <span class="time bold">{{ timeText(feat.value.time!) }}</span> for {{ one.race.racetype.name }} ({{ one.race.racetype.surface }}).</span>}
+                                            @case ('teamrecord') {<span>🔥 New {{ feat.category }} {{ feat.value.sex }} team record of <span class="time bold">{{ performanceText(feat.value) }}</span> for {{ one.race.racetype.name }} ({{ one.race.racetype.surface }}).</span>}
                                         }
                                     </li>
                                     }

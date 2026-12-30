@@ -5,6 +5,7 @@ const zlib = require('zlib');
 const raceInfosEncoding = require('./raceInfosEncoding');
 const { createRecentCache } = require('./recentCache');
 const service = require('./service');
+const { isTimed, bestFirst } = require('./timedRaces');
 const Race = require('./models/race');
 
 module.exports = function (app) {
@@ -96,7 +97,8 @@ module.exports = function (app) {
                                 ranking: "$$result.ranking",
                                 members: "$$result.members",
                                 race: { _id: "$$result.race._id" },
-                                miles: { $ifNull: ["$$result.race.racetype.miles", 0] },
+                                // Its own at a timed race (app/timedRaces.js), else the race's
+                                miles: { $ifNull: [{ $cond: [{ $gt: ["$racetype.duration", 0] }, "$$result.miles", "$$result.race.racetype.miles"] }, 0] },
                                 agegrade: "$$result.agegrade",
                                 // Open/Master, for the "By result" division filter
                                 category: "$$result.category",
@@ -141,6 +143,10 @@ module.exports = function (app) {
 
         return query.exec().then(results => {
             results.forEach(function (resu) {
+                if (isTimed(resu.racetype)) {
+                    resu.results = resu.results.slice().sort(bestFirst(resu.racetype));
+                    return;
+                }
                 // By time, results without one last (as underscore's sortBy did)
                 resu.results = resu.results.slice().sort(function (a, b) {
                     if (a.time === undefined || b.time === undefined) return (a.time === undefined) - (b.time === undefined);

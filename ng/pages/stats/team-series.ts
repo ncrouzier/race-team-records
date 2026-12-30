@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, Injectable, computed, effect, inject, input, signal } from '@angular/core';
-import { timeText } from '../../shared/format';
 import { HoverLit } from '../../shared/hover-lit';
 import { Member, nameOf, ownMemberId } from '../../shared/members';
 import { resultsPath } from '../../shared/results-lists';
+import { performanceText } from '../../shared/timed';
 import { Tooltip } from '../../shared/tooltip';
 import { SITE, USER } from '../../site/site';
 import { SiteLink } from '../../site/site-link';
@@ -13,7 +13,7 @@ import { RankedMembers } from './ranked-members';
 type Person = Pick<Member, '_id' | 'firstname' | 'lastname' | 'username'>;
 interface Series { _id: string; name: string }
 interface Course { series: Series; results: number; diff: number }
-interface BestTime { series: Series; distance: string; time: number; year: number; resultId: string }
+interface BestTime { series: Series; distance: string; time: number; miles?: number; year: number; resultId: string }
 interface Holder { member: Person; count: number; records: BestTime[] }
 type Sex = 'all' | 'men' | 'women';
 interface TeamSeriesStats {
@@ -172,7 +172,7 @@ export class Courses extends SeriesPanel {
                                                         <td><a siteLink [href]="'/series/' + best.series._id">{{ best.series.name }}</a></td>
                                                         <td class="text-muted">{{ best.distance }}</td>
                                                         <td class="text-end best-times-time">
-                                                            <a siteLink [href]="'/results/' + best.resultId" title="Open this result">{{ timeText(best.time) }}</a>
+                                                            <a siteLink [href]="'/results/' + best.resultId" title="Open this result">{{ performanceText(best) }}</a>
                                                         </td>
                                                         <td class="text-end text-muted">{{ best.year }}</td>
                                                     </tr>
@@ -198,7 +198,7 @@ export class BestTimes extends SeriesPanel {
     protected readonly own = computed(() => ownMemberId(this.user()));
 
     protected readonly nameOf = nameOf;
-    protected readonly timeText = timeText;
+    protected readonly performanceText = performanceText;
     protected first({ records }: Holder): string { return records.slice(0, 3).map(({ series }) => series.name).join(', '); }
     protected isOpen({ member }: Holder): boolean { return this.opened().has(member._id); }
     protected toggle({ member: { _id } }: Holder): void {

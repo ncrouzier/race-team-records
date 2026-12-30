@@ -9,7 +9,7 @@ interface Ran { resultId: string; racename: string; racedate: string }
 interface Code { code: string; name: string }
 
 export type PlaceKind = 'overall' | 'gender' | 'age';
-export interface RaceChoice extends Ran { time: number; places: Partial<Record<PlaceKind, { rank: number; total?: number | null }>> }
+export interface RaceChoice extends Ran { time: number; miles?: number; places: Partial<Record<PlaceKind, { rank: number; total?: number | null }>> }
 export interface Fact { key: string; label: string; text: string }
 export interface Food { key: string; label: string; count: number; text: string }
 
@@ -22,7 +22,8 @@ export interface Year {
     };
     months: number[];
     busiestMonth: { month: string; index: number; count: number } | null;
-    teamRecords: (Ran & { text: string; time: number; names?: string })[];
+    // miles: the distance run, at a timed race only
+    teamRecords: (Ran & { text: string; time: number; miles?: number; names?: string })[];
     ranking: { wins: number; overallPodiums: number; genderPodiums: number; ageWins: number };
     lastYear: { races?: number; results?: number; runners?: number; miles?: number; bestAgeGrade?: number | null } | null;
     years?: number[];
@@ -42,7 +43,7 @@ export interface MemberYear extends Year {
     foods?: Food[];
     awards: { name: string; text?: string }[];
     bestAgeGrade: { agegrade: number; resultId: string; racename: string; distance: string } | null;
-    pbs: (Ran & { distance: string; time: number })[];
+    pbs: (Ran & { distance: string; time: number; miles?: number })[];
     milestones: { count: number; resultId: string; racename: string }[];
     birthdayRaces: { resultId: string; racename: string }[];
     mostRun?: { name: string; count: number } | null;

@@ -1,14 +1,18 @@
 // Stats for a race series' public page, from its confirmed editions and their
 // results. Pure: the route loads the data, this shapes it.
 //
+// A series of timed races (app/timedRaces.js) is about distances: the farthest
+// first, and each entry has its miles beside its time.
+//
 // Off-distance editions (a short-course year) count for turnout and age grade,
 // which already adjusts for distance, but never for times.
 //
 // Shared: the pages import it too (ng/site/data/series.ts), to work from the
 // race list kept in the browser with the same code as the server.
+const { isTimed, milesRun, bestFirst } = require('./timedRaces');
+
 module.exports = (function () {
     'use strict';
-
 
     const TOP = 10;
 
@@ -29,13 +33,24 @@ module.exports = (function () {
         return r.time > 0;
     }
 
+    // What a result counts for: its time, or its miles at a timed race. The miles
+    // are on the entries of timed races only.
+    function markOf(result, race) {
+        const miles = milesRun(result, race.racetype);
+        return miles ? { time: result.time, miles: miles } : { time: result.time };
+    }
+
+    function hasMark(x, racetype) {
+        return isTimed(racetype) ? x.miles > 0 : hasTime(x);
+    }
+
     function hasAgeGrade(r) {
         return r.agegrade > 0;
     }
 
     // Minutes per mile, for a runner's own result at a run-only race
-    function paceOf(time, race) {
-        const miles = race.racetype && race.racetype.miles;
+    function paceOf(time, race, run) {
+        const miles = run || race.racetype && race.racetype.miles;
         if (!(time > 0) || !(miles > 0) || race.isMultisport) return null;
         return time / 100 / 60 / miles;
     }
@@ -44,7 +59,11 @@ module.exports = (function () {
     // for it ("9.39 miles"), else its race type ("10 miles")
     function distanceOf(race) {
         const type = race.racetype || {};
-        return (type.isVariable && race.distanceName) || type.name || '';
+        return (type.isVariable && !isTimed(type) && race.distanceName) || type.name || '';
+    }
+
+    function markOnly(x) {
+        return x.miles ? { time: x.time, miles: x.miles } : { time: x.time };
     }
 
     function placeOf(ranking) {
@@ -153,13 +172,17 @@ module.exports = (function () {
                     resultId: r._id,
                     raceId: edition.race._id,
                     date: edition.race.racedate,
-                    time: r.time,
+                    ...markOf(r, edition.race),
                     agegrade: r.agegrade,
                     genderrank: r.ranking && r.ranking.genderrank,
                     racetype: edition.race.racetype,
                     offDistance: !!edition.offDistance
                 };
             });
+        // The kind of race it is: its editions at its own distance say
+        const main = editions.find(e => !e.offDistance);
+        const type = main && main.race.racetype;
+        const timedSeries = isTimed(type);
         const runnerIds = r => (r.members || []).map(m => String(m._id));
 
         // ---- Summary -----------------------------------------------------------
@@ -177,6 +200,8 @@ module.exports = (function () {
             genderPodiums: solo.filter(s => s.genderrank >= 1 && s.genderrank <= 3).length
         };
 
+        if (timedSeries) summary.timed = true;
+
         // Every result as an entry, team ones (relays) included: a team's time,
         // pace and place are each of its members' result at that edition
         const entries = results.filter(r => editionById.has(String(r.race._id))).map(r => {
@@ -186,19 +211,21 @@ module.exports = (function () {
                 members: (r.members || []).map(memberRow),
                 resultId: r._id,
                 raceId: edition.race._id, racename: edition.race.racename, date: edition.race.racedate,
-                distance: distanceOf(edition.race), time: r.time, offDistance: !!edition.offDistance, team: team,
+                distance: distanceOf(edition.race), ...markOf(r, edition.race), offDistance: !!edition.offDistance, team: team,
                 // Age grade is one runner's: a team has none
                 agegrade: team ? undefined : r.agegrade,
-                pace: paceOf(r.time, edition.race),
+                pace: paceOf(r.time, edition.race, milesRun(r, edition.race.racetype)),
                 place: placeOf(r.ranking)
             };
         });
-        const fastestFirst = (a, b) => a.time - b.time || firstSet(a, b);
+        // At one edition, or at the series' own distance
+        const best = racetype => (a, b) => bestFirst(racetype)(a, b) || firstSet(a, b);
+        const fastestFirst = best(type);
 
         // ---- Editions ----------------------------------------------------------
         const editionRows = editions.map(e => {
             const rs = resultsByRace.get(String(e.race._id)) || [];
-            const timed = entries.filter(x => String(x.raceId) === String(e.race._id) && hasTime(x)).sort(fastestFirst);
+            const timed = entries.filter(x => String(x.raceId) === String(e.race._id) && hasMark(x, e.race.racetype)).sort(best(e.race.racetype));
             const fastest = timed[0];
             // Runners on their own: a team (relay) can be mixed, so has no sex
             const fastestOf = sex => timed.find(x => !x.team && x.members[0] && x.members[0].sex === sex);
@@ -208,9 +235,9 @@ module.exports = (function () {
                 race: e.race,
                 offDistance: !!e.offDistance,
                 results: rs.length,
-                fastest: fastest ? { members: fastest.members, time: fastest.time, team: fastest.team } : null,
-                fastestMan: fastestMan ? { member: fastestMan.members[0], time: fastestMan.time } : null,
-                fastestWoman: fastestWoman ? { member: fastestWoman.members[0], time: fastestWoman.time } : null
+                fastest: fastest ? { members: fastest.members, ...markOnly(fastest), team: fastest.team } : null,
+                fastestMan: fastestMan ? { member: fastestMan.members[0], ...markOnly(fastestMan) } : null,
+                fastestWoman: fastestWoman ? { member: fastestWoman.members[0], ...markOnly(fastestWoman) } : null
             };
         }).sort((a, b) => new Date(b.race.racedate) - new Date(a.race.racedate) ||
             String(a.race._id).localeCompare(String(b.race._id)));
@@ -219,16 +246,16 @@ module.exports = (function () {
         // Fastest men and women are runners on their own; a team can be mixed, so
         // teams have their own list
         const performance = s => ({
-            member: memberRow(s.member), resultId: s.resultId, raceId: s.raceId, date: s.date, time: s.time, agegrade: s.agegrade
+            member: memberRow(s.member), resultId: s.resultId, raceId: s.raceId, date: s.date, ...markOnly(s), agegrade: s.agegrade
         });
-        const timedOnDistance = solo.filter(s => hasTime(s) && !s.offDistance);
-        const faster = (a, b) => a.time < b.time;
+        const timedOnDistance = solo.filter(s => hasMark(s, type) && !s.offDistance);
+        const faster = (a, b) => bestFirst(type)(a, b) < 0;
         const bests = {
             men: bestPerMember(timedOnDistance.filter(s => s.member.sex === 'Male'), faster).map(performance),
             women: bestPerMember(timedOnDistance.filter(s => s.member.sex === 'Female'), faster).map(performance),
             ageGrade: bestPerMember(solo.filter(hasAgeGrade), (a, b) => a.agegrade > b.agegrade).map(performance),
-            teams: entries.filter(x => x.team && hasTime(x) && !x.offDistance).sort(fastestFirst).slice(0, TOP)
-                .map(x => ({ members: x.members, resultId: x.resultId, raceId: x.raceId, date: x.date, time: x.time }))
+            teams: entries.filter(x => x.team && hasMark(x, type) && !x.offDistance).sort(fastestFirst).slice(0, TOP)
+                .map(x => ({ members: x.members, resultId: x.resultId, raceId: x.raceId, date: x.date, ...markOnly(x) }))
         };
 
         // ---- Members: appearances and each one's history here -------------------
@@ -253,15 +280,20 @@ module.exports = (function () {
                 if (row.team) row.teammates = ordered[0].members.filter(t => String(t._id) !== String(m.member._id));
                 if (runs.length > 1) {
                     row.runs = runs.length;
-                    row.otherTimes = ordered.slice(1).filter(hasTime).map(x => x.time);
+                    row.otherTimes = timedSeries ? [] : ordered.slice(1).filter(hasTime).map(x => x.time);
                 }
                 return row;
             }).sort((a, b) => new Date(b.date) - new Date(a.date) || String(a.resultId).localeCompare(String(b.resultId)));
 
-            const timed = history.filter(h => hasTime(h) && !h.offDistance).sort(fastestFirst);
+            const timed = history.filter(h => hasMark(h, type) && !h.offDistance).sort(fastestFirst);
             const graded = history.filter(hasAgeGrade).sort((a, b) => b.agegrade - a.agegrade || firstSet(a, b));
             // Marked in the history, with the gap to the best on every other timed run
-            if (timed[0]) timed.forEach(h => { h.behindBest = h.time - timed[0].time; });
+            if (timed[0]) {
+                timed.forEach(h => {
+                    if (timedSeries) h.milesBehind = timed[0].miles - h.miles;
+                    else h.behindBest = h.time - timed[0].time;
+                });
+            }
             if (timed[0]) timed[0].bestTime = true;
             if (graded[0]) graded[0].bestAgeGrade = true;
             return {
@@ -269,7 +301,7 @@ module.exports = (function () {
                 count: history.length,
                 firstYear: Math.min(...history.map(h => year(h.date))),
                 lastYear: Math.max(...history.map(h => year(h.date))),
-                best: timed[0] ? { time: timed[0].time, raceId: timed[0].raceId, date: timed[0].date, team: timed[0].team } : null,
+                best: timed[0] ? { ...markOnly(timed[0]), raceId: timed[0].raceId, date: timed[0].date, team: timed[0].team } : null,
                 bestAgeGrade: graded[0] ? graded[0].agegrade : null,
                 history: history
             };
@@ -342,7 +374,7 @@ module.exports = (function () {
         const fastest = new Map(); // series id + sex -> fastest result
         for (const r of results) {
             const hit = editionOf.get(String(r.race._id));
-            if (!hit || hit.edition.offDistance || (r.members || []).length !== 1 || !hasTime(r)) continue;
+            if (!hit || hit.edition.offDistance || (r.members || []).length !== 1 || !hasMark(r, r.race.racetype)) continue;
             if (teamSeriesFor.has(String(hit.series._id))) continue;
             const sex = r.members[0].sex;
             if (sex !== 'Male' && sex !== 'Female') continue;
@@ -350,7 +382,8 @@ module.exports = (function () {
             const best = fastest.get(key);
             // An equal time stays with whoever ran it first
             const year = hit.edition.year;
-            if (!best || r.time < best.r.time || (r.time === best.r.time &&
+            const order = best ? bestFirst(r.race.racetype)(r, best.r) : -1;
+            if (order < 0 || (order === 0 &&
                 (year < best.year || (year === best.year && String(r._id) < String(best.r._id))))) {
                 fastest.set(key, { r, series: hit.series, sex, year });
             }
@@ -361,7 +394,7 @@ module.exports = (function () {
             if (!holders.has(id)) holders.set(id, { member: memberRow(r.members[0]), records: [] });
             holders.get(id).records.push({
                 series: seriesRow(series), distance: series.racetype ? series.racetype.name : '',
-                time: r.time, sex: sex, year: year, raceId: r.race._id, resultId: r._id
+                ...markOf(r, r.race), sex: sex, year: year, raceId: r.race._id, resultId: r._id
             });
         }
         const ranked = [...holders.values()]

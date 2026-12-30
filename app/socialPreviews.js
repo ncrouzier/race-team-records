@@ -2,6 +2,7 @@
 const Member = require('./models/member');
 const Result = require('./models/result');
 const Race = require('./models/race');
+const { milesRun, milesText } = require('./timedRaces');
 
 // ---- Social sharing: og:/twitter: meta tags per page -------------------
 // The SPA is a single static index.ejs for every URL; Angular fills the
@@ -112,11 +113,12 @@ async function socialMetaForPath(path, query) {
 
     if ((m = path.match(/^\/results\/([0-9a-fA-F]{24})/))) {
         const result = await Result.findById(m[1])
-            .select('members race.racename race.racedate time agegrade').lean().catch(function () { return null; });
+            .select('members race.racename race.racedate race.racetype time miles agegrade').lean().catch(function () { return null; });
         if (!result || !result.race) return null;
         const year = result.race.racedate ? new Date(result.race.racedate).getUTCFullYear() : '';
         const names = membersNames(result.members);
-        const time = formatRaceTime(result.time);
+        const miles = milesRun(result, result.race.racetype);
+        const time = miles ? milesText(miles) : formatRaceTime(result.time);
         let description = names ? names + "'s result at " + result.race.racename : result.race.racename;
         if (time) description += ': ' + time;
         description += '. See more MCRRC Racing Team results.';
@@ -133,9 +135,9 @@ async function socialMetaForPath(path, query) {
         let text = preview.name + ' — ' + plural(sum.editions, 'edition') +
             (sum.firstYear === sum.lastYear ? ' in ' + sum.firstYear : ' since ' + sum.firstYear) + ', ' +
             plural(sum.runners, 'team member') + ', ' + plural(sum.results, 'result') + '.';
-        const best = function (list) { return list && list[0] && formatRaceTime(list[0].time); };
+        const best = function (list) { return list && list[0] && (list[0].miles ? milesText(list[0].miles) : formatRaceTime(list[0].time)); };
         if (sum.teamSeries) {
-            if (best(preview.bests.teams)) text += ' Fastest team: ' + best(preview.bests.teams) + '.';
+            if (best(preview.bests.teams)) text += (sum.timed ? ' Farthest team: ' : ' Fastest team: ') + best(preview.bests.teams) + '.';
         } else {
             const bests = [];
             if (best(preview.bests.men)) bests.push(best(preview.bests.men) + ' (men)');

@@ -11,11 +11,12 @@ import { Member, nameOf } from '../../shared/members';
 import { Race, Result } from '../../shared/result';
 import { racesPath } from '../../shared/results-lists';
 import { SearchSelect } from '../../shared/search-select';
+import { isTimed, resultText } from '../../shared/timed';
 import { Tooltip } from '../../shared/tooltip';
 import { SITE } from '../../site/site';
 import { SiteLink } from '../../site/site-link';
 import { Figures, figuresOf, yearOf } from './figures';
-import { Opponent, OpponentColumn, SharedRace, countriesOf, opponentsOf, resultsOf, scoreByYear, scoreOf, sharedRaces, sortedOpponents, statesOf, yearsRaced } from './head-to-head';
+import { Opponent, OpponentColumn, SharedRace, countriesOf, marginText, opponentsOf, resultsOf, scoreByYear, scoreOf, sharedRaces, sortedOpponents, statesOf, yearsRaced } from './head-to-head';
 import { memberOfPage } from './member';
 import { MemberHeader, MemberTabs } from './member-header';
 import { winsByYear } from './wins-by-year';
@@ -115,6 +116,9 @@ export class HeadToHeadPage {
 
     protected readonly nameOf = nameOf;
     protected readonly timeText = timeText;
+    protected readonly resultText = resultText;
+    protected readonly marginText = marginText;
+    protected readonly isTimed = isTimed;
     protected readonly idOf = ({ _id }: Member) => _id;
     protected readonly dayOf = (date: string) => new Date(date).toLocaleDateString(undefined, { timeZone: 'UTC' });
 

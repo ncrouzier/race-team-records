@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, si
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Dialogs } from '../../shared/dialogs';
-import { placesHtml, timeText } from '../../shared/format';
+import { placesHtml } from '../../shared/format';
 import { Highlight } from '../../shared/highlight';
 import { LegsDialog } from '../../shared/legs-dialog';
 import { ageAt, nameOf } from '../../shared/members';
@@ -12,6 +12,7 @@ import { Pages, Paging } from '../../shared/paging';
 import { RaceType, Result, sportsOf } from '../../shared/result';
 import { ResultIcons } from '../../shared/result-icons';
 import { ResultPace } from '../../shared/result-pace';
+import { resultText } from '../../shared/timed';
 import { SearchSelect } from '../../shared/search-select';
 import { Tooltip } from '../../shared/tooltip';
 import { Api } from '../../site/api';
@@ -56,7 +57,7 @@ export class MemberResultsCard {
     protected readonly paging = new Paging(this.shown, PER_PAGE);
     protected readonly hovered = signal<string | null>(null);
 
-    protected readonly timeText = timeText;
+    protected readonly resultText = resultText;
     protected readonly placesHtml = placesHtml;
     protected readonly sportsOf = sportsOf;
     protected readonly typeText = ({ name, surface }: RaceType) => name + ' ' + surface;

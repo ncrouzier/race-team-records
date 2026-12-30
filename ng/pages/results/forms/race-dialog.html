@@ -32,7 +32,7 @@
                 </div>
             </div>
 
-            <app-race-results [raceId]="from()._id" [day]="form.controls.race.controls.racedate.value" />
+            <app-race-results [raceId]="from()._id" [day]="form.controls.race.controls.racedate.value" [racetype]="race().racetype ?? null" [was]="from().racetype ?? null" />
 
             <div class="photo-links-section">
                 <div class="section-header collapsible" (click)="photosShown.set(!photosShown())">

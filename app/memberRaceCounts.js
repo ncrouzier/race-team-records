@@ -15,9 +15,10 @@
 //
 // Shared: the pages import it too (ng/site/data/result-detail.ts), to work from
 // the race list kept in the browser with the same code as the server.
+const { isTimed, comparable, milesRun, bestFirst } = require('./timedRaces');
+
 module.exports = (function () {
     'use strict';
-
 
     const DAY = 24 * 60 * 60 * 1000;
 
@@ -41,14 +42,16 @@ module.exports = (function () {
             racename: r.race.racename,
             racedate: r.race.racedate,
             time: r.time,
+            ...(milesRun(r, r.race.racetype) ? { miles: r.miles } : {}),
             agegrade: r.agegrade,
             offDistance: off.has(String(r.race._id)),
             current: String(r._id) === String(result._id)
         }));
-        const timed = editions.filter(e => !e.offDistance && e.time > 0);
+        const own = sorted.find(r => String(r._id) === String(result._id)).race.racetype;
+        const timed = editions.filter(e => !e.offDistance && (isTimed(own) ? e.miles > 0 : e.time > 0));
         if (timed.length) {
-            const best = Math.min.apply(null, timed.map(e => e.time));
-            timed.forEach(e => { if (e.time === best) e.best = true; });
+            const order = bestFirst(own), best = timed.slice().sort(order)[0];
+            timed.forEach(e => { if (order(e, best) === 0) e.best = true; });
         }
         return editions;
     }
@@ -63,7 +66,7 @@ module.exports = (function () {
 
         const type = result.race.racetype || {};
         const surface = type.surface;
-        const fixedDistance = !type.isVariable && !result.race.isMultisport && type.name;
+        const fixedDistance = comparable(type) && !result.race.isMultisport && type.name;
         const sameDistance = r => r.race.racetype && r.race.racetype.name === type.name && r.race.racetype.surface === surface;
         const thisYear = year(result);
         const previous = at > 0 ? sorted[at - 1] : null;

@@ -50,7 +50,7 @@
                                     <td class="pc-side"><span class="rt-surface" [class]="surfaceClass(racetype.surface)">{{ racetype.surface }}</span></td>
                                     <td class="rt-distance pc-detail">
                                         @if (racetype.isVariable) {
-                                            <span class="text-muted">varies</span>
+                                            <span class="text-muted">{{ racetype.duration ? 'distance run in ' + durationText(racetype.duration) : 'varies' }}</span>
                                         } @else if (racetype.meters) {
                                             <span>{{ racetype.meters | number }} m</span>
                                         }

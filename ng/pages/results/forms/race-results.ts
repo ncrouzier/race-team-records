@@ -5,17 +5,22 @@ import { Day, midnight } from '../../../shared/days';
 import { Digits } from '../../../shared/digits';
 import { Mapping, Places, Row, RowOptions, Runner, fieldsFor, guessMapping, mapped, onTeam } from '../../../shared/extraction';
 import { Ranking, timeText } from '../../../shared/format';
+import { RaceType } from '../../../shared/race-types';
+import { bestFirst, distanceFrom, isTimed } from '../../../shared/timed';
 import { Tooltip } from '../../../shared/tooltip';
 import { Api } from '../../../site/api';
 import { SITE } from '../../../site/site';
 import { Addition, Change, Proposal, proposalsFor } from './proposals';
-import { Clock, NO_CLOCK, clockOf, hundredthsIn, unlessSame } from './values';
+import { Clock, NO_CLOCK, clockOf, hundredthsIn, shortened, unlessSame } from './values';
 
 interface Stored {
     // None until it is saved
     _id?: string;
     members: { _id: string; firstname: string; lastname: string }[];
-    time: number; ranking?: Places | null; resultlink?: string | null; isRecordEligible?: boolean;
+    time: number;
+    // At a timed race
+    miles?: number | null; meters?: number | null;
+    ranking?: Places | null; resultlink?: string | null; isRecordEligible?: boolean;
     legs?: unknown; comments?: string; customOptions?: unknown; achievements?: unknown;
 }
 // What POST /api/extract-table answers (app/routes.js)
@@ -32,11 +37,14 @@ const some = (count: number, what: string) => count + ' ' + what + (count === 1 
 
 // One line of the table: the result as it was, and the fields to change it
 class Line {
-    readonly form: FormGroup<{ clock: FormGroup<Record<keyof Clock, FormControl<number | null>>>; ranking: FormGroup<Record<typeof PLACE_KEYS[number], FormControl<number | null>>>; resultlink: FormControl<string> }>;
+    readonly form: FormGroup<{ miles: FormControl<string | number | null>; clock: FormGroup<Record<keyof Clock, FormControl<number | null>>>; ranking: FormGroup<Record<typeof PLACE_KEYS[number], FormControl<number | null>>>; resultlink: FormControl<string> }>;
 
-    constructor(public result: Stored) {
+    // from: the race's distance, which its results start from when it becomes a timed one (app/raceRoutes.js)
+    constructor(public result: Stored, from: number | null = null) {
         const { hours, minutes, seconds, centiseconds } = result.time ? clockOf(result.time) : NO_CLOCK, places = result.ranking ?? {};
+        const miles = result.miles || from;
         this.form = new FormGroup({
+            miles: new FormControl<string | number | null>(miles ? shortened(miles) : null),
             clock: new FormGroup({ hours: number(hours), minutes: number(minutes), seconds: number(seconds), centiseconds: number(centiseconds) }),
             ranking: new FormGroup({
                 agerank: number(places.agerank), agetotal: number(places.agetotal), genderrank: number(places.genderrank), gendertotal: number(places.gendertotal),
@@ -48,11 +56,15 @@ class Line {
 
     get isNew(): boolean { return !this.result._id; }
     get time(): number { return this.form.controls.clock.dirty ? hundredthsIn(this.form.controls.clock.getRawValue()) : this.result.time; }
+    get distance(): Pick<Stored, 'miles' | 'meters'> {
+        const { miles } = this.form.controls;
+        return miles.dirty && distanceFrom({ miles: miles.value }) || { miles: this.result.miles, meters: this.result.meters };
+    }
     get now(): Stored {
         const { ranking, resultlink } = this.form.getRawValue();
         const places = Object.fromEntries(PLACE_KEYS.map(key => [key, unlessSame(ranking[key], this.result.ranking?.[key], null)]));
         return {
-            ...this.result, time: this.time, resultlink: unlessSame(resultlink.trim(), this.result.resultlink, ''),
+            ...this.result, time: this.time, ...this.distance, resultlink: unlessSame(resultlink.trim(), this.result.resultlink, ''),
             ranking: this.result.ranking || this.form.controls.ranking.dirty ? { ...this.result.ranking, ...places } as Places : this.result.ranking
         };
     }
@@ -72,6 +84,10 @@ class Line {
 export class RaceResults implements OnInit {
     readonly raceId = input.required<string>();
     readonly day = input.required<Day | null>();
+    // The one chosen in the form, and the stored one
+    readonly racetype = input<RaceType | null>(null);
+    readonly was = input<RaceType | null>(null);
+    protected readonly timed = computed(() => isTimed(this.racetype()));
 
     protected readonly shown = signal(false);
     protected readonly loading = signal(true);
@@ -109,7 +125,7 @@ export class RaceResults implements OnInit {
 
     ngOnInit(): void {
         void this.api.get<Stored[]>('results', { filters: { raceid: this.raceId() } })
-            .then(results => this.lines.set(this.byTime(results.map(result => new Line(result)))), error => this.site.reportError(error))
+            .then(results => this.lines.set(this.byTime(results.map(result => new Line(result, Number(this.was()?.miles) || null)))), error => this.site.reportError(error))
             .finally(() => this.loading.set(false));
         void this.api.get<Runner[]>('members', { 'filters[memberStatus]': 'all', sort: 'firstname lastname' })
             .then(members => this.everyone.set(members), error => this.site.reportError(error));
@@ -120,14 +136,17 @@ export class RaceResults implements OnInit {
         const modified = this.applied || this.lines().some(({ form }) => form.dirty);
         const stored = this.lines().filter(({ isNew }) => !isNew).map(({ now }) => now), added = this.lines().filter(({ isNew }) => isNew).map(({ now }) => now);
         return {
-            changed: modified ? stored.map(({ _id, time, ranking, members, legs, comments, resultlink, isRecordEligible, customOptions, achievements }) =>
-                ({ _id, time, ranking, members, legs, comments, resultlink, isRecordEligible, customOptions, achievements })) : [],
-            added: added.map(({ time, ranking, members, resultlink }) => ({ time, ranking, members, legs: [], comments: '', resultlink: resultlink || '', isRecordEligible: true }))
+            changed: modified ? stored.map(({ _id, time, miles, meters, ranking, members, legs, comments, resultlink, isRecordEligible, customOptions, achievements }) =>
+                ({ _id, time, miles, meters, ranking, members, legs, comments, resultlink, isRecordEligible, customOptions, achievements })) : [],
+            added: added.map(({ time, miles, meters, ranking, members, resultlink }) => ({ time, miles, meters, ranking, members, legs: [], comments: '', resultlink: resultlink || '', isRecordEligible: true }))
         };
     }
 
     protected remove(line: Line): void { this.lines.update(lines => lines.filter(one => one !== line)); }
-    private byTime(lines: Line[]): Line[] { return lines.sort((a, b) => (a.time || 0) - (b.time || 0)); }
+    private byTime(lines: Line[]): Line[] {
+        const type = this.racetype(), best = bestFirst(type);
+        return lines.sort((a, b) => isTimed(type) ? best(a.now, b.now) : (a.time || 0) - (b.time || 0));
+    }
 
     // ---- Reading a results page ----
 

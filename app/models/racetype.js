@@ -7,6 +7,9 @@ const racetypeSchema = mongoose.Schema({
     meters: Number,
     miles: Number,
     isVariable: Boolean,
+    // A timed race's (3 hours, 24 hours), in hundredths of a second: isVariable
+    // too, as each result has its own distance (app/timedRaces.js)
+    duration: Number,
     hasAgeGradedInfo: Boolean,
     createdAt: Date,
     updatedAt: Date

@@ -64,7 +64,7 @@
                 @if (!race.isMultisport) {
                     <span class="rd-meta-item">
                         <i class="fa fa-road"></i>
-                        <span>{{ race.racetype.isVariable ? race.distanceName : race.racetype.name }}</span>
+                        <span>{{ raceDistance(race) }}</span>
                         <span class="{{ surfaceClass(race) }}">({{ race.racetype.surface }})</span>
                     </span>
                 } @else {
@@ -100,8 +100,8 @@
                     <div class="rd-figure-label">racer{{ race.results.length === 1 ? '' : 's' }}</div>
                 </div>
                 @for (figure of [
-                    { value: figures().man && timeText(figures().man!.time), label: 'fastest man', of: figures().man },
-                    { value: figures().woman && timeText(figures().woman!.time), label: 'fastest woman', of: figures().woman },
+                    { value: figures().man && resultText(figures().man!, race.racetype), label: timed() ? 'farthest man' : 'fastest man', of: figures().man },
+                    { value: figures().woman && resultText(figures().woman!, race.racetype), label: timed() ? 'farthest woman' : 'fastest woman', of: figures().woman },
                     { value: (figures().graded?.agegrade | number:'1.1-1') + '%', label: 'best age grade', of: figures().graded }
                 ]; track figure.label) {
                     @if (figure.of?.members?.[0]; as member) {
@@ -117,8 +117,8 @@
                 }
                 @if (figures().average; as average) {
                     <div class="rd-figure">
-                        <div class="rd-figure-value">{{ timeText(average) }}</div>
-                        <div class="rd-figure-label">average time</div>
+                        <div class="rd-figure-value">{{ timed() ? milesText(average) : timeText(average) }}</div>
+                        <div class="rd-figure-label">average {{ timed() ? 'distance' : 'time' }}</div>
                     </div>
                 }
             </div>
@@ -181,8 +181,7 @@
                                     <th class="text-center">LEGS</th>
                                 }
                                 <th class="text-end pc-sortable">
-                                    <span class="hoverhand" (click)="sortOn('time')" title="Sort by net time">NET
-                                        TIME</span>
+                                    <span class="hoverhand" (click)="sortOn('time')" [title]="timed() ? 'Sort by distance' : 'Sort by net time'">{{ timed() ? 'DISTANCE' : 'NET TIME' }}</span>
                                 </th>
                                 @if (admin()) {<th></th>}
                             </tr>
@@ -206,7 +205,7 @@
                                     @else {<span class="hoverhandandunderline" title="View leg breakdown" (click)="showLegs($event, result)">View details</span>}
                                 </td>
                                 <td class="text-end pc-side">
-                                    <span class="resultTime">{{ timeText(result.time) }}</span>
+                                    <span class="resultTime">{{ resultText(result, race.racetype) }}</span>
                                     @if (result.resultlink) { <a [href]="result.resultlink" target="_blank" (click)="$event.stopPropagation()">
                                         <i class="fa fa-link hoverhand" title="View official result"></i>
                                     </a>}
@@ -230,11 +229,11 @@
             </div>
         </div>
 
-        <!-- Every team finish time on one axis -->
+        <!-- Every team finish time, or distance, on one axis -->
         @if (race.results.length > 1) {
             <div class="card rd-panel">
                 <div class="card-header">
-                    Finish times
+                    {{ timed() ? 'Distances' : 'Finish times' }}
                     <small>— one dot per racer; click a dot to open that result</small>
                 </div>
                 <div class="card-body">

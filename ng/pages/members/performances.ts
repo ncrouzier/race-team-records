@@ -1,4 +1,5 @@
 import { RaceType, Result } from '../../shared/result';
+import { isTimed } from '../../shared/timed';
 import { yearOf } from './figures';
 
 // A member's times and age grades at one distance over the years
@@ -14,7 +15,7 @@ const NOT_RUN = ['open water', 'pool', 'other'];
 export function typesRaced(results: readonly Result[]): RacedType[] {
     const types = new Map<string, RacedType>();
     for (const { race: { racetype } } of results) {
-        if (/odd|multisport/i.test(racetype.name) || NOT_RUN.includes(racetype.surface)) continue;
+        if (/odd|multisport/i.test(racetype.name) || isTimed(racetype) || NOT_RUN.includes(racetype.surface)) continue;
         const type = types.get(racetype._id) ?? { ...racetype, results: 0 };
         types.set(racetype._id, type);
         type.results++;

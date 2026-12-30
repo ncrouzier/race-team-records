@@ -5,6 +5,7 @@ import { copyText } from '../../shared/clipboard';
 import { dayOf } from '../../shared/days';
 import { Highlight } from '../../shared/highlight';
 import { SearchSelect } from '../../shared/search-select';
+import { milesText } from '../../shared/timed';
 import { Tooltip } from '../../shared/tooltip';
 import { Api, reason } from '../../site/api';
 import { onlyFor } from '../../site/only-for';
@@ -82,6 +83,7 @@ export class CompRaceFormPage implements OnDestroy {
     protected readonly nameOf = nameOf;
     protected readonly genderOf = genderOf;
     protected readonly clockText = clockText;
+    protected readonly milesText = milesText;
     protected readonly difference = difference;
     protected readonly percent = (value: number) => value.toFixed(1) + '%';
     protected readonly easternDate = easternDate;

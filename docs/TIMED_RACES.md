@@ -20,8 +20,9 @@ far they ran instead of their time. On the Result Submissions page, *Create resu
 
 **A whole race, with the Result Extractor.** Load the results page and pick the timed race type (it is suggested when the
 title says "24 hour" or "3hrs"): the column with the distances is found, as miles unless the page says kilometers. Look
-at the numbers: UltraSignup never says which it is, and 135 miles in 24 hours are kilometers. Change it above that column
-to *Kilometers run*. An UltraSignup address works as it is. *Retrieve results from a link*, in the race form, reads
+at the numbers: UltraSignup never says what they are. If they are kilometers, change it above that column to
+*Kilometers run*. Some are neither: Pemberton 24 gives points, and Farm Park 2023 adds hundredths to rank the ties
+(15.39 for three laps of 5.1 miles, 15.3). Correct those by hand. An UltraSignup address works as it is. *Retrieve results from a link*, in the race form, reads
 distances too.
 
 **A race with no set duration**, such as a backyard ultra, stays an odd distance.

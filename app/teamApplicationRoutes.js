@@ -20,11 +20,11 @@ module.exports = function (app) {
 
     app.get('/apply', async function (req, res) {
         try {
-            // Only distances we hold age grading standards for — the two races are
+            // Only distances today's age grading standards cover — the two races are
             // there to be age graded, so anything else is a dead end for the applicant.
             // The mile is the floor: shorter track events (60m through 1500m) say
             // little about the distance running the team is asking about.
-            const racetypes = await RaceType.find({
+            const marked = await RaceType.find({
                 hasAgeGradedInfo: true,
                 isVariable: { $ne: true },
                 meters: { $gte: APPLICATION_MIN_RACE_METERS }
@@ -32,6 +32,8 @@ module.exports = function (app) {
                 .sort({ meters: 1 })
                 .select('name surface meters miles')
                 .lean();
+            const graded = await Promise.all(marked.map(racetype => service.isAgeGradedToday(racetype)));
+            const racetypes = marked.filter((racetype, i) => graded[i]);
             res.render('applyForm.ejs', { social: applySocial(req), racetypes, raceCommitment: APPLICATION_RACE_COMMITMENT, raceMaxAgeDays: APPLICATION_RACE_MAX_AGE_DAYS, standard: applicationStandard(new Date()) });
         } catch (err) {
             console.error('Error loading apply page:', err);

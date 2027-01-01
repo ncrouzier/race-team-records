@@ -976,6 +976,14 @@ module.exports = {
         }
     },
 
+    // Whether a time at this distance, run today, gets an age grade. A race type
+    // stays marked as age graded for its older results when a new table drops its
+    // distance: the track has no 2 miles since 2023.
+    isAgeGradedToday: async function ({ name, surface }) {
+        const standards = await this.getAgeGrading('female', 30, surface, new Date());
+        return !!(standards && standards[name.toLowerCase()]);
+    },
+
 
     /**
      * Updates the team requirement statistics for a given member for the current year.

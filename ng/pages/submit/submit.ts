@@ -63,6 +63,8 @@ export interface SiteRace {
     _id: string; racename: string; racedate: Day;
     location?: { country?: string; state?: string }; state?: string;
     racetypeId?: string; distance?: string;
+    // Said where only the club's count: a volunteer job
+    clubRace?: boolean;
 }
 
 // Nothing typed: the latest races run. Typing: those whose name has every word

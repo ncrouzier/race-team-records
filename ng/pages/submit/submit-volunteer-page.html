@@ -5,8 +5,16 @@
             <div class="member-card-header">
                 <h3><i class="fa fa-hand-paper-o"></i> Report a Volunteer Job</h3>
             </div>
-            <p class="srf-subtitle">Thank you for volunteering! Tell us where you helped out and we'll add it to the team's volunteer record.
+            <p class="srf-subtitle">Thank you for volunteering! Tell us how you helped the club and we'll add it to the team's volunteer record.
                 Raced instead? <a siteLink href="/submit-result">Submit your result</a>.</p>
+            <div class="srf-note srf-note-club">
+                <i class="fa fa-info-circle"></i>
+                <div>
+                    <strong>MCRRC club activities only.</strong>
+                    Report jobs you did for the club: at its races, clinics, group runs and other events.
+                    Please don't report volunteering for other races or organizations.
+                </div>
+            </div>
         </div>
 
         @if (failed()) {<div class="alert alert-danger">The form could not be loaded. Please reload the page.</div>}
@@ -35,11 +43,11 @@
                 <div class="srf-section">
                     <h4 class="srf-section-title"><i class="fa fa-flag-checkered"></i> Where and when</h4>
                     <div class="form-group" [class.has-error]="errors()['event']">
-                        <label class="srf-label" for="event">Race or event <span class="srf-required">*</span></label>
+                        <label class="srf-label" for="event">Club race or event <span class="srf-required">*</span></label>
                         <app-race-picker field="event" listId="event-list" hint="Start typing the race, or name the event…" [control]="form.controls.eventName"
                             [races]="data.races" [linked]="!!race()" (picked)="pick($event)" (typed)="race.set(null)" />
                         @if (race(); as race) {<div class="srf-linked"><i class="fa fa-check-circle"></i> Race on the site, {{ dayLabel(race.racedate) }}</div>}
-                        @else {<p class="form-text">Pick the race from the list if it's there. Anything else (a clinic, a group run…): just type its name.</p>}
+                        @else {<p class="form-text">Pick the race from the list if it's there. Another club activity (a clinic, a group run…)? Just type its name.</p>}
                         @if (errors()['event']) {<div class="srf-field-error">{{ errors()['event'] }}</div>}
                     </div>
                     <div class="row">

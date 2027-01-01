@@ -1,4 +1,16 @@
+@use 'tokens' as *;
+
 .jumbotron.submit-page {
+    // Which jobs count
+    .srf-note-club {
+        background: $brand-primary-very-light;
+        border: 1px solid $brand-primary;
+
+        > .fa {
+            color: $brand-primary;
+        }
+    }
+
     .srf-chips {
         display: flex;
         flex-wrap: wrap;

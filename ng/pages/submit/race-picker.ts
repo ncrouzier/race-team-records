@@ -23,7 +23,7 @@ import { SiteRace, dayLabel, racesNamed } from './submit';
                 @for (race of matches(); track race._id; let i = $index) {
                     <li role="option" class="srf-event-row" [attr.aria-selected]="i === list.active()" [class.is-active]="i === list.active()"
                         (mousedown)="$event.preventDefault(); pick(race)" (mouseenter)="list.active.set(i)">
-                        <span>{{ race.racename }}</span>
+                        <span>{{ race.racename }}@if (race.clubRace) { <img class="club-mark" src="/images/mcrrc_logo_256.png" alt="MCRRC club race" title="MCRRC club race">}</span>
                         <small class="srf-event-meta">{{ about(race) }}</small>
                     </li>
                 }

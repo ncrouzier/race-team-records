@@ -19,6 +19,8 @@ const { rosters, myMemberId, submitter } = require('./resultSubmissionRoutes');
 // The races the event box suggests: the recent ones, where nearly every job
 // is (and a few days ahead, for set-up and packet pickup)
 const RECENT_RACE_DAYS = 120;
+// The club's own races, the ones that count here: a year, for late reports
+const RECENT_CLUB_RACE_DAYS = 365;
 // The jobs offered as one-tap choices, from the jobs already recorded
 const COMMON_JOB_COUNT = 8;
 const COMMON_JOBS_MS = 60 * 60 * 1000;
@@ -89,11 +91,15 @@ module.exports = function (app) {
     // Public: what the submission page (ng/pages/submit) offers:
     // the roster, the recent races, the common jobs and the signed-in member
     app.get('/api/volunteer-submissions/form', route(async (req, res) => {
-        const from = new Date(Date.now() - RECENT_RACE_DAYS * 86400000);
-        const to = new Date(Date.now() + 7 * 86400000);
+        const daysAgo = days => new Date(Date.now() - days * 86400000), to = daysAgo(-7);
         const [roster, races, jobs] = await Promise.all([
             rosters(req.user),
-            Race.find({ racedate: { $gte: from, $lte: to } }).select('racename racedate location').sort({ racedate: -1 }).lean(),
+            Race.find({
+                $or: [
+                    { racedate: { $gte: daysAgo(RECENT_RACE_DAYS), $lte: to } },
+                    { racedate: { $gte: daysAgo(RECENT_CLUB_RACE_DAYS), $lte: to }, clubRace: true }
+                ]
+            }).select('racename racedate location clubRace').sort({ racedate: -1 }).lean(),
             commonJobList()
         ]);
         res.json({
@@ -103,7 +109,8 @@ module.exports = function (app) {
                 _id: String(r._id),
                 racename: r.racename,
                 racedate: new Date(r.racedate).toISOString().slice(0, 10),
-                state: r.location && (r.location.state || r.location.country) || ''
+                state: r.location && (r.location.state || r.location.country) || '',
+                clubRace: !!r.clubRace
             })),
             commonJobs: jobs,
             myMemberId: myMemberId(req.user),

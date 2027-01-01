@@ -46,7 +46,7 @@ const PAGE_PREVIEWS = {
     '/gallery': ['Gallery', 'Photos of MCRRC Racing Team members racing and volunteering.'],
     '/contact': ['Contact', 'Contact the webmaster of the MCRRC Racing Team site with comments, questions or requests.'],
     '/submit-result': ['Submit a Result', 'MCRRC Racing Team members: report your race results.'],
-    '/submit-volunteer': ['Report a Volunteer Job', 'MCRRC Racing Team members: report the volunteer jobs you did.']
+    '/submit-volunteer': ['Report a Volunteer Job', 'MCRRC Racing Team members: report the volunteer jobs you did for the club.']
 };
 
 function siteUrl() {
